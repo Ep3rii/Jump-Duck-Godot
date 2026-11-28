@@ -62,8 +62,12 @@ func get_mask() -> Rect2:
 
 
 ## Bloqueado por solidos (menos ela mesma) ou pelo pato (a caixa nao cai "dentro" dele).
-func _blocked(r: Rect2, snap: Array) -> bool:
+## pe: fundo da caixa antes de mover (caindo ou parada); com ele os degraus finos (mao unica,
+## solids.gd) tambem seguram a caixa. NAN = so os solidos de verdade.
+func _blocked(r: Rect2, snap: Array, pe := NAN) -> bool:
 	if Solids.hits(snap, r, [self]):
+		return true
+	if not is_nan(pe) and not Solids.fino_em(snap, r, pe).is_empty():
 		return true
 	var p := get_tree().get_first_node_in_group("player")
 	return p != null and carrier == null and state == "idle" and r.intersects(p.get_mask())
@@ -79,7 +83,8 @@ func push(dx: float) -> bool:
 	if state != "idle" or dx == 0.0:
 		return false
 	var snap := Solids.snapshot(get_tree())
-	if not Solids.hits(snap, _rect_at(position + Vector2(0, 1)), [self]) and _water_here() == null:
+	if not Solids.hits_pe(snap, _rect_at(position + Vector2(0, 1)), roundf(position.y), [self]) \
+			and _water_here() == null:
 		return false  # caindo: nao empurra (boiando pode)
 	var start := position.x
 	var step := signf(dx)
@@ -203,18 +208,23 @@ func _fall() -> void:
 		vel.y = 0.0
 		return
 	var snap := Solids.snapshot(get_tree())
-	if _blocked(_rect_at(position + Vector2(0, 1)), snap):
+	if _blocked(_rect_at(position + Vector2(0, 1)), snap, roundf(position.y)):
 		vel.y = 0.0
 		return
 	vel.y = minf(vel.y + GRAVITY, MAX_FALL)
 	_move_y(snap)
 
 
+## Caindo, os degraus finos seguram (pe = fundo atual); subindo, atravessa.
+func _pe_fino() -> float:
+	return roundf(position.y) if vel.y >= 0.0 else NAN
+
+
 func _move_y(snap: Array) -> bool:
-	if _blocked(_rect_at(position + Vector2(0, vel.y)), snap):
+	if _blocked(_rect_at(position + Vector2(0, vel.y)), snap, _pe_fino()):
 		position.y = roundf(position.y)
 		var guard := 0
-		while not _blocked(_rect_at(position + Vector2(0, signf(vel.y))), snap) and guard < 64:
+		while not _blocked(_rect_at(position + Vector2(0, signf(vel.y))), snap, _pe_fino()) and guard < 64:
 			position.y += signf(vel.y)
 			guard += 1
 		vel.y = 0.0
@@ -244,10 +254,11 @@ func _fly() -> void:
 
 	vel.y = minf(vel.y + GRAVITY, MAX_FALL)
 	var falling := vel.y > 0.0
-	if Solids.hits(snap, _rect_at(position + Vector2(0, vel.y)), [self]):
+	# caindo, pousa tambem nos degraus finos (mao unica); subindo, atravessa
+	if _bate_voando(snap, _rect_at(position + Vector2(0, vel.y)), falling):
 		var guard := 0
 		position.y = roundf(position.y)
-		while not Solids.hits(snap, _rect_at(position + Vector2(0, signf(vel.y))), [self]) and guard < 64:
+		while not _bate_voando(snap, _rect_at(position + Vector2(0, signf(vel.y))), falling) and guard < 64:
 			position.y += signf(vel.y)
 			guard += 1
 		vel.y = 0.0
@@ -258,6 +269,12 @@ func _fly() -> void:
 			Game.play_sfx("thud")
 			return
 	position.y += vel.y
+
+
+func _bate_voando(snap: Array, r: Rect2, caindo: bool) -> bool:
+	if caindo:
+		return Solids.hits_pe(snap, r, roundf(position.y), [self])
+	return Solids.hits(snap, r, [self])
 
 
 # ---------------------------------------------------------------- desenho

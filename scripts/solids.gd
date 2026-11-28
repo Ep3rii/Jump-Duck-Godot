@@ -10,6 +10,14 @@ extends RefCounted
 ##
 ## A colisao e por retangulos (como a mascara do GameMaker): bordas que so se encostam
 ## NAO contam como colisao.
+##
+## Degrau FINO (tileset de pedra, linha 10: blocos 40/41 escada e 42 patamar, custom data
+## "fino" = true): e de MAO UNICA. hits() NAO conta os finos (aves, inimigos, sombras e
+## paredes atravessam); so quem pisa neles (pato e caixa) pergunta com hits_pe() / fino_em(),
+## que contam o degrau fino apenas se o topo dele esta no pe ou abaixo (quem vem de baixo ou
+## de lado passa). Os lances podem ficar em duas camadas (TileMapLayer "EscadasFrente" e
+## "EscadasFundo", ambas no grupo "solid_tiles") para se cruzarem: com 'camada', so contam os
+## degraus daquela camada (e os patamares de qualquer uma).
 
 
 ## Foto dos solidos do frame atual; evita varrer os grupos a cada pixel testado.
@@ -36,11 +44,14 @@ static func _layer_hits(layer: TileMapLayer, r: Rect2) -> bool:
 	var a := layer.local_to_map(layer.to_local(r.position))
 	var b := layer.local_to_map(layer.to_local(r.end - Vector2(0.01, 0.01)))
 	var tem_rampa := ts.get_custom_data_layer_by_name("rampa") >= 0
+	var tem_fino := ts.get_custom_data_layer_by_name("fino") >= 0
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			var data := layer.get_cell_tile_data(Vector2i(x, y))
 			if data == null or not data.get_custom_data("solid"):
 				continue
+			if tem_fino and data.get_custom_data("fino"):
+				continue  # degrau fino: so conta pisando por cima (fino_em)
 			var rampa: int = data.get_custom_data("rampa") if tem_rampa else 0
 			if rampa == 0 or _escada_hits(layer, Vector2i(x, y), rampa, r):
 				return true
@@ -57,6 +68,59 @@ static func _escada_hits(layer: TileMapLayer, cell: Vector2i, rampa: int, r: Rec
 		if r.intersects(Rect2(origem.x + col * 4.0, origem.y + 16.0 - alto, 4.0, alto)):
 			return true
 	return false
+
+
+## Como hits(), mas conta tambem os degraus finos que r toca com o topo no pe ou abaixo dele
+## (pe = y do pe ANTES de mover, o fundo do retangulo atual). Use so para quem esta caindo ou
+## parado; subindo (pulo) os finos nao contam.
+static func hits_pe(snap: Array, r: Rect2, pe: float, exclude: Array = [],
+		camada: TileMapLayer = null) -> bool:
+	return hits(snap, r, exclude) or not fino_em(snap, r, pe, camada).is_empty()
+
+
+## Degrau fino que r toca com o topo em pe ou abaixo: {"camada": TileMapLayer, "rampa": int,
+## "topo": float} (rampa 1/-1 = lance, 0 = patamar). Vazio se nenhum. Com 'camada', os degraus
+## de lance das outras camadas nao contam (os patamares de qualquer camada contam). Com
+## 'sobe' (1/-1), so contam os lances que sobem para aquele lado (e os patamares).
+static func fino_em(snap: Array, r: Rect2, pe: float, camada: TileMapLayer = null, sobe := 0) -> Dictionary:
+	for layer: TileMapLayer in snap[1]:
+		var ts := layer.tile_set
+		if ts == null or ts.get_custom_data_layer_by_name("fino") < 0:
+			continue
+		var tem_rampa := ts.get_custom_data_layer_by_name("rampa") >= 0
+		var a := layer.local_to_map(layer.to_local(r.position))
+		var b := layer.local_to_map(layer.to_local(r.end - Vector2(0.01, 0.01)))
+		for y in range(a.y, b.y + 1):
+			for x in range(a.x, b.x + 1):
+				var data := layer.get_cell_tile_data(Vector2i(x, y))
+				if data == null or not data.get_custom_data("fino"):
+					continue
+				var rampa: int = data.get_custom_data("rampa") if tem_rampa else 0
+				if camada != null and layer != camada and rampa != 0:
+					continue
+				if sobe != 0 and rampa != 0 and rampa != sobe:
+					continue
+				var topo := _fino_topo(layer, Vector2i(x, y), rampa, r, pe)
+				if not is_nan(topo):
+					return {"camada": layer, "rampa": rampa, "topo": topo}
+	return {}
+
+
+## Topo do degrau fino da celula que r toca (com topo >= pe), ou NAN. Cada degrau fino e a laje
+## de 4 px de cima do degrau solido equivalente: lance com 4 degraus de 4 px (topos 12, 8, 4, 0
+## no bloco, como _escada_hits) e patamar com a laje de 4 px no topo do bloco.
+static func _fino_topo(layer: TileMapLayer, cell: Vector2i, rampa: int, r: Rect2, pe: float) -> float:
+	var origem := layer.to_global(layer.map_to_local(cell)) - Vector2(8, 8)
+	if rampa == 0:
+		if origem.y >= pe - 0.01 and r.intersects(Rect2(origem.x, origem.y, 16.0, 4.0)):
+			return origem.y
+		return NAN
+	for k in 4:
+		var col := k if rampa > 0 else 3 - k
+		var topo := origem.y + 12.0 - 4.0 * k
+		if topo >= pe - 0.01 and r.intersects(Rect2(origem.x + col * 4.0, topo, 4.0, 4.0)):
+			return topo
+	return NAN
 
 
 ## Escada embaixo do ponto (pe de alguem)? Usado para o pato descer degraus sem "cair".

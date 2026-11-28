@@ -9,6 +9,12 @@ extends Enemy
 ## 4. dor: fica na superficie "com dor de dente". So agora pode ser pisado.
 ##    Pisou: perde 1 de vida e mergulha (ferido). Se o tempo acaba, recomeca o ciclo.
 ## Encostar nele machuca, menos com dor de dente e ferido. 5 pisoes derrotam.
+## O lago da arena vai de portao a portao (sem margem seca para se esconder): o salto e a
+## mordida alcancam as pontas (salto de lado ate o pato colado na borda, bote mais comprido).
+## Derrotado ele NAO some: desmaia (desmaio, 16 quadros) e fica boiando no lugar (desmaiado,
+## laco com olhos em X e estrelinhas), sem machucar, como plataforma de mao unica (get_rect no
+## grupo "solid" so enquanto o pe do pato esta acima do dorso). A arena libera a saida pelo
+## sinal defeated, como antes.
 ## Sem barra de vida: cada golpe deixa uma marca que fica ate o fim da luta (linha da tira =
 ## golpes levados: curativo, dente a menos, olho roxo, suor...) e ele fica mais lento para nadar
 ## e se mexer. A luta comeca pela arena (arena_chefe.gd, Mecanicas/ArenaChefe da fase 3): quando
@@ -29,16 +35,24 @@ const BITE_DISTANCE := 46.0  # emerge a esta distancia do pato (8 px de folga co
 const HALF_W := 30.0  # 60 px de colisao (a arte tem 72: a ponta fina da cauda e o focinho ficam de fora)
 const HEIGHT := 16.0  # corpo de ~16 px acima da barriga (cabeca e cristas mais altas)
 const BITE_REACH := 10.0
+const DESMAIO_TIME := 60  # quadros do desmaio (16 quadros da tira, tocados 1 vez)
+const DESMAIADO_FPS := 12.0
+## Plataforma do jacare desmaiado: o dorso achatado (colunas 16..56 do quadro, topo 12 px acima
+## da barriga), com a barriga na altura do nado (SURFACE_DEPTH): 4 px de dorso fora d'agua.
+const PLAT_MEIA := 20.0
+const PLAT_TOPO := 12.0
+const PLAT_ALTURA := 6.0
 const Z_SALTO := -470  # absoluto: na frente do Jogador (-500) e da Agua (-480), atras das Dicas
 const Z_BOLHAS := -479  # absoluto: logo na frente da Agua (-480), que cobriria as bolhas do aviso
 const Sprites := preload("res://scripts/sprites.gd")
-## chefe_jacare.png (tools/arte/revisao_05_chefes.py): quadros de 72x32, 16 por estado:
-## 0..15 nado, 16..31 salto (um quadro por fase do arco: 16 saindo da agua .. 31 caindo),
-## 32..47 mordida (abertura), 48..63 dor de dente, 64..79 pisao (tocado 1 vez, estado ferido),
-## 80..95 derrota (vira de barriga; tocada por Derrota depois que o chefe some).
-## A contagem real sai da largura da tira (_n_quadros): a tira antiga de 64 quadros tambem
-## funciona (sem pisao/derrota: ferido usa o quadro 48 e a derrota some na hora).
-const QUADROS := 96
+## chefe_jacare.png (tools/arte/revisao_05_chefes.py + revisao_14_jacare.py): quadros de 72x32,
+## 16 por estado: 0..15 nado, 16..31 salto (um quadro por fase do arco: 16 saindo da agua .. 31
+## caindo), 32..47 mordida (abertura), 48..63 dor de dente, 64..79 pisao antigo, 80..95 derrota
+## antiga (vira de barriga; reserva do desmaio), 96..111 dano (pisao novo, tocado 1 vez no estado
+## ferido), 112..127 desmaio (tocado 1 vez), 128..143 desmaiado (laco).
+## A contagem real sai da largura da tira (_n_quadros): as tiras antigas de 96 e de 64 quadros
+## tambem funcionam (ferido usa 64..79 ou o 48; o desmaio usa a derrota antiga ou o 48).
+const QUADROS := 144
 const QUADRO_W := 72.0
 ## Cada linha da tira (32 px de altura) e um estagio de dano: linha 0 inteiro, 1..4 = golpes levados
 ## (JG_ESTAGIOS em tools/arte/chefes.py). Uma tira de 1 linha so (arte antiga) tambem funciona.
@@ -48,7 +62,7 @@ const LINHA_H := 32.0
 const PIVO := Vector2(36, 28)
 
 
-var state := "espera"  # espera | nadando | aviso | salto | mordida_aviso | mordida | dor | ferido
+var state := "espera"  # espera | nadando | aviso | salto | mordida_aviso | mordida | dor | ferido | desmaio | desmaiado
 var water: Node2D = null
 var dir := -1
 var leaps_left := 2
@@ -66,6 +80,7 @@ var _vy0 := 0.0  # velocidade de saida do salto (escolhe o quadro pela fase do a
 ## lago a cobre como cobre o resto do corpo submerso (sem alfa e sem tinta).
 var _debaixo: Node2D = null
 var _z_base := 0  # z absoluto do chefe fora do salto (o das Entidades)
+var _y_boia := 0.0  # altura (barriga) em que boia desmaiado
 
 
 func sombra_largura() -> float:
@@ -121,6 +136,8 @@ func comecar_luta(_arena: Node = null) -> void:
 
 ## Chamado pela arena quando o pato reaparece fora dela (checkpoint): tudo como no inicio.
 func reiniciar_luta() -> void:
+	if derrotado:
+		return  # desmaiado fica boiando ate o fim da fase
 	state = "espera"
 	hp = max_hp
 	_hurt_until = -1
@@ -173,95 +190,53 @@ func hit(damage: int = 1) -> void:
 		Game.boss_hp = hp
 
 
+## Derrotado: nao some (nem chama o enemy.defeat(), que tiraria o no da arvore). Desmaia no
+## lugar e fica boiando como plataforma; a arena recebe o sinal defeated e libera a saida.
 func defeat() -> void:
+	hp = 0
+	derrotado = true
+	stompable = false
+	state = "desmaio"
+	_timer = DESMAIO_TIME
+	_mouth = 0.0
+	_lunge = 0.0
+	_vy = 0.0
+	_y_boia = roundf(_surface())
+	remove_from_group("enemy")  # o pato nao se machuca nem pisa mais nele
+	remove_from_group("sombra")
+	if _pisca != null and _pisca.is_valid():
+		_pisca.kill()
+	modulate.a = 1.0
 	Game.boss_hp = 0
 	Game.clear_boss()
+	Game.play_sfx("stomp")
 	Game.play_sfx("complete")
-	_defeat_sem_poof(_soltar_derrota())
+	for path in alvos_ao_derrotar:
+		var alvo := get_node_or_null(path)
+		if alvo != null and alvo.has_method("set_active"):
+			alvo.set_active(true)
+	Particulas.emit(get_tree(), particula_derrota, position + effect_offset, 12)
+	defeated.emit()
 
 
-## Com a derrota pintada solta, o poof generico do enemy.defeat() (Efeito e particulas no centro)
-## cobriria os primeiros quadros dela: some com o Efeito que o super() acabou de criar e nao solta
-## particulas. Sem a derrota pintada (arte antiga), o poof fica como era.
-func _defeat_sem_poof(d: Node) -> void:
-	var pai := get_parent()
-	var antes := pai.get_child_count() if pai != null else 0
-	if d != null:
-		particulas_qtd = 0
-	super.defeat()
-	if d == null or pai == null:
-		return
-	for k in range(pai.get_child_count() - 1, antes - 1, -1):
-		var n := pai.get_child(k)
-		if n != d and n.scene_file_path == EfeitoScene.resource_path:
-			n.queue_free()
+## Dorso do jacare desmaiado (plataforma de mao unica, ver _atualiza_plataforma).
+func get_rect() -> Rect2:
+	return Rect2(roundf(position.x) - PLAT_MEIA, _y_boia - PLAT_TOPO, PLAT_MEIA * 2.0, PLAT_ALTURA)
 
 
-## A derrota pintada (quadros 80..95 da linha de dano final) fica com um no proprio (Derrota),
-## porque o chefe some na hora (a arena e os testes contam com isso).
-func _soltar_derrota() -> Node:
-	var t := Sprites.art("chefe_jacare")
-	if t == null or _n_quadros(t) < 96 or get_parent() == null:
-		return null
-	var d := Derrota.new()
-	d.textura = t
-	var linhas := maxi(1, int(t.get_height() / LINHA_H))
-	d.fh = float(t.get_height()) / linhas
-	d.linha = linhas - 1
-	d.fw = t.get_width() / float(_n_quadros(t))
-	d.pivo = _pivo(d.fw)
-	d.espelha = dir < 0
-	d.position = position.round()
-	d.z_as_relative = false
-	d.z_index = _z_base  # atras da agua: o veu do lago cobre o que afunda
-	get_parent().add_child(d)
-	return d
-
-
-## Derrota do jacare gigante: vira de barriga e afunda (16 quadros a 16 por segundo), depois
-## some em quadriculado (alfa do material_dither, pixel cheio ou vazio).
-class Derrota extends Node2D:
-	const FxDither := preload("res://scripts/pixelfx.gd")
-	const BLOCO := 80
-	const FPS := 16.0
-	const AFUNDA := 0.35  # px por quadro de fisica depois do ultimo quadro
-	const SUMIR := 45.0  # quadros de fisica sumindo em quadriculado
-	var textura: Texture2D
-	var fw := 72.0
-	var fh := 32.0
-	var linha := 0
-	var pivo := Vector2(36, 28)
-	var espelha := false
-	var _t := 0.0
-	var _y := 0.0
-
-	func _ready() -> void:
-		material = FxDither.material_dither()
-		_y = position.y
-
-	func _quadro() -> int:
-		return mini(int(_t * FPS / 60.0), 15)
-
-	func _physics_process(_delta: float) -> void:
-		if Game.game_state != "playing":
-			return
-		_t += 1.0
-		var fim := 16.0 * 60.0 / FPS
-		if _t > fim:
-			_y += AFUNDA
-			position.y = roundf(_y)
-			modulate.a = clampf(1.0 - (_t - fim) / SUMIR, 0.0, 1.0)
-			if _t > fim + SUMIR:
-				queue_free()
-		queue_redraw()
-
-	func _draw() -> void:
-		if textura == null:
-			return
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1) if espelha else Vector2.ONE)
-		draw_texture_rect_region(textura, Rect2(-pivo, Vector2(fw, fh)),
-			Rect2((BLOCO + _quadro()) * fw, linha * fh, fw, fh))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+## Mao unica: so e solido enquanto o pe do pato esta no dorso ou acima dele. Nadando por baixo
+## ou pulando de dentro d'agua o pato atravessa; caindo de cima, pousa e anda nele.
+func _atualiza_plataforma() -> void:
+	var p := _player()
+	var por_cima := false
+	if p != null and not p.is_queued_for_deletion() and p.has_method("get_mask") \
+			and not ("player_state" in p and p.player_state == "dead"):
+		var m: Rect2 = p.get_mask()
+		por_cima = m.end.y <= get_rect().position.y + 0.01
+	if por_cima and not is_in_group("solid"):
+		add_to_group("solid")
+	elif not por_cima and is_in_group("solid"):
+		remove_from_group("solid")
 
 
 ## Usado pelos testes para pular direto para um estado.
@@ -295,6 +270,13 @@ func _physics_process(_delta: float) -> void:
 	match state:
 		"espera":
 			pass  # quem acorda o chefe e a arena (comecar_luta)
+		"desmaio":
+			position.y = move_toward(position.y, _y_boia, 0.5)
+			if _timer <= 0:
+				state = "desmaiado"
+				position.y = _y_boia
+		"desmaiado":
+			position.y = _y_boia
 		"nadando":
 			position.y = move_toward(position.y, _surface() + DEEP, 1.5)
 			var dx := _target_x - position.x
@@ -359,6 +341,8 @@ func _physics_process(_delta: float) -> void:
 	_debaixo.visible = state == "salto"
 	if _debaixo.visible:
 		_debaixo.queue_redraw()
+	if derrotado:
+		_atualiza_plataforma()
 	queue_redraw()
 
 
@@ -400,7 +384,7 @@ func _start_leap(p: Node2D) -> void:
 
 
 # ---------------------------------------------------------------- desenho
-## Quadros na tira gravada (96 na arte nova; a tira antiga tinha 64).
+## Quadros na tira gravada (144 na arte nova; as tiras antigas tinham 96 e 64).
 static func _n_quadros(t: Texture2D) -> int:
 	if t == null:
 		return 64  # sem a peca: o mesmo numero de quadros da arte antiga (so a reserva desenha)
@@ -434,9 +418,27 @@ func _quadro() -> int:
 		"dor":
 			q = 48 + int(_anim / 3.0) % 16
 		"ferido":
-			# pisao: cabeca achatada, olhos tontos, bolhas e volta ao normal (1 vez em HURT_TIME)
-			if n >= 80:
-				q = 64 + clampi(int((HURT_TIME - _timer) * 16.0 / HURT_TIME), 0, 15)
+			# pisao: esmagado com o POW, lagrimas, galo, olhos rodando e volta (1 vez em HURT_TIME)
+			var k := clampi(int((HURT_TIME - _timer) * 16.0 / HURT_TIME), 0, 15)
+			if n >= 112:
+				q = 96 + k
+			elif n >= 80:
+				q = 64 + k
+			else:
+				q = 48
+		"desmaio":
+			var k := clampi(int((DESMAIO_TIME - _timer) * 16.0 / DESMAIO_TIME), 0, 15)
+			if n >= 144:
+				q = 112 + k
+			elif n >= 96:
+				q = 80 + k  # reserva: a derrota antiga (vira de barriga)
+			else:
+				q = 48
+		"desmaiado":
+			if n >= 144:
+				q = 128 + int(_anim * DESMAIADO_FPS / 60.0) % 16
+			elif n >= 96:
+				q = 95
 			else:
 				q = 48
 	return q

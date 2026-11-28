@@ -145,15 +145,28 @@ func _run() -> void:
 	await shot("13_pausa")
 	Game.game_state = "playing"
 	await frames(2)
+	# fim de fase: a placa com seta, a paisagem ja mudando e o pato saindo sozinho
+	var saida_t := get_tree().current_scene.get_node("Itens/Saida")
+	p.position = saida_t.position + Vector2(-60, 0)
+	await quadros_fisica(60)
+	await shot("12b_tutorial_paisagem_mudando")
 	Game.current_collectibles = 2
-	Game.finish_level()
+	p.position = saida_t.position + Vector2(2, 0)
+	await quadros_fisica(50)
+	await shot("12c_tutorial_pato_saindo")
+	for i in 400:
+		await frames(1)
+		if Game.game_state == "complete":
+			break
 	await frames(5)
 	await shot("14_fase_concluida")
 
 	Game._run_menu_action("PRÓXIMA FASE")
 	await wait_ready()
-	await frames(30)
-	await shot("15_fase1_inicio")
+	await quadros_fisica(25)
+	await shot("15_fase1_chegada_andando")
+	await quadros_fisica(80)
+	await shot("15b_fase1_inicio")
 	p = get_tree().get_first_node_in_group("player")
 	for spot in [[Vector2(300, 304), "16_fase1_raposa_buracos"], [Vector2(560, 304), "17_fase1_caixa_paredao"],
 			[Vector2(780, 224), "18_fase1_placa_porta"], [Vector2(1060, 272), "19_fase1_arremesso"],
@@ -240,15 +253,28 @@ func _run() -> void:
 	boss.force_state("dor", 999)
 	await quadros_fisica(10)
 	await shot("22k_fase3_dor_de_dente")
+	boss.hp = 1
+	p.player_state = "alive"  # (a mordida acima pode ter deixado o pato no recuo do dano)
+	p.invulnerability_timer = 0
+	p.spdh = 0.0
+	p.position = Vector2(boss.position.x, boss.position.y - 22.0)
+	p.spdv = 3.0
+	await quadros_fisica(30)
+	await shot("22k1_fase3_jacare_desmaiando")
+	await quadros_fisica(90)
+	p.position = Vector2(boss.position.x + 4.0, boss.get_rect().position.y - 8.0)
+	p.spdv = 0.0
+	await quadros_fisica(40)
+	await shot("22k2_fase3_pato_no_jacare_desmaiado")
 
 	# Fase 5 (fase4): o corredor do rei
 	Game.game_state = "playing"
 	Game.room_goto("fase4")
 	await wait_ready()
-	await frames(10)
-	await shot("22l_fase4_chegada_portal")
+	await quadros_fisica(25)
+	await shot("22l_fase4_chegada_andando")
 	p = get_tree().get_first_node_in_group("player")
-	await frames(60)
+	await quadros_fisica(80)
 	for pt in [[Vector2(230, 224), "22m_fase4_escada"], [Vector2(640, 240), "22n_fase4_chave_porta"],
 			[Vector2(1100, 240), "22o_fase4_caixa_placa"], [Vector2(1820, 240), "22p_fase4_plataforma"]]:
 		p.position = pt[0]
@@ -257,8 +283,8 @@ func _run() -> void:
 		await shot(pt[1])
 	var saida4 := get_tree().current_scene.get_node("Itens/Saida")
 	p.position = saida4.position + Vector2(-40, 0)
-	await frames(40)
-	await shot("22q_fase4_portal_trono")
+	await quadros_fisica(60)
+	await shot("22q_fase4_placa_tapete_tochas")
 
 	# Fase 6 (fase5): a sala do trono e o duelo
 	Game.game_state = "playing"
@@ -295,34 +321,55 @@ func _run() -> void:
 	await frames(60)
 	await shot("22w_fase5_escadaria")
 
-	# Fases 6 a 8: vento e pedras que caem
+	# Fase 7 (fase6): a escadaria de escadas cruzadas
 	Game.game_state = "playing"
 	Game.room_goto("fase6")
 	await wait_ready()
-	await frames(30)
-	await shot("22x_fase6_inicio")
+	await quadros_fisica(25)
+	await shot("22x_fase6_chegada")
 	p = get_tree().get_first_node_in_group("player")
-	p.position = Vector2(240, 768)  # em cima da pedra 1
+	await quadros_fisica(80)
+	for b in get_tree().get_nodes_in_group("ave"):
+		b.set_physics_process(false)
+		b.position = Vector2(-500, -500)
+	# no meio do lance do fundo (atras da escada da frente) e no lance da frente
+	p.position = Vector2(150, 1216)
+	Input.action_press("right")
+	await quadros_fisica(28)
+	Input.action_release("right")
+	await shot("22y_fase6_lance_fundo_cruzamento")
+	p.position = Vector2(296, 1136)
+	Input.action_press("left")
+	await quadros_fisica(40)
+	Input.action_release("left")
+	await shot("22z_fase6_lance_frente")
+	p.position = Vector2(272, 1136)  # em cima da pedra 1
 	await quadros_fisica(15)
-	await shot("22y_fase6_pedra_tremendo")
-	var raj := get_tree().current_scene.get_node("Mecanicas/Rajada1")
-	raj._t = 0
-	p.position = Vector2(400, 768)
-	await quadros_fisica(20)
-	await shot("22z_fase6_rajada")
-	p.position = Vector2(584, 768)
-	await quadros_fisica(70)
-	await shot("23a_fase6_corrente")
+	await shot("23a_fase6_pedra_tremendo")
+	p.position = Vector2(200, 336)
+	await quadros_fisica(40)
+	await shot("23a1_fase6_topo_tapete")
 
+	# Fase 8 (fase7): vento forte nas escadas
 	Game.game_state = "playing"
 	Game.room_goto("fase7")
 	await wait_ready()
-	await frames(30)
+	await quadros_fisica(110)
 	await shot("23b_fase7_inicio")
 	p = get_tree().get_first_node_in_group("player")
-	p.position = Vector2(136, 640)
-	await frames(40)
-	await shot("23c_fase7_vento_a_favor")
+	for b in get_tree().get_nodes_in_group("ave"):
+		b.set_physics_process(false)
+		b.position = Vector2(-500, -500)
+	get_tree().current_scene.get_node("Mecanicas/Rajada1")._t = 0
+	p.position = Vector2(140, 1420)
+	await quadros_fisica(20)
+	await shot("23c_fase7_rajada_no_lance")
+	p.position = Vector2(456, 1100)
+	await quadros_fisica(40)
+	await shot("23c1_fase7_corrente")
+	p.position = Vector2(300, 880)
+	await quadros_fisica(40)
+	await shot("23c2_fase7_segunda_torre")
 
 	Game.game_state = "playing"
 	Game.room_goto("fase8")
@@ -352,6 +399,10 @@ func _run() -> void:
 	p = get_tree().get_first_node_in_group("player")
 	var hawk := get_tree().current_scene.get_node("Entidades/Gaviao")
 	p.position = Vector2(300 + 1280, 192)
+	for i in 1200:  # as falas do Rei antes da luta (legendas) levam alguns segundos
+		if not is_instance_valid(hawk) or not hawk.state in ["espera", "fala"]:
+			break
+		await quadros_fisica(1)
 	await _wait_state(hawk, "aviso")
 	await quadros_fisica(10)
 	await shot("23h_final_aviso_mergulho")

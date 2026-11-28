@@ -11,7 +11,6 @@ const Solids := preload("res://scripts/solids.gd")
 const Vento := preload("res://scripts/vento.gd")
 const Particulas := preload("res://scripts/particulas.gd")
 const Sprites := preload("res://scripts/sprites.gd")
-const PixelFx := preload("res://scripts/pixelfx.gd")
 
 ## Animacoes do pato (16x16 por quadro, 16 desenhos distintos cada, paleta Endesga 32,
 ## contorno #262b44). Desenhadas em tools/arte/revisao_01_pato.py (olhar: tools/arte/pato16.py).
@@ -80,12 +79,20 @@ const DIVE_SPEED := 1.2  # nadando debaixo d'agua
 const FLOAT_DEPTH := 6.0  # o pe fica 6 px abaixo da linha d'agua (meio pato submerso)
 const AIR_MAX := 300  # folego: 5 s debaixo d'agua
 const LIFT_MAX := 2.5  # velocidade maxima subindo numa corrente de ar
-## Fim da fase (saida.gd): anda ate a entrada do portal, olha para ele, some e a fase termina.
+## Fim da fase (saida.gd, placa com seta): anda sozinho para a frente ate sair da tela e a fase
+## termina. Comeco da fase (level.gd): entra andando pela borda da tela ate o ponto inicial.
 const SAIDA_VEL := 1.25
-const SAIDA_OLHA := 24  # quadros olhando o proximo cenario
-const SAIDA_SOME := 30  # quadros sumindo (quadriculado)
-const SAIDA_ESPERA := 40  # quadros com o portal sozinho antes da tela de fase concluida
+const SAIDA_ESPERA := 30  # quadros com o pato ja fora da tela antes da tela de fase concluida
+const SAIDA_MAX := 300  # seguranca: conclui de qualquer jeito depois de 5 s andando
+const SAIDA_FORA := 12.0  # px alem da borda da tela para contar como "saiu"
+const SAIDA_MIN := 120  # a saida dura pelo menos 2 s (placa perto da borda: espera mais)
 const DEGRAU_MAX := 4  # escada (blocos diagonais): degraus de ate 4 px sobem andando
+## Degrau fino (solids.gd): BAIXO + PULO em cima dele desce atraves, ignorando os finos por
+## estes quadros.
+const FINO_DESCE := 14
+## Pisando num lance da camada "EscadasFrente" (z acima do pato, level.gd) o pato sobe este
+## tanto de z para ficar na frente dela; nas outras ele passa atras.
+const Z_FRENTE_DA_ESCADA := 25
 
 var spdh := 0.0
 var spdv := 0.0
@@ -99,7 +106,7 @@ var start_x := 0.0
 var start_y := 0.0
 
 var pulos := 2
-var player_state := "alive"  # alive | hurt | dead | saindo (andando sozinho para o portal)
+var player_state := "alive"  # alive | hurt | dead | saindo (fim da fase) | auto | chegando
 var invulnerability_timer := 0
 var state_timer := 0
 var fall_start_y := -1.0
@@ -111,13 +118,23 @@ var climbing := false
 var swim := "none"  # none | surface (boiando) | dive (mergulhado)
 var air := AIR_MAX
 
-var _saida: Node2D = null  # portal do fim da fase (saida.gd) no estado "saindo"
+var _saida_dir := 1  # sentido da seta da placa (saida.gd) no estado "saindo"
+var _saida_fora := 0  # quadros desde que o pato saiu da tela (estado "saindo")
+## X que a camera usa no lugar do pato (camera.gd): na entrada andando ela ja fica no
+## enquadramento do ponto inicial e o pato entra pela borda. NAN = segue o pato.
+var camera_x_fixa := NAN
 var _anim := "idle"
 var _pousando := false  # acabou de pousar de uma queda: toca "land" uma vez (no lugar do squash)
 var _pulo_duplo := false  # subindo do segundo pulo: "double_jump" no lugar de "jump"
 var _empurrando := false  # andando contra uma caixa neste quadro: "push"
 var _run_dust := 0
 var _solids: Array = []
+## Degraus finos (mao unica, solids.gd): quadros que ainda ignora os finos (desceu com BAIXO +
+## PULO) e a camada (EscadasFrente/EscadasFundo) do lance em que esta pisando: andando num
+## lance so gruda nos degraus da mesma camada (os lances podem se cruzar). null = qualquer uma.
+var _fino_ignora := 0
+var _fino_camada: TileMapLayer = null
+var _na_frente := false  # z_index somado de Z_FRENTE_DA_ESCADA (pisando na EscadasFrente)
 
 var _art: AnimatedSprite2D  # sprite do pato (arte nova, assets/sprites/arte/pato_*.png)
 
@@ -175,7 +192,45 @@ func get_mask() -> Rect2:
 
 
 func _place_meeting(px: float, py: float) -> bool:
-	return Solids.hits(_solids, _mask(px, py))
+	var r := _mask(px, py)
+	if Solids.hits(_solids, r):
+		return true
+	return _fino_conta() and not Solids.fino_em(_solids, r, roundf(position.y), _fino_camada).is_empty()
+
+
+## Os degraus finos so seguram quem esta caindo ou parado (subindo no pulo, atravessa) e nao
+## enquanto desce atraves deles (BAIXO + PULO).
+func _fino_conta() -> bool:
+	return spdv >= 0.0 and _fino_ignora <= 0
+
+
+## Em pe so sobre degrau fino (nenhum solido embaixo)? Devolve o degrau ({} se nao).
+func _fino_sob_os_pes() -> Dictionary:
+	if not _fino_conta():
+		return {}
+	var r := _mask(position.x, position.y + 1.0)
+	if Solids.hits(_solids, r):
+		return {}
+	return Solids.fino_em(_solids, r, roundf(position.y), _fino_camada)
+
+
+## Lembra a camada do lance em que pisa; no ar, num patamar ou no chao normal volta a aceitar
+## qualquer camada.
+func _atualiza_camada_fino() -> void:
+	var f := _fino_sob_os_pes()
+	if not f.is_empty() and int(f["rampa"]) != 0:
+		_fino_camada = f["camada"]
+	else:
+		_fino_camada = null
+	# no ar continua como estava (pulando no lance da frente ele nao "pisca" para tras dele)
+	if not f.is_empty() or _place_meeting(position.x, position.y + 1.0):
+		_poe_na_frente(_fino_camada != null and _fino_camada.name == &"EscadasFrente")
+
+
+func _poe_na_frente(v: bool) -> void:
+	if v != _na_frente:
+		_na_frente = v
+		z_index += Z_FRENTE_DA_ESCADA if v else -Z_FRENTE_DA_ESCADA
 
 
 ## Vira o pato para d (1/-1). A mascara nao e simetrica (1 px a mais de um lado): virando
@@ -199,6 +254,7 @@ func carry_by(d: Vector2, platform: Node) -> void:
 
 ## Move spdh pixels; encostando numa parede, chega pixel a pixel e zera spdh.
 func _move_x() -> void:
+	var no_chao := spdh != 0.0 and _place_meeting(position.x, position.y + 1.0)
 	if spdh != 0.0 and _place_meeting(position.x + spdh, position.y) and _sobe_degrau():
 		return
 	if spdh != 0.0 and _place_meeting(position.x + spdh, position.y):
@@ -207,7 +263,28 @@ func _move_x() -> void:
 			position.x += signf(spdh)
 			guard += 1
 		spdh = 0.0
+	var sentido := int(signf(spdh))
 	position.x += spdh
+	if no_chao:
+		_sobe_fino(sentido)
+
+
+## Degrau fino: ele nao bloqueia de lado, entao andando o pe "entra" no degrau seguinte do
+## lance (ate 4 px acima); o pato sobe para o topo dele, como no _sobe_degrau. So os lances que
+## sobem no sentido em que ele anda: passando pelo pe de um lance que sobe para tras (embaixo do
+## X, ou no patamar onde o lance de cima comeca) ele nao "escala" os degraus de tras da mascara.
+func _sobe_fino(sentido: int) -> void:
+	if not _fino_conta() or sentido == 0:
+		return
+	var pe := roundf(position.y)
+	for h in range(DEGRAU_MAX, 0, -1):
+		var y := pe - h
+		if Solids.fino_em(_solids, _mask(position.x, y + 1.0), y, _fino_camada, sentido).is_empty():
+			continue
+		if Solids.hits(_solids, _mask(position.x, y)):
+			return  # teto ou parede: fica onde esta
+		position.y = y
+		return
 
 
 ## Escada (blocos diagonais): no chao, um degrau de ate 4 px na frente e subido andando.
@@ -295,7 +372,14 @@ func _physics_process(_delta: float) -> void:
 	if invulnerability_timer > 0:
 		invulnerability_timer -= 1
 		Game.invulnerability_remaining = invulnerability_timer
+	if _fino_ignora > 0:
+		_fino_ignora -= 1
 
+	if player_state != "chegando" and not is_nan(camera_x_fixa):
+		# saiu da entrada andando por fora (testes reposicionam o pato): solta camera e relogio
+		camera_x_fixa = NAN
+		if player_state != "saindo":
+			Game.saindo = false
 	if player_state == "saindo":
 		_step_saindo()
 		return
@@ -374,6 +458,12 @@ func _step_alive() -> void:
 	# O aperto que despausou/confirmou o menu nesse mesmo frame nao conta (B1).
 	var jump_pressed := Input.is_action_just_pressed("jump") \
 		and Engine.get_physics_frames() != Game.resume_frame
+	# BAIXO + PULO em cima de um degrau fino: desce atraves dele em vez de pular
+	if jump_pressed and Input.is_action_pressed("down") and not _fino_sob_os_pes().is_empty():
+		_fino_ignora = FINO_DESCE
+		_fino_camada = null
+		jump_pressed = false
+		jump_buffer = 0
 	jump_buffer = 6 if jump_pressed else maxi(0, jump_buffer - 1)
 	if jump_buffer > 0 and pulos > 0:
 		spdv = spd_pulo
@@ -393,6 +483,7 @@ func _step_alive() -> void:
 		fall_start_y = -1.0  # o pulo duplo "amortece" a queda (B4)
 
 	_move_y()
+	_atualiza_camada_fino()
 
 	if move != 0:
 		_virar(move)
@@ -649,7 +740,7 @@ func _update_sprite() -> void:
 		_set_anim("dead" if player_state == "dead" else "hurt")
 		return
 	_art.position.x = 0.0
-	if _art.material != null:  # sobrou do portal (testes reposicionam o pato no meio dele)
+	if _art.material != null:  # material de efeito que tenha sobrado: o pato volta ao normal
 		_art.material = null
 		_art.modulate.a = 1.0
 
@@ -750,42 +841,77 @@ func _collisions() -> void:
 		if Game.game_state == "playing" and m.intersects(ex.get_mask()):
 			if ex.has_method("liberada") and not ex.liberada():
 				continue
-			# Machucado, morrendo ou andando sozinho (chegada pelo portal, porta grande) nao
-			# conclui a fase: ao voltar a "alive" ainda em cima da saida, o pato a retoma.
-			# Nenhuma cena leva o pato em "auto" ate uma saida (conferido em porta_trono.gd e
-			# na chegada pelo portal), entao "auto" tambem espera.
+			# Machucado, morrendo ou andando sozinho (entrada da fase, porta grande) nao
+			# conclui a fase: ao voltar a "alive" ainda alem da placa, o pato a retoma.
+			# Nenhuma cena leva o pato em "auto" ate uma saida (conferido em porta_trono.gd),
+			# entao "auto" tambem espera.
 			if player_state == "hurt" or player_state == "dead" or player_state == "auto":
 				continue
 			if player_state == "alive":
-				if ex.has_method("entrada") and ex.portal != "" and swim == "none":
+				if ex.has_method("sentido"):
 					_comeca_saida(ex)
 				else:
 					Game.finish_level()
 			return
 
 
-# ------------------------------------------------- chegando pelo portal (level.gd)
-const CHEGADA_QUADROS := 30
-const CHEGADA_PASSOS := 24.0
+# ------------------------------------------------- entrando andando (level.gd)
+var _chegada_x := 0.0
 
 
-## Comeco da fase: o pato aparece em quadriculado na entrada do portal e da uns passos.
-func chegar_pelo_portal() -> void:
+## Animacao de andar sozinho (entrada e saida da fase): "walk" se a tira existe, senao "run".
+func _anim_andando() -> String:
+	return "walk" if _art.sprite_frames.has_animation("walk") else "run"
+
+
+## Comeco da fase: a camera ja fica no enquadramento do ponto inicial e o pato entra andando
+## pela borda da tela (lado -1 = esquerda, 1 = direita) ate ele, sem colisao e na altura do
+## ponto inicial (o trecho da borda ate ali deve ser chao plano). O relogio so comeca quando
+## ele chega; ai volta a obedecer.
+func entrar_andando(lado: int) -> void:
+	_chegada_x = position.x
+	camera_x_fixa = position.x
+	var vw: float = preload("res://scripts/camera.gd").view_size().x
+	var cam := clampf(position.x + 2.0 - vw * 0.5, 0.0, maxf(0.0, float(Game.room_width) - vw))
+	var x0 := cam - SAIDA_FORA if lado < 0 else cam + vw + SAIDA_FORA
+	if (lado < 0 and x0 >= position.x) or (lado > 0 and x0 <= position.x):
+		camera_x_fixa = NAN
+		return
+	position.x = x0
+	xscale = -lado  # (fora da sala, sem parede para afastar: nada de _virar)
 	player_state = "chegando"
 	state_timer = 0
-	_art.material = PixelFx.material_dither()
-	_art.modulate.a = 0.0
+	spdh = 0.0
+	spdv = 0.0
+
+
+## Onde o pato fica parado no comeco da fase (durante a entrada andando, o ponto inicial para
+## onde ele vai; parallax.gd mede dali o comeco da paisagem que muda).
+func ponto_inicial() -> Vector2:
+	if player_state == "chegando":
+		return Vector2(_chegada_x, position.y)
+	return position
 
 
 func _step_chegando() -> void:
-	state_timer += 1
-	_set_anim("idle")
-	_art.modulate.a = clampf(float(state_timer) / CHEGADA_QUADROS, 0.0, 1.0)
-	if state_timer >= CHEGADA_QUADROS:
-		_art.modulate.a = 1.0
-		_art.material = null
+	Game.saindo = true  # relogio parado (Game.begin_level zera a flag depois do _ready da fase)
+	_art.material = null
+	_art.modulate.a = 1.0
+	_art.visible = true
+	_art.position.x = 0.0
+	_art.speed_scale = 1.0
+	_art.scale = Vector2.ONE * Sprites.ART_SCALE
+	_art.flip_h = xscale < 0
+	var dx := _chegada_x - position.x
+	if absf(dx) <= SAIDA_VEL:
+		position.x = _chegada_x
 		player_state = "alive"
-		conduzir(position.x + CHEGADA_PASSOS * xscale)
+		camera_x_fixa = NAN
+		Game.saindo = false
+		_set_anim("idle")
+		return
+	position.x += signf(dx) * SAIDA_VEL
+	_set_anim(_anim_andando())
 
 
 # ------------------------------------------------- andando sozinho (cenas)
@@ -832,14 +958,16 @@ func _step_auto() -> void:
 	_art.flip_h = xscale < 0
 	_move_x()
 	_desce_degrau(true)
+	_atualiza_camada_fino()
 	if spdh == 0.0:
 		_auto_x = position.x  # bateu em algo: para ali
 	_set_anim("run" if spdv == 0.0 else "fall")
 
 
-# ------------------------------------------------------- fim da fase (portal)
-func _comeca_saida(portal: Node2D) -> void:
-	_saida = portal
+# ------------------------------------------------------- fim da fase (placa)
+func _comeca_saida(placa: Node2D) -> void:
+	_saida_dir = placa.sentido()
+	_saida_fora = 0
 	player_state = "saindo"
 	state_timer = 0
 	Game.saindo = true
@@ -850,44 +978,46 @@ func _comeca_saida(portal: Node2D) -> void:
 		_drop_carried()
 
 
-## Caminha ate a entrada, olha o proximo cenario, some em quadriculado e conclui a fase.
+## Anda sozinho no sentido da seta ate sair da tela (a camera fica no limite da sala) e
+## conclui a fase. Degrau pequeno sobe andando; parede (a borda da sala) ele atravessa; fora
+## da sala nao cai mais.
 func _step_saindo() -> void:
 	_solids = Solids.snapshot(get_tree())
+	_art.material = null
+	_art.modulate.a = 1.0
 	_art.position.x = 0.0
 	_art.speed_scale = 1.0
 	_art.scale = Vector2.ONE * Sprites.ART_SCALE
 	_art.visible = true
-	# gravidade (o trecho final e chao reto, mas o pato pode encostar na area ainda no ar)
-	if not _place_meeting(position.x, position.y + 1.0):
-		spdv = minf(spdv + gravidade, max_fall_speed)
-	elif spdv > 0.0:
+	state_timer += 1
+	var dentro := position.x > 0.0 and position.x < float(Game.room_width)
+	if dentro:
+		if not _place_meeting(position.x, position.y + 1.0):
+			spdv = minf(spdv + gravidade, max_fall_speed)
+		elif spdv > 0.0:
+			spdv = 0.0
+		_move_y()
+	else:
 		spdv = 0.0
-	_move_y()
-	var dx: float = _saida.entrada().x - position.x
-	if absf(dx) > 0.5 and state_timer == 0:
-		spdh = signf(dx) * minf(SAIDA_VEL, absf(dx))
-		_virar(int(signf(dx)))
+	_virar(_saida_dir)
+	_art.flip_h = xscale < 0
+	spdh = _saida_dir * SAIDA_VEL
+	if dentro:
+		var x0 := position.x
 		_move_x()
 		_desce_degrau(true)
-		_art.flip_h = xscale < 0
-		if spdh != 0.0:
-			_set_anim("run" if spdv == 0.0 else "fall")
-			return
-		# bateu em algo antes da entrada (como em _step_auto): chega ali mesmo, olha e some
-	if spdv != 0.0:
-		return
-	state_timer += 1
-	if state_timer <= SAIDA_OLHA:
-		_set_anim("look_up")  # olha o lugar novo
-		return
-	var k := float(state_timer - SAIDA_OLHA) / SAIDA_SOME
-	if _art.material == null:
-		_art.material = PixelFx.material_dither()
-		Game.play_sfx("checkpoint")
-	_art.modulate.a = clampf(1.0 - k, 0.0, 1.0)
-	_saida.brilho = clampf(k, 0.0, 1.0)
-	if state_timer >= SAIDA_OLHA + SAIDA_SOME + SAIDA_ESPERA:
-		_saida.brilho = 0.0
+		_atualiza_camada_fino()
+		if position.x == x0:
+			position.x += _saida_dir * SAIDA_VEL  # bateu (parede da borda): atravessa
+	else:
+		position.x += _saida_dir * SAIDA_VEL
+	_set_anim(_anim_andando() if spdv == 0.0 else "fall")
+	var cam: Vector2 = Game.cam_pos
+	var vw: float = Game.view_size.x
+	var fora := position.x > cam.x + vw + SAIDA_FORA if _saida_dir > 0 else position.x < cam.x - SAIDA_FORA
+	if fora:
+		_saida_fora += 1
+	if (_saida_fora >= SAIDA_ESPERA and state_timer >= SAIDA_MIN) or state_timer >= SAIDA_MAX:
 		Game.finish_level()
 
 
@@ -917,6 +1047,9 @@ func respawn(lose_life: bool) -> void:
 	spdv = 0.0
 	fall_start_y = -1.0
 	jump_buffer = 0
+	_fino_ignora = 0
+	_fino_camada = null
+	_poe_na_frente(false)
 	if lose_life:
 		take_damage()
 	if player_state == "hurt":

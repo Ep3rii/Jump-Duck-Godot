@@ -55,7 +55,6 @@ z_index = -700
 [node name="Saida" type="Node2D" parent="Itens" unique_id=458750136 instance=ExtResource("6_fdvey")]
 position = Vector2(600, 336)
 script = ExtResource("7_rwdo1")
-portal = "portal_caminho"
 
 [node name="Entidades" type="Node2D" parent="." unique_id=288287732]
 z_index = -600

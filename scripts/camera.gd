@@ -11,6 +11,7 @@ extends Camera2D
 ## limite volta a ficar vazio, a camera tambem nao pula:
 ## faz uma transicao suave (Game.camera_soltar_quadros quadros, ou SOLTAR_QUADROS) do ultimo
 ## enquadramento preso ate voltar a seguir o pato normalmente.
+## Entrada da fase: com player.camera_x_fixa (nao NAN) a camera usa esse X no lugar do pato.
 ## A posicao do canto superior esquerdo da view vai para Game.cam_pos e o tamanho da area
 ## mostrada para Game.view_size (paralaxe).
 ##
@@ -72,8 +73,14 @@ static func preso(pos: Vector2, lim: Rect2, view: Vector2) -> Vector2:
 
 ## Enquadramento normal (sem limite temporario): a sala toda.
 func _alvo_livre(player: Node2D, view: Vector2) -> Vector2:
+	# entrada andando (player.gd "chegando"): a camera ja fica no ponto inicial e o pato entra
+	# pela borda; no fim da fase ela so segue ate o limite da sala e o pato sai da tela
+	var px: float = player.position.x
+	var fixa: Variant = player.get("camera_x_fixa")
+	if fixa is float and not is_nan(fixa):
+		px = fixa
 	var t := Vector2(
-		(player.position.x + OFF_X) - view.x / 2.0,
+		(px + OFF_X) - view.x / 2.0,
 		(player.position.y + Game.camera_offset_y + Game.camera_olhar) - view.y / 2.0)
 	t.x = _fit(t.x, 0.0, Game.room_width, view.x)
 	# sala mais baixa que a view: encosta embaixo (o que sobra aparece acima do teto)

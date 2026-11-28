@@ -120,10 +120,12 @@ func _scan_ground() -> void:
 	var tetos: Array = []  # [canto de cima do bloco de ar embaixo do teto, hash]
 	for layer: TileMapLayer in get_tree().get_nodes_in_group("solid_tiles"):
 		for cell in layer.get_used_cells():
+			if _fino(layer, cell):
+				continue  # degrau fino (escada de mao unica): sem musgo, teia nem entulho
 			var centro := layer.to_global(layer.map_to_local(cell))
 			_solid_cells[Vector2i(floori(centro.x / 16.0), floori(centro.y / 16.0))] = true
-			var above := layer.get_cell_source_id(cell + Vector2i(0, -1)) != -1
-			var below := layer.get_cell_source_id(cell + Vector2i(0, 1)) != -1
+			var above := layer.get_cell_source_id(cell + Vector2i(0, -1)) != -1 				and not _fino(layer, cell + Vector2i(0, -1))
+			var below := layer.get_cell_source_id(cell + Vector2i(0, 1)) != -1 				and not _fino(layer, cell + Vector2i(0, 1))
 			var top_pos := layer.to_global(layer.map_to_local(cell)) + Vector2(-8, -8)
 			if not above:
 				_add_top(cell, top_pos)
@@ -143,6 +145,15 @@ func _scan_ground() -> void:
 			_details.append([p, "teia", 1 if direita else 0])
 		elif h < 100:
 			_details.append([p, "musgo_pendurado", h])
+
+
+## Degrau fino do tileset de pedra (custom data "fino", solids.gd): fica de fora dos enfeites.
+static func _fino(layer: TileMapLayer, cell: Vector2i) -> bool:
+	var data := layer.get_cell_tile_data(cell)
+	if data == null:
+		return false
+	var ts := layer.tile_set
+	return ts.get_custom_data_layer_by_name("fino") >= 0 and bool(data.get_custom_data("fino"))
 
 
 func _add_top(cell: Vector2i, p: Vector2) -> void:

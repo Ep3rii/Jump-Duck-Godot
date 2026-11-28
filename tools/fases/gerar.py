@@ -1,20 +1,35 @@
 """Gerador de cenas de fase (.tscn) a partir de um mapa montado em codigo.
 
-As fases reconstruidas na reforma da torre (Fase 5 = fase4, Fase 6 = fase5, Fase 10 =
-fase_final) saem daqui: o mapa de tiles e montado com funcoes (chao, degraus, escadas) e os
-objetos sao listados com posicao em px do mundo. Assim da para mexer no desenho da fase e
-gerar de novo, sem editar o tile_map_data (base64) na mao.
+As fases da torre feitas por codigo (Fase 5 = fase4, Fase 6 = fase5, Fase 7 = fase6, Fase 8 =
+fase7 e Fase 10 = fase_final) saem daqui: o mapa de tiles e montado com funcoes (chao, degraus,
+escadas, lances finos, tapete) e os objetos sao listados com posicao em px do mundo. Assim da
+para mexer no desenho da fase e gerar de novo, sem editar o tile_map_data (base64) na mao.
 
-Uso: python tools/fases/gerar.py <fase4|fase5|fase_final|todas>
+Uso: python tools/fases/gerar.py <fase4|fase5|fase6|fase7|fase_final|todas>
 Sem argumento so mostra o uso e a previa ascii (nao grava nada).
 Grava scenes/<fase>.tscn (o Godot reimporta ao abrir; rode o --import nos testes).
 
 Tiles (tileset de pedra 16x16, auto-tile em level.gd _retile_grass):
-  bloco cheio = atlas (1, 3); escada que sobe para a direita = (0, 9); para a esquerda = (1, 9);
-  laje fina (plataforma de pedra) = linha 8.
-Origens dos objetos (ver os scripts): porta, placa, block, plataforma, escalavel, perigo e vento
-no canto INFERIOR esquerdo; o resto no pe/centro (pato, caixa, flor, chave, checkpoint...)."""
+  bloco cheio = atlas (1, 3); escada solida que sobe para a direita = (0, 9), para a esquerda
+  = (1, 9); laje fina (plataforma de pedra) = linha 8;
+  degraus FINOS (linha 10, mao unica, BAIXO + PULO desce): (0, 10) sobe para a direita,
+  (1, 10) sobe para a esquerda, (2, 10) patamar fino (laje de 4 px no topo da celula);
+  piso com tapete (linha 11, bloco cheio na linha de topo do chao): (0, 11) ponta esquerda,
+  (1, 11) meio, (2, 11) ponta direita, (3, 11) meio sem enfeite.
+Camadas: "Terreno" (chao, paredes, escadas solidas, patamares finos e tapete) e, para os lances
+finos que se cruzam, "EscadasFundo" (atras do pato) e "EscadasFrente" (na frente dele), ambas
+filhas do Level no grupo solid_tiles (level.gd poe o z_index; o pato num lance ignora os lances
+da outra camada).
+Origens dos objetos (ver os scripts): porta, placa, block, plataforma, plataforma_cai,
+escalavel, perigo e vento no canto INFERIOR esquerdo; o resto no pe/centro (pato, caixa, flor,
+chave, checkpoint...). A tocha de parede (decoracao tipo 16) fica no meio da placa de ferro.
+
+Fim de fase (saida.gd / level.gd / parallax.gd): a saida e a placa com seta (sem portal); a
+fase comeca com o pato entrando andando pela borda (entrada_andando); o Parallax recebe tema e
+tema_seguinte (e 'transicao' quando a mudanca deve ficar so nas ultimas telas); o chao do fim
+de pedra com pedra e o tapete da linha 11 ate a borda (Mapa.tapete com ponta_dir=False)."""
 import base64
+import math
 import os
 import struct
 import sys
@@ -27,6 +42,17 @@ CHEIO = (1, 3)
 SOBE_DIR = (0, 9)
 SOBE_ESQ = (1, 9)
 LAJE = (1, 8)
+FINO_SOBE_DIR = (0, 10)
+FINO_SOBE_ESQ = (1, 10)
+FINO_PATAMAR = (2, 10)
+TAPETE_ESQ = (0, 11)
+TAPETE_MEIO = (1, 11)
+TAPETE_DIR = (2, 11)
+TAPETE_LISO = (3, 11)
+
+TOCHA = 16  # decoracao.gd: indice de "Tocha" no export_enum (TOCHA := 16)
+Z_ESCADAS_FRENTE = -480  # level.gd Z_ESCADAS_FRENTE (o level tambem forca, isto e para o editor)
+Z_ESCADAS_FUNDO = -790
 
 
 # ------------------------------------------------------------------ valores do Godot
@@ -111,6 +137,36 @@ class Mapa:
             self.cells[(x + i, topo + i)] = SOBE_ESQ
             self.bloco(x + i, topo + i + 1, x + i, self.rows - 1)
 
+    def lance(self, x, base, n, sobe):
+        """Lance de n degraus FINOS (linha 10) com o pe no chao/patamar de superficie 'base'
+        na coluna x: sobe = 1 vai para a direita (celulas (x+k, base-1-k)), sobe = -1 para a
+        esquerda ((x-k, base-1-k)). A celula (x, base) tem de ser chao ou patamar (o degrau mais
+        baixo fica 4 px acima dela). Termina na linha base - n, coluna x + (n-1)*sobe: o patamar
+        de cima vai ao lado (coluna x + n*sobe, linha base - n). Devolve essa celula."""
+        t = FINO_SOBE_DIR if sobe > 0 else FINO_SOBE_ESQ
+        for k in range(n):
+            self.cells[(x + k * sobe, base - 1 - k)] = t
+        return (x + n * sobe, base - n)
+
+    def patamar(self, x0, x1, linha):
+        """Patamar FINO (laje de 4 px no topo da celula) nas colunas x0..x1 da linha."""
+        for x in range(x0, x1 + 1):
+            self.cells[(x, linha)] = FINO_PATAMAR
+
+    def tapete(self, x0, x1, linha, ponta_esq=True, ponta_dir=True):
+        """Piso com tapete embutido (linha 11 do tileset) na linha de topo do chao, colunas
+        x0..x1 (o chao ja tem de estar la; o tapete troca os blocos de topo). As pontas emendam
+        com piso comum; sem ponta (tapete saindo da sala, fim de fase) o meio vai ate x1."""
+        for x in range(x0, x1 + 1):
+            assert (x, linha) in self.cells, "tapete sem chao em (%d, %d)" % (x, linha)
+            if x == x0 and ponta_esq:
+                t = TAPETE_ESQ
+            elif x == x1 and ponta_dir:
+                t = TAPETE_DIR
+            else:
+                t = TAPETE_LISO if x % 5 == 3 else TAPETE_MEIO
+            self.cells[(x, linha)] = t
+
     def moldura(self, teto=2):
         """Teto de 'teto' linhas e paredes nas pontas."""
         self.bloco(0, 0, self.cols - 1, teto - 1)
@@ -122,6 +178,23 @@ class Mapa:
         for (x, y), (ax, ay) in sorted(self.cells.items(), key=lambda kv: (kv[0][0], kv[0][1])):
             b += struct.pack("<hhHHHH", x, y, 0, ax, ay, 0)
         return base64.b64encode(bytes(b)).decode()
+
+
+def eh_fino(t):
+    return t is not None and t[1] == 10
+
+
+def topo_em(t, cel, x):
+    """Topo (px) em que algo pisa na coluna de pixel x da celula 'cel' com o tile t, ou None.
+    Bloco cheio, tapete, laje e patamar fino: a borda de cima; degraus (solidos e finos): os
+    4 degraus de 4 px (topos 12, 8, 4, 0 dentro da celula)."""
+    cx, cy = cel
+    sub = int(x - cx * T) // 4  # 0..3
+    if t in (SOBE_DIR, FINO_SOBE_DIR):
+        return cy * T + 12 - 4 * sub
+    if t in (SOBE_ESQ, FINO_SOBE_ESQ):
+        return cy * T + 4 * sub
+    return cy * T
 
 
 # ---------------------------------------------------------------------- cena
@@ -144,15 +217,24 @@ GRUPO = {
 }
 Z = {"Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidades": -600, "Dicas": -450,
      "Jogador": -500}
+# objetos que ficam em pe no chao (conferir_apoio) e meia largura que a tocha evita na frente
+EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica")
+AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 16, "caixa": 20,
+                "dica": 24, "placa": 24, "porta": 24, "porta_trono": 48, "decoracao": 20,
+                "player": 16}
 
 
 class Fase:
-    def __init__(self, level_id, cols, rows, hora=3, andar=0, portal_inicio="", camera_offset_y=-50.0,
-                 tileset="pedra_solida"):
+    def __init__(self, level_id, cols, rows, hora=3, andar=0, tema=0, tema_seguinte=0,
+                 transicao=None, camera_offset_y=-50.0, tileset="pedra_solida",
+                 entrada_andando=True):
         self.level_id = level_id
         self.mapa = Mapa(cols, rows)
+        self.frente = Mapa(cols, rows)  # lances finos na frente do pato (EscadasFrente)
+        self.fundo = Mapa(cols, rows)  # lances finos atras do pato (EscadasFundo)
         self.hora, self.andar = hora, andar
-        self.portal_inicio = portal_inicio
+        self.tema, self.tema_seguinte, self.transicao = tema, tema_seguinte, transicao
+        self.entrada_andando = entrada_andando
         self.camera_offset_y = camera_offset_y
         self.tileset = tileset
         self.objs = []  # (tipo, nome, pos, props)
@@ -167,6 +249,86 @@ class Fase:
         self.objs.append((tipo, nome, (x, y), props))
         return "%s/%s" % (GRUPO[tipo], nome)
 
+    # --------------------------------------------------------- abertura e tochas
+    def abertura(self, col, base, altura=3):
+        """Tira 'altura' celulas da parede logo acima do chao 'base' (o pato entra/sai andando
+        pela borda; a Moldura, fora da sala, continua segurando)."""
+        self.mapa.vazio(col, base - altura, col, base - 1)
+
+    def tocha(self, x, y):
+        """Tocha de parede (decoracao tipo Tocha): (x, y) = meio da placa de ferro."""
+        self._n["Tocha"] = self._n.get("Tocha", 0) + 1
+        return self.add("decoracao", x, y, nome="Tocha%d" % self._n["Tocha"], tipo=TOCHA)
+
+    def _tile(self, cel):
+        """Tile em qualquer camada (Terreno primeiro)."""
+        for m in (self.mapa, self.fundo, self.frente):
+            if cel in m.cells:
+                return m.cells[cel]
+        return None
+
+    def _livre(self, x0, y0, x1, y1, ignora_degraus=False):
+        """Retangulo de px [x0, x1) x [y0, y1) sem tile em nenhuma camada (com ignora_degraus,
+        celulas de degrau, solido ou fino, nao contam: quem pisa num degrau fica dentro dela)."""
+        for cy in range(int(y0 // T), int(math.ceil(y1 / T))):
+            for cx in range(int(x0 // T), int(math.ceil(x1 / T))):
+                t = self._tile((cx, cy))
+                if t is not None and not (ignora_degraus and t[1] in (9, 10) and t != FINO_PATAMAR):
+                    return False
+        return True
+
+    def tocha_ok(self, x, y, tochas=(), dist_min=0.0):
+        """A tocha em (x, y) cabe na parede: o desenho (x-4..x+4, y-13..y+3) com 4 px de folga
+        dos lados nao encosta em tile nenhum, nao fica atras de item/placa/porta e fica longe
+        das outras tochas."""
+        if not self._livre(x - 8, y - 15, x + 8, y + 5):
+            return False
+        for tipo, nome, (ox, oy), props in self.objs:
+            meia = AFASTA_TOCHA.get(tipo)
+            if meia is None:
+                continue
+            if tipo == "decoracao" and props.get("tipo") == TOCHA:
+                continue
+            if tipo == "decoracao" and props.get("tipo") == 13:
+                meia = 40  # trono
+            perto_em_y = -24 <= oy - y <= 96 or tipo == "decoracao"  # estandarte pende do alto
+            if abs(ox - x) < meia and perto_em_y:
+                return False
+        return all(math.hypot(tx - x, ty - y) >= dist_min for tx, ty in tochas)
+
+    def superficies(self):
+        """Celulas de piso (bloco cheio, tapete ou patamar fino com espaco livre em cima) em
+        ordem de linha e coluna."""
+        out = []
+        for (x, y), t in self.mapa.cells.items():
+            if t[1] in (8, 9) or (t[1] == 10 and t != FINO_PATAMAR):
+                continue
+            if 0 < x < self.mapa.cols - 1 and y > 0 and self._tile((x, y - 1)) is None:
+                out.append((x, y))
+        return sorted(out, key=lambda c: (c[1], c[0]))
+
+    def tochas_auto(self, dist_min=150.0, altura=40, col_min=2, evita=()):
+        """Espalha tochas de parede: sobre cada piso, 'altura' px acima dele (2 a 3 blocos), com
+        pelo menos dist_min px entre elas (em media uma a cada ~10 colunas), longe das bordas
+        da sala, dos itens e placas e dos retangulos 'evita' (x0, y0, x1, y1 em px)."""
+        tochas = [(o[2][0], o[2][1]) for o in self.objs
+                  if o[0] == "decoracao" and o[3].get("tipo") == TOCHA]
+        for (cx, cy) in self.superficies():
+            if cx < col_min or cx > self.mapa.cols - 1 - col_min:
+                continue
+            x, y = cx * T + 8, cy * T - altura
+            if y - 16 < 0:
+                continue
+            if any(a <= x < c and b <= y < d for a, b, c, d in evita):
+                continue
+            if not self._livre(cx * T, y, cx * T + T, cy * T):
+                continue  # o espaco entre o piso e a tocha tem de ser aberto
+            if self.tocha_ok(x, y, tochas, dist_min):
+                self.tocha(x, y)
+                tochas.append((x, y))
+        return len(tochas)
+
+    # ------------------------------------------------------------------ cena
     def tscn(self):
         W, H = self.mapa.cols * T, self.mapa.rows * T
         tipos = sorted({o[0] for o in self.objs} | {"block"})
@@ -186,12 +348,19 @@ class Fase:
                'level_id = "%s"' % self.level_id, "room_size = Vector2i(%d, %d)" % (W, H)]
         if self.camera_offset_y != -50.0:
             lvl.append("camera_offset_y = %s" % gd(float(self.camera_offset_y)))
-        if self.portal_inicio:
-            lvl.append('portal_inicio = "%s"' % self.portal_inicio)
+        if self.entrada_andando:
+            lvl.append("entrada_andando = true")
         out += lvl + [""]
-        out += ['[node name="Parallax" type="Node2D" parent="."]', "z_index = -990",
-                'script = ExtResource("%s")' % ids["parallax"], "cenario = 1",
-                "hora = %d" % self.hora, "andar = %d" % self.andar, ""]
+        par = ['[node name="Parallax" type="Node2D" parent="."]', "z_index = -990",
+               'script = ExtResource("%s")' % ids["parallax"], "cenario = 1",
+               "hora = %d" % self.hora, "andar = %d" % self.andar]
+        if self.tema:
+            par.append("tema = %d" % self.tema)
+        if self.tema_seguinte:
+            par.append("tema_seguinte = %d" % self.tema_seguinte)
+        if self.transicao is not None:
+            par.append("transicao = %s" % gd(float(self.transicao)))
+        out += par + [""]
         # moldura: paredes e teto fora da sala (so seguram o pato)
         out += ['[node name="Moldura" type="Node2D" parent="."]', "z_index = -800", ""]
         for nome, pos, props in [("ParedeEsq", (-16, H), {"tiles_h": H // T + 8}),
@@ -204,6 +373,10 @@ class Fase:
         out += ['[node name="Terreno" type="TileMapLayer" parent="." groups=["solid_tiles"]]',
                 "z_index = -800", 'tile_map_data = PackedByteArray("%s")' % self.mapa.dados(),
                 'tile_set = ExtResource("%s")' % ids["tileset"], ""]
+        for nome, m, z in self._camadas():
+            out += ['[node name="%s" type="TileMapLayer" parent="." groups=["solid_tiles"]]' % nome,
+                    "z_index = %d" % z, 'tile_map_data = PackedByteArray("%s")' % m.dados(),
+                    'tile_set = ExtResource("%s")' % ids["tileset"], ""]
         grupos = []
         for o in self.objs:
             g = GRUPO[o[0]]
@@ -222,10 +395,17 @@ class Fase:
                 'script = ExtResource("%s")' % ids["camera"], ""]
         return "\n".join(out)
 
+    def _camadas(self):
+        """Camadas de lances finos que tem alguma celula: (nome, mapa, z_index)."""
+        return [(nome, m, z) for nome, m, z in [("EscadasFundo", self.fundo, Z_ESCADAS_FUNDO),
+                                                ("EscadasFrente", self.frente, Z_ESCADAS_FRENTE)]
+                if m.cells]
+
     def nos_emitidos(self):
         """Caminhos (relativos ao Level) de todos os nos que tscn() escreve."""
         nos = {"", "Parallax", "Moldura", "Moldura/ParedeEsq", "Moldura/ParedeDir", "Moldura/Teto",
                "Terreno", "Camera"}
+        nos |= {nome for nome, m, z in self._camadas()}
         for tipo, nome, pos, props in self.objs:
             nos.add(GRUPO[tipo])
             nos.add("%s/%s" % (GRUPO[tipo], nome))
@@ -259,8 +439,40 @@ class Fase:
                         erros.append("%s/%s.%s: '%s' nao aponta para um no da cena" % (origem[0], nome, k, c))
         return erros
 
+    def _apoio(self, x, y):
+        """Ha algo para pisar exatamente na altura y sob o ponto x? (tile de qualquer camada,
+        degrau, patamar fino ou pedra que cai)."""
+        for dx in (-1, 0):  # a base do caule/pe fica no pixel logo a esquerda da origem
+            px_ = x + dx
+            cel = (int(px_ // T), int(y // T))
+            for c in (cel, (cel[0], cel[1] - 1)):
+                t = self._tile(c)
+                if t is not None and t[1] != 8 and topo_em(t, c, px_) == y:
+                    return True
+        for tipo, nome, (ox, oy), props in self.objs:
+            if tipo == "plataforma_cai" and oy - T == y and ox <= x < ox + T * props.get("tiles_w", 2):
+                return True
+        return False
+
+    def conferir_desenho(self):
+        """Erros de desenho: item/pato/placa flutuando ou enterrado, chao do Terreno em cima de
+        um lance fino, tochas encostando em tile."""
+        erros = []
+        for tipo, nome, (x, y), props in self.objs:
+            if tipo in EM_PE and not self._apoio(x, y):
+                erros.append("%s %s em (%s, %s) nao esta em cima de chao/degrau" % (tipo, nome, x, y))
+            if tipo in EM_PE and not self._livre(x - 4, y - 12, x + 4, y, ignora_degraus=True):
+                erros.append("%s %s em (%s, %s) esta dentro de um tile" % (tipo, nome, x, y))
+            if tipo == "decoracao" and props.get("tipo") == TOCHA and not self._livre(x - 4, y - 13, x + 4, y + 3):
+                erros.append("tocha %s em (%s, %s) encosta num tile" % (nome, x, y))
+        for cam in (self.fundo, self.frente):
+            for c in cam.cells:
+                if c in self.mapa.cells:
+                    erros.append("lance fino em %s por cima de um tile do Terreno" % (c,))
+        return erros
+
     def gravar(self):
-        erros = self.conferir_caminhos()
+        erros = self.conferir_caminhos() + self.conferir_desenho()
         if erros:
             sys.exit("ERRO em %s, nada gravado:\n  %s" % (self.level_id, "\n  ".join(erros)))
         path = os.path.join(SCENES, self.level_id + ".tscn")
@@ -269,19 +481,44 @@ class Fase:
         print("gravado", path)
 
     def ascii(self):
-        """Previa do mapa (so tiles e letras dos objetos), para conferir no terminal."""
+        """Previa do mapa (tiles e letras dos objetos), para conferir no terminal.
+        # bloco, / \\ degraus (solidos no Terreno, finos nas camadas; X = dois lances que se
+        cruzam), - laje ou patamar fino, T tapete, t tocha."""
         let = {"flor": "f", "chave": "k", "porta": "D", "caixa": "x", "gaviaozinho": "g", "aguia": "A",
                "checkpoint": "C", "saida": "S", "player": "P", "vida": "v", "placa": "_",
                "plataforma": "=", "plataforma_cai": "~", "escalavel": "|", "dica": "i",
                "gaviao_chefe": "G", "porta_trono": "O", "vento": "w"}
         g = [[" "] * self.mapa.cols for _ in range(self.mapa.rows)]
         for (x, y), t in self.mapa.cells.items():
-            g[y][x] = "/" if t == SOBE_DIR else "\\" if t == SOBE_ESQ else "-" if t[1] == 8 else "#"
+            g[y][x] = ("/" if t == SOBE_DIR else "\\" if t == SOBE_ESQ else "-" if t[1] in (8, 10)
+                       else "T" if t[1] == 11 else "#")
+        for cam in (self.fundo, self.frente):
+            for (x, y), t in cam.cells.items():
+                ch = "/" if t == FINO_SOBE_DIR else "\\" if t == FINO_SOBE_ESQ else "-"
+                g[y][x] = "X" if g[y][x] in "/\\" and g[y][x] != ch else ch
         for tipo, nome, (x, y), props in self.objs:
-            if tipo in let:
-                gx, gy = int(x // T), int((y - 1) // T)
-                if 0 <= gy < self.mapa.rows and 0 <= gx < self.mapa.cols:
-                    g[gy][gx] = let[tipo]
+            if tipo == "vento":
+                w, h = props.get("tiles_w", 4), props.get("tiles_h", 4)
+                for yy in range(int(y // T) - h, int(y // T)):
+                    for xx in range(int(x // T), int(x // T) + w):
+                        if 0 <= yy < self.mapa.rows and 0 <= xx < self.mapa.cols and g[yy][xx] == " ":
+                            g[yy][xx] = "^" if props.get("direcao") == 2 else ":"
+        for tipo, nome, (x, y), props in self.objs:
+            if tipo == "decoracao" and props.get("tipo") == TOCHA:
+                ch, gy = "t", int(y // T)
+            elif tipo == "plataforma_cai":
+                for i in range(props.get("tiles_w", 2)):
+                    xx, yy = int(x // T) + i, int(y // T) - 1
+                    if 0 <= yy < self.mapa.rows and 0 <= xx < self.mapa.cols:
+                        g[yy][xx] = "~"
+                continue
+            elif tipo in let:
+                ch, gy = let[tipo], int((y - 1) // T)
+            else:
+                continue
+            gx = int(x // T)
+            if 0 <= gy < self.mapa.rows and 0 <= gx < self.mapa.cols:
+                g[gy][gx] = ch
         head = "".join(str((i // 10) % 10) if i % 10 == 0 else " " for i in range(self.mapa.cols))
         return "\n".join(["   " + head] + ["%2d %s" % (i, "".join(r)) for i, r in enumerate(g)])
 
@@ -310,9 +547,9 @@ if __name__ == "__main__":
     if alvo != "todas" and alvo not in fases_torre.FASES:
         sys.exit("fase desconhecida: %s\n%s" % (alvo, uso))
     fases = [fn() for nome, fn in fases_torre.FASES.items() if alvo in (nome, "todas")]
-    erros = [e for f in fases for e in f.conferir_caminhos()]
+    erros = [e for f in fases for e in f.conferir_caminhos() + f.conferir_desenho()]
     if erros:
-        sys.exit("ERRO: NodePath sem no correspondente, nada gravado:\n  " + "\n  ".join(erros))
+        sys.exit("ERRO, nada gravado:\n  " + "\n  ".join(erros))
     for f in fases:
         print(f.ascii())
         f.gravar()

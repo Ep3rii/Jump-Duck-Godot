@@ -34,7 +34,7 @@ script = ExtResource("1_kasyk")
 level_id = "fase2"
 room_size = Vector2i(1952, 416)
 camera_offset_y = 0.0
-portal_inicio = "portal_lago"
+entrada_andando = true
 
 [node name="Parallax" type="Node2D" parent="." unique_id=1552973298]
 z_index = -990
@@ -43,6 +43,8 @@ mostrar_torre = true
 hora = 2
 torre_distancia = 2
 mostrar_celeiro = false
+tema = 3
+tema_seguinte = 4
 
 [node name="Agua" type="Node2D" parent="." unique_id=892584029]
 z_index = -480
@@ -88,6 +90,11 @@ tile_map_data = PackedByteArray("AAAAABMAAAABAAEAAAAAABQAAAABAAMAAAAAABUAAAABAAM
 scale = Vector2(1, 1)
 tile_set = ExtResource("7_v1b7g")
 
+[node name="ChaoSeguinte" type="TileMapLayer" parent="."]
+z_index = -799
+tile_map_data = PackedByteArray("AABoABMAAAABAAMAAABqABMAAAADAAUAAABsABMAAAACAAUAAABuABMAAAABAAMAAABwABMAAAABAAUAAABxABMAAAADAAUAAAByABMAAAAAAAUAAABzABMAAAACAAUAAAB0ABMAAAABAAMAAAB1ABMAAAABAAMAAAB2ABMAAAABAAMAAAB3ABMAAAABAAUAAAB4ABMAAAADAAUAAAB5ABMAAAAAAAUAAAA=")
+tile_set = ExtResource("7_v1b7g")
+
 [node name="Decoracao" type="Node2D" parent="." unique_id=524779773]
 z_index = -900
 
@@ -131,11 +138,6 @@ position = Vector2(1736, 304)
 script = ExtResource("9_rycvj")
 tipo = 2
 
-[node name="SetaSaida" type="Node2D" parent="Decoracao" unique_id=1640133173 instance=ExtResource("8_m0wn2")]
-position = Vector2(1680, 304)
-script = ExtResource("9_rycvj")
-tipo = 5
-
 [node name="Itens" type="Node2D" parent="." unique_id=595005348]
 z_index = -700
 
@@ -174,7 +176,6 @@ script = ExtResource("17_77jlm")
 [node name="Saida" type="Node2D" parent="Itens" unique_id=982037489 instance=ExtResource("18_qjj04")]
 position = Vector2(1832, 304)
 script = ExtResource("19_ehtxf")
-portal = "portal_pantano"
 
 [node name="Entidades" type="Node2D" parent="." unique_id=437513991]
 z_index = -600

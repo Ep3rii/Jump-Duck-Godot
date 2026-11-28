@@ -1,4 +1,6 @@
-"""Ajustes nas fases que nao sao geradas (gerar.py): fim estendido, portais de saida e de chegada.
+"""Ajustes nas fases que nao sao geradas (gerar.py): fim estendido e entrada andando.
+(Os portais de saida e de chegada sairam do jogo: a saida e a placa com seta e o pato entra
+andando; a placa, a paisagem e o chao do fim ficam em tools/fases/mescla_fim.py.)
 Idempotente: so estende quando a largura ainda e a ORIGINAL de antes da reforma. Ja aplicada nas cenas; para rodar de novo: python tools/fases/estender.py --refazer"""
 import base64, re, struct, os, sys
 
@@ -74,8 +76,7 @@ for fase, (estende, saida, chegada) in AJUSTES.items():
         sx, sy = get_vec(s, "Saida", "position")
         s = set_prop(s, "Saida", "position", "Vector2(%d, %d)" % (sx + (EXTRA - 2) * 16, sy))
         s = s.replace('[node name="Level"', '; # estendido: fim da fase com mais 10 colunas (tools/fases/estender.py)\n[node name="Level"', 1)
-    s = set_prop(s, "Saida", "portal", '"%s"' % saida)
-    if chegada:
-        s = set_prop(s, "Level", "portal_inicio", '"%s"' % chegada)
+    if chegada:  # (o nome do portal antigo so marca que a fase tem entrada andando)
+        s = set_prop(s, "Level", "entrada_andando", "true")
     open(p, "w", encoding="utf-8", newline="\n").write(s)
     print(fase, "ok", get_vec(s, "Saida", "position"), get_vec(s, "Level", "room_size"))

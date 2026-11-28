@@ -9,8 +9,11 @@ extends Node2D
 ## o antigo, de 1 quadro, ele aparece parado).
 ## Nao colide com nada. Origem = base, no chao (centro para moinho/celeiro/arvore/arbusto,
 ## canto esquerdo para a cerca). Nao use 'scale': a arte so fica nitida no tamanho dela.
+## Tocha (tools/arte/revisao_15_tochas.py): presa na parede da torre; a origem e o ponto de
+## fixacao (o meio da placa de ferro), a chama fica 9 px acima. Acende o escuro da torre (grupo
+## "luz", luzes() lida por luz.gd), como as tochas antigas do parallax.
 
-@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete") var tipo := 0:
+@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete", "Tocha") var tipo := 0:
 	set(v):
 		tipo = v
 		queue_redraw()
@@ -38,6 +41,7 @@ const SOMBRA := {0: 70.0, 1: 120.0, 3: 64.0, 4: 34.0, 8: 40.0}
 const FPS_VENTO := 8.0     # plantacoes, espantalho, copa, arbusto, estandarte, trono, tapete
 const FPS_JUNCO := 8.0
 const FPS_PAS := 12.0      # pas do moinho (16 quadros = um quarto de volta)
+const FPS_TOCHA := 12.0    # chama da tocha (o mesmo ritmo da tocha antiga do parallax)
 ## Quadros das tiras animadas de cenario.
 const QUADROS := 16
 ## Defasagem do vento por x (cada peca balanca num tempo proprio).
@@ -55,10 +59,12 @@ func _ready() -> void:
 		add_to_group("decoracao_arvore")  # ambiente.gd solta folhas delas
 	if SOMBRA.has(tipo):
 		add_to_group("sombra_cenario")
+	if tipo == TOCHA:
+		add_to_group("luz")  # luz.gd abre uma clareira em volta da chama
 
 
 func _process(delta: float) -> void:
-	if tipo in [0, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15]:  # moinho gira; copa, arbusto, junco, plantacoes e enfeites do rei mexem
+	if tipo in [0, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15, TOCHA]:  # moinho gira; copa, arbusto, junco, plantacoes, enfeites do rei e chama mexem
 		_time += delta
 		queue_redraw()
 
@@ -92,6 +98,8 @@ func _draw() -> void:
 			_draw_plantacao()
 		14:
 			_draw_estandarte()
+		TOCHA:
+			_draw_tocha()
 
 
 ## Plantacoes e espantalho da fazenda (tools/arte/fazenda.py): 16 quadros de vento, centradas
@@ -117,6 +125,37 @@ func _draw_estandarte() -> void:
 	if not Sprites.has_art("cenario/estandarte"):
 		return
 	Sprites.draw_art(self, "cenario/estandarte", -8.0, 0.0, _quadro(FPS_VENTO), QUADROS)
+
+
+## Tocha de parede (cenario/tocha_parede.png: 16 quadros de 8x16). A origem e o ponto de
+## fixacao na parede, o pixel (4, 13) do quadro; ferro e cabo ficam parados, so a chama muda.
+const TOCHA := 16
+const TOCHA_ARTE := "cenario/tocha_parede"
+const TOCHA_FIXACAO := Vector2(4.0, 13.0)
+## Chama em relacao a origem (onde a luz nasce) e a luz dela, iguais as da tocha antiga.
+const TOCHA_CHAMA := Vector2(0.0, -9.0)
+const TOCHA_RAIO := 60.0
+const TOCHA_PISCA := 3.0      # px a mais no raio quando a chama sobe
+const TOCHA_PISCA_S := 0.17   # cada passo do piscar (s)
+const LUZ_TOCHA := Color(1.0, 0.86, 0.6)
+
+
+func _draw_tocha() -> void:
+	if not Sprites.has_art(TOCHA_ARTE):
+		return
+	var q := int(fposmod(_time * FPS_TOCHA + position.x * 0.37, float(QUADROS)))
+	Sprites.draw_art(self, TOCHA_ARTE, -TOCHA_FIXACAO.x, -TOCHA_FIXACAO.y, q, QUADROS)
+
+
+## Luz da tocha para luz.gd: [posicao (mundo), raio, cor, forca, true]. O ultimo campo marca
+## luz da parede (como as tochas e janelas do parallax): as pedras que caem nao se deixam
+## clarear por ela (plataforma_cai.gd). Outros tipos nao entram no grupo "luz".
+func luzes() -> Array:
+	if tipo != TOCHA or not is_visible_in_tree():
+		return []
+	var p := global_position + TOCHA_CHAMA
+	var pisca := TOCHA_PISCA if int(_time / TOCHA_PISCA_S + p.x) % 3 == 0 else 0.0
+	return [[p, TOCHA_RAIO + pisca, LUZ_TOCHA, 1.0, true]]
 
 
 ## Faixa de sombra no chao (sombras.gd): comeca embaixo da peca e se estende para a direita,
@@ -177,7 +216,8 @@ func _draw_arbusto() -> void:
 
 
 func _draw_placa_saida() -> void:
-	Sprites.draw_art(self, "seta", -10.0, -24.0 + BASE)
+	# seta.png e a tira de 16 quadros de 20x24 da placa de saida (saida.gd), balancando a 8 fps
+	Sprites.draw_art(self, "seta", -10.0, -24.0 + BASE, _quadro(8.0), QUADROS)
 
 
 func _draw_junco() -> void:

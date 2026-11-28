@@ -37,12 +37,16 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
 
 ## Regras do jogo
 
-- A fase termina ao encostar na **saída**: um portal com a arte do próximo cenário (a entrada do
-  lago, do pântano, da torre, a porta da sala do trono...). O pato para de obedecer, caminha
-  sozinho até ele e some (~3 s, o relógio para). A fase seguinte começa com ele saindo do mesmo
-  portal. As flores valem pontos (até 50); o tempo vale o resto (até 50). 90+ = 3 estrelas,
-  60+ = 2.
+- A fase termina ao passar pela **saída**: a placa de madeira com seta. O pato para de
+  obedecer e anda sozinho para a frente até sair da tela (a câmera para no limite da sala, o
+  relógio para; ~2-3 s). A fase seguinte começa com ele entrando andando pela borda da tela até
+  o ponto inicial. Perto do fim de cada fase a paisagem do fundo vai virando a da próxima e o
+  chão das últimas colunas se mistura com o dela. As flores valem pontos (até 50); o tempo vale
+  o resto (até 50). 90+ = 3 estrelas, 60+ = 2.
 - **Escadas** (blocos diagonais, linha 9 dos tilesets) sobem e descem andando, sem pular.
+- **Degraus finos** (torre, linha 10 do tileset de pedra) são de mão única: só seguram pisando
+  por cima; por baixo e pelos lados o pato atravessa, e BAIXO + PULO em cima deles desce
+  através. Os lances podem se cruzar (camadas `EscadasFrente` / `EscadasFundo`).
 - Encostar num inimigo tira 1 coração; pular em cima derrota (inimigos com `stompable`).
 - Perigos (`perigo.tscn`) e cair para fora do mapa tiram 1 coração e levam ao último
   **checkpoint** (bandeirinha que fica verde) ou ao início da fase.
@@ -84,11 +88,11 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda e moinho; placas de dica ensinam andar, pular, flores, pulo duplo, queda alta + cipó, empurrar o feno, checkpoint e, no fim, a raposa |
 | 2 | O CAMINHO (`scenes/fase1.tscn`) | caminho até a torre (torre ao fundo): raposa entre buracos, caixa empurrada do ressalto para subir o paredão, placa + porta, arremesso na raposa do patamar, plataforma móvel |
 | 3 | O LAGO (`scenes/fase2.tscn`) | nadar e mergulhar (flor no fundo), caixa que boia empurrada pelo lago até virar degrau, jacarés, parede que só se passa mergulhando |
-| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | lago com jacarés e túnel submerso, depois a arena do **jacaré gigante** (mini-chefe): bolhas avisam o salto contra as plataformas, mordida forte e "dor de dente", a hora do pisão; 5 pisões abrem a porta da saída |
-| 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (tapete, estandartes) até a porta da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
+| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | lago com jacarés e túnel submerso, depois a arena do **jacaré gigante** (mini-chefe): bolhas avisam o salto contra as plataformas, mordida forte e "dor de dente", a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre |
+| 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (piso com tapete, estandartes, tochas de parede) até a placa da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
 | 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (legendas automáticas) e começa um **duelo breve**: só mergulhos, tonto depois de cada um, 5 pisões. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
-| 7 | A ESCADARIA (`scenes/fase6.tscn`) | torre: apresenta as pedras que caem (sobre um poço sem fundo), a rajada de vento contra (esperar acalmar para pular o vão) e a corrente de ar que sobe; depois pedras sobre vãos, rajadas e gaviões em 4 andares |
-| 8 | VENTO FORTE (`scenes/fase7.tscn`) | torre, um poço estreito e alto: escada de pedras que caem, corrente de ar, travessia com vento a favor e gavião, cipó, pedras com rajada contra e a águia, e a última corrente até a saída |
+| 7 | A ESCADARIA (`scenes/fase6.tscn`) | gerada: torre vertical (~6 telas) subida por **escadas cruzadas em X** (degraus finos; BAIXO + PULO desce): cinco torres de lances que se cruzam, ligadas por passarelas com pedras que caem; gaviõezinhos entre os lances, uma águia, flores no chão (passando por baixo do X), num degrau e nos patamares de fora do caminho |
+| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical (~7 telas), as mesmas escadas em X com **rajadas de vento** soprando nos lances, duas **correntes de ar** entre as passarelas (no alto da segunda a rajada empurra contra a parede), mais pedras nos patamares do caminho, gaviões e duas águias |
 | 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre, tudo junto: rajada com vãos sem fundo, duas chaves e portas trancadas, pedras sobre poços, correntes de ar, águia e gaviões; vento a favor sobre um vão enorme no fim |
 | 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
@@ -126,7 +130,9 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
     existem neles, mas pulam (avisam `PULEI`) as que hoje são de um `revisao_*.py` (lista
     `OBSOLETOS` no fim de cada um).
   - `escadas.py --salvar` refaz só a linha 9 (escadas) do `tileset_pedra.png`; a escada do
-    tileset de grama é do `revisao_11_fundos.py`.
+    tileset de grama é do `revisao_11_fundos.py`. Ele corta a folha em 10 linhas: depois dele,
+    rode `revisao_13_tiles.py --salvar` (refaz as linhas 10, degraus finos, e 11, piso com
+    tapete; a folha volta a 64x192).
   - `pato.py` (pato anterior) e `pedra.py` (grava a folha de pedra 4x9, **sem** a linha das
     escadas; se rodar, rode `escadas.py --salvar` depois) também regravam peças em uso.
 - Os geradores que usam o `pixelkit` (os antigos) respeitam o `gerados.json`: se o PNG foi
@@ -138,13 +144,25 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
 
 ## Gerador de fases (`tools/fases/`)
 
-- `gerar.py` monta as cenas das fases reconstruídas na reforma da torre. **Exige o nome da
-  fase** ou `todas`: `python tools/fases/gerar.py fase4` (ou `fase5`, `fase_final`, `todas`);
-  sem argumento só mostra o uso e a prévia em texto, sem gravar. Ele **reescreve**
-  `scenes/<fase>.tscn` inteiro: mudança feita à mão no editor nessas três cenas se perde na
-  próxima geração (mude o desenho no script).
+- `gerar.py` monta as cenas das fases da torre feitas por código. **Exige o nome da
+  fase** ou `todas`: `python tools/fases/gerar.py fase4` (ou `fase5`, `fase6`, `fase7`,
+  `fase_final`, `todas`); sem argumento só mostra o uso e a prévia em texto, sem gravar. Ele
+  **reescreve** `scenes/<fase>.tscn` inteiro: mudança feita à mão no editor nessas cinco cenas
+  se perde na próxima geração (mude o desenho no script). Antes de gravar ele confere os
+  caminhos de nó, se flores, itens, placas e o pato estão em cima de chão ou degrau (nunca
+  flutuando nem enterrados) e se as tochas não encostam em tile.
+- O gerador emite: `Terreno` (chão, escadas sólidas, patamares finos, piso com tapete da linha
+  11), as camadas `EscadasFundo`/`EscadasFrente` com os lances finos da linha 10
+  (`Mapa.lance`, `Mapa.patamar`), tochas de parede (decoração `Tocha`, `Fase.tochas_auto`: uma
+  a cada ~10 colunas, 40 px acima do piso, longe de itens, placas e portas), aberturas nas
+  paredes para o pato entrar e sair andando, `entrada_andando`, a placa de saída a 120 px da
+  borda direita e `tema`/`tema_seguinte`/`transicao` no `Parallax`; o chão do fim é o tapete
+  até a borda (pedra com pedra).
 - `fases_torre.py` é a **fonte** das cenas `fase4` (O Corredor do Rei), `fase5` (A Sala do
-  Trono) e `fase_final` (O Topo da Torre): mapa de tiles, escadas, objetos, falas.
+  Trono), `fase6` (A Escadaria), `fase7` (Vento Forte) e `fase_final` (O Topo da Torre): mapa
+  de tiles, escadas, objetos, falas. `torre_x` monta uma torre de escadas em X: em cada andar
+  um lance sobe para a direita (camada do fundo) e outro para a esquerda (camada da frente),
+  cruzando no meio; os patamares dos dois lados ficam empilhados.
 - `estender.py` (fim estendido e portais das outras fases) e `inimigos_extra.py` (inimigos a
   mais nas fases 7–9 e escadas de grama) são **migrações já aplicadas** às cenas; só rodam de
   novo com `--refazer`.
@@ -190,18 +208,37 @@ godot --path . res://tests/screenshots.tscn
    paralaxe, saída e uma camada `TilesChao` com o TileSet `assets/tilesets/grama_solida.tres`,
    já marcado como sólido: é só pintar).
 2. No nó raiz ajuste `room_size`; `level_id` pode ficar vazio (usa o nome do arquivo).
-   `portal_inicio` = o portal por onde o pato chega (o mesmo `portal` da saída da fase anterior;
-   vazio = sem portal).
+   `entrada_andando` = o pato entra andando pela borda da tela até o ponto inicial
+   (`entrada_lado`: automático, pela esquerda ou pela direita; o trecho da borda até o ponto
+   inicial deve ser chão plano). No `Parallax`: `tema` (peças do tema da própria fase),
+   `tema_seguinte` (o fundo vai virando o da próxima fase perto da placa de saída) e
+   `transicao` (a quantos px da placa a mudança começa; padrão 768 = ~2 telas; a mudança nunca
+   começa antes de o pato sair do ponto inicial: em sala pequena ou vertical o alcance encolhe
+   sozinho para 85% da distância do começo até a placa; a distância é medida até onde a câmera
+   chega perto da placa, então parado na placa a paisagem já mudou toda). Para o chão do
+   fim se misturar com o da próxima fase, uma segunda camada `TerrenoSeguinte` (grupo
+   `solid_tiles`, outro TileSet; o auto-tile emenda as duas) ou uma camada de enfeite
+   `ChaoSeguinte` (fora do grupo, z -799: vira estrada de terra batida com os blocos de topo de
+   `cenario/estrada.png`); os tufos e florzinhas do ambiente saem de cima das duas.
+   `tools/fases/mescla_fim.py` faz isso nas fases feitas à mão.
 3. Acrescente a fase em `Game.levels` (`scripts/game.gd`), na ordem em que deve ser jogada,
    com o nome que aparece nas telas. A seleção de fases, o CONTINUAR e o botão PRÓXIMA FASE
    saem dessa lista.
 4. Chão: nós `Block` **ou** um `TileMapLayer` no grupo `solid_tiles` cujo TileSet tenha a
    camada de *custom data* `solid` (bool) marcada nos tiles que são chão/parede. **Escadas:**
    linha 9 do tileset (bloco 0 sobe para a direita, bloco 1 sobe para a esquerda; *custom data*
-   `rampa` = 1 / -1); o pato sobe e desce andando.
-5. Objetos prontos em `scenes/`: `saida` (obrigatória; `portal` = arte do próximo cenário,
-   `portal_caminho` … `portal_topo`; `enfeite` = só decoração, não conclui; `exige_chave_rei` =
-   só leva adiante com a chave dourada), `checkpoint`, `perigo` (área com
+   `rampa` = 1 / -1); o pato sobe e desce andando. **Degraus finos** (só no tileset de pedra):
+   linha 10 (bloco 40 sobe para a direita, 41 para a esquerda, 42 patamar fino; *custom data*
+   `fino` = true), de mão única (`solids.gd`: `hits()` os ignora; pato e caixa pisam com
+   `hits_pe()` / `fino_em()`). Para lances que se cruzam, ponha cada lance num `TileMapLayer`
+   próprio, no grupo `solid_tiles`, chamado `EscadasFrente` (desenha na frente do pato) ou
+   `EscadasFundo` (atrás); andando num lance o pato só gruda nos degraus da mesma camada, e só
+   sobe andando os lances que sobem no sentido em que ele anda (passa pelo pé de um lance que
+   sobe para trás sem "escalar" os degraus).
+   Linha 11: piso de pedra com tapete (44 ponta esquerda, 45 meio, 46 ponta direita, 47 meio
+   sem enfeite), colocado à mão (o auto-tile não mexe nas linhas 9, 10 e 11).
+5. Objetos prontos em `scenes/`: `saida` (obrigatória: a placa com seta; `direcao` =
+   automático, direita ou esquerda; `exige_chave_rei` = só leva adiante com a chave dourada), `checkpoint`, `perigo` (área com
    `tiles_w`/`tiles_h`; invisível ou com aparência de água), `flor`, `vida` (coração extra),
    `raposa`, `caixa`, `placa` (ligue os `alvos`), `porta`, `plataforma` (deslocamento,
    velocidade, espera; desligue `ativa` para só andar com a placa), `escalavel` (cipó;

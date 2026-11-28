@@ -6,12 +6,48 @@ extends Node2D
 ## nuvens de longe, montanhas, nuvens de perto, torre do gaviao (opcional), colinas de longe,
 ## passaros e colinas de perto. Cada camada anda numa velocidade (quanto mais longe, mais
 ## devagar), na horizontal e na vertical.
-## Torre por dentro: parede de tijolos com janelas, tochas e estandartes, e colunas na frente.
+## Torre por dentro: parede de tijolos com janelas e estandartes, e colunas na frente. As tochas
+## sairam do fundo: agora sao decoracao do cenario (decoracao.gd, tipo "Tocha"), presas nas
+## paredes das fases, e acendem o escuro sozinhas (grupo "luz").
 ##
 ## 'hora' muda as cores do ceu, o tom das camadas e a luz da fase (ver luz.gd): o sol fica
 ## sempre a esquerda, de onde vem a luz dos desenhos.
+##
+## PAISAGEM QUE MUDA: com 'tema_seguinte', perto do fim da fase (a 'transicao' px da placa de
+## saida, distancia do meio da tela ate ela) o fundo vai virando o da proxima fase. O tema
+## seguinte e desenhado por um filho ("TemaSeguinte", este mesmo script) por cima deste, em
+## quadriculado (PixelFx.material_dither: cada pixel e de um fundo ou do outro, nada de cor fora
+## da paleta), cada vez mais cheio ate a placa. 'tema' acrescenta as pecas do tema da propria
+## fase (estrada, agua ao longe, arvores mortas, dourado...), para a fase seguinte comecar com
+## o mesmo fundo em que a anterior terminou.
 
 const Sprites := preload("res://scripts/sprites.gd")
+const PixelFx := preload("res://scripts/pixelfx.gd")
+
+## Temas (mesma ordem nos dois enums abaixo). Cada um: cenario, hora, torre ao fundo, distancia
+## da torre, andar (por dentro) e as pecas extras:
+## - estrada: estrada de terra batida pela crista das colinas de perto (o caminho);
+## - agua_longe: as colinas de longe dao lugar a margem com o lago ao longe;
+## - arvores_mortas: arvores secas entre as colinas (o pantano);
+## - torre_enorme: a parede da torre, enorme, toma o lado direito da tela (pantano -> torre);
+## - dourado: friso dourado na parede e estandarte em toda janela (corredor -> trono).
+const TEMAS := [
+	{},  # Nenhum
+	{"cenario": 0, "hora": 0, "torre": true, "dist": 0, "andar": 0, "pecas": []},  # Fazenda
+	{"cenario": 0, "hora": 1, "torre": true, "dist": 1, "andar": 0, "pecas": ["estrada"]},  # Caminho
+	{"cenario": 0, "hora": 2, "torre": true, "dist": 2, "andar": 0, "pecas": ["agua_longe"]},  # Lago
+	{"cenario": 0, "hora": 3, "torre": true, "dist": 3, "andar": 0, "pecas": ["arvores_mortas"]},  # Pantano
+	{"cenario": 0, "hora": 4, "torre": false, "dist": 3, "andar": 0,
+		"pecas": ["arvores_mortas", "torre_enorme"]},  # Base da torre
+	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 0, "pecas": []},  # Corredor
+	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 1, "pecas": ["dourado"]},  # Trono
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 2, "pecas": []},  # Escadaria
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Vento
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Poco
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 4, "pecas": []},  # Topo
+]
+## Abaixo desta distancia (px do meio da tela ate a placa) o tema seguinte ja esta inteiro.
+const TRANSICAO_PERTO := 96.0
 
 ## Torre do gaviao ao fundo (fases do caminho ate a torre).
 @export var mostrar_torre := false
@@ -36,6 +72,15 @@ const Sprites := preload("res://scripts/sprites.gd")
 ## X da camera (canto esquerdo) em que o celeiro fica no meio da tela. Negativo = escolhe
 ## sozinho um trecho de chao firme sem itens, placas e decoracao na frente (_escolhe_celeiro).
 @export var celeiro_camera_x := -1.0
+## Pecas extras do tema da propria fase (so as pecas: hora, torre e andar continuam vindo dos
+## campos acima). Nenhum = so os campos acima.
+@export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
+	"Trono", "Escadaria", "Vento", "Poço", "Topo") var tema := 0
+## Tema da PROXIMA fase: perto da placa de saida o fundo vai virando ele. Nenhum = nao muda.
+@export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
+	"Trono", "Escadaria", "Vento", "Poço", "Topo") var tema_seguinte := 0
+## A quantos px da placa de saida (do meio da tela ate ela) a paisagem comeca a mudar (~2 telas).
+@export var transicao := 768.0
 
 ## Por hora: 5 faixas do ceu (de cima para baixo), tom das camadas, tom das nuvens, astro
 ## (sol/lua), posicao dele na tela (fracao), tom dele e luz ambiente da fase.
@@ -91,7 +136,6 @@ const ESTRELA_CORES := [Color("#ffffff"), Color("#8b9bb4")]
 const ESTRELA_PISCA_MS := 700.0
 
 ## Ritmo das animacoes do fundo (quadros por segundo; tiras de 16 quadros).
-const TOCHA_FPS := 12.0
 const BANDEIRA_FPS := 8.0
 const PASSARO_FPS := 16.0
 ## Passarinho distante (fundo/passaro.png: 16 quadros de 8x8, origem no centro).
@@ -103,9 +147,8 @@ const BANDEIRA_LARGURA := 20.0
 # --- por dentro da torre
 const FUNDO_FATOR := 0.5  # a parede anda na metade da velocidade da camera
 const COLUNA_FATOR := 0.72
-const CELULA := Vector2(160.0, 144.0)  # uma janela e uma tocha a cada celula da parede
+const CELULA := Vector2(160.0, 144.0)  # uma janela (e um estandarte em celula sim, celula nao)
 const COLUNA_PASSO := 224.0
-const LUZ_TOCHA := Color(1.0, 0.86, 0.6)
 const LUZ_JANELA := [Color(0.9, 0.95, 1.0), Color(0.9, 0.95, 1.0), Color(1.0, 0.92, 0.8),
 	Color(1.0, 0.78, 0.7), Color(0.7, 0.8, 1.0)]
 const AMBIENTE_TORRE := [Color(0.72, 0.72, 0.86), Color(0.72, 0.72, 0.86), Color(0.7, 0.68, 0.82),
@@ -114,15 +157,84 @@ const AMBIENTE_TORRE := [Color(0.72, 0.72, 0.86), Color(0.72, 0.72, 0.86), Color
 ## Tempo proprio (para de contar quando o jogo pausa; as nuvens nao "pulam" ao despausar).
 var _time_ms := 0.0
 var _base_cor := {}
+## Pecas extras em uso (do 'tema', ou do tema seguinte no filho).
+var _pecas: Array = []
+## Este no e o filho que desenha o tema seguinte (nao cria outro filho nem ilumina).
+var _eh_seguinte := false
+var _seguinte = null  # (sem tipo: os metodos sao deste script)
+## 0..1 (em degraus de 1/16): quanto do tema seguinte ja aparece.
+var progresso_tema := 0.0
+## Alcance da transicao nesta fase (px; < 0 = ainda nao medido, ver _progresso_da_transicao).
+var _alcance := -1.0
 
 
 func _ready() -> void:
+	if _eh_seguinte:
+		return
 	add_to_group("luz")
+	if tema > 0 and tema < TEMAS.size():
+		_pecas = (TEMAS[tema]["pecas"] as Array).duplicate()
+	if tema_seguinte > 0 and tema_seguinte < TEMAS.size() and transicao > 0.0:
+		var t: Dictionary = TEMAS[tema_seguinte]
+		var f: Node2D = (get_script() as GDScript).new()
+		f.set("_eh_seguinte", true)
+		f.name = "TemaSeguinte"
+		f.set("cenario", t["cenario"])
+		f.set("hora", t["hora"])
+		f.set("mostrar_torre", t["torre"])
+		f.set("torre_distancia", t["dist"])
+		f.set("andar", t["andar"])
+		f.set("mostrar_celeiro", false)
+		f.set("_pecas", (t["pecas"] as Array).duplicate())
+		f.material = PixelFx.material_dither()
+		f.modulate.a = 0.0
+		f.visible = false
+		_seguinte = f
+		add_child(f)
 
 
 func _process(delta: float) -> void:
 	_time_ms += delta * 1000.0
+	if _seguinte != null:
+		progresso_tema = _progresso_da_transicao()
+		_seguinte.visible = progresso_tema > 0.0
+		_seguinte.modulate.a = progresso_tema
 	queue_redraw()
+
+
+## Distancia do meio da tela ate a placa de saida -> 0..1 em 16 degraus (o quadriculado tem 16).
+## A mudanca comeca a 'transicao' px da placa, mas nunca antes de o pato sair do ponto inicial:
+## em sala pequena (ou vertical, com a placa perto em linha reta) o alcance encolhe para 85% da
+## distancia do meio da tela no comeco ate a placa, e a fase sempre comeca no proprio tema.
+func _progresso_da_transicao() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var ex := get_tree().get_first_node_in_group("exit") as Node2D
+	if ex == null:
+		return 0.0
+	# a placa costuma ficar perto da borda da sala, onde a camera para: mede ate o ponto mais
+	# perto dela aonde o meio da tela chega (assim, parado na placa, a paisagem ja mudou toda)
+	var vs: Vector2 = preload("res://scripts/camera.gd").view_size()
+	var alvo := _meio_da_tela_em(ex.global_position + Vector2(0.0, Game.camera_offset_y), vs)
+	if _alcance < 0.0:
+		var p = get_tree().get_first_node_in_group("player")  # (sem tipo: metodo do player.gd)
+		if p == null:
+			return 0.0
+		var ini: Vector2 = p.ponto_inicial() if p.has_method("ponto_inicial") else p.global_position
+		# meio da tela no comeco (a camera centra o pato, presa nos limites da sala)
+		var d0 := _meio_da_tela_em(ini + Vector2(0.0, Game.camera_offset_y), vs).distance_to(alvo)
+		_alcance = maxf(TRANSICAO_PERTO + 32.0, minf(transicao, d0 * 0.85))
+	var meio: Vector2 = Game.cam_pos + Game.view_size * 0.5
+	var d := meio.distance_to(alvo)
+	var k := clampf((_alcance - d) / maxf(1.0, _alcance - TRANSICAO_PERTO), 0.0, 1.0)
+	return floorf(k * 16.0) / 16.0
+
+
+## Meio da tela com a camera centrada em p, presa nos limites da sala.
+static func _meio_da_tela_em(p: Vector2, vs: Vector2) -> Vector2:
+	var cx := clampf(p.x - vs.x * 0.5, 0.0, maxf(0.0, float(Game.room_width) - vs.x))
+	var cy := clampf(p.y - vs.y * 0.5, 0.0, maxf(0.0, float(Game.room_height) - vs.y))
+	return Vector2(cx, cy) + vs * 0.5
 
 
 static func _cor(hex: int) -> Color:
@@ -134,17 +246,21 @@ static func _grade(v: float) -> float:
 	return floorf(v)
 
 
-## So ha fontes de luz (tochas, janelas, brilho do pato e da chave) no escuro da torre; ao ar
-## livre a hora do dia so da o tom da cena.
+## So ha fontes de luz (tochas do cenario, janelas, brilho do pato e da chave) no escuro da
+## torre; ao ar livre a hora do dia so da o tom da cena.
 func usa_luzes() -> bool:
+	if _seguinte != null and progresso_tema >= 0.5:
+		return _seguinte.usa_luzes()
 	return cenario == 1
 
 
-## Luz ambiente da fase (luz.gd multiplica a cena por ela).
+## Luz ambiente da fase (luz.gd multiplica a cena por ela); na transicao, a do tema seguinte vai
+## entrando nos mesmos degraus do quadriculado.
 func luz_ambiente() -> Color:
-	if cenario == 1:
-		return AMBIENTE_TORRE[hora]
-	return HORAS[hora]["ambiente"]
+	var c: Color = AMBIENTE_TORRE[hora] if cenario == 1 else HORAS[hora]["ambiente"]
+	if _seguinte != null and progresso_tema > 0.0:
+		c = c.lerp(_seguinte.luz_ambiente(), progresso_tema)
+	return c
 
 
 func _draw() -> void:
@@ -166,9 +282,18 @@ func _draw() -> void:
 	_draw_clouds(NUVENS_PERTO, vx, vy, vw, 0.08, 0.006, 520.0, h["nuvem"])
 	if mostrar_torre:
 		_draw_tower(vx, vy, vw, vh, tinta)
-	_draw_strip(COLINAS_LONGE, vx, vy, vw, vh, tinta)
+	if "agua_longe" in _pecas:
+		_draw_agua_longe(vx, vy, vw, vh, tinta)
+	else:
+		_draw_strip(COLINAS_LONGE, vx, vy, vw, vh, tinta)
+	if "arvores_mortas" in _pecas:
+		_draw_arvores_mortas(vx, vy, vw, vh, tinta)
 	_draw_birds(vx, vy, vw)
+	if "torre_enorme" in _pecas:
+		_draw_torre_enorme(vx, vy, vw, vh, tinta)
 	_draw_strip(COLINAS_PERTO, vx, vy, vw, vh, tinta)
+	if "estrada" in _pecas:
+		_draw_estrada(vx, vy, vw, vh, tinta)
 	if mostrar_celeiro:
 		_draw_celeiro(vx, vy, vw, vh, tinta)
 
@@ -288,6 +413,137 @@ func _draw_birds(vx: float, vy: float, vw: float) -> void:
 			draw_rect(Rect2(px - 2, wy, 2, 1), col)
 			draw_rect(Rect2(px + 1, wy, 2, 1), col)
 			draw_rect(Rect2(px, py, 1, 1), col)
+
+
+# ------------------------------------------------- pecas dos temas (ceu aberto)
+## Estrada: 3 linhas de terra batida a ESTRADA_FUNDO px abaixo da crista das colinas de perto.
+const ESTRADA_FUNDO := 7.0
+const COR_TERRA_LUZ := 0xe4a672
+const COR_TERRA := 0xb86f50
+const COR_TERRA_SOMBRA := 0x733e39
+## Lago ao longe: a margem de cima fica AGUA_ACIMA px acima da base da tela (com a camera no
+## fundo da sala), cobrindo o pe das montanhas e o da torre media/perto.
+const AGUA_ACIMA := 86.0
+const AGUA_FATOR_Y := 0.3
+## Arvores secas: camada entre as colinas de longe e as de perto.
+const ARVORE_FATOR := 0.35
+const ARVORE_PERIODO := 172.0
+const ARVORE_ACIMA := 40.0
+## Silhueta de arvore seca: retangulos [x, y, largura, altura] a partir do pe.
+const ARVORES_SECAS := [
+	[[-1, -34, 3, 34], [-6, -26, 5, 1], [-7, -30, 1, 4], [2, -20, 6, 1], [7, -25, 1, 5],
+		[-3, -38, 1, 4], [1, -40, 1, 6]],
+	[[-1, -26, 2, 26], [1, -18, 5, 1], [5, -23, 1, 5], [-5, -14, 4, 1], [-5, -19, 1, 5],
+		[0, -30, 1, 4]],
+]
+## Torre enorme (pantano -> torre): fator da camada e onde fica a beira esquerda (fracao da tela)
+## com o meio da tela na placa.
+const TORRE_ENORME_FATOR := 0.3
+const TORRE_ENORME_BEIRA := 0.5
+
+
+## Primeira linha opaca de cada coluna da arte (a crista de uma tira de morros), lida uma vez.
+func _cristas(arte: String) -> PackedInt32Array:
+	var chave := arte + "#cristas"
+	if not _base_cor.has(chave):
+		var img := Sprites.art(arte).get_image()
+		var out := PackedInt32Array()
+		out.resize(img.get_width())
+		for x in img.get_width():
+			var topo := img.get_height()
+			for y in img.get_height():
+				if img.get_pixel(x, y).a > 0.5:
+					topo = y
+					break
+			out[x] = topo
+		_base_cor[chave] = out
+	return _base_cor[chave]
+
+
+func _draw_estrada(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
+	var arte: String = COLINAS_PERTO[0]
+	var tam := Sprites.art_size(arte)
+	var cristas := _cristas(arte)
+	var base := _grade(_layer_base(vy, vh, COLINAS_PERTO[2], COLINAS_PERTO[3]))
+	var x0 := _grade(vx - fposmod(vx * COLINAS_PERTO[1], tam.x))
+	var luz := _cor(COR_TERRA_LUZ) * cor
+	var meio := _cor(COR_TERRA) * cor
+	var sombra := _cor(COR_TERRA_SOMBRA) * cor
+	for i in int(vw) + 1:
+		var sx := vx + i
+		var col := posmod(int(sx - x0), int(tam.x))
+		if cristas[col] >= int(tam.y) - 4:
+			continue
+		var y := base - tam.y + cristas[col] + ESTRADA_FUNDO
+		draw_rect(Rect2(sx, y, 1.0, 1.0), luz)
+		draw_rect(Rect2(sx, y + 1.0, 1.0, 1.0), meio)
+		draw_rect(Rect2(sx, y + 2.0, 1.0, 1.0), sombra)
+
+
+func _draw_agua_longe(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
+	var topo := _grade(_layer_base(vy, vh, AGUA_FATOR_Y, AGUA_ACIMA))
+	var fundo := vy + vh - topo
+	if fundo <= 0.0:
+		return
+	draw_rect(Rect2(vx, topo, vw, fundo + 1.0), _cor(0x0099db) * cor)
+	draw_rect(Rect2(vx, topo, vw, 1.0), _cor(0xc0cbdc) * cor)  # brilho da margem de la
+	draw_rect(Rect2(vx, topo + 1.0, vw, 1.0), _cor(0x2ce8f5) * cor)
+	# reflexos: tracinhos que piscam trocando de cor (sem alfa), andando devagar
+	var passo := 0
+	for linha: float in [5.0, 11.0, 18.0, 26.0, 35.0]:
+		passo += 1
+		var desl := fposmod(vx * (AGUA_FATOR_Y + 0.05 * passo) + _time_ms * 0.004 * passo, 48.0)
+		var x := vx - desl
+		var n := 0
+		while x < vx + vw:
+			var on := posmod(int(_time_ms / 500.0) + n + passo, 3) != 0
+			var c := _cor(0xffffff) if on else _cor(0x2ce8f5)
+			draw_rect(Rect2(_grade(x + (n * 17) % 23), topo + linha, 4.0 + float(n % 3), 1.0), c * cor)
+			x += 48.0
+			n += 1
+
+
+func _draw_arvores_mortas(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
+	var pe := _grade(_layer_base(vy, vh, COLINAS_LONGE[2], ARVORE_ACIMA))
+	var c := _cor(0x3e2731) * cor
+	var desloc := [12.0, 70.0, 131.0]
+	var afunda := [0.0, 6.0, 2.0]
+	var x := vx - fposmod(vx * ARVORE_FATOR, ARVORE_PERIODO) - ARVORE_PERIODO
+	while x < vx + vw + ARVORE_PERIODO:
+		for k in 3:
+			var forma: Array = ARVORES_SECAS[k % 2]
+			var bx := _grade(x + desloc[k])
+			var by: float = pe + afunda[k]
+			for r: Array in forma:
+				draw_rect(Rect2(bx + r[0], by + r[1], r[2], r[3]), c)
+		x += ARVORE_PERIODO
+
+
+## Parede da torre, enorme, do lado direito: chega mais perto conforme o pato chega na placa.
+func _draw_torre_enorme(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
+	var falta := 0.0
+	if is_inside_tree():
+		var ex := get_tree().get_first_node_in_group("exit") as Node2D
+		if ex != null:
+			falta = ex.global_position.x - (vx + vw * 0.5)
+	var beira := _grade(vx + vw * TORRE_ENORME_BEIRA + maxf(-vw * 0.3, falta * TORRE_ENORME_FATOR))
+	if beira >= vx + vw:
+		return
+	var y := vy - fposmod(vy * 0.5, 64.0)
+	while y < vy + vh:
+		var x := beira
+		while x < vx + vw:
+			Sprites.draw_art(self, "fundo/parede", x, y, 0, 1, cor)
+			x += 64.0
+		Sprites.draw_art(self, "fundo/coluna", beira - 14.0, y, 0, 1, cor)
+		y += 64.0
+	# janela acesa (a noite) no alto da parede
+	var jx := beira + 64.0
+	if jx + 18.0 < vx + vw:
+		var jy := _grade(vy + vh * 0.32)
+		draw_rect(Rect2(jx - 12.0, jy - 22.0, 24.0, 46.0), _cor(0xfeae34) * cor)
+		draw_rect(Rect2(jx - 12.0, jy + 6.0, 24.0, 18.0), _cor(0xf77622) * cor)
+		Sprites.draw_art(self, "fundo/janela", jx - 18.0, jy - 30.0, 0, 1, cor)
 
 
 # ------------------------------------------------- celeiro ao fundo
@@ -509,27 +765,21 @@ func _avalia_celeiro(c: float, vx0: float, vx_max: float, alcance: float, tam: V
 
 
 # ------------------------------------------------- por dentro da torre
-## Enfeites da parede (janelas, tochas e estandartes) ficam presos ao mundo (fator 1.0), e nao
-## a parede de tijolos (FUNDO_FATOR): assim cada um tem um lugar fixo e da para escolher esse
-## lugar pelo terreno, sem chama pousada no piso, arco de janela nascendo no chao nem
-## estandarte atravessado por plataforma.
+## Enfeites da parede (janelas e estandartes) ficam presos ao mundo (fator 1.0), e nao a parede
+## de tijolos (FUNDO_FATOR): assim cada um tem um lugar fixo e da para escolher esse lugar pelo
+## terreno, sem arco de janela nascendo no chao nem estandarte atravessado por plataforma.
 const ENFEITE_FATOR := 1.0
 ## Retangulo de cada enfeite em volta do seu ponto (x, y, largura, altura) e quanto precisa
 ## ficar livre embaixo dele.
 const RET_JANELA := Rect2(-18.0, -30.0, 36.0, 60.0)
 const LIVRE_JANELA := 16.0
-const RET_TOCHA := Rect2(-8.0, -10.0, 16.0, 36.0)
-const LIVRE_TOCHA := 24.0
-## Passos para o lado que a tocha pode dar para nao ficar atras de um item (sem encostar no
-## estandarte, que fica 44 px a esquerda dela, nem na janela da celula seguinte).
-const TOCHA_DESVIO := [0.0, -24.0, 32.0]
 const RET_BANDEIRA := Rect2(-10.0, 0.0, 20.0, 56.0)
 const LIVRE_BANDEIRA := 16.0
 
 const Solids := preload("res://scripts/solids.gd")
 
-## Celula da grade (Vector2i) -> [janela, tocha, bandeira] ja testados no terreno (Vector2 no
-## mundo, ou null quando nao coube na celula).
+## Celula da grade (Vector2i) -> [janela, bandeira] ja testados no terreno (Vector2 no mundo,
+## ou null quando nao coube na celula).
 var _enfeites := {}
 var _solidos: Array = []
 
@@ -594,58 +844,27 @@ func _lugar_livre(p: Vector2, ret: Rect2, livre_embaixo: float) -> Variant:
 	return null
 
 
-## Tocha: o lugar de sempre (_lugar_livre); se ali ela ficar bem atras de um item (flor,
-## coracao, chave), o cabo e a chama se misturam com ele, entao tenta subir mais um pouco ou
-## ir um passo para o lado. Se nada servir, fica onde estava.
-func _lugar_tocha(p: Vector2) -> Variant:
-	var q: Variant = _lugar_livre(p, RET_TOCHA, LIVRE_TOCHA)
-	if q == null or not _atras_de_item(q):
-		return q
-	for dx: float in TOCHA_DESVIO:
-		for i in 4:
-			var t := p + Vector2(dx, -16.0 * i)
-			var r := Rect2(t + RET_TOCHA.position, RET_TOCHA.size)
-			r.size.y += LIVRE_TOCHA
-			if not _bate(r) and not _atras_de_item(t):
-				return t
-	return q
-
-
-func _atras_de_item(t: Vector2) -> bool:
-	if not is_inside_tree():
-		return false
-	var r := Rect2(t + RET_TOCHA.position, RET_TOCHA.size).grow(2.0)
-	for n in get_tree().get_nodes_in_group("item"):
-		if n is Node2D and not n.is_queued_for_deletion():
-			var pos: Vector2 = (n as Node2D).global_position
-			if r.intersects(Rect2(pos.x - 8.0, pos.y - 16.0, 16.0, 18.0)):
-				return true
-	return false
-
-
 func _enfeites_da_celula(c: int, r: int) -> Array:
 	var chave := Vector2i(c, r)
 	if _enfeites.has(chave):
 		return _enfeites[chave]
 	var bx := c * CELULA.x
 	var by := r * CELULA.y
-	var out := [_lugar_livre(Vector2(bx + 60.0, by + 62.0), RET_JANELA, LIVRE_JANELA),
-		_lugar_tocha(Vector2(bx + 140.0, by + 74.0)), null]
-	if posmod(c + r, 2) == 0:
-		out[2] = _lugar_livre(Vector2(bx + 96.0, by + 30.0), RET_BANDEIRA, LIVRE_BANDEIRA)
+	var out := [_lugar_livre(Vector2(bx + 60.0, by + 62.0), RET_JANELA, LIVRE_JANELA), null]
+	if posmod(c + r, 2) == 0 or "dourado" in _pecas:  # sala do trono: estandarte em toda celula
+		out[1] = _lugar_livre(Vector2(bx + 96.0, by + 30.0), RET_BANDEIRA, LIVRE_BANDEIRA)
 	# so guarda depois que o terreno da fase existe (o teste e feito uma vez por celula)
 	if not _solidos_fixos().is_empty() and not _solidos[1].is_empty():
 		_enfeites[chave] = out
 	return out
 
 
-## Janelas e tochas da parede que aparecem na tela: [[centro da janela...], [chama da tocha...],
+## Janelas e estandartes da parede que aparecem na tela: [[centro da janela...],
 ## [canto do estandarte...]], em coordenadas do mundo.
 func _wall_points(vx: float, vy: float, vw: float, vh: float) -> Array:
 	var ox := vx * ENFEITE_FATOR
 	var oy := vy * ENFEITE_FATOR
 	var janelas: Array[Vector2] = []
-	var tochas: Array[Vector2] = []
 	var bandeiras: Array[Vector2] = []
 	var c0 := floori((ox - 120.0) / CELULA.x)
 	var r0 := floori((oy - 110.0) / CELULA.y)
@@ -656,10 +875,8 @@ func _wall_points(vx: float, vy: float, vw: float, vh: float) -> Array:
 			if e[0] != null:
 				janelas.append(e[0] + d)
 			if e[1] != null:
-				tochas.append(e[1] + d)
-			if e[2] != null:
-				bandeiras.append(e[2] + d)
-	return [janelas, tochas, bandeiras]
+				bandeiras.append(e[1] + d)
+	return [janelas, bandeiras]
 
 
 func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
@@ -674,6 +891,8 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 			Sprites.draw_art(self, "fundo/parede", floorf(x), floorf(y))
 			x += 64.0
 		y += 64.0
+	if "dourado" in _pecas:
+		_draw_friso_dourado(vx, vy, vw, vh)
 	var pts := _wall_points(vx, vy, vw, vh)
 	var ceu: Array = HORAS[hora]["ceu"]
 	for j: Vector2 in pts[0]:
@@ -689,14 +908,11 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 		_draw_lado_de_fora(j)
 		Sprites.draw_art(self, "fundo/janela", j.x - 18.0, j.y - 30.0)
 	var b_quadros := maxi(1, int(Sprites.art_size(BANDEIRA_ARTE).x / BANDEIRA_LARGURA))
-	for b: Vector2 in pts[2]:
+	for b: Vector2 in pts[1]:
 		var bq := 0
 		if b_quadros > 1:
 			bq = int(fposmod(now * BANDEIRA_FPS / 1000.0 + b.x * 0.13, float(b_quadros)))
 		Sprites.draw_art(self, BANDEIRA_ARTE, b.x - 10.0, b.y, bq, b_quadros)
-	for t: Vector2 in pts[1]:
-		var quadro := int(fposmod(now * TOCHA_FPS / 1000.0 + t.x * 0.37, 16.0))
-		Sprites.draw_art(self, "fundo/tocha", t.x - 8.0, t.y - 10.0, quadro, 16)
 	# colunas na frente da parede (andam um pouco mais rapido: dao profundidade)
 	var cx := vx - fposmod(vx * COLUNA_FATOR, COLUNA_PASSO) - COLUNA_PASSO + 100.0
 	var coy := fposmod(vy * COLUNA_FATOR, 64.0)
@@ -706,6 +922,26 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 			Sprites.draw_art(self, "fundo/coluna", floorf(cx), floorf(cy))
 			cy += 64.0
 		cx += COLUNA_PASSO
+
+
+## Friso dourado na parede (corredor -> trono): uma faixa por linha da grade das janelas, presa
+## ao mundo como as janelas (so cores da paleta: contorno, luz, ouro e sombra).
+func _draw_friso_dourado(vx: float, vy: float, vw: float, vh: float) -> void:
+	var r0 := floori(vy / CELULA.y) - 1
+	for r in range(r0, r0 + int(vh / CELULA.y) + 3):
+		var y := r * CELULA.y + 10.0
+		if y + 5.0 < vy or y > vy + vh:
+			continue
+		draw_rect(Rect2(vx, y, vw, 1.0), _cor(0x3e2731))
+		draw_rect(Rect2(vx, y + 1.0, vw, 1.0), _cor(0xfee761))
+		draw_rect(Rect2(vx, y + 2.0, vw, 2.0), _cor(0xfeae34))
+		draw_rect(Rect2(vx, y + 4.0, vw, 1.0), _cor(0xf77622))
+		draw_rect(Rect2(vx, y + 5.0, vw, 1.0), _cor(0x3e2731))
+		# rebites de ouro claro a cada 16 px (presos ao mundo)
+		var x := floorf(vx / 16.0) * 16.0
+		while x < vx + vw:
+			draw_rect(Rect2(x + 7.0, y + 2.0, 2.0, 2.0), _cor(0xfee761))
+			x += 16.0
 
 
 ## O que se ve pela janela conforme o andar: colinas cada vez mais baixas, depois nuvens.
@@ -758,16 +994,16 @@ func _draw_lado_de_fora_reserva(j: Vector2, a: int) -> void:
 
 
 ## Luzes da parede da torre para luz.gd: [posicao, raio, cor, forca, true]. O ultimo campo
-## marca "luz do fundo" (tocha/janela): as pedras que caem nao se deixam clarear por ela.
+## marca "luz do fundo" (janela; a tocha do cenario usa o mesmo campo): as pedras que caem nao
+## se deixam clarear por ela. As tochas acendem sozinhas (decoracao.gd, tipo "Tocha").
 func luzes() -> Array:
+	if _seguinte != null and progresso_tema >= 0.5:
+		return _seguinte.luzes()
 	if cenario != 1:
 		return []
 	var out := []
 	var pts := _wall_points(floorf(Game.cam_pos.x), floorf(Game.cam_pos.y), Game.view_size.x,
 		Game.view_size.y)
-	for t: Vector2 in pts[1]:
-		var pisca := 3.0 if int(_time_ms / 170.0 + t.x) % 3 == 0 else 0.0
-		out.append([t, 60.0 + pisca, LUZ_TOCHA, 1.0, true])
 	for j: Vector2 in pts[0]:
 		out.append([j + Vector2(6.0, 14.0), 44.0, LUZ_JANELA[hora], 0.75, true])
 	return out

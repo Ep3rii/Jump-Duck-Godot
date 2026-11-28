@@ -17,11 +17,18 @@ const Sprites := preload("res://scripts/sprites.gd")
 ## Quanto a camera olha acima (negativo) ou abaixo (positivo) do pato. O original usa -50
 ## (mais ceu); fases com agua embaixo das plataformas ficam melhores com 0.
 @export var camera_offset_y := -50.0
-## Portal por onde o pato chega (o mesmo do fim da fase anterior, saida.gd): fica atras do
-## ponto de partida e o pato aparece nele e da uns passos para fora. Vazio = sem portal.
-## Opcoes: portal_caminho, portal_lago, portal_pantano, portal_torre, portal_trono,
-## portal_escadaria, portal_vento, portal_poco, portal_topo.
-@export var portal_inicio := ""
+## Comeco da fase: o pato entra andando pela borda da tela ate o ponto inicial (player.gd,
+## estado "chegando"), como continuacao do fim da fase anterior (placa com seta, saida.gd).
+## A camera ja fica no enquadramento do ponto inicial; o trecho da borda ate ele deve ser chao
+## plano na altura do pe (o pato anda sem colisao).
+@export var entrada_andando := false
+## Por qual borda ele entra: 0 = automatico (a borda da sala mais perto do ponto inicial),
+## 1 = pela esquerda, 2 = pela direita.
+@export_enum("Automático", "Pela esquerda", "Pela direita") var entrada_lado := 0
+## Legado: o portal de chegada saiu do jogo. Cena antiga com "portal_inicio = ..." (ainda nao
+## regerada) conta como entrada_andando = true. Fica guardado (sem aparecer no inspetor) para o
+## editor nao apagar o campo dessas cenas ao salvar.
+@export_storage var portal_inicio := ""
 
 
 # _enter_tree roda antes do _ready dos filhos (a camera precisa do tamanho da sala).
@@ -37,16 +44,19 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_build_level()
 	_retile_grass()
+	_camadas_de_escada()
+	_estrada_do_fim()
 	# a moldura (paredes e teto fora da sala) so segura o pato; com a camera afastada ela
 	# aparecia nas salas mais baixas que a tela
 	var frame := get_node_or_null("Moldura")
 	if frame != null:
 		frame.visible = false
-	_portal_de_chegada()
+	_entrada_andando()
 	var amb := Node2D.new()
 	amb.name = "Ambiente"
 	amb.set_script(preload("res://scripts/ambiente.gd"))
 	add_child(amb)
+	_limpa_ambiente.call_deferred(amb)  # depois do _scan_ground (tambem adiado) do ambiente
 	# luz e sombra: sombras no chao (acima do terreno e das plataformas, abaixo dos bichos) e
 	# a pelicula de luz ambiente / tochas (acima do mundo, abaixo do HUD)
 	var sombras := Node2D.new()
@@ -61,21 +71,80 @@ func _ready() -> void:
 	Game.begin_level(self)
 
 
-func _portal_de_chegada() -> void:
-	if portal_inicio.is_empty():
+func _entrada_andando() -> void:
+	if not entrada_andando and portal_inicio.is_empty():
 		return
 	var p := get_tree().get_first_node_in_group("player")
-	if p == null or not is_ancestor_of(p):
+	if p == null or not is_ancestor_of(p) or not p.has_method("entrar_andando"):
 		return
-	var deco := Node2D.new()
-	deco.name = "PortalChegada"
-	deco.set_script(preload("res://scripts/saida.gd"))
-	deco.enfeite = true
-	deco.portal = portal_inicio
-	deco.position = p.position
-	deco.z_index = -600  # atras do pato (-500), na frente do terreno
-	add_child(deco)
-	p.chegar_pelo_portal()
+	var lado := -1
+	if entrada_lado == 2 or (entrada_lado == 0 and p.position.x > room_size.x * 0.5):
+		lado = 1
+	p.entrar_andando(lado)
+
+
+## Fim de fase ao ar livre: a camada de enfeite "ChaoSeguinte" (tools/fases/mescla_fim.py, por
+## cima do topo do Terreno) vira estrada de terra batida, com os blocos de topo de
+## cenario/estrada.png (tools/arte/revisao_16_estrada.py; 4 variacoes pela posicao).
+const ESTRADA_ARTE := "cenario/estrada"
+
+
+func _estrada_do_fim() -> void:
+	var chao := get_node_or_null("ChaoSeguinte") as TileMapLayer
+	if chao == null or not Sprites.has_art(ESTRADA_ARTE):
+		return
+	var cells: Array = []
+	for c in chao.get_used_cells():
+		cells.append([c.x, c.y, _grass_hash(c.x, c.y, 3) % 4])
+	fill_layer_art(chao, ESTRADA_ARTE, cells)
+
+
+## O Ambiente (ambiente.gd) poe tufos e florzinhas no topo de todo bloco solido; na estrada do
+## fim (ChaoSeguinte) e na pedra da torre que chega no fim de uma fase ao ar livre
+## (TerrenoSeguinte) eles nao combinam: saem (pedrinhas ficam).
+func _limpa_ambiente(amb: Node) -> void:
+	if not is_instance_valid(amb):
+		return
+	var cobertos := {}
+	for nome in ["ChaoSeguinte", "TerrenoSeguinte"]:
+		var l := get_node_or_null(nome) as TileMapLayer
+		if l == null:
+			continue
+		for c in l.get_used_cells():
+			var centro := l.to_global(l.map_to_local(c))
+			cobertos[Vector2i(floori(centro.x / 16.0), floori(centro.y / 16.0))] = true
+	if cobertos.is_empty():
+		return
+	var detalhes = amb.get("_details")
+	if not (detalhes is Array):
+		return
+	var fica: Array = []
+	for d: Array in detalhes:
+		var p: Vector2 = d[0]
+		var kind: String = str(d[1])
+		# o detalhe fica no topo do bloco (p.y = beira de cima): o bloco e o de baixo
+		var bloco := Vector2i(floori(p.x / 16.0), floori((p.y + 8.0) / 16.0))
+		if (kind == "tufo" or kind == "flor") and cobertos.has(bloco):
+			continue
+		fica.append(d)
+	detalhes.clear()
+	detalhes.append_array(fica)
+	amb.queue_redraw()
+
+
+## Camadas dos degraus finos (solids.gd): "EscadasFrente" desenha na frente do pato (ele passa
+## atras dela andando na camada do fundo) e "EscadasFundo" atras dele, na frente do terreno.
+const Z_ESCADAS_FRENTE := -480  # pato -500, caixa carregada -450
+const Z_ESCADAS_FUNDO := -790  # terreno -800, mecanicas -750
+
+
+func _camadas_de_escada() -> void:
+	var frente := get_node_or_null("EscadasFrente") as TileMapLayer
+	if frente != null:
+		frente.z_index = Z_ESCADAS_FRENTE
+	var fundo := get_node_or_null("EscadasFundo") as TileMapLayer
+	if fundo != null:
+		fundo.z_index = Z_ESCADAS_FUNDO
 
 
 ## Sobrescreva para montar partes da fase em codigo.
@@ -113,30 +182,40 @@ const GRASS_TOP_VARIANTS := [16, 17, 18, 19]
 const GRASS_DIRT_VARIANTS := [20, 21, 22, 23]
 const GRASS_PLATFORM_ROW := 8  # tronco e ponte: colocados a mao, o auto-tile nao mexe
 const ESCADA_ROW := 9  # escadas (blocos diagonais): contam como vizinho cheio, mas nao mudam
+const ESCADA_FINA_ROW := 10  # degraus finos (pedra): nao mudam e NAO contam como vizinho cheio
+const TAPETE_ROW := 11  # piso com tapete (pedra): conta como vizinho cheio, mas nao muda
 
 
 ## Escolhe de novo o bloco de cada celula das camadas de grama pelos vizinhos: pontas, topo,
 ## interior, plataformas, coluna de 1 bloco, teto de terra, canto interno no pe dos degraus e
 ## variacoes (topo e terra) escolhidas pela posicao (sempre as mesmas).
+## Os vizinhos contam em TODAS as camadas de blocos de 16 da fase: o fim de fase que mistura o
+## chao com o tileset da proxima fase (camada "TerrenoSeguinte", outro tile_set) emenda topo com
+## topo, sem ponta de barranco onde um tileset encontra o outro.
 func _retile_grass() -> void:
 	var rows := int(room_size.y / 16)
+	var camadas: Array[TileMapLayer] = []
+	var todas := {}  # vizinhos cheios de todas as camadas juntas
+	var proprias := {}  # camada -> [celulas que o auto-tile troca]
 	for layer: TileMapLayer in get_tree().get_nodes_in_group("solid_tiles"):
 		if not is_ancestor_of(layer) or layer.tile_set == null:
 			continue
 		if layer.tile_set.tile_size != Vector2i(16, 16):
 			continue  # so os tilesets novos (grama e pedra, blocos de 16)
-		var cells := {}
-		var escadas := {}
+		var troca: Array[Vector2i] = []
 		for c in layer.get_used_cells():
 			var linha := layer.get_cell_atlas_coords(c).y
-			if linha == ESCADA_ROW:
-				escadas[c] = true
-			if linha != GRASS_PLATFORM_ROW:
-				cells[c] = true
-		for c: Vector2i in cells:
-			if escadas.has(c):
-				continue
-			var idx := _grass_tile_for(cells, c, rows)
+			var cheia := linha != GRASS_PLATFORM_ROW and linha != ESCADA_FINA_ROW
+			if cheia:
+				todas[c] = true
+			# escadas e tapete sao colocados a mao: o auto-tile nao troca
+			if cheia and linha != ESCADA_ROW and linha != TAPETE_ROW:
+				troca.append(c)
+		camadas.append(layer)
+		proprias[layer] = troca
+	for layer in camadas:
+		for c: Vector2i in proprias[layer]:
+			var idx := _grass_tile_for(todas, c, rows)
 			layer.set_cell(c, 0, Vector2i(idx % 4, idx / 4))
 
 

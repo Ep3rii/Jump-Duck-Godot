@@ -77,7 +77,8 @@ CATALOGO = {
     # jacares: o verde-escuro 193c3e tambem vale (o plano nao manda regravar o contorno deles)
     "jacare": (32, 14, (B, F), "anim", 48),
     "gaviaozinho": (27, 29, B, "anim", 64), "aguia": (37, 37, B, "anim", 96),
-    "chefe_jacare": (72, 32, (B, F), "anim", 96), "chefe_gaviao": (48, 48, B, "anim", 192),
+    "chefe_jacare": (72, 32, (B, F), "anim", 144),  # revisao_14_jacare.py: +dano, desmaio, desmaiado
+    "chefe_gaviao": (48, 48, B, "anim", 192),
     # --- itens
     "chave": (16, 16, B, "estatico"), "chave_dourada": (16, 16, B, "anim"),
     "coracao": (16, 16, B, "estatico"), "coracao_grande": (32, 32, B, "anim"),
@@ -88,7 +89,7 @@ CATALOGO = {
     # --- objetos
     "caixa": (16, 16, B, "estatico"), "feno": (16, 16, B, "estatico"),
     "placa": (16, 16, B, "estatico"), "dica": (16, 20, B, "estatico"),
-    "seta": (20, 24, (B, P), "estatico"), "ninho": (20, 8, B, "estatico"),
+    "seta": (20, 24, B, "anim"), "ninho": (20, 8, B, "estatico"),  # seta: revisao_16_placa.py
     "pedra_cai": (16, 16, (P, B), "anim"), "porta": (16, 16, None, "estatico"),
     "checkpoint": (14, 28, B, "anim+1"),
     "saida": (20, 48, None, "anim"),  # bandeira antiga: so no laboratorio e na fase de testes
@@ -115,7 +116,8 @@ CATALOGO = {
     "cenario/estandarte": (16, 48, (B, P), "anim"), "cenario/tapete": (16, 8, B, "anim"),
     "cenario/trono": (48, 48, P, "anim"), "porta_trono_grande": (64, 96, (P, B), "anim"),
     # --- fundos (parallax: sem regra de contorno)
-    "fundo/sol": (48, 48, None, "anim"), "fundo/tocha": (16, 32, None, "anim"),
+    "fundo/sol": (48, 48, None, "anim"), "fundo/tocha": (16, 32, None, "anim"), "cenario/tocha_parede": (8, 16, B, "anim", 16),  # revisao_15_tochas.py
+    "cenario/estrada": (16, 16, None, "estatico"),  # revisao_16_estrada.py (topo de terra batida)
     "fundo/bandeira": (20, 44, None, "anim"), "fundo/coluna": (28, 64, None, "estatico"),
     "fundo/janela": (36, 56, None, "estatico"), "fundo/lua": (32, 32, None, "estatico"),
     "fundo/parede": (64, 64, None, "estatico"), "fundo/montanhas": (512, 130, None, "estatico"),
@@ -153,7 +155,8 @@ CATALOGO.update({
 })
 # tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
 TAMANHO_EXATO = {
-    "tileset_grama": (64, 160), "tileset_pedra": (64, 160),
+    # pedra: linhas 10 (degraus finos) e 11 (piso com tapete) do revisao_13_tiles.py
+    "tileset_grama": (64, 160), "tileset_pedra": (64, 192),
 }
 SUFIXO_POENTE = "_poente"
 for _p in ("caminho", "escadaria", "lago", "pantano", "poco", "topo", "torre", "trono", "vento"):

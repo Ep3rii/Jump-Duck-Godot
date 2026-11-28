@@ -45,11 +45,13 @@ const FINAL_LEVEL := "fase_final"
 const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
 const INTRO_SCENE := "cutscene_inicial"
-## Versao do save (progress/versao). 2 = depois da reforma da torre (ver _migrar_progresso).
-const SAVE_VERSAO := 2
-## Fases cujo conteudo mudou na reforma da torre: recordes e flores antigos nao valem mais.
-## So as fases reconstruidas (mapa e numero de flores novos); fase6..fase8 so ganharam inimigos.
-const FASES_REFEITAS := ["fase4", "fase5", "fase_final"]
+## Versao do save (progress/versao). 2 = depois da reforma da torre, 3 = escadas cruzadas (ver
+## _migrar_progresso).
+const SAVE_VERSAO := 3
+## Fases cujo conteudo mudou em cada versao do save: recordes e flores antigos nao valem mais.
+## Versao 2 (reforma da torre): fase4, fase5 e fase_final reconstruidas. Versao 3: a escadaria
+## (fase6) e o vento forte (fase7) refeitas com as escadas cruzadas de degraus finos.
+const FASES_REFEITAS := {2: ["fase4", "fase5", "fase_final"], 3: ["fase6", "fase7"]}
 
 const FADE_TIME := 0.2
 const SETTINGS_ADJUST_ROWS := 4  # TELA, JANELA, MUSICA, EFEITOS (ajustaveis com esq/dir)
@@ -506,8 +508,14 @@ func finish_intro() -> void:
 
 
 ## Comeca uma partida a partir da fase 'index' (selecao de fases / continuar).
-func play_level(index: int) -> void:
+## 'pelo_menu': entrada vinda do menu principal (JOGAR, CONTINUAR, FASES). Entrar na fase 1
+## (a fazenda, indice 0) pelo menu sempre passa pela cutscene inicial, que termina chamando
+## finish_intro -> play_level(0) sem a flag. Recomecar (restart_level) nunca passa por aqui.
+func play_level(index: int, pelo_menu := false) -> void:
 	if index < 0 or index >= levels.size():
+		return
+	if pelo_menu and index == 0:
+		start_new_game()
 		return
 	_reset_run()
 	game_state = "playing"
@@ -521,7 +529,7 @@ func continue_game() -> void:
 		_reset_run()
 		play_ending()
 		return
-	play_level(clampi(unlocked_count - 1, 0, levels.size() - 1))
+	play_level(clampi(unlocked_count - 1, 0, levels.size() - 1), true)
 
 
 func has_progress() -> bool:
@@ -755,18 +763,23 @@ func load_progress() -> void:
 		var saved = cfg.get_value("progress", "best", {})
 		if saved is Dictionary:
 			best = saved
-		if int(cfg.get_value("progress", "versao", 1)) < SAVE_VERSAO:
-			_migrar_progresso()
+		var versao := int(cfg.get_value("progress", "versao", 1))
+		if versao < SAVE_VERSAO:
+			_migrar_progresso(versao)
 
 
-## Save de antes da reforma da torre (sem "versao"): quem ja passou da Sala do Trono fica com a
-## chave dourada, e os recordes/flores das fases que mudaram (FASES_REFEITAS) sao descartados.
-func _migrar_progresso() -> void:
-	var trono := level_index("fase5")
-	if trono >= 0 and unlocked_count > trono + 1:
-		chave_rei = true
-	for id: String in FASES_REFEITAS:
-		best.erase(id)
+## Save de uma versao antiga: os recordes/flores das fases que mudaram depois dela
+## (FASES_REFEITAS) sao descartados. Save de antes da reforma da torre (sem "versao"): quem ja
+## passou da Sala do Trono fica com a chave dourada.
+func _migrar_progresso(versao: int) -> void:
+	if versao < 2:
+		var trono := level_index("fase5")
+		if trono >= 0 and unlocked_count > trono + 1:
+			chave_rei = true
+	for v: int in FASES_REFEITAS:
+		if versao < v:
+			for id: String in FASES_REFEITAS[v]:
+				best.erase(id)
 	save_progress()
 
 
@@ -1147,7 +1160,7 @@ func _physics_process(delta: float) -> void:
 	if chosen.has("level"):
 		if is_level_unlocked(chosen["level"]):
 			play_sfx("confirm")
-			play_level(chosen["level"])
+			play_level(chosen["level"], true)
 		else:
 			play_sfx("denied")
 		return
