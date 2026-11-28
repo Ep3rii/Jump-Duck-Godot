@@ -15,12 +15,24 @@ Para cada fase:
                 (cenario/estrada.png, tools/arte/revisao_16_estrada.py) e tira os tufos do
                 ambiente de cima dela;
       "tapete": o topo da plataforma da saida vira piso com tapete (pedra, linha 11);
+      "brejo":  transicao GRADUAL fazenda -> brejo (fase1, a fase 2 do jogo). O Terreno continua
+                com o tileset de grama (a fase segue sendo FAZENDA para o ambiente.gd). Primeiro
+                colunas inteiras vao para a camada solida "TerrenoUmido" (grama_umida_solida.tres),
+                em blocos de 2 colunas na ordem de Bayer (manchas de 32 px, cada vez mais; a terra
+                dos dois tilesets e quase igual, so o topo muda). Depois a lama do brejo
+                ("TerrenoSeguinte", brejo_solida.tres, terra bem mais escura) entra CELULA A
+                CELULA em manchas irregulares (entra_mancha: coluna inteira fazia listras e o
+                Bayer 4x4 um xadrez de 16 px) e depois inteira. No COMECO, a camada de enfeite
+                "ChaoAnterior" continua a estrada do fim da fase anterior e some aos poucos
+                (level.gd troca os blocos pela estrada). Colunas em MESCLA_BREJO;
+      "nenhum": o chao ja e o da proxima fase (fase2 -> fase3: brejo e brejo); so a paisagem muda;
   - aberturas: celulas tiradas da parede para o pato entrar/sair andando (a Moldura, fora da
     sala, continua segurando o pato).
 
 Uso: python tools/fases/mescla_fim.py [fase ...]
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,20 +47,35 @@ TERRA = [(1, 3), (1, 5), (2, 5), (1, 3), (0, 5), (1, 3), (3, 5)]  # blocos de te
 # fase: entrada andando, tema, tema seguinte, (tipo do chao, coluna onde a mescla comeca,
 # coluna onde fica inteira), aberturas [(coluna, linha)]
 # Temas (parallax.gd): 1 Fazenda, 2 Caminho, 3 Lago, 4 Pantano, 5 Base da torre, 10 Poco, 11 Topo
+#        12 Brejo, 13 Brejo fundo (cadeia do brejo: ver o comeco do parallax.gd)
 FASES = {
-    "tutorial": (False, 1, 2, ("terra", 104, 112), []),
-    "fase1": (True, 2, 3, ("terra", 134, 143), []),
-    "fase2": (True, 3, 4, ("terra", 104, 113), []),
-    "fase3": (True, 4, 5, ("pedra", 85, 92), []),
+    "tutorial": (False, 1, 2, ("terra", 302, 310), []),
+    "fase1": (True, 2, 12, ("brejo", 105, 135), []),
+    "fase2": (True, 12, 13, ("nenhum", 0, 0), []),
+    "fase3": (True, 13, 5, ("pedra", 85, 92), []),
     "fase8": (True, 10, 11, ("tapete", 38, 47), [(0, 34), (0, 35), (47, 9), (47, 10), (47, 11)]),
 }
+# tipo "brejo": estrada do comeco (inteira antes de e0, some ate e1) e grama umida (comeca em
+# u0, inteira de u1 em diante); o brejo usa as colunas de FASES (b0, b1)
+MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (45, 75)}}
+# hora e distancia da torre do Parallax principal: as mesmas do tema da fase em parallax.gd
+# (Caminho = dia/longe, Brejo = brejo/media, Brejo fundo = brejo/perto), para o comeco da fase
+# bater com o fim da anterior
+PAISAGEM = {"fase1": (1, 1), "fase2": (5, 2), "fase3": (5, 3)}
+UMIDA_TRES = "res://assets/tilesets/grama_umida_solida.tres"
+UMIDA_ID = "mescla_umida"
+BREJO_TRES = "res://assets/tilesets/brejo_solida.tres"
+BREJO_ID = "mescla_brejo"
 
 
 # Bayer 4x4 (16 degraus) para o quadriculado celula a celula
 BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 # alcance da paisagem que muda (parallax.gd 'transicao'), quando o padrao (768) nao serve:
 # a fase8 e uma sala de 768x640 que sobe; com 768 a mudanca ja comecaria no ponto inicial
-TRANSICAO = {"fase8": 300}
+# fase1: campo -> brejo ao longo de quase toda a fase; fase3: a parede da torre so comeca a
+# aparecer depois da arena do jacare (o meio da arena fica a 416 px do ponto onde a camera para
+# na placa), para nao cobrir a luta de quadriculado
+TRANSICAO = {"fase8": 300, "fase1": 1600, "fase3": 400}
 
 
 def entra_celula(col, lin, c0, c1):
@@ -60,6 +87,38 @@ def entra_celula(col, lin, c0, c1):
     return BAYER4[lin % 4][col % 4] / 16.0 < avanco
 
 
+def _ruido(ix, iy):
+    """Valor fixo em [0, 1) por ponto da grade (hash inteiro, sem random)."""
+    h = (ix * 374761393 + iy * 668265263) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65536.0
+
+
+def _ruido_suave(x, y, passo):
+    """Ruido de valor interpolado (manchas de ~'passo' celulas)."""
+    fx, fy = x / float(passo), y / float(passo)
+    ix, iy = int(fx // 1), int(fy // 1)
+    tx, ty = fx - ix, fy - iy
+    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    a = _ruido(ix, iy) + (_ruido(ix + 1, iy) - _ruido(ix, iy)) * tx
+    b = _ruido(ix, iy + 1) + (_ruido(ix + 1, iy + 1) - _ruido(ix, iy + 1)) * tx
+    return a + (b - a) * ty
+
+
+def entra_mancha(col, lin, c0, c1):
+    """Como entra_celula(), mas a lama entra em MANCHAS irregulares (ruido de valor de ~3
+    celulas), nao num xadrez de 16 px: o quadriculado celula a celula com
+    a terra escura do brejo ao lado da clara da grama parecia defeito."""
+    if col >= c1:
+        return True
+    if col < c0:
+        return False
+    avanco = (col - c0 + 1) / float(c1 - c0 + 1)
+    limiar = _ruido_suave(col + 0.5, lin + 0.5, 3)
+    # o ruido fica quase todo entre 0,1 e 0,9: estica o avanco para cobrir essa faixa
+    return limiar < 0.12 + avanco * 0.8
+
+
 def entra(col, c0, c1):
     if col >= c1:
         return True
@@ -69,12 +128,34 @@ def entra(col, c0, c1):
     return BAYER[(col - c0) % 16] / 16.0 < avanco
 
 
-def garante_ext_pedra(s):
-    if PEDRA_ID in s:
+def entra_par(col, c0, c1):
+    """Como entra(), mas em blocos de 2 colunas (manchas de 32 px)."""
+    if col >= c1:
+        return True
+    if col < c0:
+        return False
+    g = (col - c0) // 2
+    avanco = (g + 1) / float((c1 - c0 + 1) // 2)
+    return BAYER[g % 16] / 16.0 < avanco
+
+
+def garante_ext(s, tres, ident):
+    if 'id="%s"' % ident in s:
         return s
-    linha = '[ext_resource type="TileSet" path="%s" id="%s"]\n' % (PEDRA_TRES, PEDRA_ID)
+    linha = '[ext_resource type="TileSet" path="%s" id="%s"]\n' % (tres, ident)
     i = s.index("\n\n", s.index("[ext_resource")) + 1  # fim do bloco de ext_resource
     return s[:i] + linha + s[i:]
+
+
+def garante_ext_pedra(s):
+    return garante_ext(s, PEDRA_TRES, PEDRA_ID)
+
+
+def tira_ext(s, ident):
+    """Tira o ext_resource 'ident' se nada mais usa ExtResource("ident")."""
+    if 'ExtResource("%s")' % ident in s:
+        return s
+    return re.sub(r'\[ext_resource [^\n]*id="%s"\]\n' % re.escape(ident), "", s)
 
 
 def poe_camada(s, nome, depois_de, cabecalho, props):
@@ -101,10 +182,15 @@ def mescla(fase):
     s = cu.poe_prop(s, "Parallax", "tema_seguinte", str(seguinte))
     if fase in TRANSICAO:
         s = cu.poe_prop(s, "Parallax", "transicao", "%.1f" % TRANSICAO[fase])
+    if fase in PAISAGEM:
+        s = cu.poe_prop(s, "Parallax", "hora", str(PAISAGEM[fase][0]))
+        s = cu.poe_prop(s, "Parallax", "torre_distancia", str(PAISAGEM[fase][1]))
     # chao
     m, head, cells = cu.celulas(s)
     _, _, seg_antigo = cu.celulas(s, "TerrenoSeguinte")
+    _, _, umida_antiga = cu.celulas(s, "TerrenoUmido")
     cells.update(seg_antigo)  # rodando de novo: devolve ao Terreno antes de refazer
+    cells.update(umida_antiga)
     for q in aberturas:
         cells.pop(q, None)
     w, h = cu.vec(cu.prop(s, "Level", "room_size"))
@@ -149,8 +235,66 @@ def mescla(fase):
         s = cu.troca_celulas(s, "Terreno", head, cells)
         s = cu.tira_no(s, "TerrenoSeguinte")
         s = cu.tira_no(s, "ChaoSeguinte")
+    elif tipo == "brejo":
+        s = mescla_brejo(s, fase, head, cells, c0, c1, cols, tset)
+    elif tipo == "nenhum":
+        s = cu.troca_celulas(s, "Terreno", head, cells)
+        for nome in ("TerrenoSeguinte", "ChaoSeguinte", "ChaoAnterior"):
+            s = cu.tira_no(s, nome)
+    if tipo != "brejo":
+        s = cu.tira_no(s, "TerrenoUmido")
+        s = cu.tira_no(s, "ChaoAnterior")
+        for ident in (UMIDA_ID, BREJO_ID, PEDRA_ID):
+            s = tira_ext(s, ident)
     cu.gravar(fase, s)
     print(fase, "ok:", tipo, c0, "..", c1)
+
+
+def _estrada_em(cells, cols, x, y):
+    """Bloco de topo de chao (com vizinhos dos lados) que pode levar a estrada por cima."""
+    topo = (x, y - 1) not in cells
+    lados = (x - 1, y) in cells and (x + 1, y) in cells or x in (0, cols - 1)
+    return topo and lados and cells[(x, y)][2] not in (8, 9)
+
+
+def mescla_brejo(s, fase, head, cells, b0, b1, cols, tset):
+    """Tipo "brejo" (ver o comeco do arquivo): grama -> grama umida -> brejo, coluna a coluna."""
+    cfg = MESCLA_BREJO[fase]
+    u0, u1 = cfg["umida"]
+    e0, e1 = cfg["estrada"]
+    umida, brejo = {}, {}
+    for (x, y), v in list(cells.items()):
+        if v[2] in (8, 9):
+            continue  # pontes/troncos e escadas ficam no Terreno
+        if entra_mancha(x, y, b0, b1):
+            brejo[(x, y)] = (0, 1, 3, 0)  # bloco cheio; o auto-tile do level.gd escolhe o desenho
+            del cells[(x, y)]
+        elif entra_par(x, u0, u1):
+            umida[(x, y)] = (0, 1, 3, 0)
+            del cells[(x, y)]
+    s = cu.troca_celulas(s, "Terreno", head, cells)
+    s = garante_ext(s, UMIDA_TRES, UMIDA_ID)
+    s = garante_ext(s, BREJO_TRES, BREJO_ID)
+    s = cu.tira_no(s, "ChaoSeguinte")
+    s = poe_camada(s, "TerrenoUmido", "Terreno",
+                   '[node name="TerrenoUmido" type="TileMapLayer" parent="." groups=["solid_tiles"]]',
+                   ["z_index = -800", 'tile_map_data = PackedByteArray("%s")' % cu.empacota(head, umida),
+                    'tile_set = ExtResource("%s")' % UMIDA_ID])
+    s = poe_camada(s, "TerrenoSeguinte", "TerrenoUmido",
+                   '[node name="TerrenoSeguinte" type="TileMapLayer" parent="." groups=["solid_tiles"]]',
+                   ["z_index = -800", 'tile_map_data = PackedByteArray("%s")' % cu.empacota(head, brejo),
+                    'tile_set = ExtResource("%s")' % BREJO_ID])
+    # estrada do comeco: a mesma do fim da fase anterior, sumindo (o contrario do "terra")
+    enfeite = {}
+    for (x, y) in cells:
+        if x < cols and not entra(x, e0, e1) and _estrada_em(cells, cols, x, y):
+            ax, ay = TERRA[(x * 5 + y * 3) % len(TERRA)]
+            enfeite[(x, y)] = (0, ax, ay, 0)
+    s = poe_camada(s, "ChaoAnterior", "TerrenoSeguinte",
+                   '[node name="ChaoAnterior" type="TileMapLayer" parent="."]',
+                   ["z_index = -799", 'tile_map_data = PackedByteArray("%s")' % cu.empacota(head, enfeite),
+                    "tile_set = %s" % tset])
+    return s
 
 
 if __name__ == "__main__":

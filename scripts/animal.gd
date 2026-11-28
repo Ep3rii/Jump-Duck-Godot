@@ -2,7 +2,8 @@
 extends "res://scripts/dica.gd"
 ## Animal da fazenda (galinha, porco, vaca, ovelha): enfeite sem colisao que conversa com o pato.
 ## Perto dele aparece um baloezinho "..."; apertando CIMA o animal fala a proxima frase (o
-## balao das placas, dica.gd). Afastou, a conversa recomeca do inicio.
+## balao das placas, dica.gd: caixa de texto com moldura e letra a letra; cada CIMA passa
+## direto para a frase seguinte). Afastou, a conversa recomeca do inicio.
 ## Arte: tools/arte/revisao_09_bichos.py (antes animais.py). Cada bicho tem tiras de 16 quadros,
 ## todas olhando para a direita e com o pe na ultima linha: <bicho> (parado), <bicho>_fala
 ## (falando, enquanto o balao esta aberto) e <bicho>_susto (assusta()); balao_fala e o
@@ -28,8 +29,8 @@ const FPS_BALAO := 10.0
 ## Distancia (px) em que o bicho vira para o pato.
 const VIRA_DIST := 64.0
 
-## O pato esta perto o bastante para conversar (player.gd nao olha para cima com CIMA aqui).
-var perto := false
+## (perto, herdado de dica.gd: o pato esta perto o bastante para conversar; player.gd nao olha
+## para cima com CIMA aqui.)
 var fala_atual := -1  # -1 = ainda nao falou nesta visita
 var _t := 0.0
 var _corpo: Node2D
@@ -57,6 +58,7 @@ func _ready() -> void:
 	super._ready()
 	add_to_group("falante")
 	remove_from_group("dica")
+	remove_from_group("placa_leitura")
 	alcance = 30.0
 	# a placa de madeira da dica sai; no lugar dela, o bicho
 	for c in get_children(true):
@@ -98,7 +100,8 @@ func _desenha_corpo() -> void:
 func _lines() -> PackedStringArray:
 	if fala_atual < 0 or falas.is_empty():
 		return PackedStringArray([""])
-	return falas[fala_atual].replace("\n", "|").split("|")
+	# mesmo corte de linha das placas (frases longas quebram dentro da caixa)
+	return CaixaTexto.quebra(falas[fala_atual], LARGURA_BALAO)
 
 
 func _process(delta: float) -> void:
@@ -110,6 +113,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		perto = false
 		fala_atual = 0
+		_letras = 1e9
 		target = 1.0
 	else:
 		var p := get_tree().get_first_node_in_group("player")
@@ -125,11 +129,14 @@ func _process(delta: float) -> void:
 			fala_atual = -1
 		elif Input.is_action_just_pressed("up") and not falas.is_empty():
 			fala_atual = (fala_atual + 1) % falas.size()
+			_letras = 0.0  # a frase nova e escrita letra a letra (dica.gd _escreve)
 			Game.play_sfx("select")
-		if perto and fala_atual >= 0:
+		aberta = perto and fala_atual >= 0
+		if aberta:
 			target = 1.0
 	var before := _show
 	_show = move_toward(_show, target, delta * 6.0)
+	_escreve(delta)
 	if _balao != null:
 		_balao.visible = is_visible_in_tree()
 		if _show > 0.0 or before > 0.0:
@@ -141,6 +148,8 @@ func _process(delta: float) -> void:
 
 ## O balao fica acima da cabeca do bicho (a dica o poe acima da placa, 22 px).
 func _desenha_balao(n: CanvasItem) -> void:
+	if _show <= 0.01:
+		return  # o convite para conversar e o baloezinho "..." (_desenha_corpo), nao a seta da placa
 	var dy := 0.0
 	if Sprites.has_art(bicho):
 		dy = Sprites.art_size(bicho, QUADROS).y - 20.0

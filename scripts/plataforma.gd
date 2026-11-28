@@ -22,9 +22,11 @@ const Sprites := preload("res://scripts/sprites.gd")
 @export var espera := 30
 ## Desligada: so anda enquanto receber set_active(true).
 @export var ativa := true
-## Aparencia: Auto usa a pedra da torre nas fases "Torre por dentro" (parallax.gd cenario = 1) e a
-## grama no resto; Grama e Pedra forcam o tileset.
-@export_enum("Auto", "Grama", "Pedra") var tema := 0:
+## Aparencia: Auto usa a pedra da torre nas fases "Torre por dentro" (parallax.gd cenario = 1), o
+## tileset do brejo nas fases do brejo (parallax com a peca "brejo", ver parallax.gd tem_peca) e
+## a grama no resto; Grama, Pedra e Brejo forcam o tileset. (Plataforma de tronco boiando, que
+## so afunda e balanca: scripts/tronco_boiando.gd.)
+@export_enum("Auto", "Grama", "Pedra", "Brejo") var tema := 0:
 	set(v):
 		tema = v
 		queue_redraw()
@@ -93,15 +95,23 @@ func _physics_process(_delta: float) -> void:
 		rider.carry_by(last_delta, self)
 
 
-## Tileset do tema: "tileset_pedra" na torre (ou forcado), senao "tileset_grama".
+## Tileset do tema: "tileset_pedra" na torre (ou forcado), "tileset_brejo" no brejo (ou
+## forcado), senao "tileset_grama".
 func _tileset() -> String:
 	var pedra := tema == 2
+	var brejo := tema == 3
 	if tema == 0 and is_inside_tree():
 		for n in get_tree().get_nodes_in_group("luz"):
 			if "cenario" in n and n.cenario == 1:
 				pedra = true
 				break
-	return "tileset_pedra" if pedra and Sprites.has_art("tileset_pedra") else "tileset_grama"
+			if n.has_method("tem_peca") and n.tem_peca("brejo"):
+				brejo = true
+	if pedra and Sprites.has_art("tileset_pedra"):
+		return "tileset_pedra"
+	if brejo and Sprites.has_art("tileset_brejo"):
+		return "tileset_brejo"
+	return "tileset_grama"
 
 
 ## Desenhada com os blocos de plataforma fina do tileset (ponta esquerda, meio e ponta direita;

@@ -152,6 +152,11 @@ CATALOGO.update({
     "ambiente/borboleta": (8, 8, B, "anim"), "ambiente/libelula": (8, 8, B, "anim"),
     "ambiente/decalques_chao": (8, 8, None, "estatico"), "bolhas": (8, 8, None, "estatico"),
     "particulas": (8, 8, None, "estatico"),
+    # revisao_17_caixa.py: caixa de texto (9-slice), seta de ler a placa, seta de passar a fala
+    "ui/caixa_texto": (25, 25, None, "estatico"), "ui/fonte_pequena": (414, 10, None, "estatico"),
+    "ui/icone_ler": (9, 10, P, "anim", 16), "ui/seta_avancar": (7, 8, P, "anim", 16),
+    # revisao_30_portao.py: portao do topo (fim da fase 9 / comeco da fase 10)
+    "portao_topo": (48, 64, (P, B), "anim", 16),
 })
 # tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
 TAMANHO_EXATO = {
@@ -161,6 +166,22 @@ TAMANHO_EXATO = {
 SUFIXO_POENTE = "_poente"
 for _p in ("caminho", "escadaria", "lago", "pantano", "poco", "topo", "torre", "trono", "vento"):
     CATALOGO["cenario/portal_" + _p] = (64, 64, (P, B, F), "anim")
+# --- brejo (revisao_19..24_brejo_*.py)
+CATALOGO.update({
+    "tileset_brejo": (16, 16, None, "estatico"), "tileset_grama_umida": (16, 16, None, "estatico"),
+    "agua_brejo": (16, 16, None, "anim"), "agua_brejo_corpo": (16, 16, None, "anim"),
+    "tronco_boiando": (16, 16, (B, F), "anim", 16),
+    "cenario/mangue_tronco": (48, 16, None, "estatico"), "cenario/mangue_base": (48, 32, None, "anim", 16),
+    "cenario/mangue_raizes": (48, 16, None, "estatico"), "cenario/mangue_pontas": (48, 16, None, "anim", 16),
+    "cenario/mangue_copa": (80, 44, (F, B), "anim", 16),
+    "cenario/arvore_morta": (48, 64, (B, F), "anim", 16), "cenario/taboa": (16, 28, F, "anim", 16),
+    "cenario/cogumelos": (16, 10, B, "estatico", 3), "cenario/toco": (24, 16, (B, F), "estatico", 2),
+    "cenario/vitoria_regia": (32, 8, (F, B), "anim", 16), "folhas_agua": (16, 6, F, "anim", 16),
+    "ambiente/decalques_brejo": (8, 8, None, "estatico"), "ambiente/vagalume": (8, 8, None, "anim", 16),
+    "fundo/brejo_longe": (512, 90, None, "estatico"), "fundo/brejo_perto": (512, 75, None, "estatico"),
+    "fundo/nevoa": (128, 16, None, "estatico"),
+})
+TAMANHO_EXATO.update({"tileset_brejo": (64, 160), "tileset_grama_umida": (64, 160)})
 
 
 def _hex(c):

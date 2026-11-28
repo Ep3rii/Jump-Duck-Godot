@@ -14,11 +14,14 @@ const PixelFont := preload("res://scripts/pixel_font.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const PixelFx := preload("res://scripts/pixelfx.gd")
 const ParallaxScript := preload("res://scripts/parallax.gd")
+const CaixaTexto := preload("res://scripts/caixa_texto.gd")
 
 const DURATION := 38.0
 const FLOOR_Y := 176.0  # topo do chao (px do mundo = px da tela: a camera fica parada em 0,0)
 const DUCK_START := -20.0
 const DUCK_STOP := 162.0  # para entre o celeiro e a cerca (nao some na porta do celeiro)
+const CERCA_X := 200.0  # canto esquerdo da cerca (entre o casal parado e a arvore)
+const CERCA_N := 6  # mouroes da cerca (quadros de 16 px da tira cenario/cerca)
 const PATA_GAP := 20.0  # a Pata anda ao lado, um pouco a frente
 const PATA_PIVO := Vector2(8, 15)
 ## pata.png (tools/arte/revisao_08_cutscene.py): blocos de 16 quadros. Agarrada = pendurada pelas
@@ -81,6 +84,7 @@ const BICHO_CORRE := 48
 
 var t := 0.0
 var _done := false
+var _letras_legenda := 0  # letras visiveis da legenda no quadro anterior (blip ao escrever)
 var _duck: AnimatedSprite2D
 var _overlay: Node2D
 var _sfx := {}
@@ -306,9 +310,16 @@ func _draw_cenario() -> void:
 	var copa_n := maxi(1, int(Sprites.art_size("cenario/arvore_copa").x / Sprites.art_size("cenario/arvore_tronco").x))
 	Sprites.draw_art(self, "cenario/arvore_copa", 300.0, FLOOR_Y - arv.y,
 		int(fposmod(t * 8.0, float(copa_n))), copa_n)
-	var cerca := Sprites.art_size("cenario/cerca")
-	for i in 3:
-		Sprites.draw_art(self, "cenario/cerca", 200.0 + i * 32.0, FLOOR_Y - cerca.y, i, 3)
+	# cerca continua como a do tutorial (decoracao.gd): um mourao a cada 16 px (largura do
+	# quadro da tira), ponta esquerda, meios e ponta direita fechando as tabuas
+	var cerca := Sprites.art_size("cenario/cerca", 3)
+	for i in CERCA_N:
+		var quadro := 1
+		if i == 0:
+			quadro = 0
+		elif i == CERCA_N - 1:
+			quadro = 2
+		Sprites.draw_art(self, "cenario/cerca", CERCA_X + i * cerca.x, FLOOR_Y - cerca.y, quadro, 3)
 	# chao de grama do tileset (topo na linha 1, terra na 3)
 	var tiles := Sprites.art("tileset_grama")
 	if tiles == null:
@@ -462,11 +473,18 @@ func _draw_overlay() -> void:
 		var c := Vector2(floorf((duck_x() + pata_pos().x) * 0.5) - 8.0, FLOOR_Y - 34.0 - sobe)
 		_overlay.draw_texture_rect_region(Sprites.art("coracao"), Rect2(c, Vector2(16, 16)),
 			Rect2(0, 0, 16, 16), Color(1, 1, 1, 1.0 - _phase(T_ENTREGA + 2.3, T_ENTREGA + 2.9)))
+	var letras := 0
 	for tx: Array in TEXTOS:
 		if t > tx[0] and t < tx[1]:
 			var a := _phase(tx[0], tx[0] + 0.5) * (1.0 - _phase(tx[1] - 0.5, tx[1]))
 			var fala := tx.size() > 3  # fala do Rei Gaviao: amarelo
-			_texto(Vector2(Game.TELA.x * 0.5, 40.0), tx[2], a, Color("#feae34") if fala else Color.WHITE)
+			var cor := Color("#feae34") if fala else CaixaTexto.COR_TEXTO
+			# legenda na caixa de texto do jogo, letra a letra (passa sozinha, pelo tempo)
+			letras = CaixaTexto.desenha_legenda(_overlay, Vector2(Game.TELA.x * 0.5, 40.0), tx[2],
+				t - tx[0], CaixaTexto.MADEIRA, cor, a)
+	if letras > _letras_legenda and letras / CaixaTexto.BLIP_A_CADA != _letras_legenda / CaixaTexto.BLIP_A_CADA:
+		Game.tocar_blip()
+	_letras_legenda = letras
 	if t > 1.0:
 		var dica := "ENTER: PULAR"
 		var x := Game.TELA.x - 4.0

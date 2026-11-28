@@ -4,27 +4,28 @@
   fase5      -> Fase 6  A SALA DO TRONO: poucos inimigos; no fim, a arena do trono: fala curta do
                 Rei Gaviao, duelo de 5 golpes so com mergulhos; ele desafia o pato, deixa cair a
                 chave dourada e voa para o topo. A placa de saida so deixa passar com a chave.
-  fase6      -> Fase 7  A ESCADARIA: torre vertical (~6 telas) subida por torres de ESCADAS
-                CRUZADAS em X (degraus finos) ligadas por passarelas com pedras que caem.
-  fase7      -> Fase 8  VENTO FORTE: torre vertical (~7 telas), as mesmas escadas em X com
-                rajadas de vento empurrando nos lances e correntes de ar entre as passarelas.
-  fase_final -> Fase 10 O TOPO DA TORRE: corredor longo ate a porta grande (so abre com a chave
-                dourada; a camera nao mostra o outro lado); o pato entra, o Rei fala e a luta final
-                comeca. Depois da vitoria, a placa leva ao final.
+  fase6      -> Fase 7  A ESCADARIA: torre vertical (~6 telas) subida por duas torres de escada
+                VAI-E-VOLTA lado a lado, ligadas por passarelas com pedras que caem.
+  fase7      -> Fase 8  VENTO FORTE: torre vertical (~7 telas), duas torres vai-e-volta com
+                rajadas de vento nos lances e correntes de ar na chamine entre elas.
+  fase_final -> Fase 10 O TOPO DA TORRE: o pato sai andando de dentro do PORTAO DO TOPO (o mesmo
+                que ele abriu com a chave no fim da fase 9, portao_topo.tscn), que fecha atras
+                dele; corredor longo ate a porta grande (so abre com a chave dourada; a camera
+                nao mostra o outro lado); o pato entra, o Rei fala e a luta final comeca. Depois
+                da vitoria, a placa leva ao final.
 
 Todas: saida = placa com seta perto da borda direita (o pato sai andando por uma abertura na
 parede), entrada andando pela abertura da parede esquerda, Parallax com tema e tema_seguinte
 (temas de parallax.gd: 6 Corredor, 7 Trono, 8 Escadaria, 9 Vento, 10 Poco, 11 Topo), chao do fim
 com o piso de tapete ate a borda (pedra com pedra) e tochas de parede espalhadas (tochas_auto).
 
-ESCADAS EM X (torre_x): numa torre de escadas com o pe na coluna x0 e lances de n degraus, cada
-andar tem DOIS lances finos que se cruzam no meio: o lance A sobe para a direita (camada
-EscadasFundo, atras do pato), do patamar esquerdo (coluna x0) ao patamar direito do andar de cima
-(coluna x0 + n); o lance B sobe para a esquerda (camada EscadasFrente, na frente do pato), do
-patamar direito (x0 + n) ao esquerdo do andar de cima (x0). Subindo em zigue-zague o pato usa
-um lance de cada andar, alternando o lado (A, B, A...): cada lance que ele pega cruza o outro
-do mesmo andar. Os patamares dos lados (finos, linha 10) ficam empilhados de n em n linhas; no
-cruzamento o pato num lance ignora o outro; BAIXO + PULO desce atraves dos degraus e patamares."""
+ESCADAS VAI-E-VOLTA (vai_e_volta): escada de servico entre duas paredes (colunas lw e rw), uma
+camada so (EscadasFundo, degraus finos de mao unica). Um lance sobe para a direita ate o patamar
+junto a parede da direita; o seguinte comeca nesse patamar e sobe para a esquerda POR CIMA do
+anterior ate o patamar junto a parede da esquerda, e assim por diante. Os lances nunca se cruzam:
+a folga entre um lance e o de cima e de 52 px (o pulo simples nao alcanca, a cabeca nao bate).
+No patamar o pato anda ate a parede, vira e sobe; BAIXO + PULO desce para o lance de baixo.
+As torres tem passagens nos pilares (pilar) nas linhas das passarelas/correntes."""
 from gerar import Fase, PSA, NP, NPA, PV2, R2, V2, meio, px
 
 F = 15  # linha da superficie do chao nas fases de 18 linhas (y = 240)
@@ -169,20 +170,60 @@ def sala_do_trono():
     return f
 
 
-# ---------------------------------------------------------- escadas em X
-def torre_x(f, x0, base, n, andares):
-    """Torre de escadas cruzadas: 'andares' andares de lances finos de n degraus, o primeiro
-    com o pe na linha 'base'. Lance A (EscadasFundo) sobe para a direita do patamar esquerdo
-    (coluna x0) ao direito (x0 + n); lance B (EscadasFrente) sobe para a esquerda de x0 + n a
-    x0. Devolve as linhas dos patamares (base, base - n, ...). Os patamares (chao, patamar fino
-    ou passarela) nas colunas x0 e x0 + n de cada linha ficam por conta de quem chama."""
-    linhas = [base]
-    for j in range(andares):
-        y = base - j * n
-        f.fundo.lance(x0, y, n, 1)
-        f.frente.lance(x0 + n, y, n, -1)
-        linhas.append(y - n)
+# ------------------------------------------------------- escadas vai-e-volta
+def vai_e_volta(f, lw, rw, base, lances, primeiro, pedras_em=(), patamar_base=False):
+    """Torre de escada de servico (vai-e-volta) entre as paredes das colunas lw e rw: lances
+    finos (camada EscadasFundo) de n = rw - lw - 6 degraus, alternando o lado. O lance que sobe
+    para a direita (sobe = 1) tem o pe na coluna lw + 2 e chega ao patamar da direita (colunas
+    rw - 4 .. rw - 1, junto a parede); o que sobe para a esquerda tem o pe em rw - 2 e chega ao
+    patamar da esquerda (lw + 1 .. lw + 4). Cada lance comeca no patamar onde o anterior chegou
+    e passa POR CIMA dele: a folga entre o degrau de um lance e o do lance de cima e de pelo
+    menos 52 px (4 linhas menos o degrau de 12 px), entao o pulo simples (~32 px) nao leva de
+    um lance ao outro e o pato nunca bate a cabeca. No patamar o pato anda ate a parede, vira
+    e sobe o lance seguinte; BAIXO + PULO desce para o lance (ou patamar) de baixo.
+    primeiro = 1/-1 (sentido do primeiro lance, com o pe na linha 'base'); pedras_em = indices
+    dos lances cujo patamar de chegada tem pedras que caem no meio (as pontas ficam finas);
+    patamar_base = poe o patamar de partida (quem chega por uma passarela ou corrente; no chao
+    da sala nao precisa). Devolve as linhas dos patamares de chegada."""
+    n = rw - lw - 6
+    assert n >= 3, "torre estreita demais"
+    esq, dir_ = (lw + 1, lw + 4), (rw - 4, rw - 1)
+    if patamar_base:
+        a, b = esq if primeiro > 0 else dir_
+        f.mapa.patamar(a, b, base)
+    y, d, linhas = base, primeiro, []
+    for i in range(lances):
+        if d > 0:
+            f.fundo.lance(lw + 2, y, n, 1)
+        else:
+            f.fundo.lance(rw - 2, y, n, -1)
+        y -= n
+        a, b = dir_ if d > 0 else esq
+        if i in pedras_em:
+            patamar_com_pedras(f, a, b, y, a + 1)
+        else:
+            f.mapa.patamar(a, b, y)
+        linhas.append(y)
+        d = -d
     return linhas
+
+
+def pilar(f, col, y0, y1, passagens=()):
+    """Parede de 1 coluna das linhas y0 a y1 com passagens: para cada linha de piso L em
+    'passagens' ficam abertas as 3 linhas de cima (L - 3 .. L - 1); a celula L continua solida
+    (soleira entre o patamar da torre e a passarela)."""
+    abertas = {L - k for L in passagens for k in (1, 2, 3)}
+    for y in range(y0, y1 + 1):
+        if y not in abertas:
+            f.mapa.bloco(col, y, col, y)
+
+
+def no_degrau(cel, sub, sobe):
+    """Ponto (x, y) em pe no degrau 'sub' (0..3, da esquerda para a direita) da celula de lance
+    fino 'cel' (sobe = 1 para a direita, -1 para a esquerda): para flores em cima de degrau."""
+    cx, cy = cel
+    topo = cy * 16 + (12 - 4 * sub if sobe > 0 else 4 * sub)
+    return cx * 16 + 4 * sub + 2, topo
 
 
 def pedras(f, x0, linha, w=2):
@@ -217,158 +258,147 @@ def passarela(f, x0, x1, linha, vao=None):
 
 # ------------------------------------------------------------------- Fase 7
 def escadaria():
-    """40 x 81 (640 x 1296 px, ~6 telas). Cinco torres de escadas em X (T1..T5), ligadas por
-    passarelas com pedras que caem, em zigue-zague de um lado ao outro da sala:
-      chao 76 -> T1 (x0 10, 3 andares de 5) -> passarela 61 para a direita -> T2 (x0 27, 2 de 5)
-      -> passarela 51 para a esquerda -> T3 (x0 6, 2 de 6) -> passarela 39 para a direita ->
-      T4 (x0 24, 2 de 6) -> passarela 27 para a esquerda -> T5 (x0 5, 2 de 6) -> topo 15 e a
-      placa na direita.
-    Os patamares de fora do caminho guardam flores e a vida (pulo sobre as pontas dos lances)."""
+    """40 x 81 (640 x 1296 px, ~6 telas). Duas torres de escada vai-e-volta lado a lado (E nas
+    colunas 1..10, parede/pilar na 11; D nas colunas 29..38, pilar na 28; lances de 5 degraus)
+    ligadas por passarelas com pedras que caem no vao do meio (colunas 12..27):
+      chao 76 (o pato entra pela esquerda e atravessa o salao de baixo) -> D, 4 lances ate o
+      patamar 56 (esquerda) -> passarela 56 para a esquerda -> E, 2 lances ate o patamar 46
+      (direita) -> passarela 46 para a direita -> D, 4 lances ate o patamar 26 -> passarela 26
+      para a esquerda -> E, 2 lances ate o patamar 16 -> salao do topo (16) e a placa na direita.
+    Os pilares tem passagens nas linhas das passarelas. Pedras em 4 patamares; vida e uma flor
+    em ressaltos finos (linha 43) fora do caminho, alcancados com pulo duplo."""
     f = Fase("fase6", 40, 81, hora=4, andar=2, tema=8, tema_seguinte=9, transicao=400)
     m = f.mapa
     m.moldura()
     m.chao(1, 38, 76)
     f.abertura(0, 76)
 
-    # T1: do chao ate a passarela 61 (sai pela direita)
-    torre_x(f, 10, 76, 5, 3)
-    m.patamar(6, 10, 71)
-    patamar_com_pedras(f, 15, 19, 71, 16)
-    m.patamar(6, 10, 66)
-    m.patamar(15, 19, 66)
-    m.patamar(5, 10, 61)
-    passarela(f, 15, 38, 61, vao=[(19, 2), (22, 2)])
-    # T2: da passarela 61 a 51 (sai pela esquerda)
-    torre_x(f, 27, 61, 5, 2)
-    m.patamar(23, 27, 56)
-    patamar_com_pedras(f, 32, 36, 56, 33)
-    m.patamar(32, 36, 51)  # fora do caminho: flor
-    passarela(f, 1, 27, 51, vao=[(16, 2), (20, 2)])
-    # T3: da passarela 51 (pe direito) a 39 (sai pela direita)
-    torre_x(f, 6, 51, 6, 2)
-    patamar_com_pedras(f, 2, 6, 45, 4)
-    m.patamar(12, 16, 45)
-    m.patamar(1, 6, 39)
-    passarela(f, 12, 38, 39, vao=[(16, 2), (20, 2)])
-    # T4: da passarela 39 a 27 (sai pela esquerda)
-    torre_x(f, 24, 39, 6, 2)
-    m.patamar(20, 24, 33)
-    patamar_com_pedras(f, 30, 34, 33, 31)
-    m.patamar(30, 35, 27)  # fora do caminho: vida
-    passarela(f, 1, 24, 27, vao=[(14, 2), (18, 2)])
-    # T5: da passarela 27 (pe direito) ao topo 15 (sai pela direita)
-    torre_x(f, 5, 27, 6, 2)
-    patamar_com_pedras(f, 1, 5, 21, 3)
-    m.patamar(11, 15, 21)
-    m.patamar(1, 5, 15)  # fora do caminho: flor
+    # pilares: o da torre E desce so ate a passarela 56 (embaixo e o salao de entrada); o da
+    # torre D vai ate o chao, com a passagem de baixo aberta (linhas 73..75)
+    pilar(f, 11, 18, 56, passagens=(26, 46, 56))
+    pilar(f, 28, 18, 72, passagens=(26, 46, 56))
+    # D1: do chao 76 ao patamar 56 (esquerda)
+    vai_e_volta(f, 28, 39, 76, 4, 1, pedras_em=(2,))
+    passarela(f, 12, 27, 56, vao=[(16, 2), (20, 2)])
+    # E1: do patamar 56 (direita) ao 46 (direita)
+    vai_e_volta(f, 0, 11, 56, 2, -1, pedras_em=(0,), patamar_base=True)
+    passarela(f, 12, 27, 46, vao=[(15, 2), (19, 2)])
+    # D2: do patamar 46 (esquerda) ao 26 (esquerda)
+    vai_e_volta(f, 28, 39, 46, 4, 1, pedras_em=(1,), patamar_base=True)
+    passarela(f, 12, 27, 26, vao=[(17, 2), (21, 2)])
+    # E2: do patamar 26 (direita) ao 16 (direita, emenda com o salao do topo)
+    vai_e_volta(f, 0, 11, 26, 2, -1, pedras_em=(0,), patamar_base=True)
+    # ressaltos fora do caminho: vida no meio, flor na torre E (pulo duplo, 48 px)
+    m.patamar(18, 20, 43)
+    m.patamar(5, 7, 43)
     # topo: piso ate a placa e o tapete do fim ate a borda (emenda com o vento forte)
-    m.bloco(11, 15, 38, 16)
-    m.tapete(28, 39, 15, ponta_dir=False)
-    f.abertura(39, 15)
+    m.bloco(11, 16, 38, 17)
+    m.tapete(28, 39, 16, ponta_dir=False)
+    f.abertura(39, 16)
 
     f.add("player", 56, px(76))
     f.add("dica", meio(5), px(76), texto="CADA DEGRAU LEVA O PATO|MAIS PERTO DA PATA")
-    f.add("dica", meio(19), px(71), texto="BAIXO + PULO DESCE|PELOS DEGRAUS FINOS")
-    # flores: no chao (passando por baixo do X), num patamar de fora, num degrau e no alto
-    f.add("flor", meio(30), px(76))
-    f.add("flor", meio(35), px(51))
-    f.add("flor", 170, px(48) + 8)  # 3o degrau do lance B de baixo da T3
-    f.add("flor", meio(2), px(15))
-    f.add("vida", meio(33), px(27))
-    f.add("checkpoint", meio(16), px(61))
-    f.add("checkpoint", meio(25), px(51))
-    f.add("checkpoint", meio(13), px(39))
-    f.add("checkpoint", meio(22), px(27))
-    f.add("gaviaozinho", meio(12), px(68), alcance=40.0)
-    f.add("gaviaozinho", meio(21), px(61) - 36, alcance=48.0)
-    f.add("gaviaozinho", meio(9), px(47), alcance=40.0)
-    f.add("aguia", meio(19), px(51) - 88)
-    f.add("gaviaozinho", meio(18), px(39) - 36, alcance=48.0)
-    f.add("gaviaozinho", meio(27), px(30), alcance=40.0)
-    _saida(f, 15)
+    f.add("dica", meio(38), px(71), texto="BAIXO + PULO DESCE|PELOS DEGRAUS FINOS")
+    # flores: no chao do salao, num degrau, no ressalto de fora e num patamar do alto
+    f.add("flor", meio(20), px(76))
+    f.add("flor", *no_degrau((4, 48), 1, 1))  # 3o degrau do 2o lance da torre E
+    f.add("flor", meio(6), px(43))
+    f.add("flor", meio(38), px(31))
+    f.add("vida", meio(19), px(43))
+    f.add("checkpoint", meio(26), px(56))
+    f.add("checkpoint", meio(13), px(46))
+    f.add("checkpoint", meio(26), px(26))
+    f.add("gaviaozinho", meio(33), px(69) + 8, alcance=40.0)
+    f.add("gaviaozinho", meio(20), px(56) - 36, alcance=48.0)
+    f.add("gaviaozinho", meio(6), px(49) + 8, alcance=32.0)
+    f.add("aguia", meio(20), px(46) - 96)
+    f.add("gaviaozinho", meio(33), px(39) + 8, alcance=40.0)
+    f.add("gaviaozinho", meio(6), px(19) + 8, alcance=32.0)
+    _saida(f, 16)
     f.tochas_auto(dist_min=160.0)
     return f
 
 
 # ------------------------------------------------------------------- Fase 8
 def vento_forte():
-    """32 x 95 (512 x 1520 px, ~7 telas). Tres torres de escadas em X com rajadas de vento
-    soprando nos lances e duas correntes de ar entre as passarelas:
-      chao 90 -> T1 (x0 7, 3 andares de 5; rajada para a esquerda) -> passarela 75 com pedras
-      -> corrente 1 na direita ate o ressalto 60 -> T2 (pe direito, x0 17, 3 de 5; rajada para
-      a direita) -> passarela 45 para a esquerda com pedras -> corrente 2 na esquerda (no alto,
-      a rajada da T3 empurra contra a parede) -> ressalto 30 -> T3 (x0 7, 3 de 5; rajada para a
-      esquerda) -> topo 15 e a placa na direita.
-    Mais pedras nos patamares do caminho, 5 gavioes e 2 aguias."""
+    """32 x 95 (512 x 1520 px, ~7 telas). Duas torres de escada vai-e-volta: E (colunas 5..14,
+    lances de 5, pilares 4 e 15) e D (colunas 20..30, lances de 6, pilar 19), com a chamine das
+    correntes de ar entre elas (colunas 16..18). Rajadas sopram nos lances:
+      chao 90 (entra pela esquerda, por baixo do pilar 4) -> E, 3 lances com rajada para a
+      esquerda ate o patamar 75 (direita) -> corrente 1 na chamine ate o patamar 62 da D ->
+      D, 4 lances (rajada para a direita nos dois de baixo, para a esquerda nos de cima) ate o
+      patamar 38 (esquerda) -> corrente 2 ate o patamar 25 da E -> E, 2 lances com rajada para
+      a direita ate o patamar 15 -> salao do topo e a placa na direita.
+    Pedras em 3 patamares, 5 gavioes e 2 aguias. Embaixo da torre D fica um salao opcional com a
+    vida e uma flor, ligado ao chao da torre E pela passagem no pe do pilar 15 (linhas 87..89):
+    do comeco, BAIXO + PULO no 1o lance (ou caindo de qualquer ponto da D) e andar pelo chao
+    para a direita, por baixo do 1o lance. No patamar 44 a Rajada3 sopra contra quem vai ate a
+    parede: atravessando as pedras durante a rajada (~47 quadros) elas caem (~160 px, com dano);
+    a dica do patamar 50 avisa para esperar a calmaria (as listras avisam 40 quadros antes) ou
+    pular direto para o lance de cima (pulo duplo)."""
     f = Fase("fase7", 32, 95, hora=4, andar=3, tema=9, tema_seguinte=10, transicao=400)
     m = f.mapa
     m.moldura()
     m.chao(1, 30, 90)
+    m.bloco(1, 2, 3, 86)  # parede grossa da esquerda (o corredor de entrada fica embaixo)
     f.abertura(0, 90)
 
-    # T1: chao 90 ate a passarela 75 (sai pela direita)
-    torre_x(f, 7, 90, 5, 3)
-    m.patamar(2, 7, 85)
-    patamar_com_pedras(f, 12, 16, 85, 13)
-    patamar_com_pedras(f, 2, 7, 80, 5)
-    m.patamar(12, 16, 80)
-    m.patamar(2, 7, 75)  # fora do caminho: flor
-    passarela(f, 12, 30, 75, vao=[(16, 2), (20, 2)])
-    f.add("vento", px(1), px(90), nome="Rajada1", tiles_w=18, tiles_h=14, direcao=1, forca=1.0,
+    pilar(f, 4, 2, 90, passagens=(90,))
+    pilar(f, 15, 17, 90, passagens=(25, 75, 90))
+    pilar(f, 19, 17, 62, passagens=(38, 62))
+    # E1: do chao 90 ao patamar 75 (direita)
+    vai_e_volta(f, 4, 15, 90, 3, 1, pedras_em=(0,))
+    f.add("vento", px(5), px(90), nome="Rajada1", tiles_w=10, tiles_h=15, direcao=1, forca=1.0,
           rajada=True)
-    # corrente 1: da passarela 75 ao ressalto 60
-    f.add("vento", px(27), px(75), nome="Corrente1", tiles_w=3, tiles_h=17, direcao=2, forca=0.5)
-    m.bloco(14, 60, 26, 60)
-    # T2: do ressalto 60 (pe direito) a passarela 45 (sai pela esquerda)
-    torre_x(f, 17, 60, 5, 3)
-    patamar_com_pedras(f, 13, 17, 55, 15)
-    m.patamar(22, 26, 55)
-    m.patamar(13, 17, 50)
-    patamar_com_pedras(f, 22, 26, 50, 23)
-    m.patamar(22, 26, 45)  # fora do caminho: flor
-    f.add("vento", px(11), px(60), nome="Rajada2", tiles_w=16, tiles_h=14, direcao=0, forca=1.0,
+    # corrente 1: do ressalto 75 ao patamar 62 da torre D
+    m.bloco(16, 75, 18, 75)
+    f.add("vento", px(16), px(75), nome="Corrente1", tiles_w=3, tiles_h=15, direcao=2, forca=0.5)
+    # D: do patamar 62 (esquerda) ao 38 (esquerda)
+    vai_e_volta(f, 19, 31, 62, 4, 1, pedras_em=(1, 2), patamar_base=True)
+    f.add("vento", px(20), px(62), nome="Rajada2", tiles_w=11, tiles_h=12, direcao=0, forca=1.0,
           rajada=True, atraso=60)
-    passarela(f, 1, 17, 45, vao=[(6, 2), (10, 2)])
-    # corrente 2: da passarela 45 ao ressalto 30
-    f.add("vento", px(1), px(45), nome="Corrente2", tiles_w=3, tiles_h=17, direcao=2, forca=0.5)
-    m.bloco(4, 30, 16, 30)
-    # T3: do ressalto 30 ao topo 15 (sai pela direita)
-    torre_x(f, 7, 30, 5, 3)
-    m.patamar(3, 7, 25)
-    patamar_com_pedras(f, 12, 16, 25, 13)
-    patamar_com_pedras(f, 3, 7, 20, 5)
-    m.patamar(12, 16, 20)
-    m.patamar(2, 7, 15)  # fora do caminho: flor
-    f.add("vento", px(1), px(30), nome="Rajada3", tiles_w=18, tiles_h=14, direcao=1, forca=1.0,
+    f.add("vento", px(20), px(50), nome="Rajada3", tiles_w=11, tiles_h=12, direcao=1, forca=1.0,
+          rajada=True, atraso=120)
+    # corrente 2: do ressalto 38 ao patamar 25 da torre E
+    m.bloco(16, 38, 18, 38)
+    f.add("vento", px(16), px(38), nome="Corrente2", tiles_w=3, tiles_h=15, direcao=2, forca=0.5)
+    # E2: do patamar 25 (direita) ao 15 (direita, emenda com o salao do topo)
+    vai_e_volta(f, 4, 15, 25, 2, -1, patamar_base=True)
+    f.add("vento", px(5), px(25), nome="Rajada4", tiles_w=10, tiles_h=10, direcao=0, forca=1.0,
           rajada=True, tempo_ligado=120, tempo_desligado=150)
     # topo: piso ate a placa e o tapete do fim ate a borda (emenda com o poco alto)
-    m.bloco(12, 15, 30, 16)
+    m.bloco(15, 15, 30, 16)
     m.tapete(22, 31, 15, ponta_dir=False)
     f.abertura(31, 15)
 
     f.add("player", 56, px(90))
-    f.add("dica", meio(5), px(90), texto="O VENTO UIVA NA TORRE,|MAS O PATO NÃO DESISTE")
-    f.add("flor", meio(3), px(75))
-    f.add("flor", 326, px(57) + 4)  # 3o degrau do lance B de baixo da T2
-    f.add("flor", meio(25), px(45))
-    f.add("flor", meio(3), px(15))
-    f.add("vida", meio(14), px(60))
-    f.add("checkpoint", meio(14), px(75))
-    f.add("checkpoint", meio(25), px(60))
-    f.add("checkpoint", meio(5), px(30))
-    f.add("gaviaozinho", meio(9), px(82), alcance=40.0)
-    f.add("gaviaozinho", meio(20), px(75) - 36, alcance=48.0)
-    f.add("aguia", meio(22), px(60) - 96)
-    f.add("gaviaozinho", meio(19), px(52), alcance=40.0)
-    f.add("gaviaozinho", meio(8), px(45) - 36, alcance=48.0)
-    f.add("aguia", meio(22), px(22))
-    f.add("gaviaozinho", meio(9), px(17), alcance=40.0)
+    f.add("dica", meio(4), px(90), texto="O VENTO UIVA NA TORRE,|MAS O PATO NÃO DESISTE")
+    f.add("dica", meio(23), px(50), texto="PEDRA SOLTA LÁ EM CIMA!|ESPERE A RAJADA PASSAR")
+    f.add("flor", meio(27), px(90))  # salao de baixo da torre D
+    f.add("flor", *no_degrau((23, 59), 1, 1))  # 3o degrau do 1o lance da torre D
+    f.add("flor", meio(5), px(80))
+    f.add("flor", meio(5), px(20))
+    f.add("vida", meio(21), px(90))
+    f.add("checkpoint", meio(13), px(75))
+    f.add("checkpoint", meio(22), px(62))
+    f.add("checkpoint", meio(21), px(38))
+    f.add("checkpoint", meio(17), px(15))
+    f.add("gaviaozinho", meio(10), px(82), alcance=40.0)
+    f.add("gaviaozinho", meio(25), px(54) + 8, alcance=40.0)
+    f.add("aguia", meio(24), px(56) - 80)
+    f.add("gaviaozinho", meio(25), px(42) + 8, alcance=40.0)
+    f.add("gaviaozinho", meio(17), px(30), alcance=16.0)
+    f.add("aguia", meio(9), px(32))
+    f.add("gaviaozinho", meio(8), px(17) + 8, alcance=40.0)
     _saida(f, 15)
     f.tochas_auto(dist_min=160.0)
     return f
 
 
 # ------------------------------------------------------------------- Fase 10
+PORTAO_F10 = (1, 3)  # colunas do portao do topo no comeco da fase 10
+
+
 def topo_da_torre():
     G = 12  # chao (y = 192) numa sala de 14 linhas
     # A arena e a mesma da luta final de antes, deslocada (OX, OY): 320 px de largura entre as
@@ -379,6 +409,9 @@ def topo_da_torre():
     m.moldura()
     Y = px(G)
     m.chao(1, 14, G)
+    # o portao do topo (colunas 1..3, 48x64 em cima do chao) com a parede ate o teto em cima: o
+    # pato entra pela abertura da borda e sai de dentro dele (fim da fase 9 = o mesmo portao)
+    m.bloco(PORTAO_F10[0], 2, PORTAO_F10[1], G - 5)
     m.escada_sobe(15, G, 2)
     m.chao(17, 24, G - 2)
     m.escada_desce(25, G - 2, 2)
@@ -395,13 +428,16 @@ def topo_da_torre():
     m.bloco(106, 9, 108, 9)
     _aberturas(f, G, G)
 
-    for a, b in [(1, 14), (27, 30), (35, 49), (53, 55), (61, 86), (112, 123)]:
+    # o tapete vem do fim da fase 9 pela soleira do portao (sem ponta na borda esquerda)
+    m.tapete(1, 14, G, ponta_esq=False)
+    for a, b in [(27, 30), (35, 49), (53, 55), (61, 86), (112, 123)]:
         m.tapete(a, b, G)
     m.tapete(18, 23, G - 2)
     _estandartes(f, [5, 20, 40, 64, 72, 80, 86, 98, 104, 116, 122], y=40)
 
-    f.add("player", 56, Y)
-    f.add("dica", meio(7), Y, texto="O TOPO DA TORRE!|A PATA ESTÁ ATRÁS DA PORTA GRANDE!")
+    f.add("portao_topo", px(PORTAO_F10[0]) + 24, Y, nome="PortaoTopo", modo=1)
+    f.add("player", 104, Y)
+    f.add("dica", meio(10), Y, texto="O TOPO DA TORRE!|A PATA ESTÁ ATRÁS DA PORTA GRANDE!")
     f.add("gaviaozinho", meio(21), 88)
     f.add("gaviaozinho", meio(33), 104)
     f.add("checkpoint", meio(38), Y)

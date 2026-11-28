@@ -7,6 +7,11 @@ const PixelFx := preload("res://scripts/pixelfx.gd")
 ## - get_mask(): retangulo que machuca / pode ser atingido (o "hurtbox" do inimigo);
 ## - encostar caindo de cima, com o pe acima de stomp_line_y() e stompable = true -> pisao (hit);
 ## - encostar de qualquer outro jeito -> o jogador leva dano (se harmful() for true).
+## O pisao e testado ANTES do dano: no mesmo contato, pisar nunca machuca o pato (ele quica mesmo
+## se o golpe nao contar, ex.: inimigo ainda piscando). Os chefes (jacare_chefe.gd,
+## gaviao_chefe.gd) ligam stompable conforme pode_levar_golpe(): o pisao vale ate no meio do
+## ataque (o gaviao so nos ataques e atordoado, nunca pairando no alto; 1 golpe por ataque);
+## depois do golpe harmful() fica false enquanto piscam.
 ## Objetos arremessados (Fase 4) tambem vao chamar hit().
 ##
 ## Para um inimigo novo: extends Enemy, sobrescreva get_mask(), _enemy_ready() e

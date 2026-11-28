@@ -12,6 +12,10 @@ extends Camera2D
 ## faz uma transicao suave (Game.camera_soltar_quadros quadros, ou SOLTAR_QUADROS) do ultimo
 ## enquadramento preso ate voltar a seguir o pato normalmente.
 ## Entrada da fase: com player.camera_x_fixa (nao NAN) a camera usa esse X no lugar do pato.
+## Mostrar um ponto (mostrar / soltar_mostrar, ex.: o portao do topo no fim da fase 9,
+## rei_passagem.gd): a camera desliza (smoothstep) ate centrar o ponto (preso na sala e no
+## limite), fica ali e, ao soltar, volta deslizando ate seguir o pato. O seguir normal continua
+## por baixo; so a exibicao e misturada. Sem soltar, volta sozinha depois de MOSTRAR_MAX quadros.
 ## A posicao do canto superior esquerdo da view vai para Game.cam_pos e o tamanho da area
 ## mostrada para Game.view_size (paralaxe).
 ##
@@ -27,6 +31,8 @@ const OFF_X := 2.0
 const SOLTAR_QUADROS := 45
 ## Duracao padrao (quadros de fisica) do deslize para dentro do limite quando ele liga.
 const FECHAR_QUADROS := 30
+## Quadros que um "mostrar" fica parado no ponto, no maximo, se ninguem soltar.
+const MOSTRAR_MAX := 900
 
 
 var _snapped := false
@@ -39,6 +45,12 @@ var _soltar_n := 0
 var _fechar_off := Vector2.ZERO  # quanto a view estava fora do limite quando ele ligou
 var _fechar_t := 0
 var _fechar_n := 0
+var _mostra_ponto := Vector2.ZERO  # centro que a camera mostra (mostrar)
+var _mostra_fase := ""  # "" | ida | fica | volta
+var _mostra_t := 0
+var _mostra_n := 0
+var _mostra_w := 0.0  # peso atual do ponto mostrado (0 = so o pato, 1 = so o ponto)
+var _mostra_ini := 1.0  # peso no momento em que soltou
 
 
 static func view_size() -> Vector2:
@@ -55,6 +67,59 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_update_camera()
+
+
+## Desliza ate centrar 'ponto' (px do mundo) em 'quadros' quadros e fica la ate soltar_mostrar.
+func mostrar(ponto: Vector2, quadros := 40) -> void:
+	_mostra_ponto = ponto
+	_mostra_fase = "ida"
+	_mostra_t = 0
+	_mostra_n = maxi(1, quadros)
+	# comecando de novo no meio de uma volta: parte do peso atual (sem pulo)
+	if _mostra_w > 0.0:
+		_mostra_t = roundi(_mostra_w * _mostra_n * 0.5)
+
+
+## Volta a seguir o pato, deslizando em 'quadros' quadros.
+func soltar_mostrar(quadros := 40) -> void:
+	if _mostra_fase == "" or _mostra_fase == "volta":
+		return
+	_mostra_fase = "volta"
+	_mostra_t = 0
+	_mostra_n = maxi(1, quadros)
+	_mostra_ini = _mostra_w
+
+
+## Esta mostrando um ponto (indo, parada ou voltando).
+func mostrando() -> bool:
+	return _mostra_fase != ""
+
+
+## Avanca o mostrar um quadro e devolve o peso (0..1) do ponto mostrado.
+func _passo_mostrar() -> float:
+	match _mostra_fase:
+		"ida":
+			_mostra_t += 1
+			var k := clampf(float(_mostra_t) / _mostra_n, 0.0, 1.0)
+			_mostra_w = k * k * (3.0 - 2.0 * k)
+			if _mostra_t >= _mostra_n:
+				_mostra_fase = "fica"
+				_mostra_t = 0
+		"fica":
+			_mostra_t += 1
+			_mostra_w = 1.0
+			if _mostra_t >= MOSTRAR_MAX:
+				soltar_mostrar(SOLTAR_QUADROS)
+		"volta":
+			_mostra_t += 1
+			var k2 := clampf(float(_mostra_t) / _mostra_n, 0.0, 1.0)
+			_mostra_w = _mostra_ini * (1.0 - k2 * k2 * (3.0 - 2.0 * k2))
+			if _mostra_t >= _mostra_n:
+				_mostra_fase = ""
+				_mostra_w = 0.0
+		_:
+			_mostra_w = 0.0
+	return _mostra_w
 
 
 ## Limita a uma faixa [lo, hi] (tamanho da faixa = 'span'); se a view for maior que a faixa,
@@ -145,6 +210,15 @@ func _update_camera() -> void:
 		if _soltar_t >= _soltar_n:
 			_soltar_n = 0
 		# o seguir normal (_cur) continua por baixo; so a exibicao e misturada
+	var w := _passo_mostrar()
+	if w > 0.0:
+		# o ponto mostrado, centrado e preso na sala (e no limite, se houver)
+		var alvo := _mostra_ponto - view * 0.5
+		alvo.x = _fit(alvo.x, 0.0, Game.room_width, view.x)
+		alvo.y = _fit(alvo.y, 0.0, Game.room_height, view.y, true)
+		if com_limite:
+			alvo = preso(alvo, lim, view)
+		mostra = mostra.lerp(alvo, w)
 	_ultimo_mostra = mostra
 	position = Vector2(floorf(mostra.x), floorf(mostra.y))
 	Game.cam_pos = position

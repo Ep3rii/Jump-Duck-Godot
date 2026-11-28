@@ -13,6 +13,12 @@ extends Node2D
 	set(v):
 		tiles_h = v
 		queue_redraw()
+## Desligado: o bloco continua solido, mas nao aparece (parede invisivel, ex.: fechar a arena
+## do jacare no brejo sem bloco de terra a vista). No editor ele aparece com um contorno.
+@export var visivel := true:
+	set(v):
+		visivel = v
+		queue_redraw()
 
 const TEX := preload("res://assets/sprites/arte/bloco.png")
 
@@ -47,8 +53,8 @@ func _checar_cobertura() -> void:
 	cob.resize(tiles_w)
 	var algum := false
 	for n in get_tree().get_nodes_in_group("solid"):
-		if n == self or n.get_script() != get_script():
-			continue
+		if n == self or n.get_script() != get_script() or not n.visivel:
+			continue  # bloco invisivel em cima nao tira a grama do topo
 		var o: Rect2 = n.get_rect()
 		for i in tiles_w:
 			var faixa := Rect2(r.position.x + 16.0 * i + 1.0, r.position.y - 1.0, 14.0, 1.0)
@@ -60,6 +66,10 @@ func _checar_cobertura() -> void:
 
 
 func _draw() -> void:
+	if not visivel:
+		if Engine.is_editor_hint():
+			draw_rect(Rect2(0, -16.0 * tiles_h, 16.0 * tiles_w, 16.0 * tiles_h), Color(1, 0.4, 0.2, 0.8), false, 1.0)
+		return
 	# bloco de 16 px repetido na area (a arte e 32 px, reduzida pela metade); grama so no topo
 	for j in tiles_h:
 		var y := -16.0 * (j + 1)

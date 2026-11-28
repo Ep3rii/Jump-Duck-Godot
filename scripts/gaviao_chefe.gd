@@ -9,10 +9,17 @@ extends Enemy
 ##    ao bater no chao (ou num ressalto) sobe de volta. 3 mergulhos na etapa 1, 5 na etapa 2;
 ## 3. INVESTIDA: desce ate a parede do lado oposto ao pato, raspa as garras e atravessa a arena
 ##    rente ao chao (pule por cima ou suba num ressalto)... e bate na parede da torre;
-## 4. atordoado: fica no chao com estrelinhas. So agora leva golpe (pisao ou caixa
-##    arremessada). Depois de 2 golpes, ou quando o tempo acaba, levanta voo e recomeca.
+## 4. atordoado: fica no chao com estrelinhas, sem machucar: a hora facil (aguenta 2 golpes,
+##    pisao ou caixa arremessada). Depois de 2 golpes, ou quando o tempo acaba, levanta voo.
+## O PISAO VALE ate no meio do ataque (pode_levar_golpe: mergulho, queda, preparar, raspar as
+## garras, investida): tira 1, ele pisca (sem machucar) e o ataque e interrompido -- recua para o
+## alto (_recuar). No maximo 1 golpe por ataque fora do atordoado (_golpe_no_ataque, zerado so no
+## proximo aviso/carga_aviso). Pairando no alto (voo, aviso, subida) ele NAO e pisavel: pular
+## nele por baixo ou de um ressalto machuca o pato (senao a luta final virava malabarismo: do
+## ressalto o pulo duplo alcanca e o quique caia nele de novo a cada ~50 quadros). Tambem nao
+## conta nas falas, na fuga do duelo e na transicao de etapa.
 ## Com 5 de vida perdida passa para a etapa 2 (grita, pisca vermelho, deixa cair um coracao) e
-## fica mais rapido. Encostar nele machuca, menos atordoado.
+## fica mais rapido. Encostar nele pelos lados/de baixo machuca, menos atordoado.
 ##
 ## Sem barra de vida: o dano aparece no proprio gaviao e se acumula. A arte tem 5 linhas (uma a
 ## cada 2 golpes, a 1a ja no 1o golpe; cada uma soma algo novo: topete arrepiado, tres penas
@@ -55,6 +62,11 @@ const QUADRO := 48  # lado do quadro em px do jogo (G_LADO em chefes.py)
 const LINHAS_DANO := 5  # linhas da tira: 0 = inteiro ... 4 = muito machucado (G_NIVEIS)
 const PIVO := Vector2(24, 29)  # centro do corpo no quadro de 48 (G_PIVO em chefes.py)
 const PIVO_32 := Vector2(16, 15)  # reserva: arte antiga de 32x32 (1 linha), se for a gravada
+## Estados em que ele nao leva golpe: fora da luta (espera), falas, fuga do duelo e a transicao
+## de etapa (grito da furia).
+const ESTADOS_SEM_GOLPE := ["espera", "fala", "fuga", "transicao"]
+## Estados pairando no alto: nao e pisavel (so machuca quem encosta). O pisao vale nos ataques.
+const ESTADOS_NO_ALTO := ["voo", "aviso", "subida"]
 ## Distancia do centro ate a parede quando a investida bate (a cauda e o bico tem ~24 px).
 const MARGEM_PAREDE := 26.0
 const MARGEM_VOO := 28.0
@@ -89,6 +101,9 @@ var _pos_inicial := Vector2.ZERO
 var _coracao: Node2D = null  ## coracao solto na etapa 2 (reiniciar_luta o tira)
 var _chave_solta := false  ## duelo: a chave dourada ja caiu
 var _merg_t := 0.0  ## quadros desde o comeco do mergulho (a asa fecha por etapas so uma vez)
+## Ja levou 1 golpe neste ataque (fora do atordoado): nao leva outro ate o proximo aviso ou
+## carga_aviso. Garante 1 golpe por ataque, mesmo que o pato o alcance de novo.
+var _golpe_no_ataque := false
 
 
 func sombra_largura() -> float:
@@ -182,15 +197,36 @@ func harmful() -> bool:
 	return hp > 0 and not is_hurt() and not state in ["espera", "fala", "fuga", "atordoado", "transicao"]
 
 
+## Pode levar golpe (pisao ou caixa) agora? Atordoado sempre; nos ataques (mergulho, queda,
+## preparar, carga_aviso, investida) 1 vez por ataque; pairando no alto, nas falas e na
+## transicao, nunca.
+func pode_levar_golpe() -> bool:
+	if hp <= 0 or derrotado or state in ESTADOS_SEM_GOLPE:
+		return false
+	if state == "atordoado":
+		return true
+	if state in ESTADOS_NO_ALTO:
+		return false
+	return not _golpe_no_ataque
+
+
 func hit(damage: int = 1) -> void:
-	if state != "atordoado" or is_hurt():
+	if not pode_levar_golpe() or is_hurt():
 		return
+	var estava := state
 	super(damage)
 	if hp <= 0:
 		return
 	Game.boss_hp = hp
 	# penas voando a cada golpe (o dano fica no desenho: nivel_dano)
 	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 6 + golpes())
+	if estava != "atordoado":
+		# golpe no meio do ataque: o ataque acaba e ele recua (ou muda de etapa)
+		if not duelo and hp == STAGE_HP:
+			_start_transition()
+		else:
+			_recuar(estava)
+		return
 	hits_in_stun += 1
 	if duelo:
 		_take_off()  # um golpe por mergulho
@@ -198,6 +234,23 @@ func hit(damage: int = 1) -> void:
 		_start_transition()
 	elif hits_in_stun >= HITS_PER_STUN:
 		_take_off()
+
+
+## Pisado (ou acertado pela caixa) no meio do ataque: o ataque e interrompido e ele sobe de
+## volta ao voo (subida), piscando e sem machucar por HURT_TIME. O ciclo segue de onde estava:
+## o mergulho interrompido conta como feito; a investida interrompida (ou a preparacao dela)
+## fecha o ciclo e os mergulhos recomecam. Ate o proximo aviso/carga_aviso nao leva outro golpe.
+func _recuar(estava: String) -> void:
+	match estava:
+		"mergulho", "queda":
+			dives_left = maxi(dives_left - 1, 0)
+		"preparar", "carga_aviso", "investida":
+			dives_left = _dives()
+	_golpe_no_ataque = true
+	state = "subida"
+	_vel = Vector2.ZERO
+	hits_in_stun = 0
+	Game.play_sfx("screech")
 
 
 func defeat() -> void:
@@ -310,6 +363,7 @@ class Derrota extends Node2D:
 func force_state(s: String, frames := 999) -> void:
 	state = s
 	_timer = frames
+	_golpe_no_ataque = false
 	if s == "atordoado":
 		position.y = chao - 8.0
 		hits_in_stun = 0
@@ -338,6 +392,7 @@ func reiniciar_luta() -> void:
 	hp = max_hp
 	_hurt_until = -1
 	hits_in_stun = 0
+	_golpe_no_ataque = false
 	dives_left = _dives()
 	_timer = 0
 	_vel = Vector2.ZERO
@@ -359,7 +414,8 @@ func _physics_process(_delta: float) -> void:
 	if Game.game_state != "playing":
 		return
 	_anim += 1.0
-	stompable = state == "atordoado"
+	# pisao vale atordoado e nos ataques (1 por ataque), nunca pairando no alto (pode_levar_golpe)
+	stompable = pode_levar_golpe()
 	var p := _player()
 	if state != "espera":
 		_timer -= 1
@@ -388,6 +444,7 @@ func _physics_process(_delta: float) -> void:
 				if dives_left > 0:
 					state = "aviso"
 					_timer = _warn_time()
+					_golpe_no_ataque = false  # ataque novo: aceita 1 golpe de novo
 					Game.play_sfx("screech")
 				else:
 					state = "preparar"
@@ -414,6 +471,7 @@ func _physics_process(_delta: float) -> void:
 			if position.distance_to(_target) < 1.0:
 				state = "carga_aviso"
 				_timer = _charge_warn()
+				_golpe_no_ataque = false  # ataque novo: aceita 1 golpe de novo
 				dir = 1 if position.x < (limite_esq + limite_dir) * 0.5 else -1
 				Game.play_sfx("screech")
 		"carga_aviso":
@@ -438,6 +496,7 @@ func _physics_process(_delta: float) -> void:
 
 func _start_fight() -> void:
 	state = "voo"
+	_golpe_no_ataque = false
 	_timer = _hover_time()
 	dives_left = _dives()
 	Game.set_boss(DISPLAY_NAME, hp, max_hp)  # so os valores: o HUD nao desenha barra de chefe

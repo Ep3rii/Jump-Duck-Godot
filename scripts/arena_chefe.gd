@@ -36,6 +36,12 @@ extends Node2D
 ##
 ## Os portoes sao solidos de verdade (grupo "solid" com get_rect(), ver solids.gd) desde que
 ## comecam a fechar ate terminarem de abrir. Pixel-perfect: posicoes arredondadas.
+##
+## BARREIRA INVISIVEL (arena do jacare no brejo): com portoes_invisiveis = true os portoes nao
+## aparecem (nada de barranco de terra subindo) e viram uma parede invisivel de 16 px de largura
+## que vai do pe do portao ate bem acima do retangulo (altura_invisivel px; 0 = ate 64 px acima do
+## topo do retangulo), para o pato nao pular por cima. O resto (fechar quando o pato entra, a
+## camera presa, a luta, abrir a saida depois da vitoria, reabrir se ele reaparecer fora) e igual.
 
 signal fechou  ## o pato entrou: camera presa e portoes fechando
 signal luta_comecou  ## portoes fechados; o chefe foi avisado
@@ -63,6 +69,13 @@ const Sprites := preload("res://scripts/sprites.gd")
 	set(v):
 		portoes_saida = v
 		queue_redraw()
+## Portoes invisiveis: parede invisivel alta no lugar do barranco/grade (ver acima).
+@export var portoes_invisiveis := false:
+	set(v):
+		portoes_invisiveis = v
+		queue_redraw()
+## Altura (px) da parede invisivel a partir do pe do portao; 0 = ate 64 px acima do retangulo.
+@export var altura_invisivel := 0.0
 @export var chefe: NodePath
 ## Quadros entre a derrota do chefe e a saida comecar a abrir.
 @export var espera_saida := 40
@@ -110,6 +123,9 @@ class Portao extends Node2D:
 	const PASSO := 2  # quadros de fisica por quadro da animacao (16 quadros = ~0,53 s)
 
 	var tipo := "fazenda"
+	## Parede invisivel: nao desenha e o solido vai de 'topo_invisivel' ate o pe do portao.
+	var invisivel := false
+	var topo_invisivel := 0.0
 	var quadro := 0
 	var alvo := 0
 	var _passo := 0
@@ -129,6 +145,9 @@ class Portao extends Node2D:
 	const CAIXA := {"fazenda": [4.0, 44.0], "torre": [0.0, 47.0]}  # [topo, altura] em px
 
 	func get_rect() -> Rect2:
+		if invisivel:
+			var topo := minf(topo_invisivel, position.y - Sprites.PORTAO_TAM.y)
+			return Rect2(position.x, topo, Sprites.PORTAO_TAM.x, position.y - topo)
 		var c: Array = CAIXA.get(tipo, [0.0, Sprites.PORTAO_TAM.y])
 		return Rect2(position.x, position.y - Sprites.PORTAO_TAM.y + c[0],
 			Sprites.PORTAO_TAM.x, c[1])
@@ -185,6 +204,8 @@ class Portao extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		if invisivel:
+			return
 		var nome: String = Sprites.PORTOES.get(tipo, "portao_fazenda")
 		var tam := Sprites.PORTAO_TAM
 		if Sprites.has_art(nome):
@@ -207,11 +228,11 @@ func _ready() -> void:
 		return
 	add_to_group("arena_chefe")
 	for c in portoes_entrada:
-		var p := Portao.new(tipo_portao, c)
+		var p := _novo_portao(c)
 		add_child(p)
 		_entrada.append(p)
 	for c in portoes_saida:
-		var p := Portao.new(tipo_portao, c)
+		var p := _novo_portao(c)
 		add_child(p)
 		_saida.append(p)
 	_cortina = Node2D.new()
@@ -222,6 +243,16 @@ func _ready() -> void:
 	_cortina.draw.connect(_desenha_cortina)
 	add_child(_cortina)
 	_ligar_chefe.call_deferred()
+
+
+func _novo_portao(canto: Vector2) -> Portao:
+	var p := Portao.new(tipo_portao, canto)
+	if portoes_invisiveis:
+		p.invisivel = true
+		var base := p.position.y
+		p.topo_invisivel = base - altura_invisivel if altura_invisivel > 0.0 \
+			else retangulo.position.y - 64.0
+	return p
 
 
 func _ligar_chefe() -> void:
@@ -527,7 +558,10 @@ func _draw() -> void:
 	var o := global_position
 	draw_rect(Rect2(retangulo.position - o, retangulo.size), Color(1, 0.3, 0.2), false, 1.0)
 	var tam := Sprites.PORTAO_TAM
-	for c in portoes_entrada:
-		draw_rect(Rect2(c - o - Vector2(0, tam.y), tam), Color(0.3, 1, 0.3), false, 1.0)
-	for c in portoes_saida:
-		draw_rect(Rect2(c - o - Vector2(0, tam.y), tam), Color(0.3, 0.6, 1), false, 1.0)
+	for lista: Array in [[portoes_entrada, Color(0.3, 1, 0.3)], [portoes_saida, Color(0.3, 0.6, 1)]]:
+		for c: Vector2 in lista[0]:
+			var r := Rect2(c - o - Vector2(0, tam.y), tam)
+			if portoes_invisiveis:
+				var topo := c.y - altura_invisivel if altura_invisivel > 0.0 else retangulo.position.y - 64.0
+				r = Rect2(c.x - o.x, topo - o.y, tam.x, c.y - topo)
+			draw_rect(r, lista[1], false, 1.0)

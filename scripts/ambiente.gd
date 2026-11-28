@@ -2,7 +2,12 @@ extends Node2D
 ## Vida no cenario, montada sozinha em cada fase (level.gd cria este no):
 ## - detalhes no chao: tufos de grama, florzinhas e pedrinhas (ao ar livre) ou musgo, entulho,
 ##   teias e musgo pendurado (dentro da torre), escolhidos por posicao (sempre iguais);
-## - bichinhos: borboletas (fazenda), libelulas (lago) ou poeira flutuando na luz (torre);
+## - bichinhos: borboletas (fazenda), libelulas (lago), vaga-lumes (brejo) ou poeira flutuando
+##   na luz (torre);
+## - no brejo (blocos do tileset_brejo / tileset_grama_umida, tools/arte/revisao_19_brejo_tiles.py)
+##   os detalhes de chao sao capim ralo, broto de junco, cogumelo, pocinha, raiz e pedra molhada
+##   (ambiente/decalques_brejo.png, revisao_23_brejo_decoracao.py), nada de flor de fazenda; na
+##   grama umida (transicao) metade tufo de fazenda, metade brejo, e flor rara;
 ## - folhas caindo das arvores.
 ## Desenhado com a arte 1:1 de tools/arte/revisao_12_ambiente.py (tiras de 16 quadros, ver
 ## ART_*), so o que esta perto da camera. Se a arte faltar, cai no desenho em codigo de reserva.
@@ -17,6 +22,16 @@ const Sprites := preload("res://scripts/sprites.gd")
 const ART_BORBOLETA := "ambiente/borboleta"
 const ART_LIBELULA := "ambiente/libelula"
 const ART_DECALQUES := "ambiente/decalques_chao"
+## Brejo: decalques_brejo (linha 0 capim ralo, 1 broto de junco, 2 estaticos: 0 cogumelo,
+## 1 pocinha, 2 raiz, 3 pedra molhada; base em (4,7)) e vagalume (16 quadros de 8x8, centro (4,4)).
+const ART_DECALQUES_BREJO := "ambiente/decalques_brejo"
+const ART_VAGALUME := "ambiente/vagalume"
+const DECB_CAPIM := 0
+const DECB_BROTO := 1
+const DECB_ESTATICOS := 2
+const FPS_VAGALUME := 10.0
+## Estilo de chao de cada camada (pelo tileset): grama da fazenda, grama umida ou brejo.
+enum Chao { GRAMA, UMIDA, BREJO }
 const CELULA := Vector2(8, 8)
 const DEC_TUFO_BAIXO := 0
 const DEC_TUFO_ALTO := 1
@@ -74,11 +89,15 @@ const WEB_PIXELS := [
 	Vector2i(6, 0), Vector2i(6, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(3, 5), Vector2i(2, 5),
 	Vector2i(1, 6), Vector2i(0, 6)]
 
-enum Tipo { FAZENDA, LAGO, TORRE }
+enum Tipo { FAZENDA, LAGO, TORRE, BREJO }
 
 var tipo := Tipo.FAZENDA
 var _details: Array = []  # [pos, kind, seed]
-var _bugs: Array = []  # [pos, vel, phase, sentido]
+var _bugs: Array = []  # [pos, vel, phase, sentido, tipo do bicho (Tipo)]
+## Fase de transicao (fase 2: fazenda -> brejo): o tipo da fase continua o do Terreno principal,
+## mas cada bicho nasce conforme o chao embaixo dele (vaga-lume sobre o brejo). Colunas de 16 px
+## (x do mundo / 16) -> Chao, so das colunas com tileset do brejo ou da grama umida.
+var _chao_coluna := {}
 ## Celulas solidas (16 px, coordenadas do mundo) e retangulos dos blocos parados: os bichinhos
 ## so voam no ar (nunca na frente da terra).
 var _solid_cells := {}
@@ -88,6 +107,11 @@ var _leaf_timer := 0
 var _arte_chao := false
 var _arte_borboleta := false
 var _arte_libelula := false
+var _arte_brejo := false
+var _arte_vagalume := false
+## Cores do vaga-lume de reserva (sem a arte): luz acesa e apagada, da paleta.
+const VAGALUME := Color("#fee761")
+const VAGALUME_FRACO := Color("#feae34")
 
 
 func _ready() -> void:
@@ -95,16 +119,69 @@ func _ready() -> void:
 	_arte_chao = Sprites.has_art(ART_DECALQUES)
 	_arte_borboleta = Sprites.has_art(ART_BORBOLETA)
 	_arte_libelula = Sprites.has_art(ART_LIBELULA)
+	_arte_brejo = Sprites.has_art(ART_DECALQUES_BREJO)
+	_arte_vagalume = Sprites.has_art(ART_VAGALUME)
 	var level := get_parent()
 	var par := level.get_node_or_null("Parallax")
 	if par != null and int(par.get("cenario")) == 1:
 		tipo = Tipo.TORRE
+	elif _fase_do_brejo(par):
+		tipo = Tipo.BREJO
 	elif not get_tree().get_nodes_in_group("agua").is_empty():
 		tipo = Tipo.LAGO
 	_scan_ground.call_deferred()
-	var n := 16 if tipo == Tipo.TORRE else 5
+	var n := 16 if tipo == Tipo.TORRE else (9 if tipo == Tipo.BREJO or _tem_regiao_de_brejo() else 5)
 	for i in n:
-		_bugs.append([Vector2(-99999, -99999), Vector2.ZERO, i * 1.7, 1.0])
+		_bugs.append([Vector2(-99999, -99999), Vector2.ZERO, i * 1.7, 1.0, tipo])
+
+
+## Fase do brejo: o parallax tem a peca "brejo" no tema PRINCIPAL (o tema seguinte nao conta),
+## alguma agua e do estilo "brejo" ou o Terreno principal usa o tileset do brejo. As camadas extras
+## (TerrenoSeguinte, ChaoSeguinte, mescla gradual da fase 2) nao mudam a fase inteira: so os bichos
+## da regiao delas (ver _tipo_em).
+func _fase_do_brejo(par: Node) -> bool:
+	if par != null and par.has_method("tem_peca") and par.tem_peca("brejo"):
+		return true
+	for a in get_tree().get_nodes_in_group("agua"):
+		if str(a.get("estilo")) == "brejo":
+			return true
+	var terreno := get_parent().get_node_or_null("Terreno") as TileMapLayer
+	return terreno != null and _chao_da_camada(terreno) == Chao.BREJO
+
+
+## Ha alguma camada solida com tileset do brejo ou da grama umida (regiao de brejo na fase)?
+func _tem_regiao_de_brejo() -> bool:
+	for layer: TileMapLayer in get_tree().get_nodes_in_group("solid_tiles"):
+		if _chao_da_camada(layer) != Chao.GRAMA:
+			return true
+	return false
+
+
+## Tipo do bicho que nasce em p: na fazenda/lago, sobre o brejo vira vaga-lume (na grama umida,
+## metade, pelo ponto onde nasce); fora disso, o tipo da fase.
+func _tipo_em(p: Vector2) -> Tipo:
+	if tipo == Tipo.TORRE or tipo == Tipo.BREJO or _chao_coluna.is_empty():
+		return tipo
+	var c := Vector2i(floori(p.x / 16.0), floori(p.y / 16.0))
+	var chao: int = _chao_coluna.get(c.x, Chao.GRAMA)
+	if chao == Chao.BREJO or (chao == Chao.UMIDA and _hash(c, 5) % 2 == 0):
+		return Tipo.BREJO
+	return tipo
+
+
+## Estilo do chao da camada pelo nome da textura do tileset.
+static func _chao_da_camada(layer: TileMapLayer) -> Chao:
+	if layer == null or layer.tile_set == null or not layer.tile_set.has_source(0):
+		return Chao.GRAMA
+	var src := layer.tile_set.get_source(0) as TileSetAtlasSource
+	if src == null or src.texture == null:
+		return Chao.GRAMA
+	var caminho := src.texture.resource_path
+	if caminho.contains("brejo"):
+		return Chao.BREJO
+	if caminho.contains("umida"):
+		return Chao.UMIDA
+	return Chao.GRAMA
 
 
 static func _hash(c: Vector2i, salt: int) -> int:
@@ -119,16 +196,21 @@ func _scan_ground() -> void:
 			_solid_rects.append(n.get_rect())
 	var tetos: Array = []  # [canto de cima do bloco de ar embaixo do teto, hash]
 	for layer: TileMapLayer in get_tree().get_nodes_in_group("solid_tiles"):
+		var chao := _chao_da_camada(layer)
 		for cell in layer.get_used_cells():
 			if _fino(layer, cell):
 				continue  # degrau fino (escada de mao unica): sem musgo, teia nem entulho
 			var centro := layer.to_global(layer.map_to_local(cell))
 			_solid_cells[Vector2i(floori(centro.x / 16.0), floori(centro.y / 16.0))] = true
+			if chao != Chao.GRAMA:
+				# regiao do brejo (o brejo vence a grama umida na mesma coluna)
+				var col := floori(centro.x / 16.0)
+				_chao_coluna[col] = maxi(int(_chao_coluna.get(col, Chao.GRAMA)), int(chao))
 			var above := layer.get_cell_source_id(cell + Vector2i(0, -1)) != -1 				and not _fino(layer, cell + Vector2i(0, -1))
 			var below := layer.get_cell_source_id(cell + Vector2i(0, 1)) != -1 				and not _fino(layer, cell + Vector2i(0, 1))
 			var top_pos := layer.to_global(layer.map_to_local(cell)) + Vector2(-8, -8)
 			if not above:
-				_add_top(cell, top_pos)
+				_add_top(cell, top_pos, chao)
 			if not below and tipo == Tipo.TORRE:
 				tetos.append([top_pos + Vector2(0, 16), _hash(cell, 7)])
 	# teto: teia so num canto de verdade (parede encostada no bloco de ar embaixo do teto);
@@ -145,6 +227,9 @@ func _scan_ground() -> void:
 			_details.append([p, "teia", 1 if direita else 0])
 		elif h < 100:
 			_details.append([p, "musgo_pendurado", h])
+	# os bichos nascem de novo, agora com as regioes do chao conhecidas
+	for b: Array in _bugs:
+		b[0] = Vector2(-99999, -99999)
 
 
 ## Degrau fino do tileset de pedra (custom data "fino", solids.gd): fica de fora dos enfeites.
@@ -156,11 +241,28 @@ static func _fino(layer: TileMapLayer, cell: Vector2i) -> bool:
 	return ts.get_custom_data_layer_by_name("fino") >= 0 and bool(data.get_custom_data("fino"))
 
 
-func _add_top(cell: Vector2i, p: Vector2) -> void:
+func _add_top(cell: Vector2i, p: Vector2, chao := Chao.GRAMA) -> void:
 	# alguns detalhes por bloco, em pontos diferentes do topo
 	for slot in 2:
 		var h := _hash(cell, slot)
 		var x := p.x + 2.0 + slot * 8.0 + (h % 5)
+		var brejo := chao == Chao.BREJO or (chao == Chao.UMIDA and (h / 7) % 2 == 0)
+		if tipo != Tipo.TORRE and brejo:
+			if h < 300:
+				_details.append([Vector2(x, p.y), "capim", h])
+			elif h < 400:
+				_details.append([Vector2(x, p.y), "broto", h])
+			elif h < 450:
+				_details.append([Vector2(x, p.y), "cogumelo", h])
+			elif h < 490:
+				_details.append([Vector2(x, p.y), "poca", h])
+			elif h < 520:
+				_details.append([Vector2(x, p.y), "raiz", h])
+			elif h < 545:
+				_details.append([Vector2(x, p.y), "pedra_molhada", h])
+			continue
+		if chao == Chao.UMIDA and tipo != Tipo.TORRE and h >= 380 and h < 500 and h % 3 != 0:
+			continue  # grama umida: flor rara
 		if tipo == Tipo.TORRE:
 			if h < 220:
 				_details.append([Vector2(x, p.y), "musgo", h])
@@ -179,7 +281,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_update_bugs()
 	_leaf_timer -= 1
-	if _leaf_timer <= 0 and tipo != Tipo.TORRE:
+	if _leaf_timer <= 0 and tipo != Tipo.TORRE and tipo != Tipo.BREJO:
 		_leaf_timer = 50
 		_drop_leaf()
 	queue_redraw()
@@ -223,12 +325,16 @@ func _update_bugs() -> void:
 			if pos.x < -9999.0:
 				b[0] = pos
 				continue
+			b[4] = _tipo_em(pos)
 		var t: float = b[2]
+		var bicho: Tipo = b[4]
 		var vel := Vector2(cos(t * 0.7) * 0.5 + sin(t * 1.9) * 0.3, sin(t * 1.3) * 0.35)
-		if tipo == Tipo.TORRE:
+		if bicho == Tipo.TORRE:
 			vel *= 0.25
-		elif tipo == Tipo.LAGO:
+		elif bicho == Tipo.LAGO:
 			vel = Vector2(cos(t * 0.5) * 1.2, sin(t * 2.3) * 0.4)
+		elif bicho == Tipo.BREJO:
+			vel *= 0.4  # vaga-lume: paira devagar
 		vel *= float(b[3])
 		var nova := pos + vel
 		if _solido(nova):
@@ -275,6 +381,22 @@ func _draw_detalhe_arte(p: Vector2, kind: String, h: int) -> bool:
 			_quadro(ART_DECALQUES, DEC_ESTATICOS, 1, base)
 		"musgo":
 			_quadro(ART_DECALQUES, DEC_ESTATICOS, 3, base)
+		"capim", "broto", "cogumelo", "poca", "raiz", "pedra_molhada":
+			if not _arte_brejo:
+				return false
+			match kind:
+				"capim":
+					_quadro(ART_DECALQUES_BREJO, DECB_CAPIM, q, base, h % 2 == 1)
+				"broto":
+					_quadro(ART_DECALQUES_BREJO, DECB_BROTO, q, base, h % 2 == 1)
+				"cogumelo":
+					_quadro(ART_DECALQUES_BREJO, DECB_ESTATICOS, 0, base)
+				"poca":
+					_quadro(ART_DECALQUES_BREJO, DECB_ESTATICOS, 1, base + Vector2(0, 1))
+				"raiz":
+					_quadro(ART_DECALQUES_BREJO, DECB_ESTATICOS, 2, base, h % 2 == 1)
+				_:
+					_quadro(ART_DECALQUES_BREJO, DECB_ESTATICOS, 3, base)
 		"teia":
 			# canto esquerdo ou direito do bloco de ar (h = 1: direito, espelhada)
 			var direita := h == 1
@@ -352,16 +474,29 @@ func _draw_bugs() -> void:
 		var t: float = b[2]
 		if p.x < -9999.0 or _solido(p):
 			continue
-		if tipo == Tipo.FAZENDA and _arte_borboleta:
+		var bicho: Tipo = b[4]
+		if bicho == Tipo.FAZENDA and _arte_borboleta:
 			# borboleta da arte: 16 fases da batida de asa, cor por bicho (linha 0 ou 1)
 			_quadro(ART_BORBOLETA, int(t) % 2, int(_time * FPS_BORBOLETA + t * 5.0), p - Vector2(4, 4))
 			continue
-		if tipo == Tipo.LAGO and _arte_libelula:
+		if bicho == Tipo.BREJO:
+			# vaga-lume: a luz pulsa no tempo de cada bicho (com a arte, a tira de 16 quadros)
+			if _arte_vagalume:
+				_quadro(ART_VAGALUME, 0, int(_time * FPS_VAGALUME + t * 7.0), p - Vector2(4, 4),
+					(b[1] as Vector2).x < 0.0)
+			else:
+				var s := sin(_time * 3.0 + t * 2.0)
+				if s > 0.3:
+					draw_rect(Rect2(p.x, p.y, 1, 1), VAGALUME)
+				elif s > -0.2:
+					draw_rect(Rect2(p.x, p.y, 1, 1), VAGALUME_FRACO)
+			continue
+		if bicho == Tipo.LAGO and _arte_libelula:
 			# libelula da arte: olha para onde voa (a arte olha para a direita)
 			var esq := (b[1] as Vector2).x < 0.0
 			_quadro(ART_LIBELULA, 0, int(_time * FPS_LIBELULA + t * 5.0), p - Vector2(4, 4), esq)
 			continue
-		match tipo:
+		match bicho:
 			Tipo.FAZENDA:  # borboleta: asas abrindo e fechando
 				var open := int(_time * 8.0 + t) % 2 == 0
 				var cores: Array = BUTTERFLY[int(t) % 2]

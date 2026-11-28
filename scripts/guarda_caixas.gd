@@ -1,0 +1,78 @@
+@tool
+extends Node2D
+## Guarda de caixas de um desafio de "subir com a caixa" (fase 2: paredao e muro).
+## A caixa voa mais alto do que o pato sobe com ela (arremessada no pulo duplo, o fundo dela
+## passa ~13 px acima do ponto mais alto que o pato alcanca de cima dela). Entao todo degrau
+## que so se sobe com a caixa tambem deixa a caixa ir parar la em cima, onde o pato nao chega,
+## e a fase travaria (caixa.gd so devolve a caixa que cai para fora do mapa).
+## Este no vigia as caixas listadas: se uma delas fica PARADA fora de 'alcance' (onde o pato
+## consegue usa-la) por ESPERA quadros e o pato esta em 'lado' (do lado que precisa dela), ela
+## volta para onde comecou, com uma nuvem de poeira nos dois lugares.
+## Retangulos em px do mundo; 'alcance' testa a origem da caixa (centro da base) e 'lado' a
+## origem do pato (centro dos pes).
+
+const Particulas := preload("res://scripts/particulas.gd")
+
+const ESPERA := 60  # quadros parada fora do alcance antes de voltar (~1 s)
+
+@export var caixas: Array[NodePath] = []
+## Onde a caixa serve (o pato chega nela a partir de 'lado').
+@export var alcance := Rect2():
+	set(v):
+		alcance = v
+		queue_redraw()
+## Onde o pato precisa da caixa.
+@export var lado := Rect2():
+	set(v):
+		lado = v
+		queue_redraw()
+
+var _parada: Dictionary = {}  # caixa (Node2D) -> quadros parada fora do alcance
+
+
+func _ready() -> void:
+	add_to_group("guarda_caixas")
+
+
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or Game.game_state != "playing":
+		return
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	for caminho in caixas:
+		var box := get_node_or_null(caminho) as Node2D
+		if box == null:
+			continue
+		if not caixa_perdida(box):
+			_parada.erase(box)
+			continue
+		var q: int = int(_parada.get(box, 0)) + 1
+		_parada[box] = q
+		if q >= ESPERA and p != null and lado.has_point(p.position) and _pode_voltar(box, p):
+			_parada.erase(box)
+			Particulas.emit(get_tree(), "poeira", box.position + Vector2(0, -8), 8)
+			box.reset_to_start()
+			Particulas.emit(get_tree(), "poeira", box.position + Vector2(0, -8), 8)
+			Game.play_sfx("pickup")
+
+
+## Parada fora do alcance (carregada ou voando nao conta).
+func caixa_perdida(box: Node2D) -> bool:
+	return box.get("state") == "idle" and not alcance.has_point(box.position)
+
+
+## So volta se o lugar de partida esta livre (sem solido, outra caixa ou o pato em cima).
+func _pode_voltar(box: Node2D, p: Node2D) -> bool:
+	var inicio: Vector2 = box.get("_start_pos")
+	if not box.is_free_at(inicio):
+		return false
+	var r := Rect2(roundf(inicio.x) - 8.0, roundf(inicio.y) - 16.0, 16.0, 16.0)
+	return not r.intersects(p.get_mask())
+
+
+func _draw() -> void:
+	if not Engine.is_editor_hint():
+		return
+	# no editor: o alcance da caixa em verde e o lado do pato em amarelo (posicoes do mundo)
+	draw_set_transform(-global_position)
+	draw_rect(alcance, Color(0.2, 1, 0.3, 0.9), false, 1.0)
+	draw_rect(lado, Color(1, 0.85, 0.2, 0.9), false, 1.0)

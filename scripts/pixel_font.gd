@@ -128,6 +128,61 @@ static func draw_big(ci: CanvasItem, x: float, y: float, s: String, variante: in
 		left += gw + BIG_SPACING
 
 
+## Fonte pequena 1:1 (assets/sprites/arte/ui/fonte_pequena.png, de tools/arte/revisao_17_caixa.py):
+## maiusculas de 5 px (3 px de largura na maioria), acentos de 2 linhas em cima e cedilha/virgula
+## 2 linhas abaixo. E a fonte das caixas de texto (falas, placas, legendas: caixa_texto.gd).
+## Branca no atlas: a cor vem de 'col' (tinge). As larguras ficam no bloco FONTE PEQUENA no fim.
+const PEQ_ATLAS := "res://assets/sprites/arte/ui/fonte_pequena.png"
+static var _tex_peq: Texture2D
+
+
+## A fonte pequena foi gravada (ui/fonte_pequena.png existe e foi importada)?
+static func has_peq() -> bool:
+	return _tex_peq != null or ResourceLoader.exists(PEQ_ATLAS)
+
+
+static func _peq_glyph(c: String) -> Array:
+	var g: Array = PEQ_GLYPHS.get(c, [])
+	if g.is_empty():
+		g = PEQ_GLYPHS.get(c.to_upper(), [])
+	return g
+
+
+## Largura (px) do texto na fonte pequena.
+static func width_peq(s: String) -> float:
+	var w := 0.0
+	for i in s.length():
+		var g := _peq_glyph(s[i])
+		w += (float(g[1]) if not g.is_empty() else 2.0) + PEQ_SPACING
+	return maxf(0.0, w - PEQ_SPACING)
+
+
+## Texto na fonte pequena, sem sombra. (x, y) = ancoragem; y = centro vertical das letras (5 px:
+## a linha do meio fica em y). Sempre em pixels inteiros.
+static func draw_peq(ci: CanvasItem, x: float, y: float, s: String, col: Color,
+		halign: int = LEFT) -> void:
+	if _tex_peq == null:
+		_tex_peq = load(PEQ_ATLAS)
+	var left := x
+	if halign == CENTER:
+		left = x - width_peq(s) * 0.5
+	elif halign == RIGHT:
+		left = x - width_peq(s)
+	left = floorf(left + 0.5)
+	var top := floorf(y + 0.5) - 2.0 - PEQ_TOP
+	var cw := float(PEQ_CELL.x)
+	var ch := float(PEQ_CELL.y)
+	for i in s.length():
+		var g := _peq_glyph(s[i])
+		if g.is_empty():
+			left += 2.0 + PEQ_SPACING
+			continue
+		var gw := float(g[1])
+		ci.draw_texture_rect_region(_tex_peq, Rect2(left, top, gw, ch),
+			Rect2(float(g[0]) * cw, 0.0, gw, ch), col)
+		left += gw + PEQ_SPACING
+
+
 # BEGIN FONTE GRANDE (gerado por tools/arte/revisao_10_ui.py --salvar; nao editar)
 const BIG_CELL := Vector2i(12, 18)
 const BIG_TOP := 4  # linhas da celula acima da letra (contorno + acento + folga)
@@ -203,3 +258,83 @@ const BIG_GLYPHS := {
 	"Ç": [65, 6],
 }
 # END FONTE GRANDE
+
+
+# BEGIN FONTE PEQUENA (gerado por tools/arte/revisao_17_caixa.py --salvar; nao editar)
+const PEQ_CELL := Vector2i(6, 10)
+const PEQ_TOP := 3  # linha da celula onde comeca a letra (5 px de altura)
+const PEQ_ALT := 5
+const PEQ_SPACING := 1.0
+## letra: [indice no atlas ui/fonte_pequena.png, largura em px]
+const PEQ_GLYPHS := {
+	"A": [0, 3],
+	"B": [1, 3],
+	"C": [2, 3],
+	"D": [3, 3],
+	"E": [4, 3],
+	"F": [5, 3],
+	"G": [6, 3],
+	"H": [7, 3],
+	"I": [8, 3],
+	"J": [9, 3],
+	"K": [10, 3],
+	"L": [11, 3],
+	"M": [12, 5],
+	"N": [13, 4],
+	"O": [14, 3],
+	"P": [15, 3],
+	"Q": [16, 3],
+	"R": [17, 3],
+	"S": [18, 3],
+	"T": [19, 3],
+	"U": [20, 3],
+	"V": [21, 3],
+	"W": [22, 5],
+	"X": [23, 3],
+	"Y": [24, 3],
+	"Z": [25, 3],
+	"0": [26, 3],
+	"1": [27, 3],
+	"2": [28, 3],
+	"3": [29, 3],
+	"4": [30, 3],
+	"5": [31, 3],
+	"6": [32, 3],
+	"7": [33, 3],
+	"8": [34, 3],
+	"9": [35, 3],
+	" ": [36, 2],
+	".": [37, 1],
+	",": [38, 1],
+	":": [39, 1],
+	";": [40, 1],
+	"!": [41, 1],
+	"?": [42, 3],
+	"/": [43, 3],
+	"-": [44, 2],
+	"+": [45, 3],
+	"(": [46, 2],
+	")": [47, 2],
+	"[": [48, 2],
+	"]": [49, 2],
+	"<": [50, 3],
+	">": [51, 3],
+	"%": [52, 3],
+	"'": [53, 1],
+	"\"": [54, 3],
+	"=": [55, 3],
+	"*": [56, 3],
+	"Á": [57, 3],
+	"À": [58, 3],
+	"Â": [59, 3],
+	"Ã": [60, 3],
+	"É": [61, 3],
+	"Ê": [62, 3],
+	"Í": [63, 3],
+	"Ó": [64, 3],
+	"Ô": [65, 3],
+	"Õ": [66, 3],
+	"Ú": [67, 3],
+	"Ç": [68, 3],
+}
+# END FONTE PEQUENA

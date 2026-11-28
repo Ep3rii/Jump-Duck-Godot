@@ -13,6 +13,7 @@ const Sprites := preload("res://scripts/sprites.gd")
 const PixelFont := preload("res://scripts/pixel_font.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const PixelFx := preload("res://scripts/pixelfx.gd")
+const CaixaTexto := preload("res://scripts/caixa_texto.gd")
 ## O por do sol escurece o cenario em degraus (PASSOS_LUZ tons), nao num degrade continuo.
 const PASSOS_LUZ := 6
 
@@ -56,6 +57,7 @@ const DIR := 352.0  # borda direita
 
 var t := 0.0
 var _done := false
+var _letras_legenda := 0  # letras visiveis da legenda no quadro anterior (blip ao escrever)
 var _duck: AnimatedSprite2D
 var _anims := {}  # PlayerScript.anims() (lido uma vez, no _ready)
 var _duck_luz := ""  # arte do pato com versao do poente (desenhada no _draw), ou ""
@@ -427,12 +429,19 @@ func _draw_overlay() -> void:
 		var a := 1.0 if t < 16.0 else 1.0 - _phase(16.0, 18.0)
 		var batida := t - 9.0 if p >= 1.0 else -1.0
 		_big_heart(_overlay, Vector2(mid, FLOOR_Y - 34 - p * 10.0), p, a, batida)
+	# legendas na caixa de texto do jogo, letra a letra (passam sozinhas, pelo tempo)
+	var letras := 0
 	if t > 8.3 and t < 11.0:
 		var ab := _phase(8.3, 8.9) * (1.0 - _phase(10.3, 10.9))
-		_fading_text(Vector2(160, 164), BUQUE_TEXTO[buque], Color.WHITE, ab, 1.0)
-	if t > 11.0:
+		letras = CaixaTexto.desenha_legenda(_overlay, Vector2(160, 160), BUQUE_TEXTO[buque], t - 8.3,
+			CaixaTexto.MADEIRA, CaixaTexto.COR_TEXTO, ab)
+	if t > 11.0 and t < 18.0:
 		var a := _phase(11.0, 12.5) * (1.0 - _phase(17.0, 18.0))
-		_fading_text(Vector2(160, 164), "JUNTOS, ENFIM.", Color.WHITE, a, 1.0)
+		letras = CaixaTexto.desenha_legenda(_overlay, Vector2(160, 160), "JUNTOS, ENFIM.", t - 11.0,
+			CaixaTexto.MADEIRA, CaixaTexto.COR_TEXTO, a)
+	if letras > _letras_legenda and letras / CaixaTexto.BLIP_A_CADA != _letras_legenda / CaixaTexto.BLIP_A_CADA:
+		Game.tocar_blip()
+	_letras_legenda = letras
 	if t > 18.5:
 		_fading_text(Vector2(160, 92), "FIM", Color(1, 0.86, 0.3), _phase(18.5, 19.5), 3.0)
 	if t > 1.0:

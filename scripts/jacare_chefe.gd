@@ -6,9 +6,13 @@ extends Enemy
 ## 2. aviso: bolhas na superficie marcam o ponto; salto: pula da agua contra as plataformas
 ##    (de 2 a 4 saltos por ciclo, mais saltos com menos vida);
 ## 3. mordida_aviso: emerge ao lado do pato e abre a boca; mordida: avanca e morde forte 1 vez;
-## 4. dor: fica na superficie "com dor de dente". So agora pode ser pisado.
-##    Pisou: perde 1 de vida e mergulha (ferido). Se o tempo acaba, recomeca o ciclo.
-## Encostar nele machuca, menos com dor de dente e ferido. 5 pisoes derrotam.
+## 4. dor: fica na superficie "com dor de dente", sem machucar: a hora facil do pisao.
+##    Se o tempo acaba, recomeca o ciclo.
+## O PISAO VALE SEMPRE que o corpo esta fora d'agua (pode_levar_golpe): no salto, na mordida, na
+## dor e ate nadando rente a superficie. Pisou: perde 1 de vida, o ataque e interrompido e ele
+## mergulha (ferido, piscando e sem machucar); depois recomeca o ciclo. Submerso fundo (nadando,
+## aviso) ninguem alcanca. Encostar nele pelos lados/de baixo machuca, menos com dor de dente e
+## ferido. 5 golpes derrotam.
 ## O lago da arena vai de portao a portao (sem margem seca para se esconder): o salto e a
 ## mordida alcancam as pontas (salto de lado ate o pato colado na borda, bote mais comprido).
 ## Derrotado ele NAO some: desmaia (desmaio, 16 quadros) e fica boiando no lugar (desmaiado,
@@ -81,6 +85,7 @@ var _vy0 := 0.0  # velocidade de saida do salto (escolhe o quadro pela fase do a
 var _debaixo: Node2D = null
 var _z_base := 0  # z absoluto do chefe fora do salto (o das Entidades)
 var _y_boia := 0.0  # altura (barriga) em que boia desmaiado
+var _caindo_ferido := false  # pisado no ar (salto): cai com gravidade ate a agua antes de mergulhar
 
 
 func sombra_largura() -> float:
@@ -150,6 +155,7 @@ func reiniciar_luta() -> void:
 	_vy = 0.0
 	_mouth = 0.0
 	_lunge = 0.0
+	_caindo_ferido = false
 	leaps_left = 2
 	Game.clear_boss()
 	queue_redraw()
@@ -177,22 +183,47 @@ func stomp_line_y() -> float:
 
 
 func harmful() -> bool:
-	return hp > 0 and state != "dor" and state != "ferido" and state != "espera"
+	return hp > 0 and not is_hurt() and state != "dor" and state != "ferido" and state != "espera"
+
+
+## Pode levar golpe (pisao ou caixa) agora? Em qualquer estado da luta, desde que o corpo esteja
+## para fora d'agua (topo da mascara acima da linha d'agua): submerso fundo ninguem alcanca. Fora
+## da luta (espera), ainda piscando (ferido) e desmaiado nao conta.
+func pode_levar_golpe() -> bool:
+	if hp <= 0 or derrotado or water == null:
+		return false
+	if state in ["espera", "ferido", "desmaio", "desmaiado"]:
+		return false
+	return get_mask().position.y < water.surface_y()
 
 
 func hit(damage: int = 1) -> void:
-	if state != "dor":
+	if not pode_levar_golpe() or is_hurt():
 		return
+	var estava := state
 	super(damage)
 	if hp > 0:
-		state = "ferido"
-		_timer = HURT_TIME
-		Game.boss_hp = hp
+		_ferir(estava)
+
+
+## Levou golpe e ainda tem vida: o ataque em curso acaba (boca fecha, bote recolhe) e ele
+## mergulha ferido (HURT_TIME, piscando e sem machucar); depois recomeca o ciclo. Pisado no ar
+## (salto), primeiro cai com gravidade ate a agua.
+func _ferir(estava: String) -> void:
+	state = "ferido"
+	_timer = HURT_TIME
+	_mouth = 0.0
+	_lunge = 0.0
+	_caindo_ferido = estava == "salto" and position.y < _surface()
+	_vy = maxf(_vy, 1.0) if _caindo_ferido else 0.0
+	Game.boss_hp = hp
 
 
 ## Derrotado: nao some (nem chama o enemy.defeat(), que tiraria o no da arvore). Desmaia no
 ## lugar e fica boiando como plataforma; a arena recebe o sinal defeated e libera a saida.
 func defeat() -> void:
+	# pisado no ar (salto): cai com gravidade ate a agua antes de boiar (ver "desmaio")
+	var no_ar := state == "salto" and position.y < _surface() - 4.0
 	hp = 0
 	derrotado = true
 	stompable = false
@@ -200,7 +231,8 @@ func defeat() -> void:
 	_timer = DESMAIO_TIME
 	_mouth = 0.0
 	_lunge = 0.0
-	_vy = 0.0
+	_vy = 1.0 if no_ar else 0.0
+	_caindo_ferido = false
 	_y_boia = roundf(_surface())
 	remove_from_group("enemy")  # o pato nao se machuca nem pisa mais nele
 	remove_from_group("sombra")
@@ -263,7 +295,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	_anim += 1.0
 	var p := _player()
-	stompable = state == "dor"
+	# pisao vale em qualquer ataque com o corpo fora d'agua (pode_levar_golpe)
+	stompable = pode_levar_golpe()
 	if state != "espera":
 		_timer -= 1
 
@@ -271,7 +304,16 @@ func _physics_process(_delta: float) -> void:
 		"espera":
 			pass  # quem acorda o chefe e a arena (comecar_luta)
 		"desmaio":
-			position.y = move_toward(position.y, _y_boia, 0.5)
+			if _vy > 0.0:
+				# derrotado no ar: cai como no fim do salto ate a linha em que vai boiar
+				_vy += LEAP_GRAVITY
+				position.y = minf(position.y + _vy, _y_boia)
+				if position.y >= _y_boia:
+					_vy = 0.0
+					Game.play_sfx("splash")
+					Particulas.emit(get_tree(), "respingo", Vector2(position.x, water.surface_y()), 10)
+			else:
+				position.y = move_toward(position.y, _y_boia, 0.5)
 			if _timer <= 0:
 				state = "desmaiado"
 				position.y = _y_boia
@@ -327,8 +369,18 @@ func _physics_process(_delta: float) -> void:
 			if _timer <= 0:
 				_restart_cycle(p)
 		"ferido":
-			position.y = move_toward(position.y, _surface() + DEEP, 1.0)
-			if _timer <= 0:
+			if _caindo_ferido:
+				# pisado no meio do salto: termina a queda (mesma gravidade do salto) e so entao
+				# afunda
+				_vy += LEAP_GRAVITY
+				position.y = minf(position.y + _vy, _surface())
+				if position.y >= _surface():
+					_caindo_ferido = false
+					_vy = 0.0
+					Game.play_sfx("splash")
+			else:
+				position.y = move_toward(position.y, _surface() + DEEP, 1.0)
+			if _timer <= 0 and not _caindo_ferido:
 				_restart_cycle(p)
 	# no salto o chefe passa na frente do pato (Jogador -500) e da agua (-480), para o ataque ficar
 	# legivel; nos outros estados volta para o z das Entidades (o pato fica na frente e a agua

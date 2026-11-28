@@ -714,6 +714,9 @@ func _perto_de_falante() -> bool:
 	for n in get_tree().get_nodes_in_group("falante"):
 		if n.perto:
 			return true
+	for n in get_tree().get_nodes_in_group("placa_leitura"):
+		if n.perto:
+			return true  # perto de uma placa, CIMA abre/fecha o texto (dica.gd) em vez de olhar
 	return false
 
 

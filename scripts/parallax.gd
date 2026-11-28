@@ -20,6 +20,18 @@ extends Node2D
 ## da paleta), cada vez mais cheio ate a placa. 'tema' acrescenta as pecas do tema da propria
 ## fase (estrada, agua ao longe, arvores mortas, dourado...), para a fase seguinte comecar com
 ## o mesmo fundo em que a anterior terminou.
+##
+## BREJO (tools/arte/revisao_24_brejo_fundo.py): a peca "brejo" troca as colinas de longe pelo
+## brejo raso com arvores mortas e mangues (fundo/brejo_longe), as colinas de perto pela margem
+## escura com mangues e juncos (fundo/brejo_perto), poe faixas de nevoa baixa em quadriculado
+## (fundo/nevoa, sem alfa) e vaga-lumes piscando; a hora "Brejo" e um entardecer enevoado com as
+## camadas puxadas para o verde. Corrente de temas das fases ao ar livre (o FIM de cada fase e
+## exatamente o COMECO da seguinte):
+##   tutorial: tema Fazenda      -> tema_seguinte Caminho
+##   fase1:    tema Caminho      -> tema_seguinte Brejo        (transicao longa: campo -> brejo)
+##   fase2:    tema Brejo        -> tema_seguinte Brejo fundo  (so a torre ao fundo cresce)
+##   fase3:    tema Brejo fundo  -> tema_seguinte Base da torre (a parede da torre cobre a tela
+##             toda na placa, como o Corredor por dentro da fase4)
 
 const Sprites := preload("res://scripts/sprites.gd")
 const PixelFx := preload("res://scripts/pixelfx.gd")
@@ -37,15 +49,21 @@ const TEMAS := [
 	{"cenario": 0, "hora": 1, "torre": true, "dist": 1, "andar": 0, "pecas": ["estrada"]},  # Caminho
 	{"cenario": 0, "hora": 2, "torre": true, "dist": 2, "andar": 0, "pecas": ["agua_longe"]},  # Lago
 	{"cenario": 0, "hora": 3, "torre": true, "dist": 3, "andar": 0, "pecas": ["arvores_mortas"]},  # Pantano
-	{"cenario": 0, "hora": 4, "torre": false, "dist": 3, "andar": 0,
-		"pecas": ["arvores_mortas", "torre_enorme"]},  # Base da torre
+	{"cenario": 0, "hora": 5, "torre": false, "dist": 3, "andar": 0,
+		"pecas": ["brejo", "torre_enorme"], "luz": Color(0.66, 0.62, 0.8)},  # Base da torre (fim do brejo)
 	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 0, "pecas": []},  # Corredor
 	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 1, "pecas": ["dourado"]},  # Trono
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 2, "pecas": []},  # Escadaria
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Vento
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Poco
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 4, "pecas": []},  # Topo
+	{"cenario": 0, "hora": 5, "torre": true, "dist": 2, "andar": 0, "pecas": ["brejo"]},  # Brejo
+	{"cenario": 0, "hora": 5, "torre": true, "dist": 3, "andar": 0, "pecas": ["brejo"]},  # Brejo fundo
 ]
+## Indices dos temas do brejo (para as cenas e os scripts de fase).
+const TEMA_BREJO := 12
+const TEMA_BREJO_FUNDO := 13
+const TEMA_BASE_DA_TORRE := 5
 ## Abaixo desta distancia (px do meio da tela ate a placa) o tema seguinte ja esta inteiro.
 const TRANSICAO_PERTO := 96.0
 
@@ -54,7 +72,7 @@ const TRANSICAO_PERTO := 96.0
 ## Ceu aberto (fazenda e caminho) ou parede de pedra por dentro da torre (Fases 4 a 8).
 @export_enum("Céu", "Torre por dentro") var cenario := 0
 ## Hora do dia: cores do ceu, tom das camadas e luz ambiente da fase.
-@export_enum("Manhã", "Dia", "Tarde", "Entardecer", "Noite") var hora := 1
+@export_enum("Manhã", "Dia", "Tarde", "Entardecer", "Noite", "Brejo") var hora := 1
 ## Tamanho da torre ao fundo: ela cresce de fase em fase, conforme o pato chega perto
 ## (fazenda = muito longe, caminho = longe, lago = media, pantano do jacare = perto; no fim do
 ## pantano o portal da saida ja e a base da torre).
@@ -75,10 +93,10 @@ const TRANSICAO_PERTO := 96.0
 ## Pecas extras do tema da propria fase (so as pecas: hora, torre e andar continuam vindo dos
 ## campos acima). Nenhum = so os campos acima.
 @export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
-	"Trono", "Escadaria", "Vento", "Poço", "Topo") var tema := 0
+	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema := 0
 ## Tema da PROXIMA fase: perto da placa de saida o fundo vai virando ele. Nenhum = nao muda.
 @export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
-	"Trono", "Escadaria", "Vento", "Poço", "Topo") var tema_seguinte := 0
+	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema_seguinte := 0
 ## A quantos px da placa de saida (do meio da tela ate ela) a paisagem comeca a mudar (~2 telas).
 @export var transicao := 768.0
 
@@ -103,6 +121,12 @@ const HORAS := [
 	{"ceu": [0x181425, 0x181425, 0x262b44, 0x262b44, 0x3a4466], "tinta": Color(0.42, 0.5, 0.8),
 		"nuvem": Color(0.5, 0.56, 0.86), "astro": "lua", "pos": Vector2(0.24, 0.2),
 		"astro_tinta": Color(1, 1, 1), "ambiente": Color(0.66, 0.72, 0.96)},
+	# Brejo: entardecer enevoado, camadas puxadas para o verde, sol baixo atras do brejo; a faixa
+	# de baixo (a que aparece nos vaos da margem) e o verde do vapor do pantano
+	{"ceu": [0x262b44, 0x3a4466, 0x5a6988, 0x8b9bb4, 0x3e8948], "tinta": Color(0.78, 0.9, 0.8),
+		"nuvem": Color(0.8, 0.88, 0.84), "astro": "sol", "pos": Vector2(0.2, 0.62),
+		"astro_tinta": Color(1.0, 0.72, 0.5), "ambiente": Color(0.86, 0.95, 0.88),
+		"sobre_morros": false},
 ]
 ## Onde cada faixa do ceu comeca (fracao da altura da tela).
 const FAIXAS := [0.0, 0.24, 0.44, 0.6, 0.74]
@@ -150,9 +174,9 @@ const COLUNA_FATOR := 0.72
 const CELULA := Vector2(160.0, 144.0)  # uma janela (e um estandarte em celula sim, celula nao)
 const COLUNA_PASSO := 224.0
 const LUZ_JANELA := [Color(0.9, 0.95, 1.0), Color(0.9, 0.95, 1.0), Color(1.0, 0.92, 0.8),
-	Color(1.0, 0.78, 0.7), Color(0.7, 0.8, 1.0)]
+	Color(1.0, 0.78, 0.7), Color(0.7, 0.8, 1.0), Color(0.86, 0.95, 0.86)]
 const AMBIENTE_TORRE := [Color(0.72, 0.72, 0.86), Color(0.72, 0.72, 0.86), Color(0.7, 0.68, 0.82),
-	Color(0.66, 0.62, 0.8), Color(0.6, 0.62, 0.85)]
+	Color(0.66, 0.62, 0.8), Color(0.6, 0.62, 0.85), Color(0.64, 0.7, 0.74)]
 
 ## Tempo proprio (para de contar quando o jogo pausa; as nuvens nao "pulam" ao despausar).
 var _time_ms := 0.0
@@ -166,6 +190,8 @@ var _seguinte = null  # (sem tipo: os metodos sao deste script)
 var progresso_tema := 0.0
 ## Alcance da transicao nesta fase (px; < 0 = ainda nao medido, ver _progresso_da_transicao).
 var _alcance := -1.0
+## Luz ambiente propria do tema (campo "luz" de TEMAS; alfa 0 = usa a da hora).
+var _luz_tema := Color(0, 0, 0, 0)
 
 
 func _ready() -> void:
@@ -186,6 +212,8 @@ func _ready() -> void:
 		f.set("andar", t["andar"])
 		f.set("mostrar_celeiro", false)
 		f.set("_pecas", (t["pecas"] as Array).duplicate())
+		if t.has("luz"):
+			f.set("_luz_tema", t["luz"])
 		f.material = PixelFx.material_dither()
 		f.modulate.a = 0.0
 		f.visible = false
@@ -246,6 +274,14 @@ static func _grade(v: float) -> float:
 	return floorf(v)
 
 
+## A fase tem esta peca no proprio tema ("brejo", "estrada", ...)? (ambiente.gd e plataforma.gd
+## perguntam "brejo" para escolher os detalhes e o tileset.)
+func tem_peca(nome: String) -> bool:
+	if _pecas.is_empty() and tema > 0 and tema < TEMAS.size() and not _eh_seguinte:
+		return nome in (TEMAS[tema]["pecas"] as Array)
+	return nome in _pecas
+
+
 ## So ha fontes de luz (tochas do cenario, janelas, brilho do pato e da chave) no escuro da
 ## torre; ao ar livre a hora do dia so da o tom da cena.
 func usa_luzes() -> bool:
@@ -258,6 +294,8 @@ func usa_luzes() -> bool:
 ## entrando nos mesmos degraus do quadriculado.
 func luz_ambiente() -> Color:
 	var c: Color = AMBIENTE_TORRE[hora] if cenario == 1 else HORAS[hora]["ambiente"]
+	if _luz_tema.a > 0.0:
+		c = Color(_luz_tema, 1.0)
 	if _seguinte != null and progresso_tema > 0.0:
 		c = c.lerp(_seguinte.luz_ambiente(), progresso_tema)
 	return c
@@ -277,25 +315,45 @@ func _draw() -> void:
 	if h["astro"] == "lua":
 		_draw_stars(vx, vy, vw, vh)
 	_draw_astro(vx, vy, vw, vh, h)
+	var brejo := "brejo" in _pecas and Sprites.has_art(BREJO_LONGE[0])
 	_draw_clouds(NUVENS_LONGE, vx, vy, vw, 0.04, 0.003, 420.0, h["nuvem"].lerp(tinta, 0.35))
 	_draw_strip(MONTANHAS, vx, vy, vw, vh, tinta)
+	if brejo:
+		_draw_nevoa(vx, vy, vw, vh, NEVOA_LONGE, tinta)
 	_draw_clouds(NUVENS_PERTO, vx, vy, vw, 0.08, 0.006, 520.0, h["nuvem"])
 	if mostrar_torre:
 		_draw_tower(vx, vy, vw, vh, tinta)
-	if "agua_longe" in _pecas:
+	if brejo:
+		_draw_strip(BREJO_LONGE, vx, vy, vw, vh, tinta)
+		_draw_nevoa(vx, vy, vw, vh, NEVOA_MEIO, tinta)
+		_draw_vagalumes(vx, vy, vw, vh, VAGALUMES_LONGE)
+	elif "agua_longe" in _pecas:
 		_draw_agua_longe(vx, vy, vw, vh, tinta)
 	else:
 		_draw_strip(COLINAS_LONGE, vx, vy, vw, vh, tinta)
 	if "arvores_mortas" in _pecas:
 		_draw_arvores_mortas(vx, vy, vw, vh, tinta)
-	_draw_birds(vx, vy, vw)
-	if "torre_enorme" in _pecas:
+	if not brejo:
+		_draw_birds(vx, vy, vw)
+	# parede da torre: no tema principal fica atras da margem do brejo; no filho do tema seguinte
+	# vai por ultimo (abaixo), para cobrir a margem, a nevoa e os vaga-lumes de perto na placa
+	var parede_por_ultimo := _eh_seguinte
+	if "torre_enorme" in _pecas and not parede_por_ultimo:
 		_draw_torre_enorme(vx, vy, vw, vh, tinta)
-	_draw_strip(COLINAS_PERTO, vx, vy, vw, vh, tinta)
+	if brejo:
+		_draw_strip(BREJO_PERTO, vx, vy, vw, vh, tinta)
+		_draw_nevoa(vx, vy, vw, vh, NEVOA_PERTO, tinta)
+		_draw_vagalumes(vx, vy, vw, vh, VAGALUMES_PERTO)
+	else:
+		_draw_strip(COLINAS_PERTO, vx, vy, vw, vh, tinta)
 	if "estrada" in _pecas:
 		_draw_estrada(vx, vy, vw, vh, tinta)
 	if mostrar_celeiro:
 		_draw_celeiro(vx, vy, vw, vh, tinta)
+	if "torre_enorme" in _pecas and parede_por_ultimo:
+		# sem a tinta verde do brejo: na placa, os tijolos ficam iguais aos do Corredor (fase4), que
+		# a luz ambiente propria do tema ("luz" = Corredor, hora 3) escurece do mesmo jeito
+		_draw_torre_enorme(vx, vy, vw, vh, Color(1, 1, 1))
 
 
 func _draw_sky(vx: float, vy: float, vw: float, vh: float, ceu: Array) -> void:
@@ -441,6 +499,22 @@ const ARVORES_SECAS := [
 const TORRE_ENORME_FATOR := 0.3
 const TORRE_ENORME_BEIRA := 0.5
 
+## Brejo: tiras no lugar das colinas (mesmas velocidades e alturas delas, para a torre ao fundo
+## continuar com o pe escondido), nevoa e vaga-lumes.
+const BREJO_LONGE := ["fundo/brejo_longe", 0.25, 0.3, 54.0]
+const BREJO_PERTO := ["fundo/brejo_perto", 0.45, 0.55, 22.0]
+## Faixas de nevoa (fundo/nevoa.png, 128x16 que emenda dos lados): [fator x, fator y, px acima da
+## base da tela (meio da faixa), vento (px/s)]. A de perto passa na frente do pe da margem.
+const NEVOA_ARTE := "fundo/nevoa"
+const NEVOA_LONGE := [0.1, 0.15, 92.0, 2.0]
+const NEVOA_MEIO := [0.3, 0.35, 52.0, 4.0]
+const NEVOA_PERTO := [0.5, 0.6, 12.0, 7.0]
+## Vaga-lumes do fundo: [fator x, fator y, faixa de altura (px acima da base da tela: de, ate),
+## quantos por periodo de 384 px]. Piscam trocando entre duas cores da paleta e somem (sem alfa).
+const VAGALUMES_LONGE := [0.3, 0.35, 40.0, 90.0, 7]
+const VAGALUMES_PERTO := [0.5, 0.6, 10.0, 60.0, 9]
+const VAGALUME_CORES := [Color("#fee761"), Color("#feae34")]
+
 
 ## Primeira linha opaca de cada coluna da arte (a crista de uma tira de morros), lida uma vez.
 func _cristas(arte: String) -> PackedInt32Array:
@@ -460,10 +534,40 @@ func _cristas(arte: String) -> PackedInt32Array:
 	return _base_cor[chave]
 
 
+## Linha da estrada sobre as colinas de perto: a crista sem as moitas (o ponto mais baixo numa
+## janela de +-ESTRADA_JANELA colunas) e depois suavizada (media de +-ESTRADA_SUAVE), para a
+## estrada nao subir nos arbustos nem virar degraus soltos nas encostas. Lida uma vez.
+const ESTRADA_JANELA := 16
+const ESTRADA_SUAVE := 10
+
+
+func _trilho_estrada(arte: String) -> PackedInt32Array:
+	var chave := arte + "#estrada"
+	if not _base_cor.has(chave):
+		var cristas := _cristas(arte)
+		var n := cristas.size()
+		var baixo := PackedInt32Array()
+		baixo.resize(n)
+		for x in n:
+			var m := 0
+			for d in range(-ESTRADA_JANELA, ESTRADA_JANELA + 1):
+				m = maxi(m, cristas[posmod(x + d, n)])
+			baixo[x] = m
+		var out := PackedInt32Array()
+		out.resize(n)
+		for x in n:
+			var soma := 0
+			for d in range(-ESTRADA_SUAVE, ESTRADA_SUAVE + 1):
+				soma += baixo[posmod(x + d, n)]
+			out[x] = roundi(float(soma) / float(ESTRADA_SUAVE * 2 + 1))
+		_base_cor[chave] = out
+	return _base_cor[chave]
+
+
 func _draw_estrada(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
 	var arte: String = COLINAS_PERTO[0]
 	var tam := Sprites.art_size(arte)
-	var cristas := _cristas(arte)
+	var cristas := _trilho_estrada(arte)
 	var base := _grade(_layer_base(vy, vh, COLINAS_PERTO[2], COLINAS_PERTO[3]))
 	var x0 := _grade(vx - fposmod(vx * COLINAS_PERTO[1], tam.x))
 	var luz := _cor(COR_TERRA_LUZ) * cor
@@ -475,6 +579,12 @@ func _draw_estrada(vx: float, vy: float, vw: float, vh: float, cor: Color) -> vo
 		if cristas[col] >= int(tam.y) - 4:
 			continue
 		var y := base - tam.y + cristas[col] + ESTRADA_FUNDO
+		# degrau de mais de 1 px para a coluna anterior: emenda com terra para nao abrir buraco
+		var antes: int = cristas[posmod(col - 1, int(tam.x))]
+		var salto := float(antes - cristas[col])
+		if absf(salto) > 1.0:
+			var y0 := minf(y, y + salto)
+			draw_rect(Rect2(sx, y0, 1.0, absf(salto) + 1.0), meio)
 		draw_rect(Rect2(sx, y, 1.0, 1.0), luz)
 		draw_rect(Rect2(sx, y + 1.0, 1.0, 1.0), meio)
 		draw_rect(Rect2(sx, y + 2.0, 1.0, 1.0), sombra)
@@ -520,6 +630,9 @@ func _draw_arvores_mortas(vx: float, vy: float, vw: float, vh: float, cor: Color
 
 
 ## Parede da torre, enorme, do lado direito: chega mais perto conforme o pato chega na placa.
+## Desenhada pelo filho do tema seguinte (fim do brejo -> torre), a parede entra pela direita
+## junto com o quadriculado e, na placa (progresso 1), cobre a tela inteira: o fim da fase fica
+## com a mesma parede de tijolos do comeco da fase seguinte, por dentro da torre.
 func _draw_torre_enorme(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
 	var falta := 0.0
 	if is_inside_tree():
@@ -527,6 +640,10 @@ func _draw_torre_enorme(vx: float, vy: float, vw: float, vh: float, cor: Color) 
 		if ex != null:
 			falta = ex.global_position.x - (vx + vw * 0.5)
 	var beira := _grade(vx + vw * TORRE_ENORME_BEIRA + maxf(-vw * 0.3, falta * TORRE_ENORME_FATOR))
+	var pai := get_parent()
+	if _eh_seguinte and pai != null and "progresso_tema" in pai:
+		var k: float = pai.progresso_tema
+		beira = _grade(vx + (vw + 30.0) * (1.0 - k) - 30.0)
 	if beira >= vx + vw:
 		return
 	var y := vy - fposmod(vy * 0.5, 64.0)
@@ -544,6 +661,45 @@ func _draw_torre_enorme(vx: float, vy: float, vw: float, vh: float, cor: Color) 
 		draw_rect(Rect2(jx - 12.0, jy - 22.0, 24.0, 46.0), _cor(0xfeae34) * cor)
 		draw_rect(Rect2(jx - 12.0, jy + 6.0, 24.0, 18.0), _cor(0xf77622) * cor)
 		Sprites.draw_art(self, "fundo/janela", jx - 18.0, jy - 30.0, 0, 1, cor)
+
+
+## Faixa de nevoa em quadriculado rolando com o vento. n = [fator x, fator y, acima, vento].
+func _draw_nevoa(vx: float, vy: float, vw: float, vh: float, n: Array, cor: Color) -> void:
+	if not Sprites.has_art(NEVOA_ARTE):
+		return
+	var tam := Sprites.art_size(NEVOA_ARTE)
+	var meio := _layer_base(vy, vh, n[1], n[2])
+	var y := _grade(meio - tam.y * 0.5)
+	if y > vy + vh or y + tam.y < vy:
+		return
+	var x := vx - fposmod(vx * float(n[0]) + _time_ms * 0.001 * float(n[3]), tam.x)
+	while x < vx + vw:
+		Sprites.draw_art(self, NEVOA_ARTE, _grade(x), y, 0, 1, cor)
+		x += tam.x
+
+
+## Vaga-lumes piscando no ar do brejo (1 px, cores da paleta, presos a camada).
+## v = [fator x, fator y, de, ate, quantos por 384 px].
+func _draw_vagalumes(vx: float, vy: float, vw: float, vh: float, v: Array) -> void:
+	var periodo := 384.0
+	var base := _layer_base(vy, vh, v[1], 0.0)
+	var x0 := vx - fposmod(vx * float(v[0]), periodo)
+	var n: int = v[4]
+	while x0 < vx + vw:
+		for i in n:
+			var semente := i * 7 + 3
+			var t := _time_ms * 0.001 + semente * 1.3
+			var pisca := sin(t * 2.1 + semente)
+			if pisca < -0.2:
+				continue
+			var px := x0 + fposmod(semente * 53.0 + sin(t * 0.4) * 10.0, periodo)
+			var alto := lerpf(float(v[2]), float(v[3]), fposmod(semente * 0.37, 1.0))
+			var py := base - alto + sin(t * 0.9) * 4.0
+			if px < vx or px >= vx + vw:
+				continue
+			var cor: Color = VAGALUME_CORES[0] if pisca > 0.4 else VAGALUME_CORES[1]
+			draw_rect(Rect2(_grade(px), _grade(py), 1.0, 1.0), cor)
+		x0 += periodo
 
 
 # ------------------------------------------------- celeiro ao fundo

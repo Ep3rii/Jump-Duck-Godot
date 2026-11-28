@@ -1,0 +1,139 @@
+@tool
+extends Node2D
+## Tronco boiando no brejo (arena do jacare e fases do brejo): plataforma solida que fica na
+## superficie da agua, balanca 1 px devagar e afunda 1-2 px quando o pato (ou uma caixa) para em
+## cima, levando junto quem esta em cima (como plataforma.gd). Nao vai e volta.
+## Arte: assets/sprites/arte/tronco_boiando.png (tools/arte/revisao_21_brejo_tronco.py), pedacos
+## de 16x16 com 16 quadros: linha 0 ponta esquerda, 1 meio, 2 ponta direita, 3 meio com musgo.
+## A linha 10 do quadro e a linha d'agua.
+##
+## ORIGEM: canto esquerdo do tronco NA SUPERFICIE da agua (o y da superficie do no Agua =
+## posicao dele - 16 * tiles_h). Largura em blocos de 16 px (2 a 4). A parte solida vai de 6 px
+## acima da superficie ate 3 px abaixo (o topo do tronco, onde o pato pisa, fica em y - 6).
+## Nadando na superficie o pato bate de lado no tronco: sobe pulando ou passa mergulhando.
+
+const Sprites := preload("res://scripts/sprites.gd")
+
+const ARTE := "tronco_boiando"
+const QUADROS := 16
+const FPS := 8.0
+const LINHA_AGUA := 10.0  # linha do quadro na superficie
+## Retangulo solido em relacao a origem: topo 6 px acima da superficie, 9 px de altura.
+const TOPO := -6.0
+const ALTURA := 9.0
+## Quadros de fisica por pixel ao afundar/voltar (afunda devagar, como madeira de verdade).
+const PASSO_AFUNDA := 5
+## O tronco fica na frente da agua (o no Agua das fases usa z_index -480) e atras do pato.
+const Z := -475
+
+@export_range(2, 4) var tiles_w: int = 3:
+	set(v):
+		tiles_w = clampi(v, 2, 4)
+		queue_redraw()
+## Quantos px ele afunda com alguem em cima.
+@export_range(0, 3) var afunda_px := 2
+## Quantos px ele sobe e desce sozinho (balanco na agua parada).
+@export_range(0, 2) var balanco_px := 1
+## Defasagem do balanco (s): troncos vizinhos nao balancam juntos.
+@export var fase := 0.0
+## Usa o pedaco com musgo e cogumelo no meio (troncos de 3 ou 4 blocos).
+@export var musgo := true:
+	set(v):
+		musgo = v
+		queue_redraw()
+
+var last_delta := Vector2.ZERO
+var _origin := Vector2.ZERO
+var _afundado := 0  # px afundados agora (0..afunda_px)
+var _passo := 0
+var _time := 0.0
+var _q := -1
+
+
+func _ready() -> void:
+	add_to_group("solid")
+	add_to_group("plataforma")
+	add_to_group("tronco_boiando")
+	z_as_relative = false
+	z_index = Z
+	texture_filter = Sprites.ART_FILTER
+	_origin = position
+
+
+func get_rect() -> Rect2:
+	return Rect2(position.x, position.y + TOPO, 16.0 * tiles_w, ALTURA)
+
+
+## Plataformas aceitam set_active (placas de pressao); o tronco nao liga nem desliga.
+func set_active(_on: bool) -> void:
+	pass
+
+
+## Quem esta em cima (pato vivo e caixas paradas), como em plataforma.gd.
+func _riders() -> Array:
+	var r := get_rect()
+	var probe := Rect2(r.position.x, r.position.y - 1.0, r.size.x, 1.0)
+	var out := []
+	for p in get_tree().get_nodes_in_group("player"):
+		if p.player_state != "dead" and probe.intersects(p.get_mask()) and not r.intersects(p.get_mask()):
+			out.append(p)
+	for c in get_tree().get_nodes_in_group("caixa"):
+		if c.state == "idle" and probe.intersects(c.get_rect()) and not r.intersects(c.get_rect()):
+			out.append(c)
+	return out
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	var q := int(_time * FPS)
+	if q != _q:
+		_q = q
+		queue_redraw()
+
+
+## Balanco sozinho: 0 ou balanco_px, trocando a cada ~0,7 s (pixel inteiro, nada de meio pixel).
+func _balanco() -> int:
+	if balanco_px <= 0:
+		return 0
+	return balanco_px if fposmod(_time * 0.7 + fase, 1.0) < 0.5 else 0
+
+
+func _physics_process(_delta: float) -> void:
+	last_delta = Vector2.ZERO
+	if Engine.is_editor_hint() or Game.game_state != "playing":
+		return
+	var riders := _riders()
+	var alvo := afunda_px if not riders.is_empty() else 0
+	_passo += 1
+	if _passo >= PASSO_AFUNDA:
+		_passo = 0
+		if _afundado < alvo:
+			_afundado += 1
+		elif _afundado > alvo:
+			_afundado -= 1
+	var y := _origin.y + _afundado + (0 if not riders.is_empty() else _balanco())
+	if y == position.y:
+		return
+	var old := position
+	position.y = y
+	last_delta = position - old
+	for rider in riders:
+		rider.carry_by(last_delta, self)
+
+
+func _draw() -> void:
+	if not Sprites.has_art(ARTE):
+		draw_rect(Rect2(0, TOPO, 16.0 * tiles_w, ALTURA), Color("733e39"))
+		return
+	var q0 := int(_time * FPS) + int(fase * 16.0)
+	for i in tiles_w:
+		var linha := 1
+		if i == 0:
+			linha = 0
+		elif i == tiles_w - 1:
+			linha = 2
+		elif musgo and i == 1:
+			linha = 3
+		var q := posmod(q0 + i * 5, QUADROS)
+		draw_texture_rect_region(Sprites.art(ARTE), Rect2(i * 16.0, -LINHA_AGUA, 16.0, 16.0),
+			Rect2(q * 16.0, linha * 16.0, 16.0, 16.0))

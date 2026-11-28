@@ -85,16 +85,16 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | # | Fase (cena) | Conteúdo |
 |---|---|---|
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | abre o jogo novo (JOGAR / NOVO JOGO): manhã na fazenda, o pato dá uma flor à Pata, o Rei Gavião a leva para a torre e o pato parte atrás dela (~38 s; Enter, Espaço ou Esc pulam). Termina no tutorial |
-| 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda e moinho; placas de dica ensinam andar, pular, flores, pulo duplo, queda alta + cipó, empurrar o feno, checkpoint e, no fim, a raposa |
-| 2 | O CAMINHO (`scenes/fase1.tscn`) | caminho até a torre (torre ao fundo): raposa entre buracos, caixa empurrada do ressalto para subir o paredão, placa + porta, arremesso na raposa do patamar, plataforma móvel |
-| 3 | O LAGO (`scenes/fase2.tscn`) | nadar e mergulhar (flor no fundo), caixa que boia empurrada pelo lago até virar degrau, jacarés, parede que só se passa mergulhando |
-| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | lago com jacarés e túnel submerso, depois a arena do **jacaré gigante** (mini-chefe): bolhas avisam o salto contra as plataformas, mordida forte e "dor de dente", a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre |
+| 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda longa (5120 px, `tools/fases/fase1_longa.py`), uma placa por lição (perto aparece só uma setinha; CIMA abre o texto): andar, pulo e pulo duplo, olhar, queda alta + cipó, feno até o paredão, laguinho raso (nadar, mergulhar), pisar na raposa, subir pelo cipó, carregar a caixa por cima do murinho e pousar, caixa + pulo duplo no paredão de 5, arremessar na raposa do cercado, flor alta de cima da caixa, duas caixas empilhadas no paredão de 6, águia; 8 flores, sem placa de pressão, porta nem chave (só na torre) |
+| 2 | O CAMINHO (`scenes/fase1.tscn`) | transição gradual da fazenda para o brejo: começa na estrada de terra em que a fase 1 termina e o chão vai de grama a grama úmida e a lama do brejo (camadas `TerrenoUmido`/`TerrenoSeguinte`), com o fundo indo do caminho ao brejo; raposa entre buracos, caixa empurrada do ressalto para subir o paredão, muro de 5 blocos no planalto que só se sobe com a caixa + pulo duplo (as duas caixas têm uma guarda, `scripts/guarda_caixas.gd`, que as devolve ao início se forem parar onde o pato não alcança), arremesso na raposa do patamar, plataforma móvel |
+| 3 | O BREJO (`scenes/fase2.tscn`) | o **brejo** (tileset do brejo, água turva, taboas, árvores mortas, vitórias-régias, troncos boiando): nadar e mergulhar (flor no fundo), caixa que boia empurrada até virar degrau, jacarés, raízes de mangue que só se passam mergulhando por baixo |
+| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | brejo com jacarés e raízes de mangue submersas, depois a arena do **jacaré gigante** (mini-chefe), aberta (barreira invisível, sem paredes de terra) e com três troncos boiando na superfície: bolhas avisam o salto, mordida forte e "dor de dente", a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre; no fim o chão passa para a pedra da torre |
 | 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (piso com tapete, estandartes, tochas de parede) até a placa da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
-| 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (legendas automáticas) e começa um **duelo breve**: só mergulhos, tonto depois de cada um, 5 pisões. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
-| 7 | A ESCADARIA (`scenes/fase6.tscn`) | gerada: torre vertical (~6 telas) subida por **escadas cruzadas em X** (degraus finos; BAIXO + PULO desce): cinco torres de lances que se cruzam, ligadas por passarelas com pedras que caem; gaviõezinhos entre os lances, uma águia, flores no chão (passando por baixo do X), num degrau e nos patamares de fora do caminho |
-| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical (~7 telas), as mesmas escadas em X com **rajadas de vento** soprando nos lances, duas **correntes de ar** entre as passarelas (no alto da segunda a rajada empurra contra a parede), mais pedras nos patamares do caminho, gaviões e duas águias |
-| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre, tudo junto: rajada com vãos sem fundo, duas chaves e portas trancadas, pedras sobre poços, correntes de ar, águia e gaviões; vento a favor sobre um vão enorme no fim |
-| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
+| 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (caixa de texto que espera PULO/ENTER) e começa um **duelo breve**: só mergulhos, tonto depois de cada um (o pisão também vale no meio do mergulho), 5 golpes. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
+| 7 | A ESCADARIA (`scenes/fase6.tscn`) | gerada: torre vertical (~6 telas) subida por **escadas vai-e-volta** de degraus finos numa camada só (BAIXO + PULO desce; os lances não se cruzam: cada um sobe até um patamar junto da parede e o próximo volta para o outro lado), ligadas por passarelas com pedras que caem (cair de uma pedra custa dano); gaviõezinhos, uma águia, flores no chão, num degrau e nos patamares de fora do caminho |
+| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical (~7 telas), as mesmas escadas vai-e-volta com **rajadas de vento** soprando nos lances, duas **correntes de ar** entre as torres, pedras nos patamares do caminho (uma placa avisa da pedra solta antes da rajada), um salão embaixo da segunda torre com vida e flor, gaviões e duas águias |
+| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre, tudo junto: rajada com vãos sem fundo, chave e porta trancada, pedras sobre poços, correntes de ar, águia e gaviões; no alto o Rei passa pela claraboia e provoca o pato (música tensa, câmera no portão), vento a favor sobre um vão enorme e, no fim, a sala do **portão do topo** (`portao_topo.tscn`), que só abre com a segunda chave (sem rota por cima) e é a saída da fase |
+| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: começa saindo do mesmo portão do topo (ele fecha atrás do pato); corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
 
 O roteiro e o histórico das decisões das fases estão em [ROTEIRO_FASES.md](ROTEIRO_FASES.md).
@@ -160,9 +160,9 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
   até a borda (pedra com pedra).
 - `fases_torre.py` é a **fonte** das cenas `fase4` (O Corredor do Rei), `fase5` (A Sala do
   Trono), `fase6` (A Escadaria), `fase7` (Vento Forte) e `fase_final` (O Topo da Torre): mapa
-  de tiles, escadas, objetos, falas. `torre_x` monta uma torre de escadas em X: em cada andar
-  um lance sobe para a direita (camada do fundo) e outro para a esquerda (camada da frente),
-  cruzando no meio; os patamares dos dois lados ficam empilhados.
+  de tiles, escadas, objetos, falas. `vai_e_volta` monta uma torre de escadas vai-e-volta
+  (camada `EscadasFundo` só): cada lance sobe de uma parede até um patamar junto da outra e o
+  seguinte volta, sem cruzar (`torre_x`, das escadas cruzadas antigas, continua no gerador).
 - `estender.py` (fim estendido e portais das outras fases) e `inimigos_extra.py` (inimigos a
   mais nas fases 7–9 e escadas de grama) são **migrações já aplicadas** às cenas; só rodam de
   novo com `--refazer`.
@@ -220,7 +220,11 @@ godot --path . res://tests/screenshots.tscn
    `solid_tiles`, outro TileSet; o auto-tile emenda as duas) ou uma camada de enfeite
    `ChaoSeguinte` (fora do grupo, z -799: vira estrada de terra batida com os blocos de topo de
    `cenario/estrada.png`); os tufos e florzinhas do ambiente saem de cima das duas.
-   `tools/fases/mescla_fim.py` faz isso nas fases feitas à mão.
+   `tools/fases/mescla_fim.py` faz isso nas fases feitas à mão (e o contrário no começo: a
+   camada de enfeite `ChaoAnterior` continua a estrada do fim da fase anterior). A fase 2
+   (`fase1.tscn`) é inteira uma transição: `mescla_fim.py` tipo `brejo` passa o chão de grama
+   para grama úmida e lama do brejo; as cenas das fases 2 a 4 são montadas por
+   `tools/fases/brejo_fases.py` (que chama o `mescla_fim.py` no fim).
 3. Acrescente a fase em `Game.levels` (`scripts/game.gd`), na ordem em que deve ser jogada,
    com o nome que aparece nas telas. A seleção de fases, o CONTINUAR e o botão PRÓXIMA FASE
    saem dessa lista.

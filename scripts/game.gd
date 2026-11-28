@@ -11,6 +11,8 @@ const PixelFx := preload("res://scripts/pixelfx.gd")
 const UIScript := preload("res://scripts/ui.gd")
 const Sfx := preload("res://scripts/sfx.gd")
 const ToqueScript := preload("res://scripts/toque.gd")
+const CaixaTexto := preload("res://scripts/caixa_texto.gd")
+const MusicaTensa := preload("res://scripts/musica_tensa.gd")
 
 ## Tela do jogo: 384x216 pixels do jogo (o mundo visivel), ampliada por um fator INTEIRO
 ## (Window.CONTENT_SCALE_STRETCH_INTEGER): 3x com faixas pretas em 1280x720, 5x em 1920x1080,
@@ -28,7 +30,7 @@ const UI_OFS := (Vector2(TELA) - UI_DESIGN) / 2.0
 var levels: Array = [
 	{"id": "tutorial", "name": "A FAZENDA"},        # tutorial
 	{"id": "fase1", "name": "O CAMINHO"},
-	{"id": "fase2", "name": "O LAGO"},
+	{"id": "fase2", "name": "O BREJO"},
 	{"id": "fase3", "name": "O JACARÉ GIGANTE"},
 	{"id": "fase4", "name": "O CORREDOR DO REI"},
 	{"id": "fase5", "name": "A SALA DO TRONO"},
@@ -45,13 +47,16 @@ const FINAL_LEVEL := "fase_final"
 const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
 const INTRO_SCENE := "cutscene_inicial"
-## Versao do save (progress/versao). 2 = depois da reforma da torre, 3 = escadas cruzadas (ver
-## _migrar_progresso).
-const SAVE_VERSAO := 3
+## Versao do save (progress/versao). 2 = depois da reforma da torre, 3 = escadas de degraus
+## finos, 4 = fazenda longa, brejo, escadas vai-e-volta e portao do topo (ver _migrar_progresso).
+const SAVE_VERSAO := 4
 ## Fases cujo conteudo mudou em cada versao do save: recordes e flores antigos nao valem mais.
 ## Versao 2 (reforma da torre): fase4, fase5 e fase_final reconstruidas. Versao 3: a escadaria
-## (fase6) e o vento forte (fase7) refeitas com as escadas cruzadas de degraus finos.
-const FASES_REFEITAS := {2: ["fase4", "fase5", "fase_final"], 3: ["fase6", "fase7"]}
+## (fase6) e o vento forte (fase7) refeitas com escadas de degraus finos. Versao 4: a fazenda
+## bem mais longa, o caminho e o brejo (fase1..fase3), as escadas vai-e-volta (fase6, fase7) e o
+## portao do topo (fase8 e fase_final).
+const FASES_REFEITAS := {2: ["fase4", "fase5", "fase_final"], 3: ["fase6", "fase7"],
+	4: ["tutorial", "fase1", "fase2", "fase3", "fase6", "fase7", "fase8", "fase_final"]}
 
 const FADE_TIME := 0.2
 const SETTINGS_ADJUST_ROWS := 4  # TELA, JANELA, MUSICA, EFEITOS (ajustaveis com esq/dir)
@@ -139,11 +144,18 @@ var zerado := false
 var chave_rei := false
 ## Concluiu a ultima fase (FINAL_LEVEL) mas ainda nao viu a cutscene final: CONTINUAR leva a ela.
 var final_concluido := false
-## Legendas automaticas na tela (falas do Rei Gaviao, etc.): [{texto, fim_ms, fala}].
-## Passam sozinhas, sem apertar nada (ui.gd desenha a da vez no alto da tela).
+## Fila de legendas e falas na tela (ui.gd desenha a da vez, numa caixa no alto da tela):
+## [{texto, corpo, nome, fala, espera, dur_ms, ini_ms, fim_ms, letras}] (ver legendar()).
+## Avisos (fala = false) passam sozinhos por tempo. Falas de personagem (fala = true) esperam o
+## jogador apertar PULO/ENTER (espera = true) e, enquanto isso, a fase fica congelada.
 var legendas: Array = []
 ## Relogio das legendas (ms): anda com o jogo e para na pausa (fim_ms e medido nele).
 var legenda_ms := 0.0
+## true: as falas de personagem passam sozinhas por tempo, como os avisos (era assim antes da
+## caixa de texto nova; os testes que nao apertam teclas podem ligar).
+var falas_automaticas := false
+## Uma fala espera o jogador agora e a fase esta congelada por ela (get_tree().paused).
+var dialogo_congelado := false
 var unlocked_count := 1  # quantas fases (na ordem de levels) estao liberadas
 var best := {}  # id da fase -> {"score": int, "stars": int, "time": float}
 
@@ -206,8 +218,17 @@ var _mouse_prev := false
 var _prev_state := ""
 var _prev_selection := -1
 var _music: AudioStreamPlayer
+## Musica tensa (scripts/musica_tensa.gd, sintetizada): toca no lugar da normal no climax do fim
+## da fase 9 (rei_passagem.gd liga; o portao do topo, morrer e comecar uma fase desligam).
+var musica_tensa_ligada := false
+var _music_tensa: AudioStreamPlayer
+var _musica_mix := 0.0  # 0 = so a normal, 1 = so a tensa
+var _musica_tween: Tween
+const MUSICA_VOLUME := 0.6
+const MUSICA_TROCA_S := 0.8  # segundos da troca entre as duas
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
+var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (caixa_texto.gd)
 var _fade: ColorRect
 
 
@@ -255,7 +276,7 @@ func _ready() -> void:
 	if stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = true
 	_music.stream = stream
-	_music.volume_db = linear_to_db(0.6)
+	_music.volume_db = linear_to_db(MUSICA_VOLUME)
 	_music.bus = "Music"
 	add_child(_music)
 	_music.play()
@@ -265,6 +286,10 @@ func _ready() -> void:
 		p.bus = "SFX"
 		add_child(p)
 		_sfx_players.append(p)
+	_blip = AudioStreamPlayer.new()
+	_blip.bus = "SFX"
+	_blip.stream = CaixaTexto.blip_stream()
+	add_child(_blip)
 
 	apply_settings()
 	# Sintetiza todos os sons agora (e nao no primeiro play_sfx, no meio do jogo).
@@ -442,9 +467,47 @@ func play_sfx(sfx_name: String) -> void:
 	p.play()
 
 
+## Troca a musica de fundo pela tensa (ligar = true) ou volta a normal, com uma troca suave de
+## MUSICA_TROCA_S (na_hora: sem troca, ex. ao comecar uma fase). A normal continua tocando baixinho
+## por baixo e volta do ponto em que estava; a tensa recomeca do inicio a cada vez.
+func musica_tensa(ligar: bool, na_hora := false) -> void:
+	if ligar == musica_tensa_ligada and not na_hora:
+		return
+	musica_tensa_ligada = ligar
+	if _music_tensa == null:
+		if not ligar:
+			_aplica_mix_musica(0.0)
+			return
+		_music_tensa = AudioStreamPlayer.new()
+		_music_tensa.stream = MusicaTensa.stream()
+		_music_tensa.bus = "Music"
+		add_child(_music_tensa)
+	if _musica_tween != null and _musica_tween.is_valid():
+		_musica_tween.kill()
+	if ligar and not _music_tensa.playing:
+		_aplica_mix_musica(_musica_mix)
+		_music_tensa.play()
+	var alvo := 1.0 if ligar else 0.0
+	if na_hora:
+		_aplica_mix_musica(alvo)
+		return
+	_musica_tween = create_tween()
+	_musica_tween.tween_method(_aplica_mix_musica, _musica_mix, alvo, MUSICA_TROCA_S)
+
+
+func _aplica_mix_musica(mix: float) -> void:
+	_musica_mix = clampf(mix, 0.0, 1.0)
+	if _music != null:
+		_music.volume_db = linear_to_db(maxf(0.0001, MUSICA_VOLUME * (1.0 - _musica_mix)))
+	if _music_tensa != null:
+		_music_tensa.volume_db = linear_to_db(maxf(0.0001, MUSICA_VOLUME * _musica_mix))
+		if _musica_mix <= 0.0 and _music_tensa.playing:
+			_music_tensa.stop()
+
+
 func _update_pause() -> void:
 	if is_inside_tree():
-		get_tree().paused = transitioning or (in_level and game_state != "playing")
+		get_tree().paused = transitioning or (in_level and game_state != "playing") or dialogo_congelado
 
 
 # ------------------------------------------------------------------- fases
@@ -601,6 +664,7 @@ func go_to_menu() -> void:
 func leave_level() -> void:
 	in_level = false
 	level_started = false
+	musica_tensa(false, true)
 	_update_pause()
 
 
@@ -611,6 +675,7 @@ func begin_level(level: Level) -> void:
 	level_elapsed_seconds = 0.0
 	saindo = false
 	legendas.clear()
+	dialogo_congelado = false
 	air_ratio = 1.0
 	show_air = false
 	boss_visible = false
@@ -619,6 +684,7 @@ func begin_level(level: Level) -> void:
 	camera_olhar = 0.0
 	camera_soltar_quadros = 0
 	camera_fechar_quadros = 0
+	musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
 	arena_chefe = null
 	current_collectibles = 0
 	has_checkpoint = false
@@ -837,25 +903,151 @@ func _carregar_cfg(cfg: ConfigFile, path: String) -> int:
 	return err
 
 
-## Fila de legendas automaticas: cada fala fica 'segundos' na tela, uma depois da outra.
-## fala = true: fala de personagem (amarela). Devolve o total de segundos da fila nova.
+## Largura maxima (px) do texto dentro da caixa das legendas (ui.gd usa a mesma).
+const LEGENDA_LARGURA := 264.0
+
+
+## Poe textos na fila da caixa de texto, um depois do outro. "NOME: texto" vira a aba com o
+## nome de quem fala (os textos seguintes da mesma chamada herdam o nome).
+## fala = true: fala de personagem. Espera o jogador apertar PULO/ENTER (a fase congela) e
+##   devolve 1 quadro (1/60 s): quem conta o tempo da fala (gaviao_chefe.gd) so volta a contar
+##   quando a ultima fala for dispensada. Com falas_automaticas, passa sozinha como um aviso.
+## fala = false: aviso; cada um fica 'segundos' na tela. Devolve o total de segundos da fila
+##   nova (ate o ultimo texto sair).
 func legendar(textos: Array, segundos := 2.6, fala := true) -> float:
-	var agora := int(legenda_ms)
-	var ini: int = agora
-	if not legendas.is_empty():
-		ini = maxi(agora, int(legendas[-1]["fim_ms"]))
+	var espera := fala and not falas_automaticas
+	var nome := ""
 	for tx: String in textos:
-		ini += int(segundos * 1000.0)
-		legendas.append({"texto": tx, "fim_ms": ini, "dur_ms": int(segundos * 1000.0), "fala": fala})
-	return (ini - agora) / 1000.0
+		var corpo := tx
+		var sep := tx.find(": ")
+		if sep > 0 and sep <= 16 and tx.left(sep) == tx.left(sep).to_upper():
+			nome = tx.left(sep)
+			corpo = tx.substr(sep + 2)
+		legendas.append({"texto": tx, "corpo": corpo, "nome": nome, "fala": fala, "espera": espera,
+			"dur_ms": int(segundos * 1000.0), "ini_ms": -1, "fim_ms": 0, "letras": 0.0})
+	_recalcular_legendas()
+	_atualizar_dialogo()
+	if espera:
+		return 1.0 / 60.0
+	if legendas.is_empty():
+		return 0.0
+	return maxf(0.0, (float(legendas[-1]["fim_ms"]) - legenda_ms) / 1000.0)
 
 
-## Legenda da vez ({} = nenhuma). As vencidas saem da fila.
+## Legenda da vez ({} = nenhuma). Os avisos vencidos saem da fila.
 func legenda_atual() -> Dictionary:
 	var agora := int(legenda_ms)
-	while not legendas.is_empty() and int(legendas[0]["fim_ms"]) <= agora:
+	while not legendas.is_empty() and not legendas[0]["espera"] \
+			and int(legendas[0]["fim_ms"]) <= agora:
+		var fim := int(legendas[0]["fim_ms"])
 		legendas.pop_front()
+		if not legendas.is_empty():
+			# o da vez comeca quando o anterior acabou (sem acumular atraso de quadro)
+			legendas[0]["ini_ms"] = fim
+			_recalcular_legendas()
 	return {} if legendas.is_empty() else legendas[0]
+
+
+## Apertou PULO/ENTER (ou o teste chamou): a fala da vez aparece inteira; se ja estava inteira,
+## passa para a proxima (avisos tambem podem ser passados assim).
+func avancar_legenda() -> void:
+	if legendas.is_empty():
+		return
+	var l: Dictionary = legendas[0]
+	var total := CaixaTexto.total_letras(_linhas_legenda(l))
+	if float(l["letras"]) < total:
+		l["letras"] = float(total)
+		return
+	legendas.pop_front()
+	if not legendas.is_empty():
+		legendas[0]["ini_ms"] = int(legenda_ms)
+	_recalcular_legendas()
+	play_sfx("select")
+	_atualizar_dialogo()
+
+
+## Passa todas as falas e avisos da fila de uma vez (testes).
+func pular_legendas() -> void:
+	legendas.clear()
+	_atualizar_dialogo()
+
+
+## Linhas da legenda como ui.gd as desenha (o mesmo corte de linha da caixa).
+func _linhas_legenda(l: Dictionary) -> PackedStringArray:
+	return CaixaTexto.quebra(String(l.get("corpo", l.get("texto", ""))), LEGENDA_LARGURA)
+
+
+## Encadeia os tempos: o da vez comeca em ini_ms (ou agora); cada aviso termina dur_ms depois
+## do anterior; uma fala que espera o jogador nao tem fim marcado (e o que vem depois dela so
+## ganha tempo quando ela sair).
+func _recalcular_legendas() -> void:
+	var t := legenda_ms
+	var parado := false
+	for i in legendas.size():
+		var l: Dictionary = legendas[i]
+		if i == 0:
+			if int(l["ini_ms"]) < 0:
+				l["ini_ms"] = int(legenda_ms)
+			t = float(l["ini_ms"])
+		if parado or l["espera"]:
+			parado = true
+			l["fim_ms"] = 1 << 50
+			continue
+		t += float(l["dur_ms"])
+		l["fim_ms"] = int(t)
+
+
+## Congela a fase enquanto a fala da vez espera o jogador (e solta quando ela sai).
+func _atualizar_dialogo() -> void:
+	var l: Dictionary = {} if legendas.is_empty() else legendas[0]
+	# so congela jogando; ja congelada, continua assim nos menus da pausa (CONFIGURACOES,
+	# CONTROLES): senao, ao voltar para o jogo, a fase rodava 1 quadro antes de congelar de novo
+	var congela: bool = not l.is_empty() and l["espera"] and in_level \
+		and (game_state == "playing" or dialogo_congelado)
+	if congela == dialogo_congelado:
+		return
+	dialogo_congelado = congela
+	if not congela:
+		# o mesmo aperto de PULO que passou a fala nao vira pulo do pato
+		resume_frame = Engine.get_physics_frames()
+	_update_pause()
+
+
+## Maquina de escrever da legenda da vez e a tecla que passa a fala (roda a cada quadro de fisica
+## enquanto o relogio das legendas anda).
+func _passo_legendas(delta: float) -> void:
+	var l := legenda_atual()
+	if not l.is_empty() and l["espera"] and not in_level:
+		# fala que ficou para tras (saiu da fase): vira aviso e passa sozinha
+		l["espera"] = false
+		_recalcular_legendas()
+	if l.is_empty():
+		_atualizar_dialogo()
+		return
+	var linhas := _linhas_legenda(l)
+	var total := CaixaTexto.total_letras(linhas)
+	var antes := int(l["letras"])
+	if antes < total:
+		l["letras"] = minf(float(total), float(l["letras"]) + delta * CaixaTexto.LETRAS_POR_SEG)
+		var depois := int(l["letras"])
+		for k in range(antes, depois):
+			if k % CaixaTexto.BLIP_A_CADA == 0 and not CaixaTexto.eh_espaco(linhas, k):
+				tocar_blip(String(l["nome"]).begins_with("REI"))
+				break
+	_atualizar_dialogo()
+	# (START do controle e pausa e confirm ao mesmo tempo: ai so pausa)
+	if l["espera"] and not transitioning and game_state in ["playing", "cutscene"] \
+			and not Input.is_action_just_pressed("pause") \
+			and (Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("jump")):
+		avancar_legenda()
+
+
+## Blip curto de uma letra da caixa de texto (grave = voz do Rei).
+func tocar_blip(grave := false) -> void:
+	if _blip == null:
+		return
+	_blip.pitch_scale = 0.75 if grave else 1.0
+	_blip.play()
 
 
 # ------------------------------------------------------------- configuracoes
@@ -1050,8 +1242,11 @@ func _physics_process(delta: float) -> void:
 		pending_resize = false
 
 	# relogio das legendas: corre nos menus, nas cutscenes e jogando; para na pausa e no fade
-	if not get_tree().paused and game_state != "pause":
+	# (fala congelada com a pausa aberta em CONFIGURACOES/CONTROLES: o relogio tambem para)
+	var menu_da_pausa := in_level and dialogo_congelado and game_state != "playing"
+	if game_state != "pause" and not menu_da_pausa and (not get_tree().paused or dialogo_congelado):
 		legenda_ms += delta * 1000.0
+		_passo_legendas(delta)
 
 	if transitioning:
 		return
@@ -1065,7 +1260,7 @@ func _physics_process(delta: float) -> void:
 		_mouse_prev = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		return
 
-	if in_level and level_started and game_state == "playing" and not saindo:
+	if in_level and level_started and game_state == "playing" and not saindo and not dialogo_congelado:
 		level_elapsed_seconds += delta
 
 	var esc := Input.is_action_just_pressed("pause")

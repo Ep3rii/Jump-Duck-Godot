@@ -21,6 +21,14 @@ const COL_BUBBLE_OFF := Color("5a6988")  # anel da bolha vazia
 
 const PixelFont := preload("res://scripts/pixel_font.gd")
 const PixelFx := preload("res://scripts/pixelfx.gd")
+## Caixa de texto das falas e legendas (moldura, fonte pequena, letra a letra).
+const CaixaTexto := preload("res://scripts/caixa_texto.gd")
+## Canto de cima da caixa das legendas (abaixo do HUD; a aba do nome sobe 10 px) e largura minima
+## da caixa das falas de personagem (as falas curtas nao ficam numa caixinha apertada).
+const LEGENDA_Y := 28.0
+## px a mais embaixo da caixa da fala que espera a tecla (lugar da setinha de avancar).
+const SETA_FAIXA := 4.0
+const LEGENDA_LARG_MIN := 160.0
 ## Escurecimento atras dos menus: quadriculado (dither ordenado, PixelFx.material_dither) no tom
 ## mais escuro da paleta, em degraus: 1/2 dos pixels na pausa, 1/4 nos menus fora da fase.
 const COL_ESCURO := Color("181425")
@@ -584,16 +592,43 @@ func _atualiza_coracoes() -> void:
 	_vidas_antes = v
 
 
-## Legenda automatica da vez (Game.legendar): faixa escura no alto, fala em amarelo.
+## Legenda/fala da vez (Game.legendar) numa caixa de texto no alto da tela (caixa_texto.gd):
+## moldura de madeira ou de pedra conforme a fase, aba com o nome de quem fala, texto letra a
+## letra e, quando a fala inteira ja apareceu e espera o jogador, a setinha para baixo piscando.
 func _draw_legenda(tela: Vector2) -> void:
 	var l: Dictionary = Game.legenda_atual()
 	if l.is_empty():
 		return
-	var s: String = l["texto"]
-	var w := PixelFont.width(s)
-	var y := 30.0
-	draw_rect(Rect2(floorf(tela.x * 0.5 - w * 0.5 - 6.0), y - 8.0, w + 12.0, 16.0), Color("#193c3e"))
-	_text(tela.x * 0.5, y, s, COL_YELLOW if l["fala"] else Color.WHITE, CENTER)
+	var tema := CaixaTexto.tema_da_cena(get_tree())
+	var linhas := CaixaTexto.quebra(String(l.get("corpo", l["texto"])), Game.LEGENDA_LARGURA)
+	var fala: bool = l["fala"]
+	var nome: String = l.get("nome", "")
+	var tam := CaixaTexto.tamanho_caixa(linhas, LEGENDA_LARG_MIN if fala else 0.0)
+	if not nome.is_empty():
+		tam.x = maxf(tam.x, CaixaTexto.largura(nome) + 9.0 + 16.0)
+	# fala que espera a tecla: uma faixa a mais embaixo para a setinha caber dentro da moldura
+	var espera: bool = l.get("espera", false)
+	if espera:
+		tam.y += SETA_FAIXA
+	var x0 := floorf(tela.x * 0.5 - tam.x * 0.5)
+	var y0 := LEGENDA_Y
+	CaixaTexto.desenha_caixa(self, Rect2(x0, y0, tam.x, tam.y), tema)
+	if not nome.is_empty():
+		CaixaTexto.desenha_aba(self, x0 + 6.0, y0 - 10.0, nome, tema)
+	var letras := int(l.get("letras", -1.0))
+	var total := CaixaTexto.total_letras(linhas)
+	# falas comecam na esquerda (como um dialogo); avisos curtos ficam centrados
+	if fala:
+		CaixaTexto.desenha_linhas(self, x0 + CaixaTexto.PAD_X, y0 + CaixaTexto.PAD_Y, linhas, letras,
+			CaixaTexto.COR_TEXTO)
+	else:
+		CaixaTexto.desenha_linhas(self, x0 + floorf(tam.x * 0.5), y0 + CaixaTexto.PAD_Y, linhas,
+			letras, CaixaTexto.COR_TEXTO, CENTER)
+	if espera and letras >= total:
+		# canto de baixo/direita do miolo (a margem de baixo da moldura e de 7 px com a sombra)
+		CaixaTexto.desenha_icone(self, CaixaTexto.SETA_AVANCAR, x0 + tam.x - 16.0,
+			y0 + tam.y - 7.0 - CaixaTexto.SETA_AVANCAR_TAM.y,
+			Time.get_ticks_msec() / 1000.0)
 
 
 ## CONTROLES: uma linha por acao com as 2 teclas dela (Game.teclas); a coluna escolhida fica

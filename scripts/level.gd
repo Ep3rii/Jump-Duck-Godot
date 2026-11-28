@@ -86,30 +86,48 @@ func _entrada_andando() -> void:
 ## Fim de fase ao ar livre: a camada de enfeite "ChaoSeguinte" (tools/fases/mescla_fim.py, por
 ## cima do topo do Terreno) vira estrada de terra batida, com os blocos de topo de
 ## cenario/estrada.png (tools/arte/revisao_16_estrada.py; 4 variacoes pela posicao).
+## A camada "ChaoAnterior" (opcional, mesmo formato) faz o mesmo no COMECO da fase: a fase que
+## comeca onde a anterior terminou em estrada mostra a mesma estrada nos primeiros blocos.
+## Para outro enfeite de topo (ou nenhum: "" deixa os tiles da camada como estao, por exemplo
+## blocos do tileset do brejo pintados no editor), mude arte_chao_seguinte / arte_chao_anterior.
 const ESTRADA_ARTE := "cenario/estrada"
+## Enfeite de topo da camada ChaoSeguinte (tira de blocos de 16 px em assets/sprites/arte/).
+@export var arte_chao_seguinte := ESTRADA_ARTE
+## Enfeite de topo da camada ChaoAnterior.
+@export var arte_chao_anterior := ESTRADA_ARTE
 
 
 func _estrada_do_fim() -> void:
-	var chao := get_node_or_null("ChaoSeguinte") as TileMapLayer
-	if chao == null or not Sprites.has_art(ESTRADA_ARTE):
+	_enfeite_de_topo("ChaoSeguinte", arte_chao_seguinte)
+	_enfeite_de_topo("ChaoAnterior", arte_chao_anterior)
+
+
+func _enfeite_de_topo(nome: String, arte: String) -> void:
+	var chao := get_node_or_null(nome) as TileMapLayer
+	if chao == null or arte.is_empty() or not Sprites.has_art(arte):
 		return
+	var n := maxi(1, int(Sprites.art(arte).get_width() / 16))
 	var cells: Array = []
 	for c in chao.get_used_cells():
-		cells.append([c.x, c.y, _grass_hash(c.x, c.y, 3) % 4])
-	fill_layer_art(chao, ESTRADA_ARTE, cells)
+		cells.append([c.x, c.y, _grass_hash(c.x, c.y, 3) % n])
+	fill_layer_art(chao, arte, cells)
 
 
 ## O Ambiente (ambiente.gd) poe tufos e florzinhas no topo de todo bloco solido; na estrada do
-## fim (ChaoSeguinte) e na pedra da torre que chega no fim de uma fase ao ar livre
-## (TerrenoSeguinte) eles nao combinam: saem (pedrinhas ficam).
+## fim (ChaoSeguinte / ChaoAnterior) e na pedra da torre que chega no fim de uma fase ao ar livre
+## (TerrenoSeguinte) eles nao combinam: saem (pedrinhas ficam). Os detalhes do brejo (capim,
+## broto de junco, cogumelo) saem tambem.
+const TIRA_NA_ESTRADA := ["tufo", "flor", "capim", "broto", "cogumelo"]
+
+
 func _limpa_ambiente(amb: Node) -> void:
 	if not is_instance_valid(amb):
 		return
 	var cobertos := {}
-	for nome in ["ChaoSeguinte", "TerrenoSeguinte"]:
+	for nome in ["ChaoSeguinte", "ChaoAnterior", "TerrenoSeguinte"]:
 		var l := get_node_or_null(nome) as TileMapLayer
-		if l == null:
-			continue
+		if l == null or tileset_do_brejo(l):
+			continue  # TerrenoSeguinte do brejo/grama umida: os detalhes dele sao do proprio chao
 		for c in l.get_used_cells():
 			var centro := l.to_global(l.map_to_local(c))
 			cobertos[Vector2i(floori(centro.x / 16.0), floori(centro.y / 16.0))] = true
@@ -124,12 +142,28 @@ func _limpa_ambiente(amb: Node) -> void:
 		var kind: String = str(d[1])
 		# o detalhe fica no topo do bloco (p.y = beira de cima): o bloco e o de baixo
 		var bloco := Vector2i(floori(p.x / 16.0), floori((p.y + 8.0) / 16.0))
-		if (kind == "tufo" or kind == "flor") and cobertos.has(bloco):
+		if kind in TIRA_NA_ESTRADA and cobertos.has(bloco):
 			continue
 		fica.append(d)
 	detalhes.clear()
 	detalhes.append_array(fica)
 	amb.queue_redraw()
+
+
+## Camada com o tileset do brejo ou da grama umida (tools/arte/revisao_19_brejo_tiles.py): os
+## detalhes que o Ambiente poe nela ja combinam com ela.
+static func tileset_do_brejo(l: TileMapLayer) -> bool:
+	return tileset_nome(l).contains("brejo") or tileset_nome(l).contains("umida")
+
+
+## Caminho da textura da fonte 0 do tile_set da camada ("" se nao tiver).
+static func tileset_nome(l: TileMapLayer) -> String:
+	if l == null or l.tile_set == null or not l.tile_set.has_source(0):
+		return ""
+	var src := l.tile_set.get_source(0) as TileSetAtlasSource
+	if src == null or src.texture == null:
+		return ""
+	return src.texture.resource_path
 
 
 ## Camadas dos degraus finos (solids.gd): "EscadasFrente" desenha na frente do pato (ele passa

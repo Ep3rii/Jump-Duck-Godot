@@ -12,8 +12,21 @@ extends Node2D
 ## Tocha (tools/arte/revisao_15_tochas.py): presa na parede da torre; a origem e o ponto de
 ## fixacao (o meio da placa de ferro), a chama fica 9 px acima. Acende o escuro da torre (grupo
 ## "luz", luzes() lida por luz.gd), como as tochas antigas do parallax.
+## BREJO (tools/arte/revisao_22_brejo_mangue.py e revisao_23_brejo_decoracao.py), tipos 17..23:
+## - Arvore morta: origem no pe (meio da base); barba-de-velho balancando (16 quadros).
+## - Mangue: enfeite (nao colide) com as raizes na agua; origem no meio da base na LINHA D'AGUA
+##   (ou no chao), tiles_h = blocos de tronco acima das raizes, com a copa por cima. Para o
+##   obstaculo solido de nadar por baixo use scripts/raizes_mangue.gd (cena raizes_mangue.tscn).
+## - Taboa: moita de taboa (16 quadros de vento); origem no pe (meio).
+## - Cogumelos: grupinho no chao (3 desenhos, escolhido pela posicao); origem no pe (meio).
+## - Toco: toco cortado com musgo (2 desenhos, pela posicao); origem no pe (meio).
+## - Vitoria-regia: folha boiando com flor; origem no meio da folha NA SUPERFICIE da agua
+##   (o y da superficie = y do no Agua - 16 * tiles_h).
+## - Nevoa: faixa de nevoa em quadriculado (fundo/nevoa.png, sem alfa) com tiles_w blocos de
+##   largura, rolando devagar; origem no canto esquerdo do MEIO da faixa (16 px de altura). Fica
+##   na frente do cenario (z_index 0 da decoracao): ponha atras do pato com z_index no no.
 
-@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete", "Tocha") var tipo := 0:
+@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete", "Tocha", "Árvore morta", "Mangue", "Taboa", "Cogumelos", "Toco", "Vitória-régia", "Névoa") var tipo := 0:
 	set(v):
 		tipo = v
 		queue_redraw()
@@ -35,7 +48,7 @@ const Sprites := preload("res://scripts/sprites.gd")
 const BASE := 0.0
 const MOINHO_CUBO_Y := 26.0  # centro das pas, a partir do topo do corpo (px do jogo)
 ## Comprimento da sombra deitada no chao de cada tipo (0 = sem sombra), em px.
-const SOMBRA := {0: 70.0, 1: 120.0, 3: 64.0, 4: 34.0, 8: 40.0}
+const SOMBRA := {0: 70.0, 1: 120.0, 3: 64.0, 4: 34.0, 8: 40.0, 17: 40.0, 21: 22.0}
 
 ## Ritmo (quadros por segundo) dos loops de cenario: ambientes entre 8 e 16 fps.
 const FPS_VENTO := 8.0     # plantacoes, espantalho, copa, arbusto, estandarte, trono, tapete
@@ -64,7 +77,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if tipo in [0, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15, TOCHA]:  # moinho gira; copa, arbusto, junco, plantacoes, enfeites do rei e chama mexem
+	if tipo in [0, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15, TOCHA] or tipo in BREJO_ANIMADOS:  # moinho gira; copa, arbusto, junco, plantacoes, enfeites do rei, chama e brejo mexem
 		_time += delta
 		queue_redraw()
 
@@ -100,6 +113,103 @@ func _draw() -> void:
 			_draw_estandarte()
 		TOCHA:
 			_draw_tocha()
+		ARVORE_MORTA:
+			_draw_pe_no_chao(ARTE_ARVORE_MORTA, QUADROS, _quadro(FPS_VENTO))
+		MANGUE:
+			_draw_mangue()
+		TABOA:
+			_draw_pe_no_chao(ARTE_TABOA, QUADROS, _quadro(FPS_JUNCO))
+		COGUMELOS:
+			_draw_pe_no_chao(ARTE_COGUMELOS, 3, _variacao(3))
+		TOCO:
+			_draw_pe_no_chao(ARTE_TOCO, 2, _variacao(2))
+		VITORIA_REGIA:
+			_draw_vitoria_regia()
+		NEVOA:
+			_draw_nevoa()
+
+
+# ------------------------------------------------------------------------- brejo
+const ARVORE_MORTA := 17
+const MANGUE := 18
+const TABOA := 19
+const COGUMELOS := 20
+const TOCO := 21
+const VITORIA_REGIA := 22
+const NEVOA := 23
+const BREJO_ANIMADOS := [ARVORE_MORTA, MANGUE, TABOA, VITORIA_REGIA, NEVOA]
+const ARTE_ARVORE_MORTA := "cenario/arvore_morta"
+const ARTE_TABOA := "cenario/taboa"
+const ARTE_COGUMELOS := "cenario/cogumelos"
+const ARTE_TOCO := "cenario/toco"
+const ARTE_VITORIA := "cenario/vitoria_regia"
+const VITORIA_AGUA := 5.0  # linha do quadro que fica na superficie
+const ARTE_NEVOA := "fundo/nevoa"
+const NEVOA_VENTO := 4.0  # px por segundo
+const ARTE_MANGUE_TRONCO := "cenario/mangue_tronco"
+const ARTE_MANGUE_BASE := "cenario/mangue_base"
+## Copa no alto do tronco (tools/arte/revisao_31_mangue_copa.py, 16 quadros de 80x44): o meio
+## da peca (x 40) no meio do tronco e a linha 36 no topo do tronco (as de baixo cobrem o corte).
+const ARTE_MANGUE_COPA := "cenario/mangue_copa"
+const MANGUE_COPA_MEIO := 40.0
+const MANGUE_COPA_TOPO := 36.0
+const MANGUE_AGUA := 16.0  # linha d'agua na mangue_base
+const FPS_MANGUE := 8.0
+
+
+## Variacao fixa pela posicao (cogumelos e toco).
+func _variacao(n: int) -> int:
+	return posmod(int(position.x / 16.0) * 7 + int(position.y / 16.0) * 3, n)
+
+
+## Peca com o pe no meio da base (origem no chao).
+func _draw_pe_no_chao(arte: String, n: int, q: int) -> void:
+	if not Sprites.has_art(arte):
+		return
+	var tam := Sprites.art_size(arte, n)
+	Sprites.draw_art(self, arte, -floorf(tam.x * 0.5), -tam.y + BASE, q, n)
+
+
+func _draw_vitoria_regia() -> void:
+	if not Sprites.has_art(ARTE_VITORIA):
+		return
+	var tam := Sprites.art_size(ARTE_VITORIA, QUADROS)
+	Sprites.draw_art(self, ARTE_VITORIA, -floorf(tam.x * 0.5), -VITORIA_AGUA,
+		_quadro(FPS_VENTO), QUADROS)
+
+
+## Mangue de enfeite: base com as raizes (linha d'agua na origem), tiles_h blocos de tronco e a
+## copa fechando o alto do tronco.
+func _draw_mangue() -> void:
+	if not Sprites.has_art(ARTE_MANGUE_BASE) or not Sprites.has_art(ARTE_MANGUE_TRONCO):
+		return
+	var w := Sprites.art_size(ARTE_MANGUE_TRONCO, 2).x
+	var x := -floorf(w * 0.5)
+	var topo_base := -MANGUE_AGUA
+	for j in tiles_h:
+		Sprites.draw_art(self, ARTE_MANGUE_TRONCO, x, topo_base - 16.0 * (j + 1), j % 2, 2)
+	Sprites.draw_art(self, ARTE_MANGUE_BASE, x, topo_base, _quadro(FPS_MANGUE), QUADROS)
+	if Sprites.has_art(ARTE_MANGUE_COPA):
+		Sprites.draw_art(self, ARTE_MANGUE_COPA, -MANGUE_COPA_MEIO,
+			topo_base - 16.0 * tiles_h - MANGUE_COPA_TOPO, _quadro(FPS_MANGUE), QUADROS)
+
+
+## Nevoa em quadriculado rolando com o vento (a faixa de 128 px emenda dos lados), recortada
+## na largura tiles_w * 16.
+func _draw_nevoa() -> void:
+	if not Sprites.has_art(ARTE_NEVOA):
+		return
+	var tex := Sprites.art(ARTE_NEVOA)
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var largura := 16.0 * maxi(1, tiles_w)
+	var desl := floorf(fposmod(_time * NEVOA_VENTO + position.x * FASE_X, tw))
+	var x := 0.0
+	while x < largura:
+		var sx := fposmod(desl + x, tw)
+		var w := minf(tw - sx, largura - x)
+		draw_texture_rect_region(tex, Rect2(x, -floorf(th * 0.5), w, th), Rect2(sx, 0.0, w, th))
+		x += w
 
 
 ## Plantacoes e espantalho da fazenda (tools/arte/fazenda.py): 16 quadros de vento, centradas

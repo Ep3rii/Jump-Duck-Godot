@@ -205,13 +205,15 @@ CENAS = {
     "saida": "saida", "gaviaozinho": "gaviaozinho", "aguia": "aguia", "dica": "dica",
     "player": "player", "decoracao": "decoracao", "arena_chefe": "arena_chefe",
     "gaviao_chefe": "gaviao_chefe", "porta_trono": "porta_trono", "perigo": "perigo",
+    "portao_topo": "portao_topo",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
     "decoracao": "Decoracao", "block": "Mecanicas", "porta": "Mecanicas", "placa": "Mecanicas",
     "escalavel": "Mecanicas", "plataforma": "Mecanicas", "plataforma_cai": "Mecanicas",
     "vento": "Mecanicas", "arena_chefe": "Mecanicas", "porta_trono": "Mecanicas",
-    "perigo": "Mecanicas", "caixa": "Itens", "chave": "Itens", "flor": "Itens", "vida": "Itens",
+    "perigo": "Mecanicas", "portao_topo": "Mecanicas", "caixa": "Itens", "chave": "Itens",
+    "flor": "Itens", "vida": "Itens",
     "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades", "aguia": "Entidades",
     "gaviao_chefe": "Entidades", "dica": "Dicas", "player": "Jogador",
 }
@@ -220,8 +222,8 @@ Z = {"Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidades": -600, "Di
 # objetos que ficam em pe no chao (conferir_apoio) e meia largura que a tocha evita na frente
 EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica")
 AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 16, "caixa": 20,
-                "dica": 24, "placa": 24, "porta": 24, "porta_trono": 48, "decoracao": 20,
-                "player": 16}
+                "dica": 24, "placa": 24, "porta": 24, "porta_trono": 48, "portao_topo": 40,
+                "decoracao": 20, "player": 16}
 
 
 class Fase:
@@ -487,7 +489,7 @@ class Fase:
         let = {"flor": "f", "chave": "k", "porta": "D", "caixa": "x", "gaviaozinho": "g", "aguia": "A",
                "checkpoint": "C", "saida": "S", "player": "P", "vida": "v", "placa": "_",
                "plataforma": "=", "plataforma_cai": "~", "escalavel": "|", "dica": "i",
-               "gaviao_chefe": "G", "porta_trono": "O", "vento": "w"}
+               "gaviao_chefe": "G", "porta_trono": "O", "portao_topo": "H", "vento": "w"}
         g = [[" "] * self.mapa.cols for _ in range(self.mapa.rows)]
         for (x, y), t in self.mapa.cells.items():
             g[y][x] = ("/" if t == SOBE_DIR else "\\" if t == SOBE_ESQ else "-" if t[1] in (8, 10)
