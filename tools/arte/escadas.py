@@ -1,13 +1,15 @@
-"""Escadas (blocos diagonais): acrescenta a linha 9 nos tilesets de grama e de pedra.
+"""OBSOLETO para a grama: a escada do tileset de grama (linha 9, blocos 36/37) agora e desenhada
+pelo revisao_11_fundos.py; este script so refaz a linha 9 do tileset de PEDRA.
   bloco 36 (coluna 0, linha 9): escada que SOBE PARA A DIREITA  (/)  -> custom data rampa = 1
   bloco 37 (coluna 1, linha 9): escada que SOBE PARA A ESQUERDA (\\) -> custom data rampa = -1
 Cada bloco tem 4 degraus de 4 px (a colisao em solids.gd usa os mesmos 4 degraus e o pato sobe
 e desce sozinho degraus de ate 4 px, entao anda na diagonal sem pular).
-Cores tiradas do proprio tileset (Endesga 32); a terra/pedra de dentro vem do bloco de interior.
+Cores tiradas do proprio tileset (Endesga 32); a pedra de dentro vem do bloco de interior.
 Idempotente: usa so as 9 primeiras linhas (144 px) e refaz a linha 9.
-Uso: python tools/arte/escadas.py   (grava assets/sprites/arte/tileset_grama.png e tileset_pedra.png)
-Se o tileset_novos.py regravar o tileset de grama, rode este de novo."""
+Uso: python tools/arte/escadas.py --salvar   (grava so assets/sprites/arte/tileset_pedra.png)
+Sem --salvar nao grava nada. Para a grama, rode o revisao_11_fundos.py."""
 import os
+import sys
 
 from PIL import Image
 
@@ -20,9 +22,8 @@ def hexc(h):
 
 
 # faixa do degrau de cima para baixo (d = 0, 1, 2, 3) e a cor da quina vertical
+# (a grama saiu daqui: a escada dela e do revisao_11_fundos.py e este script a regravaria velha)
 ESTILOS = {
-    "tileset_grama": {"faixa": ["265c42", "63c74d", "63c74d", "3e8948"], "baixo": "733e39",
-                      "quina": "265c42"},
     "tileset_pedra": {"faixa": ["181425", "c0cbdc", "8b9bb4", "5a6988"], "baixo": None,
                       "quina": "181425"},
 }
@@ -54,6 +55,9 @@ def bloco_escada(sheet, estilo):
 
 
 def main():
+    if "--salvar" not in sys.argv:
+        print("nada gravado (use --salvar para regravar a escada do tileset_pedra.png)")
+        return
     for nome, estilo in ESTILOS.items():
         path = os.path.join(ARTE, nome + ".png")
         sheet = Image.open(path).convert("RGBA").crop((0, 0, 64, 144))

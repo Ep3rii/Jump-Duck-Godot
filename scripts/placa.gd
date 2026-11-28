@@ -58,6 +58,8 @@ func _physics_process(_delta: float) -> void:
 		changed.emit(pressed)
 		for path in alvos:
 			var target := get_node_or_null(path)
+			if target == null and not path.is_empty():
+				push_error("Placa: alvo '%s' nao encontrado (cena %s)" % [path, owner.scene_file_path if owner != null else "?"])
 			if target != null and target.has_method("set_active"):
 				target.set_active(pressed)
 	_anima()

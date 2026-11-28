@@ -76,7 +76,7 @@ const Solids := preload("res://scripts/solids.gd")
 ## Falas do fim do duelo (so no duelo), enquanto paira antes de fugir.
 @export var falas_fim := PackedStringArray()
 
-var state := "espera"  # espera | fala | fuga | voo | aviso | mergulho | subida | preparar | carga_aviso | investida | atordoado | transicao
+var state := "espera"  # espera | fala | fuga | voo | aviso | mergulho | queda (so no duelo) | subida | preparar | carga_aviso | investida | atordoado | transicao
 var dir := -1
 var stage := 1
 var dives_left := 3
@@ -178,7 +178,8 @@ func stomp_line_y() -> float:
 
 
 func harmful() -> bool:
-	return hp > 0 and not state in ["espera", "fala", "fuga", "atordoado", "transicao"]
+	# piscando depois do golpe nao machuca: o pisao que o faz levantar voo nao fere o pato logo depois
+	return hp > 0 and not is_hurt() and not state in ["espera", "fala", "fuga", "atordoado", "transicao"]
 
 
 func hit(damage: int = 1) -> void:
@@ -399,6 +400,8 @@ func _physics_process(_delta: float) -> void:
 				_start_dive(p)
 		"mergulho":
 			_dive_step()
+		"queda":
+			_queda_step()
 		"subida":
 			var target := Vector2(clampf(position.x, limite_esq + MARGEM_VOO, limite_dir - MARGEM_VOO), altura_voo + golpes() * 1.5)
 			position = position.move_toward(target, 2.5)
@@ -456,16 +459,19 @@ func _dive_step() -> void:
 	var snap := Solids.snapshot(get_tree())
 	var next := position + _vel
 	var r := Rect2(roundf(next.x) - 16.0, roundf(next.y) - 10.0, 32.0, 18.0)
-	var out := next.x < limite_esq + 22.0 or next.x > limite_dir - 22.0 or next.y > chao - 8.0
+	var no_chao := next.y > chao - 8.0
+	var out := next.x < limite_esq + 22.0 or next.x > limite_dir - 22.0 or no_chao
 	if out or Solids.hits(snap, r, _boxes()) or _bico_bate(snap, next):
 		if duelo:
-			# no duelo o mergulho termina com ele tonto no chao: a hora do pisao
-			position.y = chao - 8.0
-			state = "atordoado"
-			_timer = DUELO_TONTO
-			hits_in_stun = 0
-			Particulas.emit(get_tree(), "pouso", Vector2(position.x, chao - 1.0), 6)
-			Game.play_sfx("thud")
+			# no duelo o mergulho termina com ele tonto no chao: a hora do pisao. Se parou no ar
+			# (limite da arena ou parede antes do chao), termina a descida na vertical primeiro,
+			# em vez de teleportar para o chao
+			if not no_chao and position.y < chao - 8.0:
+				position.x = clampf(position.x, limite_esq + 22.0, limite_dir - 22.0)
+				_vel = Vector2(0.0, maxf(_dive_speed(), 1.0))
+				state = "queda"
+				return
+			_ficar_tonto_duelo()
 			return
 		dives_left -= 1
 		state = "subida"
@@ -473,6 +479,33 @@ func _dive_step() -> void:
 		return
 	position = next
 	_merg_t += 1.0
+
+
+## Duelo: o mergulho parou no ar (limite da arena ou parede). Cai na vertical ate o chao e so
+## entao fica atordoado. Um ressalto no caminho tambem serve de chao (fica tonto em cima dele).
+func _queda_step() -> void:
+	var alvo := chao - 8.0
+	var next := Vector2(position.x, minf(position.y + _vel.y, alvo))
+	var r := Rect2(roundf(next.x) - 16.0, roundf(next.y) - 10.0, 32.0, 18.0)
+	if Solids.hits(Solids.snapshot(get_tree()), r, _boxes()):
+		_ficar_tonto_duelo(false)
+		return
+	position = next
+	_merg_t += 1.0
+	if position.y >= alvo:
+		_ficar_tonto_duelo()
+
+
+## Fim do mergulho no duelo: tonto (DUELO_TONTO quadros), com poeira e pancada.
+## no_piso: encosta o centro em chao - 8 (o normal); false fica onde esta (em cima de um ressalto).
+func _ficar_tonto_duelo(no_piso := true) -> void:
+	if no_piso:
+		position.y = chao - 8.0
+	state = "atordoado"
+	_timer = DUELO_TONTO
+	hits_in_stun = 0
+	Particulas.emit(get_tree(), "pouso", Vector2(position.x, position.y + 7.0), 6)
+	Game.play_sfx("thud")
 
 
 ## A pose de mergulho desce abaixo da caixa de colisao (o bico vai ate ~centro + 9 na arte
@@ -630,7 +663,7 @@ static func _pivo() -> Vector2:
 func _quadro() -> int:
 	var voo := int(_anim / (1.5 + golpes() * 0.08)) % 16  # ferido bate as asas mais devagar
 	match state:
-		"mergulho":
+		"mergulho", "queda":
 			return _quadro_mergulho()
 		"investida":
 			return B_INVESTIDA + int(_anim / 1.5) % 16
@@ -672,7 +705,7 @@ func _draw() -> void:
 		tremor.x += 1.0 if int(_anim / 2.0) % 2 == 0 else -1.0
 	elif state == "atordoado":
 		tremor.y += _ajuste_atordoado()  # caido: a ultima linha da arte encosta no chao
-	elif state == "mergulho":
+	elif state == "mergulho" or state == "queda":
 		# o mergulho para com o centro em chao - 8 (a colisao nao muda), mas a pose em diagonal
 		# desce ate o bico bem abaixo disso: perto do chao so o desenho sobe, para o bico
 		# encostar no piso sem atravessar

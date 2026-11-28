@@ -664,6 +664,10 @@ def composicao(p):
     big.save(os.path.join(OUT, "comp_colinas2.png"))  # fora de assets/: grava como esta
 
 def main():
+    # a arte deste script foi refeita por um revisao_*.py; --salvar sozinho regravaria a versao velha
+    if "--salvar" in sys.argv and "--antigo" not in sys.argv:
+        print("substituido por revisao_11_fundos.py; use --antigo para forcar")
+        return
     p = pecas()
     folha(p)
     composicao(p)

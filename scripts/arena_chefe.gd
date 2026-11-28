@@ -229,6 +229,8 @@ func _ligar_chefe() -> void:
 		return
 	_chefe = get_node_or_null(chefe)
 	_tem_chefe = _chefe != null
+	if _chefe == null:
+		push_error("ArenaChefe: chefe '%s' nao encontrado (cena %s)" % [chefe, owner.scene_file_path if owner != null else "?"])
 	if _chefe != null and _chefe.has_signal("defeated"):
 		_chefe.connect("defeated", vencer)
 

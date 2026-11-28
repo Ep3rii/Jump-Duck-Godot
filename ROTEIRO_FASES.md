@@ -3,8 +3,13 @@
 Montado a partir das ideias e respostas da conversa de 25/11/2026. Complementa o
 [PLANO.md](PLANO.md) (Fase 6).
 
-**Estrutura:** Tutorial → Fases 1 a 8 → Fase Final (chefe) → cutscene no topo da torre.
-São 10 fases jogáveis + 1 cutscene.
+**Estrutura (desde a reforma da torre, 28/11/2026):** cutscene inicial → 10 fases jogáveis
+(A Fazenda … O Topo da Torre, nomes de `Game.levels` em `scripts/game.gd`) → cutscene final no
+topo da torre. As seções abaixo de "Como cada coisa nova funciona" guardam as decisões na
+ordem em que foram tomadas; quando falam em "Fase 4", "Fase Final" etc. usam a numeração
+antiga, que é a do nome do arquivo (Fase 4 = `fase4.tscn`, Fase Final = `fase_final.tscn`). A
+tabela a seguir liga cada arquivo ao nome atual; o conteúdo de `fase4`, `fase5` e `fase_final`
+mudou na reforma (ver "Reforma da torre").
 
 ## Regras de design combinadas
 
@@ -17,19 +22,48 @@ São 10 fases jogáveis + 1 cutscene.
 
 ## As fases
 
-| Fase | Onde | Mecânicas | Inimigos | Precisa de |
+| # | Fase (cena) | Onde | Mecânicas | Inimigos |
 |---|---|---|---|---|
-| **Tutorial** | Fazenda, saindo de perto do moinho | andar, pulo, pulo duplo, flores, queda; empurrar um fardo de feno (a "caixa" da fazenda); no fim, a primeira raposa | raposa (perto do fim) | ✅ jogável (`scenes/tutorial.tscn`); falta a arte definitiva |
-| **Fase 1** | Caminho até a torre | caixa empurrada do ressalto para subir, placa + porta, arremesso, plataforma móvel | raposas | ✅ jogável (`scenes/fase1.tscn`); falta a arte definitiva |
-| **Fase 2** | Caminho até a torre (lago) | **nadar** (novo), caixa que boia, mergulho por baixo de parede | jacarés comuns | ✅ jogável (`scenes/fase2.tscn`); falta a arte definitiva |
-| **Fase 3** | Caminho até a torre (lago) | nadar, túnel submerso, arena com plataformas | jacarés + **mini-chefe jacaré** | ✅ jogável (`scenes/fase3.tscn`); falta a arte definitiva |
-| **Fase 4** | Torre (subida 1/6) | **chaves** (novo), cipó, placas | gaviãozinho | ✅ jogável (`scenes/fase4.tscn`); falta a arte definitiva |
-| **Fase 5** | Torre (subida 2/6) | chaves, puzzles com caixa | águia + gaviãozinho | ✅ jogável (`scenes/fase5.tscn`); falta a arte definitiva |
-| **Fase 6** | Torre (subida 3/6) | **vento** e **plataformas que caem** (novos) | gaviãozinho | ✅ jogável (`scenes/fase6.tscn`); falta a arte definitiva |
-| **Fase 7** | Torre (subida 4/6) | vento, plataformas que caem | gaviãozinho + águia | ✅ jogável (`scenes/fase7.tscn`); falta a arte definitiva |
-| **Fase 8** | Torre (subida 5/6) | vento, plataformas que caem, chaves | gaviãozinho + águia | ✅ jogável (`scenes/fase8.tscn`); falta a arte definitiva |
-| **Fase Final** | Última sala antes do topo (subida 6/6) | luta contra o gavião em 2 etapas | **gavião (chefe)** | ✅ jogável (`scenes/fase_final.tscn`); falta a arte definitiva |
-| **Cutscene** | Topo da torre | o pato encontra a **Pata** e os dois olham o pôr do sol | — | ✅ pronta (`scenes/cutscene_final.tscn`); falta a arte definitiva |
+| — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | Fazenda, de manhã | o pato dá uma flor à Pata; o Rei Gavião a leva para a torre (~38 s, pode pular) | — |
+| 1 | **A FAZENDA** (`scenes/tutorial.tscn`) | Fazenda, saindo de perto do moinho | andar, pulo, pulo duplo, flores, queda, cipó; empurrar um fardo de feno (a "caixa" da fazenda); escadas de grama; no fim, a primeira raposa | raposa (perto do fim) |
+| 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Caminho até a torre | caixa empurrada do ressalto para subir, placa + porta, arremesso, plataforma móvel | raposas |
+| 3 | **O LAGO** (`scenes/fase2.tscn`) | Caminho até a torre (lago) | **nadar** (novo), caixa que boia, mergulho por baixo de parede | jacarés comuns |
+| 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Pântano | nadar, túnel submerso, arena com plataformas | jacarés + **mini-chefe jacaré** |
+| 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: corredor real | **escadas**, chave + porta trancada, caixa na placa, plataforma móvel | gaviõezinhos |
+| 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: sala do trono | duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
+| 7 | **A ESCADARIA** (`scenes/fase6.tscn`) | Torre (vertical) | **vento** e **pedras que caem** (novos), corrente de ar, cipó | gaviõezinhos + águia |
+| 8 | **VENTO FORTE** (`scenes/fase7.tscn`) | Torre: poço estreito e alto | vento, pedras que caem, corrente de ar, cipó | gaviõezinhos + águia |
+| 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | vento, pedras que caem, chaves, correntes de ar | gaviõezinhos + águia |
+| 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Corredor até a porta grande e a arena | porta grande que só abre com a chave dourada; luta contra o gavião em 2 etapas | gaviões, águia + **gavião (chefe)** |
+| — | Cutscene final (`scenes/cutscene_final.tscn`) | Topo da torre | o pato encontra a **Pata** e os dois olham o pôr do sol | — |
+
+Todas jogáveis e com a arte revisada (ver "Arte"). "Gerada" = a cena sai de
+`tools/fases/gerar.py` (desenho em `tools/fases/fases_torre.py`); não edite essas três cenas à
+mão no editor, porque a próxima geração reescreve o arquivo.
+
+## Reforma da torre (28/11/2026)
+
+- **Portais de fim de fase:** a saída de cada fase é um portal com a arte do próximo cenário
+  (`saida.gd`, `portal` = `portal_caminho` … `portal_topo`). Ao encostar, o pato para de
+  obedecer, anda sozinho até o portal e some (~3 s); a fase seguinte começa com ele saindo do
+  mesmo portal (`portal_inicio` no nó raiz, `level.gd`).
+- **Escadas:** linha 9 dos tilesets (bloco 0 sobe para a direita, bloco 1 sobe para a
+  esquerda; *custom data* `rampa`). O pato sobe e desce andando (degraus de 4 px, `solids.gd`).
+- **Fases 5, 6 e 10 refeitas** por `tools/fases/gerar.py` + `fases_torre.py`: O Corredor do Rei
+  (`fase4`), A Sala do Trono (`fase5`) e O Topo da Torre (`fase_final`).
+- **Duelo na Sala do Trono (`fase5`):** o Rei Gavião (`gaviao_chefe` com `duelo`) fala, faz uma
+  luta breve só com mergulhos (tonto depois de cada um, 5 pisões), desafia o pato, deixa cair a
+  **chave dourada** (`chave_rei.tscn`) e voa para o topo. A saída da sala tem
+  `exige_chave_rei`.
+- **Chave dourada (`chave_rei`):** pegar grava `chave_rei` no save; vale também jogando o topo
+  depois pelo menu FASES.
+- **Porta grande (`porta_trono.tscn`):** no Topo da Torre; trancada, é sólida e a câmera não
+  passa dela. Com a chave dourada a fechadura gira, as folhas abrem e o pato entra sozinho até
+  a arena da luta final.
+- **Cutscene inicial (`cutscene_inicial.tscn`):** abre o jogo novo (JOGAR / NOVO JOGO) e termina
+  no tutorial.
+- **Curva de dificuldade:** mais inimigos nas fases 7 a 9 e escadas de grama na fazenda e no
+  caminho (`tools/fases/inimigos_extra.py`, migração já aplicada).
 
 ## Como cada coisa nova funciona (decidido)
 
@@ -69,7 +103,9 @@ Inimigos voadores da família do gavião, em dois tipos:
 ### Interior da torre (Fases 4 a 8)
 - TileSet de pedra (`assets/tilesets/pedra_solida.tres`, arte `tileset_pedra.png`) e fundo
   `cenario` = "Torre por dentro" na paralaxe (tijolos, janelas com céu e tochas).
-- Fases verticais: andares ligados por cipós, o pato sobe de baixo para cima.
+- Fases verticais (A Escadaria, Vento Forte, O Poço Alto): o pato sobe de baixo para cima,
+  de andar em andar, com pulos, correntes de ar, pedras que caem e alguns cipós. O Corredor do
+  Rei, a Sala do Trono e o Topo da Torre são horizontais, com escadas.
 
 ### Vento e plataformas que caem (Fases 6 a 8) — feito
 - **Vento** (`vento.gd`): área com listras que empurra o pato (e as caixas paradas) para a direita
@@ -84,7 +120,8 @@ Inimigos voadores da família do gavião, em dois tipos:
 - Atordoado, pode ser atingido **das duas formas**: pisão ou caixa arremessada.
 - **Etapa 1:** 5 acertos. **Etapa 2:** mais 5 acertos, com ele mais agressivo
   (*proposta:* mergulhos mais rápidos e mais mergulhos por sequência).
-- Só 2 etapas. Barra de vida no HUD durante a luta.
+- Só 2 etapas. (A barra de vida no HUD foi proposta, mas não existe: o dano acumulado aparece só
+  no próprio chefe, nas marcas de cada linha de dano da arte.)
 - Como ficou: cada sequência tem 3 mergulhos (5 na etapa 2) e termina com uma **investida** rente
   ao chão de uma parede à outra; a batida na parede deixa ele atordoado. Atordoado, aceita até
   2 golpes e levanta voo. Na troca de etapa ele fica vermelho e deixa cair um coração. A arena
@@ -110,15 +147,16 @@ texto das dicas, os painéis do menu e as guias que só aparecem no editor.
 
 **Pixel art 16x16:** 1 pixel do arquivo = 1 pixel do jogo (`Sprites.ART_SCALE = 1`). Até
 26/11/2026 os desenhos tinham o dobro de resolução (32 por bloco); foram reduzidos para 16 com
-o contorno de 1 px refeito, a pedido do dono. Os geradores de `tools/arte/` continuam desenhando
-na grade de 32 e o `pixelkit` reduz para 16 ao gravar (`Canvas.reduz2`).
+o contorno de 1 px refeito, a pedido do dono. Os geradores antigos de `tools/arte/` desenham na
+grade de 32 e o `pixelkit` reduz para 16 ao gravar (`Canvas.reduz2`); os `revisao_*.py` (fonte
+atual) desenham direto em pixels do jogo.
 
 | Tipo | Tamanho do quadro | Tamanho no jogo |
 |---|---|---|
 | **Blocos e texturas** (chão, parede, caixa, pedra que cai, cipó, água) | **16x16** por bloco | 1 bloco |
 | **Entidades pequenas** (pato, Pata, flor, chave, coração) | **16x16** por quadro | o tamanho do pato |
-| **Inimigos comuns** | raposa 23x17, jacaré 32x14, gaviãozinho 23x19, águia 31x26 | um pouco maiores que o pato |
-| **Mini-chefes e chefes** (jacaré gigante, gavião) | **32x32** por quadro | 2 blocos |
+| **Inimigos comuns** | raposa 23x17, jacaré 32x14, gaviãozinho 27x29, águia 37x37 | um pouco maiores que o pato |
+| **Mini-chefes e chefes** | jacaré gigante **72x32**, gavião **48x48** por quadro | o jacaré tem 4,5 x 2 blocos e o gavião 3 x 3 |
 | Objetos mais altos que um bloco (bandeiras, porta) | 16 de largura x altura em blocos | conforme o objeto |
 | **Cenário grande e fundos** | conforme o desenho, na mesma densidade (1:1) | ver "Escala" abaixo |
 
@@ -126,8 +164,8 @@ na grade de 32 e o `pixelkit` reduz para 16 ao gravar (`Canvas.reduz2`).
 asset é uma das 32: o `pixelkit` troca cada cor pela mais próxima ao gravar (`na_paleta`).
 
 **Animação: no mínimo 15 quadros** (exigência do dono, 26/11/2026). Toda animação tem 16
-quadros. Em 16x16 cada parte só se move de 1 em 1 pixel, então parte dos quadros repete a pose
-da vizinha (segura o tempo); os geradores contam os desenhos diferentes de cada animação.
+quadros, e desde a revisão geral (28/11/2026) são 16 **desenhos realmente diferentes** (nenhum
+quadro repete o vizinho); `tools/arte/verifica_arte.py` confere.
 
 Os inimigos comuns foram reduzidos para o tamanho do pato e os chefes para 2 blocos (colisões e
 testes já ajustados), então os desenhos novos encaixam sem mexer nas fases.
@@ -138,8 +176,8 @@ Definida a partir do pato e do tileset originais (25/11/2026). Vale para todos o
 
 | Regra | Como é |
 |---|---|
-| **Grade** | 16 px por bloco (como o original), gravados em 1:1. Chefes: 32. Nada de meio pixel, rotação ou escala quebrada. |
-| **Contorno** | 1 pixel, contínuo, seguindo só as bordas (sem pixel sobrando nos cantos de dentro), numa cor escura do próprio material, nunca preto puro: cinza `#636363` no pato, verde-escuro suave `#1d6b22` na borda do terreno. |
+| **Grade** | 16 px por bloco (como o original), gravados em 1:1. Chefes maiores (72x32 e 48x48). Nada de meio pixel, rotação ou escala quebrada. |
+| **Contorno** | 1 pixel, contínuo, seguindo só as bordas (sem pixel sobrando nos cantos de dentro), nunca preto puro. Hoje a cor é a da **família** (`CONTORNO_*` em `tools/arte/pixelkit.py`): `262b44` pato e Pata, `3e2731` bichos/inimigos/itens/objetos, `193c3e` vegetação, `181425` pedra da torre e molduras. (No começo era cinza `#636363` no pato e verde `#1d6b22` no terreno.) |
 | **Preenchimento** | Cor chapada, mais no máximo 1 ou 2 tons de sombra onde o volume dobra (barriga do pato `#e2e2e2`, base da terra `#d89d40` / `#99692c`). Sem degradê, sem pontilhado, sem suavização e sem textura de ruído. |
 | **Paleta** | **Endesga 32** em todos os assets (viva, a mais parecida com a original). Poucas cores por sprite. |
 | **Formas** | Silhuetas simples e quadradas, fáceis de ler, degraus de pixel limpos (sem pixel solto). Detalhe mínimo: o olho é 1 pixel, sem pupila nem brilho. |
@@ -180,14 +218,19 @@ chefes) é desenhado com ela, para sair igual ao pato e ao tileset.
 
 ### Arte nova aprovada e já no jogo
 
+> **Histórico (26/11/2026).** Esta tabela registra a primeira leva de arte nova e os geradores
+> antigos. Depois veio a revisão geral (28/11/2026): as peças em uso hoje saem de
+> `tools/arte/revisao_01_pato.py` … `revisao_12_ambiente.py`, com 16 desenhos distintos por
+> animação. Tamanhos e quadros atuais: "Editar a arte à mão", abaixo.
+
 | Sprite | Arquivo | Observação |
 |---|---|---|
 | Pato parado | `assets/sprites/arte/pato_parado.png` | o original ampliado com contorno de 1 px; pés com a linha entre eles de 1 px (sem contorno dobrado) |
 | Pato correndo | `assets/sprites/arte/pato_correndo.png` | 8 quadros a 16 por segundo: corpo do parado subindo e descendo a cada passo, pés gordinhos (o de trás um pouco mais escuro), só o olho da frente e uma linha só de contorno entre os pés |
 | Pato pulando, no ápice e caindo | `pato_pulando.png` (4 quadros, 8/s), `pato_apice.png` (2, 6/s), `pato_caindo.png` (6, 8/s) | subindo: pés encolhendo, sem asa; ápice: transição em que a asa pequena bate e os pés começam a descer; caindo: pernas penduradas e asa batendo. A asa se separa do corpo por cores leves (sombra `#e2e2e2` embaixo, tom `#f0f0f0` na parte de baixo dela), com contorno escuro só na borda de fora. |
 | Pato levando dano e morrendo | `pato_dano.png` (4 quadros, 12/s), `pato_morte.png` (4, 8/s) | dano: olhos fechados de dor, piscando vermelho e rosa; morte: de barriga para cima, cinza, olhos em X, pés mexendo (o pulinho é da física do jogo). Com isso, todas as animações do pato usam a arte nova |
-| Tileset de grama | `assets/sprites/arte/tileset_grama.png` (4x9 blocos de 32) | os 16 blocos originais ampliados com todas as bordas finas (1 px) e suaves (`#1d6b22`), mais 20 novos: 4 variações do topo (sem flores, flores amarelas, pedrinha, cogumelo), 4 da terra (pedrinhas, raiz, camada, pontinhos), canto interno dos dois lados, coluna de 1 bloco (topo, meio, base), teto de terra (esq., meio, dir.), bloquinho sozinho, tronco (esq., meio, dir.) e ponte. O jogo escolhe sozinho o bloco de cada célula (`Level._retile_grass`), com as variações pela posição; tronco e ponte são colocados à mão (linha 8 do tileset) |
-| Tileset de pedra da torre | `assets/sprites/arte/tileset_pedra.png` (4x9 blocos de 32, `tools/arte/pedra.py`) | alvenaria medieval escura e suja: pedras de tamanhos diferentes, capa de pedras no topo, manchas de umidade, musgo, rachaduras e tijolo faltando. Mesmos 36 blocos e índices do tileset de grama, então o auto-tile do jogo serve para os dois; a linha 8 tem uma laje solta de meio bloco |
+| Tileset de grama | `assets/sprites/arte/tileset_grama.png` (64x160 = 4x10 blocos de 16; a linha 9 tem as escadas: bloco 0 sobe para a direita, bloco 1 sobe para a esquerda) | os 16 blocos originais ampliados com todas as bordas finas (1 px) e suaves (`#1d6b22`), mais 20 novos: 4 variações do topo (sem flores, flores amarelas, pedrinha, cogumelo), 4 da terra (pedrinhas, raiz, camada, pontinhos), canto interno dos dois lados, coluna de 1 bloco (topo, meio, base), teto de terra (esq., meio, dir.), bloquinho sozinho, tronco (esq., meio, dir.) e ponte. O jogo escolhe sozinho o bloco de cada célula (`Level._retile_grass`), com as variações pela posição; tronco e ponte são colocados à mão (linha 8 do tileset) |
+| Tileset de pedra da torre | `assets/sprites/arte/tileset_pedra.png` (64x160 = 4x10 blocos de 16, `tools/arte/pedra.py` + `escadas.py` na linha 9: bloco 0 sobe para a direita, bloco 1 sobe para a esquerda) | alvenaria medieval escura e suja: pedras de tamanhos diferentes, capa de pedras no topo, manchas de umidade, musgo, rachaduras e tijolo faltando. Mesmos 40 blocos e índices do tileset de grama, então o auto-tile do jogo serve para os dois; a linha 8 tem uma laje solta de meio bloco |
 | Flor, estrela, chave, caixa e feno | `flor.png` (4 quadros), `estrela.png` (cheia, vazia), `chave.png`, `caixa.png`, `feno.png` em `assets/sprites/arte/` (`tools/arte/itens.py`) | flor e estrela são as originais com o dobro de detalhe e contorno de 1 px (a flor perdeu o brilhinho solto); chave, caixa e feno são os desenhos que o jogo fazia em código, no dobro. O coração continua sendo o original, que já estava na grade |
 | Inimigos comuns | `raposa.png` (6 quadros de trote), `jacare.png` (4 nadando + 2 de mordida), `gaviaozinho.png` (6 de voo + 1 de rasante), `aguia.png` (6 de voo + 1 de mergulho) em `assets/sprites/arte/` (`tools/arte/inimigos.py`) | simples como o pato e um pouco maiores que ele (águia bem maior); aves quadradas com asas em degraus que seguem a batida, pernas recolhidas no voo; raposa com as quatro pernas de coxa e meia escura; jacaré verde-água com quatro pernas, cauda ondulando e dentes presos às mandíbulas. Revisados depois de uma avaliação com 20 agentes. A máscara de colisão continua do tamanho da do pato |
 | Coração, água e bloco | `coracao.png` (cheio, vazio), `agua.png` (4 quadros), `bloco.png` (`tools/arte/lote_base.py`) | coração em degraus de 2 px (HUD e vida extra); água com espuma que anda; bloco de terra com grama para paredes e chão escondido |
@@ -196,25 +239,33 @@ chefes) é desenhado com ela, para sair igual ao pato e ao tileset.
 | Objetos | `porta.png`, `placa.png`, `saida.png`, `checkpoint.png`, `cipo.png`, `pedra_cai.png`, `vento.png`, `dica.png`, `seta.png`, `junco.png`, `brilho.png` (`tools/arte/objetos.py`) | porta em peças (topo, meio, base) com fechadura por cima; placa de pressão solta/apertada; bandeiras tremulando; cipó em trechos; pedra inteira/rachada; lufadas de vento; placas de madeira; juncos; brilho de coletar. O pilar dos lagos usa o tileset de pedra |
 | Fonte | `assets/sprites/arte/fonte.png` + `scripts/fonte_meta.gd` (gerados por `tools/arte/fonte.py`) | maiúsculas de 7 px, traço grosso e arredondado, largura proporcional; acentos em cima da letra inteira (a letra acentuada tem o mesmo tamanho das outras). Usada em todos os textos (`scripts/pixel_font.gd`) |
 
-Os geradores estão em `tools/arte/` (Python, sem dependências): `estilo.py` (a base de estilo),
-`pato.py` (animações do pato), `tileset.py` e `tileset_novos.py` (tileset de grama),
-`tileset_cena.py` (cena de prévia), `cenario.py` (cenário na escala do pato), `fundos.py` (camadas
-do parallax), `pedra.py` (tileset de pedra), `itens.py`, `inimigos.py`, `lote_base.py`, `chefes.py`,
-`cutscene_arte.py`, `objetos.py` e `gif_jogo.py` (GIFs a partir de quadros gravados por
-`tests/gif_fundo.tscn`). Cada sprite novo só entra
+**Geradores atuais:** `tools/arte/revisao_NN_*.py` (01 pato, 02 inimigos, 03 itens, 04
+decoração, 05 chefes, 06 mecanismos, 07 água, 08 cutscenes e Pata, 09 bichos da fazenda, 10 UI,
+11 fundos e escadas do tileset de grama, 12 ambiente), conferidos por
+`tools/arte/verifica_arte.py`. O `revisao_08` usa os PNGs do pato: rode depois do `revisao_01`.
+Os geradores antigos (`pato16.py`, `pato.py`, `tileset.py`, `tileset_novos.py`, `cenario.py`,
+`fundos.py`, `pedra.py`, `itens.py`, `inimigos.py`, `lote_base.py`, `chefes.py`,
+`cutscene_arte.py`, `objetos.py`, `animais.py`, `fazenda.py`, `portais.py`, `torre_rei.py`,
+`escadas.py`) continuam na pasta porque os `revisao_*.py` importam funções deles; veja no
+[README](README.md#arte) quais não devem rodar com `--salvar`. `estilo.py` e `pixelkit.py` são a
+base comum; `gif_jogo.py` faz GIFs a partir de quadros gravados por `tests/gif_fundo.tscn`.
+Cada sprite novo só entra
 no jogo depois de aprovado; o pé do pato fica apoiado sobre a borda do chão (o contorno de baixo
 do pato é desenhado por cima da borda do terreno).
 
 ### Menus e textos (25/11/2026)
 
 - **Menu inicial:** cenário vivo (chão do tileset novo, moinho, árvore, o pato novo passeando e
-  pulando quando a seleção muda), título grande e 4 botões: JOGAR (ou CONTINUAR, com progresso
-  salvo), FASES, OPÇÕES e SAIR. Recomeçar do zero: FASES → A FAZENDA. CRÉDITOS e CONTROLES
-  ficam em OPÇÕES.
+  pulando quando a seleção muda) e título grande. Botões conforme o progresso (desde
+  28/11/2026): instalação nova = JOGAR, OPÇÕES, SAIR; com progresso = CONTINUAR, NOVO JOGO
+  (apaga tudo, com confirmação NÃO/SIM), OPÇÕES, SAIR; **FASES só aparece depois de zerar o
+  jogo**. JOGAR e NOVO JOGO começam pela cutscene inicial. CRÉDITOS e CONTROLES (troca de
+  teclas) ficam em OPÇÕES.
 - **Botões e painéis:** arredondados, com sombra; o selecionado fica amarelo com uma florzinha
   pulando ao lado. Vale para pausa, fase concluída, fim de jogo, fases e opções.
-- **Nomes das fases** na lista: A FAZENDA (tutorial), O CAMINHO, O LAGO, O JACARÉ GIGANTE,
-  A PORTA DA TORRE, A ÁGUIA, VENTO FORTE, O POÇO ALTO, QUASE NO TOPO, O GAVIÃO.
+- **Nomes das fases** na lista (`Game.levels`, desde a reforma da torre): A FAZENDA
+  (tutorial), O CAMINHO, O LAGO, O JACARÉ GIGANTE, O CORREDOR DO REI, A SALA DO TRONO,
+  A ESCADARIA, VENTO FORTE, O POÇO ALTO, O TOPO DA TORRE.
 - **Textos reescritos:** mais curtos e diretos, em tom amigável (dicas das placas, controles,
   opções, resultado da fase, fim de jogo e créditos).
 
@@ -225,19 +276,37 @@ editor de pixel art (Aseprite, LibreSprite, Piskel; no Photoshop/GIMP use interp
 próximo"). Salvou, o Godot reimporta sozinho e o jogo já mostra a mudança.
 
 1. **Não mude o tamanho do arquivo nem a ordem dos quadros.** As tiras são quadros lado a lado do
-   mesmo tamanho, 16 por animação (pato: 16x16 em cada `pato_*.png`; Pata: 48 quadros, 16 por
-   animação; raposa: 23x17, 16; jacaré: 32x14, 32 = nado + mordida; gaviãozinho: 23x19, 32 = voo +
-   rasante; águia: 31x26, 48 = voo + mergulho + bico preso; chefes: 32x32, 64 e 80; flor, água,
-   brilho, cipó: 16x16, 16). Os tilesets têm 4x9 blocos de 16 em posições fixas (o jogo escolhe
-   cada bloco pela posição no arquivo). Pintar dentro de cada quadro pode à vontade.
-   Use só as cores da Endesga 32 (o gerador tambem as usa).
+   mesmo tamanho, 16 por animação (medidos nos PNGs atuais):
+
+   | Arquivo | Quadro | Quadros | Animações (16 cada) |
+   |---|---|---|---|
+   | `pato_*.png` | 16x16 | 16 por arquivo | uma por arquivo |
+   | `pata.png` | 16x16 | 96 | parada, andando, feliz, agarrada, recebe, pulo alegre |
+   | `raposa.png` | 23x17 | 32 | trote, derrota |
+   | `jacare.png` | 32x14 | 48 | nado, mordida, derrota |
+   | `gaviaozinho.png` | 27x29 | 64 | voo, rasante, grito, derrota |
+   | `aguia.png` | 37x37 | 96 | voo, mergulho, bico preso no chão, grito, bico preso na parede, derrota |
+   | `chefe_jacare.png` | 72x32 | 96 por linha, 5 linhas (uma por estágio de dano) | nado, salto, mordida, dor de dente, pisão, derrota |
+   | `chefe_gaviao.png` | 48x48 | 192 por linha, 5 linhas (uma por estágio de dano) | 12 blocos (voo, grito, mergulho, investida…; lista em `gaviao_chefe.gd`) |
+   | `galinha.png` / `ovelha.png`, `porco.png` / `vaca.png` (e `_fala`, `_susto`) | 16x16 / 24x16 / 32x24 | 16 | uma por arquivo |
+   | `flor`, `agua`, `agua_corpo`, `brilho`, `cipo`, `chave`, `chave_dourada`, `vida` | 16x16 | 16 | uma |
+   | `cenario/portal_*.png` | 64x64 | 16 | uma |
+   | `porta_trono_grande.png` | 64x96 | 16 | fechada, fechadura soltando, abrindo |
+
+   Os tilesets (`tileset_grama.png`, `tileset_pedra.png`) têm 64x160 = 4x10 blocos de 16 em
+   posições fixas (o jogo escolhe cada bloco pela posição no arquivo); a linha 9 tem as escadas
+   (bloco 0 sobe para a direita, bloco 1 sobe para a esquerda). Pintar dentro de cada quadro pode
+   à vontade. Use só as cores da Endesga 32 (`python tools/arte/verifica_arte.py` confere).
 2. **Fundo transparente e cores cheias:** nada de pixel meio transparente, suavização ou pincel
    macio (vira borda borrada no jogo).
-3. **Os geradores não apagam o que você editou.** Os scripts de `tools/arte/` (com `--salvar`)
-   gravam a arte, mas guardam a impressão de cada arquivo que gravaram em `tools/arte/gerados.json`.
-   Se o PNG foi mexido depois, o gerador avisa `PROTEGIDO: ... foi editado à mão` e não sobrescreve.
-   Para trocar de propósito pela versão do gerador (perdendo a edição), rode com `--forcar`.
-   Sem `--salvar`, os geradores só fazem prévias em `tools/arte/saida/`.
+3. **Cuidado com os geradores.** Os geradores antigos que gravam pelo `pixelkit` guardam a
+   impressão de cada arquivo que gravaram em `tools/arte/gerados.json`; se o PNG foi mexido
+   depois, avisam `PROTEGIDO: ... foi editado à mão` e não sobrescrevem (`--forcar` troca todos
+   pela versão do gerador, `--forcar=nome1,nome2` só os listados). **Os `revisao_*.py`, que são a
+   fonte atual, NÃO respeitam essa proteção:** com `--salvar` eles regravam o PNG por cima da sua
+   edição sem avisar. O caminho é **fazer commit antes de rodá-los** e, depois, conferir com
+   `git diff` (e voltar o que precisar). Sem `--salvar`, os geradores só fazem prévias em
+   `tools/arte/saida/`.
 4. Se mudar a pose a ponto de mexer onde os pés ou o centro ficam, me avise: a origem de cada
    sprite (o ponto que encosta no chão) está no código (`ART_ORIGIN` / `PIVO`).
 
@@ -249,16 +318,18 @@ Os sprites originais do GameMaker que os geradores usam como referência ficam e
   `assets/sprites/arte/`.
 - O personagem deve **ocupar o quadro**, com uma folga pequena (1 ou 2 px) nas bordas.
 - **Origem:** para quem anda no chão, o meio da base (os pés); para quem voa ou nada, o centro.
-- **Tileset:** 64x144 (4x9 blocos de 16), na mesma ordem do `tileset_grama.png`.
+- **Tileset:** 64x160 (4x10 blocos de 16; linha 9 = escadas: bloco 0 sobe para a direita,
+  bloco 1 sobe para a esquerda), na mesma ordem do `tileset_grama.png`.
 - Para cada sprite, anote **quantos quadros** e o **FPS**; o resto eu configuro (origem, animações).
 - O jogo amplia a arte com filtro "vizinho mais próximo": os pixels ficam nítidos em qualquer
   resolução.
 
 ### O que desenhar, na ordem em que as fases vão precisar
 
-Tudo desta lista já tem arte nova (26/11/2026), menos o **pato escalando o cipó** e o **pato
-nadando**, que ainda reaproveitam quadros do pulo e da queda. A tabela fica como referência de
-tamanhos e quadros.
+**Histórico:** tudo desta lista já tem arte nova, inclusive o pato escalando
+(`pato_escalando.png`) e nadando (`pato_boiando.png`, `pato_nadando.png`,
+`pato_mergulhando.png`). A tabela é o pedido original, na grade antiga de 32 px e com menos
+quadros; os tamanhos e quadros atuais estão em "Editar a arte à mão".
 
 | Para | Sprite | Tamanho | Quadros |
 |---|---|---|---|
@@ -311,14 +382,13 @@ proprietária, só servem pacotes com licença que permita uso comercial. Confir
   foram afastados; a moldura fora da sala não aparece mais com a câmera afastada.
 
 ### Assets que faltam
-- **Arte:** pato escalando o cipó e pato nadando (hoje reaproveitam o pulo e a queda); se
-  quiser, quadros de piscar e de olhinho feliz para a Pata.
 - **Música:** só existe uma (Grasslands), tocando no jogo inteiro. Faltam: menu, fazenda, lago,
   torre, luta contra chefe (jacaré e gavião) e a música do final/créditos.
 - **Efeitos sonoros:** os atuais são sintetizados em código (provisórios). O ideal é ter sons
   gravados ou compostos para pulo, flor, pisão, dano, água, vento, gavião, portas etc.
 - **Som ambiente:** pássaros e vento na fazenda, água no lago, eco e goteiras na torre.
-- **Interface:** logo do título, ícone de cada fase na seleção de fases, molduras dos menus.
+- **Interface:** ícone de cada fase na seleção de fases (o logo do título e as molduras dos
+  menus já existem: `ui/logo.png` e `ui/kit_ui.png`, do `revisao_10_ui.py`).
 
 ### Ideias para mais conteúdo (para decidir)
 - **Pena dourada secreta** em cada fase (em áreas escondidas, atrás de paredes falsas), liberando
@@ -339,7 +409,14 @@ Cada fase vira uma entrega jogável, com a mecânica dela feita logo antes:
 3. ✅ **Chave + aves de rapina → Fases 4 e 5**.
 4. ✅ **Vento + plataformas que caem → Fases 6, 7 e 8**.
 5. ✅ **Chefe gavião → Fase Final**, e depois **cutscene com a Pata**.
-6. ✅ Arte provisória trocada pela definitiva (26/11/2026). Falta o ajuste geral de dificuldade e de pontuação.
+6. ✅ Arte provisória trocada pela definitiva (26/11/2026).
+7. ✅ História do pato: cutscene inicial, placas narrando, fazenda com bichos (27/11/2026).
+8. ✅ Reforma da torre (28/11/2026): escadas, portais de fim de fase, Corredor do Rei, Sala do
+   Trono com o duelo e a chave dourada, porta grande no Topo da Torre (ver "Reforma da torre").
+9. ✅ Revisão geral da arte (28/11/2026): `revisao_01` … `revisao_12`, 16 desenhos distintos por
+   animação.
+10. Falta o ajuste geral de dificuldade e de pontuação (passos 1 a 5 usam a numeração antiga
+    das fases).
 
 ## Ainda para confirmar
 

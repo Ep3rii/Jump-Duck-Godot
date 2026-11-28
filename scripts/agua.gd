@@ -100,6 +100,10 @@ var _veu: Node2D
 var _fundo: Node2D
 ## true quando a arte nova do lago existe (corpo em tile + faiscas embutidas na espuma).
 var _arte_nova := false
+## Ultimos quadros desenhados (espuma, corpo) e tamanho do veu: so redesenha quando mudam.
+var _q_espuma := -1
+var _q_corpo := -1
+var _tam_veu := Vector2i(-1, -1)
 
 
 func _ready() -> void:
@@ -163,20 +167,33 @@ func surface_y() -> float:
 func _process(delta: float) -> void:
 	_time += delta
 	_atualiza_fundo()
-	queue_redraw()
+	# a espuma e o corpo trocam de quadro a 16 e 8 por segundo: so redesenha quando um deles
+	# muda (na arte antiga os brilhinhos andam com o tempo, entao redesenha sempre)
+	var q_espuma := int(_time * ESPUMA_FPS)
+	var q_corpo := int(_time * CORPO_FPS)
+	if q_espuma != _q_espuma or q_corpo != _q_corpo or not _arte_nova:
+		_q_espuma = q_espuma
+		_q_corpo = q_corpo
+		queue_redraw()
+		if _fundo != null and _arte_nova:
+			_fundo.queue_redraw()  # o corpo do lago e animado
 
 
 func _atualiza_fundo() -> void:
 	if _mat_fundo == null:
 		return
+	# os uniforms vao todo quadro (os raios balancam continuamente pelo 'tempo')
 	_mat_fundo.set_shader_parameter("tempo", _time)
 	_mat_fundo.set_shader_parameter("origem", global_position.floor())
 	_mat_fundo.set_shader_parameter("largura", 16.0 * tiles_w)
 	_mat_fundo.set_shader_parameter("altura", 16.0 * tiles_h)
-	if _veu != null:
+	# o veu so depende do tamanho do lago (o fundo tambem muda de tamanho junto)
+	var tam := Vector2i(tiles_w, tiles_h)
+	if _veu != null and tam != _tam_veu:
+		_tam_veu = tam
 		_veu.queue_redraw()
-	if _fundo != null and _arte_nova:
-		_fundo.queue_redraw()  # o corpo do lago e animado
+		if _fundo != null:
+			_fundo.queue_redraw()
 
 
 ## Fundo do lago (no no "Fundo", com o shader dos raios por cima de tudo que ele desenha).

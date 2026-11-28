@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Vento (Fases 6 a 8): area que empurra o pato (e as caixas paradas) numa direcao.
+## Vento (fase6, fase7 e fase8.tscn): area que empurra o pato (e as caixas paradas) numa direcao.
 ## - Direita / Esquerda: soma na velocidade horizontal (andando contra, o pato quase nao sai
 ##   do lugar; no ar, o pulo encurta ou alonga). Caixas no chao sao arrastadas.
 ## - Cima: corrente de ar que levanta o pato (sobe ate o topo da area e fica "boiando" ali);

@@ -7,6 +7,17 @@ const RATE := 22050
 
 static var _cache: Dictionary = {}
 
+## Todos os sons que _make sabe fazer (aquecer() sintetiza cada um).
+const NOMES := ["jump", "flower", "stomp", "hurt", "death", "checkpoint", "life", "complete",
+	"select", "confirm", "denied", "pickup", "throw", "thud", "plate", "door", "splash", "dive",
+	"bite", "key", "unlock", "screech", "swoop", "wind", "crack", "fall"]
+
+
+## Sintetiza todos os sons de uma vez (Game._ready), para o primeiro de cada um nao travar o jogo.
+static func aquecer() -> void:
+	for n: String in NOMES:
+		get_stream(n)
+
 
 static func get_stream(sfx_name: String) -> AudioStreamWAV:
 	if not _cache.has(sfx_name):

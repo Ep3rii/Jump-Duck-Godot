@@ -812,6 +812,11 @@ def folha(p, S=4):
     im.resize((W * S, H * S), Image.NEAREST).save(os.path.join(OUT, "torre_rei.png"))
 
 
+# Pecas que hoje sao gravadas por um revisao_*.py: o --salvar daqui pula essas (senao regravaria a
+# versao velha por cima da nova). As funcoes deste arquivo continuam valendo (revisao_03/04 importam).
+OBSOLETOS = {"chave_dourada": "revisao_03", "trono": "revisao_04"}
+
+
 def main():
     p = pecas()
     os.makedirs(OUT, exist_ok=True)
@@ -827,10 +832,15 @@ def main():
         print("%-18s %2d quadros %dx%d" % (nome, len(qs), w, h))
     folha(p)
     if "--salvar" in sys.argv:
+        salvos = []
         for nome, qs in p.items():
+            if nome in OBSOLETOS:
+                print("PULEI %s (agora e do %s)" % (nome, OBSOLETOS[nome]))
+                continue
             os.makedirs(DESTINO[nome], exist_ok=True)
             tira_img(qs).save(os.path.join(DESTINO[nome], nome + ".png"))
-        print("salvo:", ", ".join(sorted(p)))
+            salvos.append(nome)
+        print("salvo:", ", ".join(sorted(salvos)))
     print("ok" if total == 0 else "%d avisos" % total)
 
 

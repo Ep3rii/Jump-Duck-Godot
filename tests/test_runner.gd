@@ -17,6 +17,12 @@ const TEST_SAVE := "user://test_save.cfg"
 const TEST_SETTINGS := "user://test_settings.cfg"
 const DEATH_FRAMES := 75
 const FIXTURE := "testes/fase_teste"
+## Total de check() de uma rodada completa. Se no fim houver menos, alguma secao abortou no meio
+## (erro de script dentro de um await, no ausente...) e o resto dela nao rodou: acusa como falha.
+## Atualize ao criar ou remover testes.
+const ESPERADOS := 544
+## Vigia: se um await nunca voltar (teste travado), sai com erro depois deste tempo (s).
+const VIGIA_SEGUNDOS := 1500.0
 
 var _fails := 0
 var _passes := 0
@@ -48,16 +54,21 @@ func frames(n: int) -> void:
 		await get_tree().physics_frame
 
 
+## Aperta e solta uma tecla. Input.parse_input_event so entrega o evento no proximo quadro de
+## PROCESSO (ver _tecla_debug): espera um quadro de processo e um de fisica depois de cada evento,
+## para a tecla (e a soltura) ja terem chegado quando a funcao volta.
 func press_key(key: Key) -> void:
 	var ev := InputEventKey.new()
 	ev.physical_keycode = key
 	ev.pressed = true
 	Input.parse_input_event(ev)
+	await get_tree().process_frame
 	await frames(1)
 	var up := InputEventKey.new()
 	up.physical_keycode = key
 	up.pressed = false
 	Input.parse_input_event(up)
+	await get_tree().process_frame
 	await frames(1)
 
 
@@ -91,11 +102,16 @@ func hold(key: Key, n: int) -> void:
 	up.physical_keycode = key
 	up.pressed = false
 	Input.parse_input_event(up)
+	await get_tree().process_frame  # a soltura chega no quadro de processo
 	await frames(1)
 
 
+## No da cena atual; se nao existir, conta uma falha (em vez de so um erro no console).
 func node(path: String) -> Node:
-	return get_tree().current_scene.get_node(path)
+	var n := get_tree().current_scene.get_node_or_null(path)
+	if n == null:
+		check(false, "no ausente: " + path)
+	return n
 
 
 func player() -> Node2D:
@@ -124,12 +140,14 @@ func wait_level() -> void:
 		await frames(1)
 		if Game.in_level and not Game.transitioning and player() != null:
 			return
+	check(false, "tempo esgotado: a fase nao ficou ativa (sala %s)" % Game.room)
 
 
 ## Encosta o pato na saida da fase e espera ele caminhar ate o portal e sumir (~3 s).
 func concluir() -> void:
 	var ex: Node2D = get_tree().get_first_node_in_group("exit")
 	if ex == null:
+		check(false, "fase sem saida (grupo exit): %s" % Game.current_level_name)
 		return
 	var portal: bool = "portal" in ex and ex.portal != ""
 	var lado := -40.0 if ex.global_position.x > 72.0 else 40.0  # portal colado na parede esquerda
@@ -138,6 +156,7 @@ func concluir() -> void:
 		await frames(1)
 		if Game.game_state == "complete":
 			return
+	check(false, "tempo esgotado: o pato nao concluiu a fase pela saida (%s)" % Game.game_state)
 
 
 func wait_room(room_name: String) -> void:
@@ -145,6 +164,12 @@ func wait_room(room_name: String) -> void:
 		await frames(1)
 		if Game.room == room_name and not Game.transitioning:
 			return
+	check(false, "tempo esgotado: a sala %s nao abriu (sala atual %s)" % [room_name, Game.room])
+
+
+func _vigia() -> void:
+	print("== TEMPO ESGOTADO: os testes travaram (%d ok, %d falha(s) ate aqui)" % [_passes, _fails])
+	get_tree().quit(255)
 
 
 func _delete(path: String) -> void:
@@ -155,6 +180,8 @@ func _delete(path: String) -> void:
 # ------------------------------------------------------------------ testes
 func _run() -> void:
 	print("== Jump Duck: testes")
+	# (process_always: conta o tempo tambem com a arvore pausada)
+	get_tree().create_timer(VIGIA_SEGUNDOS, true).timeout.connect(_vigia)
 	Game.save_path = TEST_SAVE
 	Game.settings_path = TEST_SETTINGS
 	# o jogo ja leu as configuracoes do jogador ao abrir (teclas trocadas, por exemplo):
@@ -363,6 +390,7 @@ func _run() -> void:
 	reset_player(Vector2(1420, 480))
 	await frames(40)
 	check(Game.player_lives == Game.max_lives - 1, "encostar de lado machuca")
+	check(fox.derrota_inicio() >= 0, "raposa tem os 16 quadros de derrota na tira")
 	reset_player(Vector2(fox.position.x, 440))
 	player().spdv = 3.0
 	await frames(8)
@@ -440,6 +468,7 @@ func _run() -> void:
 	await _test_fazenda()
 	await _test_teclas()
 	await _test_flores_no_chao()
+	await _test_derrota_inimigos()
 
 	print("-- menus")
 	Game.go_to_menu()
@@ -512,12 +541,16 @@ func _run() -> void:
 	Game.levels = real_levels
 	_delete(TEST_SAVE)
 	Game.load_progress()
+	Game.debug_invincible = false  # (nenhum teste anterior pode deixar o pato invencivel)
 	await _test_levels()
 
 	_delete(TEST_SAVE)
 	_delete(TEST_SETTINGS)
+	check(_passes + _fails >= ESPERADOS,
+		"todas as secoes rodaram ate o fim (%d de %d checks)" % [_passes + _fails, ESPERADOS])
 	print("== %d ok, %d falha(s)" % [_passes, _fails])
-	get_tree().quit(_fails)
+	print("== FIM")
+	get_tree().quit(mini(_fails, 255))
 
 
 # -------------------------------------------------- fases do jogo
@@ -540,6 +573,7 @@ func play(n: int, hold_keys: Array = [], taps := {}) -> void:
 			key_event(taps[i], false)
 	for k in hold_keys:
 		key_event(k, false)
+	await get_tree().process_frame  # a soltura chega no quadro de processo
 	await frames(2)
 
 
@@ -634,6 +668,17 @@ func _test_levels() -> void:
 	check(anims.has("jump") and anims.has("apex") and anims.has("fall"),
 		"um pulo passa por subida, apice e queda (%s)" % [anims.keys()])
 	check(anims.values().all(func(v): return v), "todas com a arte nova")
+	# cada tira do pato (ART_ANIMS, EXTRA_ANIMS e o mergulho) existe e entrou no sprite com 16
+	# quadros: sem o PNG a animacao some calada e o pato usa a reserva
+	var PlayerScript = load("res://scripts/player.gd")
+	var tiras: Dictionary = (PlayerScript.ART_ANIMS as Dictionary).duplicate()
+	tiras.merge(PlayerScript.EXTRA_ANIMS)
+	tiras["dive"] = PlayerScript.DIVE_ANIM
+	for k: String in tiras:
+		var png: String = tiras[k][0]
+		check(ResourceLoader.exists(png), "pato/%s: %s existe" % [k, png.get_file()])
+		check(art.sprite_frames.has_animation(k) and art.sprite_frames.get_frame_count(k) == 16,
+			"pato/%s registrada no sprite com 16 quadros" % k)
 	reset_player(Vector2(150, 304))
 	await frames(5)
 	player().take_damage(140.0)
@@ -755,6 +800,7 @@ func _test_levels() -> void:
 	player().carrying = c3
 	player().xscale = 1
 	fox2.position = Vector2(1150, 256)
+	check(fox2.derrota_inicio() >= 0, "raposa do patamar tem a animacao de derrota")
 	await press_key(KEY_X)
 	for i in 60:
 		await frames(1)
@@ -879,6 +925,7 @@ func _test_fase2() -> void:
 	j1.set_physics_process(true)
 	await frames(3)
 	check(j1.stompable, "jacare na superficie pode ser pisado")
+	check(j1.derrota_inicio() >= 0, "jacare tem os 16 quadros de derrota na tira")
 	reset_player(Vector2(j1.position.x, 270))
 	player().spdv = 3.0
 	await frames(10)
@@ -1010,7 +1057,8 @@ func _test_fase3() -> void:
 	reset_player(Vector2(1040, 260))
 	player().spdv = 3.0
 	await frames(12)
-	check(boss.hp == 4 and boss.dano() == 1, "golpe deixa marca de dano (estagio %d)" % boss.dano())
+	check(is_instance_valid(boss) and boss.hp == 4 and boss.dano() == 1,
+		"golpe deixa marca de dano (estagio %d)" % (boss.dano() if is_instance_valid(boss) else -1))
 	reset_player(node("Itens/Checkpoint1").position)
 	await frames(3)
 	check(arena.estado == "aberta" and ent.aberto() and not Game.camera_limit.has_area(),
@@ -1031,11 +1079,12 @@ func _test_fase3() -> void:
 		player().spdv = 3.0
 		await frames(12)
 		if k == 0:
-			check(boss.hp == 4 and boss.state == "ferido" and Game.boss_hp == 4,
+			check(is_instance_valid(boss) and boss.hp == 4 and boss.state == "ferido" and Game.boss_hp == 4,
 				"pisao com dor de dente tira 1 de vida")
 			check(Game.player_lives == Game.max_lives, "pisao certo nao machuca")
 		if k > 0 and k < 4:
-			check(boss.dano() == k + 1, "as marcas de dano se somam (estagio %d)" % boss.dano())
+			var estagio: int = boss.dano() if is_instance_valid(boss) else -1
+			check(estagio == k + 1, "as marcas de dano se somam (estagio %d)" % estagio)
 		if k == 4:
 			check(arena.estado == "vencida" and not arena._saida[0].aberto() and Game.camera_limit.has_area(),
 				"logo depois da vitoria a camera ainda esta presa")
@@ -1129,10 +1178,17 @@ func _test_fase4() -> void:
 	await frames(3)
 	var t_saida := Game.level_elapsed_seconds
 	check(p.player_state == "saindo" and Game.saindo, "encostou: o pato para de obedecer e segue sozinho")
+	var x_saida := p.position.x
+	var x_ant := x_saida
+	var nunca_volta := true
 	Input.action_press("left")
-	await frames(30)
+	for i in 30:
+		await frames(1)
+		nunca_volta = nunca_volta and p.position.x >= x_ant
+		x_ant = p.position.x
 	Input.action_release("left")
-	check(p.position.x > ex.position.x - 50.0, "segurar ESQUERDA nao faz ele voltar")
+	check(nunca_volta and p.position.x > x_saida + 10.0,
+		"segurar ESQUERDA nao faz ele voltar: segue andando (x %.0f -> %.0f)" % [x_saida, p.position.x])
 	for i in 300:
 		await frames(1)
 		if Game.game_state == "complete":
@@ -1183,7 +1239,7 @@ func _test_fase5() -> void:
 	check(boss.state == "atordoado" and boss.position.y == 232.0 and not seen.has("investida") and seen.has("mergulho"),
 		"mergulho e ele fica atordoado no chao, sem investida (%s)" % [seen.keys()])
 	for k in 5:
-		if boss.state == "fuga":
+		if not is_instance_valid(boss) or boss.state == "fuga":
 			break
 		boss._hurt_until = -1
 		boss.position = Vector2(1376, 232)
@@ -1192,8 +1248,11 @@ func _test_fase5() -> void:
 		player().spdv = 2.0
 		await frames(14)
 		if k == 0:
-			check(boss.hp == 4 and boss.state == "subida", "1 golpe por mergulho: ele levanta voo")
-	check(boss.state == "fuga" and is_instance_valid(boss) and arena.estado == "vencida",
+			check(is_instance_valid(boss) and boss.hp == 4 and boss.state == "subida", "1 golpe por mergulho: ele levanta voo")
+			# piscando depois do golpe ele nao machuca: subir logo depois do pisao nao fere o pato
+			await frames(20)
+			check(Game.player_lives == Game.max_lives, "o Rei levantando voo depois do golpe nao machuca o pato")
+	check(is_instance_valid(boss) and boss.state == "fuga" and arena.estado == "vencida",
 		"5 golpes: o Rei desiste e foge (nao morre)")
 	fala = Game.legenda_atual().get("texto", "")
 	check(fala.begins_with("REI GAVIÃO"), "ele desafia o pato antes de ir (%s)" % fala)
@@ -1262,6 +1321,7 @@ func run_and_hop(key: Key, n: int, stop_x := NAN) -> void:
 		await frames(1)
 		if grounded():
 			break
+	await get_tree().process_frame  # a soltura (ja enviada) chega no quadro de processo
 	await frames(2)
 
 
@@ -1626,13 +1686,17 @@ func _test_fase_final() -> void:
 	reset_player(A(370, 118))
 	player().spdv = 2.0
 	await frames(12)
-	check(boss.hp == 9 and Game.boss_hp == 9 and Game.player_lives == Game.max_lives, "pisao com ele atordoado tira 1")
-	check(boss.nivel_dano() == 1, "1o golpe ja aparece no gaviao (linha de dano 1)")
+	check(is_instance_valid(boss) and boss.hp == 9 and Game.boss_hp == 9 and Game.player_lives == Game.max_lives,
+		"pisao com ele atordoado tira 1")
+	check(is_instance_valid(boss) and boss.nivel_dano() == 1, "1o golpe ja aparece no gaviao (linha de dano 1)")
 	await frames(45)
 	reset_player(A(370, 118))
 	player().spdv = 2.0
 	await frames(12)
-	check(boss.hp == 8 and boss.state == "subida", "2o golpe: ele levanta voo")
+	check(is_instance_valid(boss) and boss.hp == 8 and boss.state == "subida", "2o golpe: ele levanta voo")
+	# piscando depois do golpe ele nao machuca: subir logo depois do pisao nao fere o pato
+	await frames(20)
+	check(Game.player_lives == Game.max_lives, "2o golpe: o gaviao subindo nao machuca o pato")
 	# caixa arremessada
 	boss.position = A(400, 152)
 	boss.force_state("atordoado", 999)
@@ -1648,8 +1712,10 @@ func _test_fase_final() -> void:
 	await frames(2)
 	await press_key(KEY_X)
 	await frames(30)
-	check(boss.hp == 7, "caixa arremessada acerta o gaviao atordoado (hp %d)" % boss.hp)
-	check(boss.nivel_dano() == 2, "o dano se acumula no desenho (linha %d)" % boss.nivel_dano())
+	var hp_caixa: int = boss.hp if is_instance_valid(boss) else -1
+	var linha_dano: int = boss.nivel_dano() if is_instance_valid(boss) else -1
+	check(hp_caixa == 7, "caixa arremessada acerta o gaviao atordoado (hp %d)" % hp_caixa)
+	check(linha_dano == 2, "o dano se acumula no desenho (linha %d)" % linha_dano)
 
 	print("-- etapa 2")
 	boss.hp = 6
@@ -1660,8 +1726,9 @@ func _test_fase_final() -> void:
 	reset_player(A(400, 118))
 	player().spdv = 2.0
 	await frames(12)
-	check(boss.hp == 5 and boss.state == "transicao" and boss.stage == 2, "com 5 de vida perdida vai para a etapa 2")
-	check(get_tree().get_nodes_in_group("item").filter(func(n): return n.get_script() == VidaScene.instantiate().get_script()).size() >= 1,
+	check(is_instance_valid(boss) and boss.hp == 5 and boss.state == "transicao" and boss.stage == 2,
+		"com 5 de vida perdida vai para a etapa 2")
+	check(get_tree().get_nodes_in_group("item").filter(func(n): return n.scene_file_path == VidaScene.resource_path).size() >= 1,
 		"deixa cair um coracao")
 	var coracoes := func() -> int:
 		return get_tree().get_nodes_in_group("item").filter(
@@ -1721,7 +1788,7 @@ func _test_cutscene() -> void:
 		and Game.buque_nivel(39, 40) == 2 and Game.buque_nivel(40, 40) == 3,
 		"nenhuma flor, uma flor, buque pequeno (metade) e buque grande (todas)")
 	check(scene.sunset() > 0.2 and scene.sunset() < 1.0, "o sol esta se pondo")
-	scene.t = 21.95
+	scene.t = scene.DURATION - 0.05
 	await wait_room("menu")
 	await frames(3)
 	check(Game.game_state == "credits" and Game.credits_after_ending, "no fim vao os creditos com FIM")
@@ -1806,6 +1873,7 @@ func _test_mechanics() -> void:
 	fox.position = Vector2(330, 336)
 	fox.start_x = 330.0
 	fox.dir = -1
+	check(fox.derrota_inicio() >= 0, "raposa do laboratorio tem a animacao de derrota")
 	await press_key(KEY_X)
 	check(player().carrying == null and caixa2.state == "thrown", "X de novo arremessa")
 	for i in 60:
@@ -1843,7 +1911,9 @@ func _test_mechanics() -> void:
 	await press_key(KEY_X)
 	check(player().carrying == null, "sem espaco acima da cabeca nao pega")
 	teto.queue_free()
-	await frames(1)
+	await frames(4)
+	# (o X recusado nao fica guardado: tirar o teto nao faz o pato pegar a caixa depois)
+	check(player().carrying == null and caixa2.state == "idle", "sem espaco acima nao pega: a caixa fica no chao")
 
 	print("-- cipo")
 	reset_player(Vector2(448, 336))
@@ -2228,6 +2298,51 @@ func _test_teclas() -> void:
 	await frames(4)
 	check(Game.tecla_esperando.is_empty() and Game.teclas["jump"][1] == KEY_L and Game.game_state == "controls",
 		"ESC cancela a troca sem sair da tela")
+	# botao do controle (B nao faz nada nos menus) durante a espera: cancela, como o ESC
+	await press_key(KEY_ENTER)
+	await frames(2)
+	var esperava := Game.tecla_esperando == "jump"
+	var pular_antes: Array = Game.teclas["jump"].duplicate()
+	var jb := InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_B
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	await get_tree().process_frame
+	await frames(1)
+	var jb_solta := InputEventJoypadButton.new()
+	jb_solta.button_index = JOY_BUTTON_B
+	jb_solta.pressed = false
+	Input.parse_input_event(jb_solta)
+	await get_tree().process_frame
+	await frames(4)
+	check(esperava and Game.tecla_esperando.is_empty() and Game.teclas["jump"] == pular_antes
+		and Game.game_state == "controls" and Game.ui_selection == 4,
+		"botao do controle cancela a troca sem trocar a tecla nem sair da tela")
+	# a acao "pause" apertada direto (botao de pausa do toque) tambem cancela, sem voltar as opcoes
+	await press_key(KEY_ENTER)
+	await frames(2)
+	esperava = Game.tecla_esperando == "jump"
+	pular_antes = Game.teclas["jump"].duplicate()
+	await get_tree().process_frame  # (apertada no quadro de processo: o menu ve o just_pressed)
+	Input.action_press("pause")
+	await get_tree().process_frame
+	await frames(2)
+	Input.action_release("pause")
+	await get_tree().process_frame
+	await frames(4)
+	check(esperava and Game.tecla_esperando.is_empty() and Game.teclas["jump"] == pular_antes
+		and Game.game_state == "controls" and Game.ui_selection == 4,
+		"PAUSA cancela a troca sem trocar a tecla nem sair da tela")
+	# ENTER confirma nos menus: nao pode virar tecla de acao (cancela a espera)
+	await press_key(KEY_ENTER)
+	await frames(2)
+	esperava = Game.tecla_esperando == "jump"
+	pular_antes = Game.teclas["jump"].duplicate()
+	await press_key(KEY_ENTER)
+	await frames(4)
+	check(esperava and Game.tecla_esperando.is_empty() and not tem.call("jump", KEY_ENTER)
+		and Game.teclas["jump"] == pular_antes and Game.game_state == "controls" and Game.ui_selection == 4,
+		"ENTER nao vira tecla de PULAR (cancela a troca)")
 	Game.ui_selection = 7
 	await press_key(KEY_ENTER)
 	await frames(2)
@@ -2237,6 +2352,8 @@ func _test_teclas() -> void:
 	check(Game.game_state == "settings", "ESC em CONTROLES volta as opcoes")
 	check(Game.nome_tecla(KEY_SPACE) == "ESPAÇO" and Game.nome_tecla(KEY_A) == "A" and Game.nome_tecla(KEY_LEFT) == "SETA <",
 		"nomes das teclas na tela")
+	# os testes seguintes usam as teclas de fabrica, mesmo se algum check acima falhou no meio
+	Game.teclas_padrao()
 	Game.game_state = "main"
 
 
@@ -2250,6 +2367,7 @@ func _test_flores_no_chao() -> void:
 		Game.game_state = "playing"
 		Game.room_goto(lv)
 		await wait_level()
+		check(Game.current_level_name == lv, "flores: %s carregada" % lv)
 		var snap = Solids.snapshot(get_tree())
 		for fl in get_tree().get_nodes_in_group("flor"):
 			var p: Vector2 = fl.position
@@ -2258,6 +2376,25 @@ func _test_flores_no_chao() -> void:
 			if fl.sprite.position.y != 0.0:
 				no_ar.append("%s/%s balanca" % [lv, fl.name])
 	check(no_ar.is_empty(), "todas as flores plantadas no chao %s" % [no_ar])
+
+
+## Inimigos com a arte nova: derrotados, saem do grupo "enemy" e continuam na tela tocando os
+## 16 quadros de derrota (so somem no fim). Roda na sala que estiver aberta (uma fase).
+func _test_derrota_inimigos() -> void:
+	print("-- derrota dos inimigos (16 quadros pintados antes de sumir)")
+	for nome: String in ["raposa", "jacare", "gaviaozinho", "aguia"]:
+		var e: Node2D = load("res://scenes/%s.tscn" % nome).instantiate()
+		e.position = Vector2(300, 200)
+		get_tree().current_scene.add_child(e)
+		check(e.derrota_inicio() >= 0, "%s: a tira tem o bloco de derrota" % nome)
+		e.defeat()  # (no mesmo quadro do add_child: a fisica do inimigo nem chega a rodar)
+		check(e.derrotado and not e.is_in_group("enemy"), "%s derrotado sai do grupo enemy" % nome)
+		await frames(1)
+		check(is_instance_valid(e) and not e.is_queued_for_deletion(),
+			"%s continua na tela no quadro seguinte (tocando a derrota)" % nome)
+		if is_instance_valid(e):
+			e.queue_free()
+	await frames(1)
 
 
 func _test_fazenda() -> void:

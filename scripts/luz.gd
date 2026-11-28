@@ -50,6 +50,10 @@ void fragment() {
 }
 """
 
+## Shader compilado uma vez so e dividido por todas as peliculas (como em agua.gd); cada uma
+## tem o proprio ShaderMaterial, com os proprios uniforms.
+static var _sh: Shader
+
 var _rect: ColorRect
 var _mat: ShaderMaterial
 var _parallax: Node
@@ -64,10 +68,11 @@ func _ready() -> void:
 	_rect = ColorRect.new()
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sh := Shader.new()
-	sh.code = PixelFx.com_bayer(SHADER)
+	if _sh == null:
+		_sh = Shader.new()
+		_sh.code = PixelFx.com_bayer(SHADER)
 	_mat = ShaderMaterial.new()
-	_mat.shader = sh
+	_mat.shader = _sh
 	_rect.material = _mat
 	add_child(_rect)
 	_parallax = get_parent().get_node_or_null("Parallax")

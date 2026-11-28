@@ -721,6 +721,10 @@ def previa(p):
 
 
 def main():
+    # a arte deste script foi refeita por um revisao_*.py; --salvar sozinho regravaria a versao velha
+    if "--salvar" in sys.argv and "--antigo" not in sys.argv:
+        print("substituido por revisao_04_decoracao.py; use --antigo para forcar")
+        return
     p = pecas()
     for nome, cv in p.items():
         probs = conferir(cv)

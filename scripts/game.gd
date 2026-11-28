@@ -45,6 +45,11 @@ const FINAL_LEVEL := "fase_final"
 const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
 const INTRO_SCENE := "cutscene_inicial"
+## Versao do save (progress/versao). 2 = depois da reforma da torre (ver _migrar_progresso).
+const SAVE_VERSAO := 2
+## Fases cujo conteudo mudou na reforma da torre: recordes e flores antigos nao valem mais.
+## So as fases reconstruidas (mapa e numero de flores novos); fase6..fase8 so ganharam inimigos.
+const FASES_REFEITAS := ["fase4", "fase5", "fase_final"]
 
 const FADE_TIME := 0.2
 const SETTINGS_ADJUST_ROWS := 4  # TELA, JANELA, MUSICA, EFEITOS (ajustaveis com esq/dir)
@@ -130,9 +135,13 @@ var zerado := false
 ## Chave dourada do Rei (cai na Sala do Trono depois do duelo; abre a porta grande do topo).
 ## Fica no save: jogando o topo pelo menu FASES ela ja esta com o pato.
 var chave_rei := false
+## Concluiu a ultima fase (FINAL_LEVEL) mas ainda nao viu a cutscene final: CONTINUAR leva a ela.
+var final_concluido := false
 ## Legendas automaticas na tela (falas do Rei Gaviao, etc.): [{texto, fim_ms, fala}].
 ## Passam sozinhas, sem apertar nada (ui.gd desenha a da vez no alto da tela).
 var legendas: Array = []
+## Relogio das legendas (ms): anda com o jogo e para na pausa (fim_ms e medido nele).
+var legenda_ms := 0.0
 var unlocked_count := 1  # quantas fases (na ordem de levels) estao liberadas
 var best := {}  # id da fase -> {"score": int, "stars": int, "time": float}
 
@@ -147,7 +156,8 @@ var show_air := false
 var keys := 0
 
 # --- vida do chefe da fase (o chefe chama set_boss / clear_boss) ------------
-# Nao ha mais barra no HUD (ui.gd): estes valores ficam para os chefes, a arena e os testes.
+# Nao ha mais barra no HUD (ui.gd): boss_visible e boss_hp ficam para os chefes e os testes;
+# boss_label e boss_max so sao gravados por set_boss (ninguem le hoje).
 var boss_visible := false
 var boss_label := ""
 var boss_hp := 0
@@ -201,6 +211,8 @@ var _fade: ColorRect
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Particulas e ambiente contam quadros de desenho: 60 por segundo em qualquer monitor.
+	Engine.max_fps = 60
 	_setup_input()
 	_setup_buses()
 	_load_settings()
@@ -253,6 +265,20 @@ func _ready() -> void:
 		_sfx_players.append(p)
 
 	apply_settings()
+	# Sintetiza todos os sons agora (e nao no primeiro play_sfx, no meio do jogo).
+	Sfx.aquecer()
+
+
+## O jogo perdeu o foco (alt-tab) ou o celular foi para segundo plano: pausa a fase.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_APPLICATION_PAUSED:
+		return
+	if in_level and game_state == "playing" and not transitioning and not saindo:
+		pause_origin = "playing"
+		ui_selection = 0
+		game_state = "pause"
+		if toque != null:
+			toque.call("soltar_tudo")  # (toque e Node2D: o metodo vem de toque.gd)
 
 
 ## Tela de 384x216 ampliada so por fatores inteiros (ver TELA).
@@ -319,9 +345,9 @@ func definir_tecla(action: String, col: int, key: int) -> void:
 	save_settings()
 
 
-## Tecla fixa ou proibida de escolher (ESC cancela a escolha).
+## Tecla fixa ou proibida de escolher (ESC cancela a escolha; ENTER ja confirma nos menus).
 static func tecla_reservada(key: int) -> bool:
-	return key == KEY_ESCAPE or key == KEY_NONE
+	return key == KEY_ESCAPE or key == KEY_NONE or key == KEY_ENTER or key == KEY_KP_ENTER
 
 
 ## Nome curto da tecla para a tela (so letras que a fonte tem).
@@ -365,19 +391,35 @@ static func PixelFont_tem(ch: String) -> bool:
 func _input_tecla(event: InputEvent) -> bool:
 	if tecla_esperando.is_empty():
 		return false
+	# Botao do controle, clique (menos a rodinha) ou toque na tela cancelam a espera, como o ESC.
+	var mb := event as InputEventMouseButton
+	if (event is InputEventJoypadButton and event.is_pressed()) \
+			or (event is InputEventScreenTouch and event.is_pressed()) \
+			or (mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT,
+				MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]):
+		_cancelar_tecla()
+		get_viewport().set_input_as_handled()
+		return true
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return event is InputEventKey
 	var code := int(key.physical_keycode)
-	if code == KEY_ESCAPE:
-		play_sfx("denied")
-	elif not tecla_reservada(code):
+	if tecla_reservada(code):
+		_cancelar_tecla()  # ESC, ENTER: nao viram tecla escolhida
+	else:
 		definir_tecla(tecla_esperando, tecla_coluna, code)
 		play_sfx("confirm")
-	tecla_esperando = ""
-	_tecla_ate_quadro = Engine.get_physics_frames() + 2
+		tecla_esperando = ""
+		_tecla_ate_quadro = Engine.get_physics_frames() + 2
 	get_viewport().set_input_as_handled()
 	return true
+
+
+## Desiste de esperar a tecla nova (bipe de negado); o menu ignora os 2 quadros seguintes.
+func _cancelar_tecla() -> void:
+	play_sfx("denied")
+	tecla_esperando = ""
+	_tecla_ate_quadro = Engine.get_physics_frames() + 2
 
 
 func _setup_buses() -> void:
@@ -409,11 +451,6 @@ func level_index(id: String) -> int:
 		if levels[i]["id"] == id:
 			return i
 	return -1
-
-
-func level_display_name(id: String) -> String:
-	var i := level_index(id)
-	return levels[i]["name"] if i >= 0 else id.to_upper()
 
 
 ## Proxima fase depois da atual ("" = era a ultima).
@@ -477,8 +514,13 @@ func play_level(index: int) -> void:
 	room_goto(levels[index]["id"])
 
 
-## Continua da fase liberada mais adiante.
+## Continua da fase liberada mais adiante. Se a ultima fase ja foi concluida mas a cutscene
+## final nao foi vista (saiu pelo MENU), vai direto para ela.
 func continue_game() -> void:
+	if final_concluido and not zerado:
+		_reset_run()
+		play_ending()
+		return
 	play_level(clampi(unlocked_count - 1, 0, levels.size() - 1))
 
 
@@ -492,6 +534,7 @@ func apagar_progresso() -> void:
 	best = {}
 	zerado = false
 	chave_rei = false
+	final_concluido = false
 	save_progress()
 
 
@@ -515,6 +558,8 @@ func go_to_next_level() -> void:
 	if next.is_empty():
 		go_to_menu()
 		return
+	if player_lives <= 0:
+		player_lives = max_lives
 	invulnerability_remaining = 0
 	game_state = "playing"
 	room_goto(next)
@@ -602,7 +647,7 @@ func collect_flower() -> void:
 
 
 func finish_level() -> void:
-	if not level_started:
+	if not level_started or player_lives <= 0:
 		return
 
 	var time_points := roundi(clampf(
@@ -649,8 +694,9 @@ func flores_colhidas() -> Vector2i:
 	var out := Vector2i.ZERO
 	for lv: Dictionary in levels:
 		var reg: Dictionary = best.get(lv["id"], {})
-		out.x += int(reg.get("flores", 0))
-		out.y += int(reg.get("flores_total", 0))
+		var total := int(reg.get("flores_total", 0))
+		out.x += mini(int(reg.get("flores", 0)), total)
+		out.y += total
 	return out
 
 
@@ -682,9 +728,12 @@ func _record_progress(score: int) -> void:
 		}
 	# flores: o melhor de cada fase fica guardado a parte (vale para o buque da cutscene final)
 	var reg: Dictionary = best.get(current_level_name, {})
-	reg["flores"] = maxi(int(prev.get("flores", 0)), current_collectibles)
+	# (nunca mais flores que as da fase: a fase pode ter mudado desde o recorde)
+	reg["flores"] = mini(maxi(int(prev.get("flores", 0)), current_collectibles), total_collectibles)
 	reg["flores_total"] = total_collectibles
 	best[current_level_name] = reg
+	if current_level_name == FINAL_LEVEL:
+		final_concluido = true
 	var i := level_index(current_level_name)
 	if i >= 0:
 		unlocked_count = clampi(maxi(unlocked_count, i + 2), 1, levels.size())
@@ -696,29 +745,89 @@ func load_progress() -> void:
 	best = {}
 	zerado = false
 	chave_rei = false
+	final_concluido = false
 	var cfg := ConfigFile.new()
-	if cfg.load(save_path) == OK:
+	if _carregar_cfg(cfg, save_path) == OK:
 		unlocked_count = clampi(int(cfg.get_value("progress", "unlocked", 1)), 1, levels.size())
 		zerado = bool(cfg.get_value("progress", "zerado", false))
 		chave_rei = bool(cfg.get_value("progress", "chave_rei", false))
+		final_concluido = bool(cfg.get_value("progress", "final_concluido", false))
 		var saved = cfg.get_value("progress", "best", {})
 		if saved is Dictionary:
 			best = saved
+		if int(cfg.get_value("progress", "versao", 1)) < SAVE_VERSAO:
+			_migrar_progresso()
+
+
+## Save de antes da reforma da torre (sem "versao"): quem ja passou da Sala do Trono fica com a
+## chave dourada, e os recordes/flores das fases que mudaram (FASES_REFEITAS) sao descartados.
+func _migrar_progresso() -> void:
+	var trono := level_index("fase5")
+	if trono >= 0 and unlocked_count > trono + 1:
+		chave_rei = true
+	for id: String in FASES_REFEITAS:
+		best.erase(id)
+	save_progress()
 
 
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "versao", SAVE_VERSAO)
 	cfg.set_value("progress", "unlocked", unlocked_count)
 	cfg.set_value("progress", "best", best)
 	cfg.set_value("progress", "zerado", zerado)
 	cfg.set_value("progress", "chave_rei", chave_rei)
-	cfg.save(save_path)
+	cfg.set_value("progress", "final_concluido", final_concluido)
+	_gravar_cfg(cfg, save_path)
+
+
+## Grava sem risco de perder o arquivo: primeiro em <caminho>.tmp e, se deu certo, troca pelo
+## arquivo final (o antigo fica copiado em <caminho>.bak).
+func _gravar_cfg(cfg: ConfigFile, path: String) -> void:
+	var tmp := path + ".tmp"
+	var err := cfg.save(tmp)
+	if err != OK:
+		push_warning("Nao foi possivel gravar %s (erro %d)" % [path, err])
+		return
+	var final_abs := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(path):
+		# no Windows o rename por cima de um arquivo existente pode falhar: guarda e remove antes
+		# (o .bak so recebe um arquivo que ainda se le; um estragado nao apaga o .bak bom)
+		if ConfigFile.new().load(path) == OK:
+			DirAccess.copy_absolute(final_abs, final_abs + ".bak")
+		DirAccess.remove_absolute(final_abs)
+	err = DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), final_abs)
+	if err != OK:
+		push_warning("Nao foi possivel trocar %s pelo arquivo novo (erro %d)" % [path, err])
+
+
+## Le um ConfigFile. Arquivo estragado: tenta o .tmp e o .bak; se nada servir, guarda uma copia
+## do estragado em <caminho>.corrompido (antes de qualquer gravacao por cima).
+## Sem o arquivo, so o .tmp vale (troca interrompida no meio); o .bak nao ressuscita save apagado.
+func _carregar_cfg(cfg: ConfigFile, path: String) -> int:
+	var err := cfg.load(path)
+	if err == OK:
+		return OK
+	var reservas: Array = [path + ".tmp"]
+	if err != ERR_FILE_NOT_FOUND:
+		reservas.append(path + ".bak")
+	for r: String in reservas:
+		if FileAccess.file_exists(r):
+			cfg.clear()
+			if cfg.load(r) == OK:
+				return OK
+	cfg.clear()
+	if err != ERR_FILE_NOT_FOUND and FileAccess.file_exists(path):
+		var abs_path := ProjectSettings.globalize_path(path)
+		DirAccess.copy_absolute(abs_path, abs_path + ".corrompido")
+		push_warning("%s estragado (erro %d): copiado para .corrompido" % [path, err])
+	return err
 
 
 ## Fila de legendas automaticas: cada fala fica 'segundos' na tela, uma depois da outra.
 ## fala = true: fala de personagem (amarela). Devolve o total de segundos da fila nova.
 func legendar(textos: Array, segundos := 2.6, fala := true) -> float:
-	var agora := Time.get_ticks_msec()
+	var agora := int(legenda_ms)
 	var ini: int = agora
 	if not legendas.is_empty():
 		ini = maxi(agora, int(legendas[-1]["fim_ms"]))
@@ -730,7 +839,7 @@ func legendar(textos: Array, segundos := 2.6, fala := true) -> float:
 
 ## Legenda da vez ({} = nenhuma). As vencidas saem da fila.
 func legenda_atual() -> Dictionary:
-	var agora := Time.get_ticks_msec()
+	var agora := int(legenda_ms)
 	while not legendas.is_empty() and int(legendas[0]["fim_ms"]) <= agora:
 		legendas.pop_front()
 	return {} if legendas.is_empty() else legendas[0]
@@ -741,7 +850,7 @@ func _load_settings() -> void:
 	# Rodando pelo editor abre em janela; o jogo exportado abre em tela cheia.
 	screen_mode = "windowed" if OS.has_feature("editor") else "fullscreen"
 	var cfg := ConfigFile.new()
-	if cfg.load(settings_path) == OK:
+	if _carregar_cfg(cfg, settings_path) == OK:
 		# "volume" era o volume unico das versoes anteriores.
 		var old_volume := int(cfg.get_value("audio", "volume", 8))
 		music_volume = clampi(int(cfg.get_value("audio", "music", old_volume)), 0, 10)
@@ -763,7 +872,7 @@ func save_settings() -> void:
 	cfg.set_value("display", "resolution", resolution_index)
 	for a: String in TECLAS_ACOES:
 		cfg.set_value("teclas", a, teclas[a])
-	cfg.save(settings_path)
+	_gravar_cfg(cfg, settings_path)
 
 
 func _apply_bus_volume(bus_name: String, level: int) -> void:
@@ -927,8 +1036,16 @@ func _physics_process(delta: float) -> void:
 			maxi(0, floori((screen.y - pending_window_size.y) / 2.0))))
 		pending_resize = false
 
+	# relogio das legendas: corre nos menus, nas cutscenes e jogando; para na pausa e no fade
+	if not get_tree().paused and game_state != "pause":
+		legenda_ms += delta * 1000.0
+
 	if transitioning:
 		return
+
+	# Voltar do Android (toque.gd aperta a acao pause, sem evento) cancela a espera da tecla nova
+	if not tecla_esperando.is_empty() and Input.is_action_just_pressed("pause"):
+		_cancelar_tecla()
 
 	# CONTROLES esperando a tecla nova (ou a tecla acabou de chegar): o menu nao reage a ela
 	if not tecla_esperando.is_empty() or Engine.get_physics_frames() <= _tecla_ate_quadro:
@@ -946,7 +1063,8 @@ func _physics_process(delta: float) -> void:
 		game_state = "pause"
 		return
 
-	if esc and _handle_back():
+	# START do controle e pause e confirm ao mesmo tempo: nos menus ele confirma; na pausa despausa
+	if esc and (not Input.is_action_just_pressed("confirm") or game_state == "pause") and _handle_back():
 		return
 
 	# o mouse vem em pixels da tela do jogo (384x216); os botoes estao na grade de 320x180
@@ -1043,17 +1161,21 @@ func _handle_back() -> bool:
 		"pause":
 			game_state = "playing"
 		"settings":
-			game_state = "pause" if pause_origin == "pause" else "main"
-			ui_selection = 2  # volta em cima de OPCOES
+			if pause_origin == "pause":
+				game_state = "pause"
+				ui_selection = 2  # volta em cima de OPCOES da pausa
+			else:
+				game_state = "main"
+				_selecionar_label("OPÇÕES")  # a posicao muda com o progresso (JOGAR/CONTINUAR)
 		"controls":
 			game_state = "settings"
-			ui_selection = 4
+			_selecionar_label("CONTROLES")
 		"levels":
 			game_state = "main"
-			ui_selection = 2  # volta em cima de FASES
+			_selecionar_label("FASES")
 		"confirmar_novo":
 			game_state = "main"
-			ui_selection = 1  # volta em cima de NOVO JOGO
+			_selecionar_label("NOVO JOGO")
 		"credits":
 			if credits_after_ending:  # veio do fim da cutscene: volta ao menu principal
 				credits_after_ending = false
@@ -1061,12 +1183,22 @@ func _handle_back() -> bool:
 				ui_selection = 0
 			else:  # veio de OPCOES
 				game_state = "settings"
-				ui_selection = 5
+				_selecionar_label("CRÉDITOS")
 		"gameover", "complete":
 			go_to_menu()
 		_:
 			return false
 	return true
+
+
+## Seleciona o botao com este texto no menu atual (ui_layout); 0 se ele nao estiver la.
+func _selecionar_label(label: String) -> void:
+	ui_selection = 0
+	var layout := ui_layout()
+	for i in layout.size():
+		if layout[i]["label"] == label:
+			ui_selection = i
+			return
 
 
 func _adjust_setting(row: int, dir: int) -> void:

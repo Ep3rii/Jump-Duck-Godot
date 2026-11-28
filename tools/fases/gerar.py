@@ -5,7 +5,8 @@ fase_final) saem daqui: o mapa de tiles e montado com funcoes (chao, degraus, es
 objetos sao listados com posicao em px do mundo. Assim da para mexer no desenho da fase e
 gerar de novo, sem editar o tile_map_data (base64) na mao.
 
-Uso: python tools/fases/gerar.py [fase4|fase5|fase_final|todas]
+Uso: python tools/fases/gerar.py <fase4|fase5|fase_final|todas>
+Sem argumento so mostra o uso e a previa ascii (nao grava nada).
 Grava scenes/<fase>.tscn (o Godot reimporta ao abrir; rode o --import nos testes).
 
 Tiles (tileset de pedra 16x16, auto-tile em level.gd _retile_grass):
@@ -221,7 +222,47 @@ class Fase:
                 'script = ExtResource("%s")' % ids["camera"], ""]
         return "\n".join(out)
 
+    def nos_emitidos(self):
+        """Caminhos (relativos ao Level) de todos os nos que tscn() escreve."""
+        nos = {"", "Parallax", "Moldura", "Moldura/ParedeEsq", "Moldura/ParedeDir", "Moldura/Teto",
+               "Terreno", "Camera"}
+        for tipo, nome, pos, props in self.objs:
+            nos.add(GRUPO[tipo])
+            nos.add("%s/%s" % (GRUPO[tipo], nome))
+        return nos
+
+    def conferir_caminhos(self):
+        """Lista de erros: NodePath (NP/NPA) que nao aponta para um no emitido na mesma cena."""
+        nos = self.nos_emitidos()
+        erros = []
+        for tipo, nome, pos, props in self.objs:
+            origem = [GRUPO[tipo], nome]
+            for k, v in props.items():
+                caminhos = [v] if isinstance(v, NP) else list(v) if isinstance(v, NPA) else []
+                for c in caminhos:
+                    if c.startswith("/"):
+                        erros.append("%s/%s.%s: caminho absoluto '%s'" % (origem[0], nome, k, c))
+                        continue
+                    atual = list(origem)
+                    ok = True
+                    for parte in c.split("/"):
+                        if parte in ("", "."):
+                            continue
+                        if parte == "..":
+                            if not atual:
+                                ok = False
+                                break
+                            atual.pop()
+                        else:
+                            atual.append(parte)
+                    if not ok or "/".join(atual) not in nos:
+                        erros.append("%s/%s.%s: '%s' nao aponta para um no da cena" % (origem[0], nome, k, c))
+        return erros
+
     def gravar(self):
+        erros = self.conferir_caminhos()
+        if erros:
+            sys.exit("ERRO em %s, nada gravado:\n  %s" % (self.level_id, "\n  ".join(erros)))
         path = os.path.join(SCENES, self.level_id + ".tscn")
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(self.tscn())
@@ -257,9 +298,21 @@ def meio(c):
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import fases_torre
-    alvo = sys.argv[1] if len(sys.argv) > 1 else "todas"
-    for nome, fn in fases_torre.FASES.items():
-        if alvo in (nome, "todas"):
-            f = fn()
-            print(f.ascii())
-            f.gravar()
+    uso = "Uso: python tools/fases/gerar.py <%s|todas>" % "|".join(fases_torre.FASES)
+    if len(sys.argv) < 2:
+        # sem argumento: so a previa, nada e gravado (evita regravar as cenas sem querer)
+        for nome, fn in fases_torre.FASES.items():
+            print("== %s (previa, nao gravada)" % nome)
+            print(fn().ascii())
+        print(uso)
+        sys.exit(0)
+    alvo = sys.argv[1]
+    if alvo != "todas" and alvo not in fases_torre.FASES:
+        sys.exit("fase desconhecida: %s\n%s" % (alvo, uso))
+    fases = [fn() for nome, fn in fases_torre.FASES.items() if alvo in (nome, "todas")]
+    erros = [e for f in fases for e in f.conferir_caminhos()]
+    if erros:
+        sys.exit("ERRO: NodePath sem no correspondente, nada gravado:\n  " + "\n  ".join(erros))
+    for f in fases:
+        print(f.ascii())
+        f.gravar()

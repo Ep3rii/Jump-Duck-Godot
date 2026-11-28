@@ -1,27 +1,36 @@
 # Jump Duck — versão Godot 4
 
-Conversão do projeto GameMaker `Jump Duck` para **Godot 4.4+** (renderer Compatibility).
+Conversão do projeto GameMaker `Jump Duck` para **Godot 4.7** (renderer Compatibility).
 Abra a pasta no Godot (`project.godot`) e rode com F5. Na primeira abertura o editor importa
 os PNGs e o MP3 sozinho.
 
 ## Controles
 
-| Ação | Teclas |
-|---|---|
-| Mover | Setas ou A / D |
-| Pular (pulo duplo) | Espaço |
-| Pegar / arremessar caixa | X ou J |
-| Pousar caixa na frente | Baixo + X/J |
-| Escalar cipó | Cima / Baixo (Espaço solta) |
-| Nadar | boia sozinho; Baixo mergulha (fôlego de 5 s, bolhas no HUD); Espaço sai da água |
-| Pausar | Esc |
-| Menus | Setas/W/S, Enter ou Espaço, mouse |
+Teclas padrão (`TECLAS_PADRAO` em `scripts/game.gd`). Cada ação tem 2 teclas, que podem ser
+trocadas em **OPÇÕES → CONTROLES** (PADRÃO volta às de fábrica). ESC (pausa/voltar) e ENTER
+(confirmar) são fixos e não aparecem na troca.
+
+| Ação | Teclado | Controle |
+|---|---|---|
+| Mover | Setas ou A / D | direcional ou analógico esquerdo |
+| Pular (pulo duplo) | Espaço ou K | A |
+| Pegar / arremessar caixa | X ou J | X ou Y |
+| Pousar caixa na frente | Baixo + X/J | baixo + X/Y |
+| Olhar para cima / para baixo | parado no chão, segure Cima (↑/W) ou Baixo (↓/S); segurando um pouco, a câmera vai junto | direcional ou analógico |
+| Conversar com os bichos da fazenda | Cima perto do bicho | cima |
+| Escalar cipó | Cima / Baixo (pular solta) | cima / baixo |
+| Nadar | boia sozinho; Baixo mergulha (fôlego de 5 s, bolhas no HUD); pular sai da água | — |
+| Pausar | P ou Esc | Start ou Back |
+| Menus | Setas/W/S, Enter, Espaço ou K, mouse; Esc volta | direcional, A ou Start |
+
+No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa em cima;
+`scripts/toque.gd`).
 
 ### Teclas de depuração (só rodando pelo editor / build de debug)
 
 | Tecla | Efeito |
 |---|---|
-| F1 | Liga/desliga invencível (aparece "DEBUG: INVENCÍVEL" no canto) |
+| F1 | Liga/desliga invencível (aparece "TESTE: INVENCÍVEL" no canto) |
 | F2 | +1 vida |
 | F3 | Recomeça a fase |
 | F4 | Conclui a fase na hora |
@@ -31,20 +40,25 @@ os PNGs e o MP3 sozinho.
 - A fase termina ao encostar na **saída**: um portal com a arte do próximo cenário (a entrada do
   lago, do pântano, da torre, a porta da sala do trono...). O pato para de obedecer, caminha
   sozinho até ele e some (~3 s, o relógio para). A fase seguinte começa com ele saindo do mesmo
-  portal. **Escadas** (blocos diagonais, linha 9 dos tilesets) sobem e descem andando. As flores valem pontos (até 50);
-  o tempo vale o resto (até 50). 90+ = 3 estrelas, 60+ = 2.
+  portal. As flores valem pontos (até 50); o tempo vale o resto (até 50). 90+ = 3 estrelas,
+  60+ = 2.
+- **Escadas** (blocos diagonais, linha 9 dos tilesets) sobem e descem andando, sem pular.
 - Encostar num inimigo tira 1 coração; pular em cima derrota (inimigos com `stompable`).
 - Perigos (`perigo.tscn`) e cair para fora do mapa tiram 1 coração e levam ao último
   **checkpoint** (bandeirinha que fica verde) ou ao início da fase.
-- Sem corações: FIM DE JOGO, e TENTAR NOVAMENTE recomeça **a mesma fase** com vidas cheias.
-- Recorde e estrelas de cada fase e as fases liberadas ficam em `user://jump_duck_save.cfg`
-  (menu CONTINUAR e FASES).
+- Sem corações: FIM DE JOGO, e TENTAR DE NOVO recomeça **a mesma fase** com vidas cheias.
+- Recorde e estrelas de cada fase, as fases liberadas, se o jogo já foi zerado e a chave
+  dourada do Rei ficam em `user://jump_duck_save.cfg`. Menu principal: JOGAR (instalação nova,
+  começa pela cutscene inicial) ou CONTINUAR, NOVO JOGO (apaga o progresso, com confirmação),
+  OPÇÕES e SAIR; **FASES só aparece depois de zerar o jogo**.
 - **Caixas:** o pato empurra andando contra elas, sobe nelas, pega (X/J) e arremessa. A caixa
   arremessada derrota inimigos. Caixa que cai para fora do mapa volta ao lugar inicial.
 - **Placa de pressão:** fica apertada com o pato ou uma caixa em cima e liga seus `alvos`
   (portas e plataformas móveis).
 - **Chave e porta trancada:** a chave vai para o bolso (aparece no HUD, embaixo dos corações);
   encostar numa porta com fechadura gasta 1 chave e abre a porta para sempre.
+- **Chave dourada do Rei:** cai na Sala do Trono depois do duelo, fica no save e é a única que
+  abre a porta grande do Topo da Torre (e a saída da Sala do Trono só leva adiante com ela).
 - **Aves de rapina:** o gaviãozinho patrulha no alto e dá um rasante em arco onde o pato estava
   quando ele gritou (correr depois do grito escapa); a águia circula, grita, mergulha em
   diagonal e, se bate no chão, fica com o bico preso (2 golpes). Pisão ou caixa arremessada.
@@ -53,7 +67,7 @@ os PNGs e o MP3 sozinho.
   cima levanta o pato até o andar de cima, e dentro dela cair não machuca.
 - **Pedra rachada:** treme quando o pato (ou uma caixa) pisa, cai depois de meio segundo e volta
   para o lugar uns 3 segundos depois.
-- **Chefe gavião (Fase Final):** paira no alto e ataca em sequências de mergulhos; no fim de
+- **Chefe gavião (O Topo da Torre):** paira no alto e ataca em sequências de mergulhos; no fim de
   cada sequência desce até uma parede e atravessa a arena rente ao chão (pule por cima ou suba
   num ressalto) até bater na parede do outro lado e ficar **atordoado**. Só então leva golpe
   (pisão ou caixa arremessada; 2 por vez). São 2 etapas de 5 golpes; na segunda ele fica mais
@@ -61,23 +75,25 @@ os PNGs e o MP3 sozinho.
 
 ## Fases
 
-| Fase | Cena | Conteúdo |
-|---|---|---|
-| Tutorial | `scenes/tutorial.tscn` | fazenda e moinho; placas de dica ensinam andar, pular, flores, pulo duplo, queda alta + cipó, empurrar o feno, checkpoint e, no fim, a raposa |
-| Fase 1 | `scenes/fase1.tscn` | caminho até a torre (torre ao fundo): raposa entre buracos, caixa empurrada do ressalto para subir o paredão, placa + porta, arremesso na raposa do patamar, plataforma móvel |
-| Fase 2 | `scenes/fase2.tscn` | o lago: nadar e mergulhar (flor no fundo), caixa que boia empurrada pelo lago até virar degrau, jacarés, parede que só se passa mergulhando |
-| Fase 3 | `scenes/fase3.tscn` | lago com jacarés e túnel submerso, depois a arena do **jacaré gigante** (mini-chefe): bolhas avisam o salto contra as plataformas, mordida forte e "dor de dente", a hora do pisão; 5 pisões abrem a porta da saída |
-| Fase 5 (O Corredor do Rei) | `scenes/fase4.tscn` | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (tapete, estandartes) até a porta da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
-| Fase 6 (A Sala do Trono) | `scenes/fase5.tscn` | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (legendas automáticas) e começa um **duelo breve**: só mergulhos, tonto depois de cada um, 5 pisões. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
-| Fase 7 (A Escadaria) | `scenes/fase6.tscn` | torre: apresenta as pedras que caem (sobre um poço sem fundo), a rajada de vento contra (esperar acalmar para pular o vão) e a corrente de ar que sobe; depois pedras sobre vãos, rajadas e gaviões em 4 andares |
-| Fase 8 (Vento Forte) | `scenes/fase7.tscn` | torre, um poço estreito e alto: escada de pedras que caem, corrente de ar, travessia com vento a favor e gavião, cipó, pedras com rajada contra e a águia, e a última corrente até a saída |
-| Fase 9 (O Poço Alto) | `scenes/fase8.tscn` | torre, tudo junto: rajada com vãos sem fundo, duas chaves e portas trancadas, pedras sobre poços, correntes de ar, águia e gaviões; vento a favor sobre um vão enorme no fim |
-| Fase 10 (O Topo da Torre) | `scenes/fase_final.tscn` | gerada: corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
-| Cutscene | `scenes/cutscene_final.tscn` | botão VER O FINAL na tela de vitória da Fase Final: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
+Ordem e nomes de `Game.levels` (`scripts/game.gd`). O número do arquivo não é o da posição:
+desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 
-O roteiro das fases seguintes está em [ROTEIRO_FASES.md](ROTEIRO_FASES.md). Toda a decoração
-(moinho, celeiro, cerca, árvores, placas, caixa/feno) é provisória, desenhada em código, até
-existir a arte definitiva.
+| # | Fase (cena) | Conteúdo |
+|---|---|---|
+| — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | abre o jogo novo (JOGAR / NOVO JOGO): manhã na fazenda, o pato dá uma flor à Pata, o Rei Gavião a leva para a torre e o pato parte atrás dela (~38 s; Enter, Espaço ou Esc pulam). Termina no tutorial |
+| 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda e moinho; placas de dica ensinam andar, pular, flores, pulo duplo, queda alta + cipó, empurrar o feno, checkpoint e, no fim, a raposa |
+| 2 | O CAMINHO (`scenes/fase1.tscn`) | caminho até a torre (torre ao fundo): raposa entre buracos, caixa empurrada do ressalto para subir o paredão, placa + porta, arremesso na raposa do patamar, plataforma móvel |
+| 3 | O LAGO (`scenes/fase2.tscn`) | nadar e mergulhar (flor no fundo), caixa que boia empurrada pelo lago até virar degrau, jacarés, parede que só se passa mergulhando |
+| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | lago com jacarés e túnel submerso, depois a arena do **jacaré gigante** (mini-chefe): bolhas avisam o salto contra as plataformas, mordida forte e "dor de dente", a hora do pisão; 5 pisões abrem a porta da saída |
+| 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (tapete, estandartes) até a porta da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
+| 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (legendas automáticas) e começa um **duelo breve**: só mergulhos, tonto depois de cada um, 5 pisões. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
+| 7 | A ESCADARIA (`scenes/fase6.tscn`) | torre: apresenta as pedras que caem (sobre um poço sem fundo), a rajada de vento contra (esperar acalmar para pular o vão) e a corrente de ar que sobe; depois pedras sobre vãos, rajadas e gaviões em 4 andares |
+| 8 | VENTO FORTE (`scenes/fase7.tscn`) | torre, um poço estreito e alto: escada de pedras que caem, corrente de ar, travessia com vento a favor e gavião, cipó, pedras com rajada contra e a águia, e a última corrente até a saída |
+| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre, tudo junto: rajada com vãos sem fundo, duas chaves e portas trancadas, pedras sobre poços, correntes de ar, águia e gaviões; vento a favor sobre um vão enorme no fim |
+| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
+| — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
+
+O roteiro e o histórico das decisões das fases estão em [ROTEIRO_FASES.md](ROTEIRO_FASES.md).
 
 ## Arte
 
@@ -93,30 +109,73 @@ alta resolução (`stretch mode` = `canvas_items`).
 **Revisão de arte (fonte atual):** as peças refeitas na revisão saem dos scripts
 `tools/arte/revisao_01_pato.py` … `revisao_12_ambiente.py` (pato, inimigos, itens, decoração,
 chefes, mecanismos, água, cutscenes, bichos, UI, fundos, ambiente) — rode `python
-tools/arte/revisao_NN_*.py --salvar` para regravar. Os scripts antigos (`pato16.py`,
-`inimigos.py`, `itens.py`, `objetos.py`, `cenario.py`, `fundos.py`, `lote_base.py`,
-`chefes.py`, `cutscene_arte.py`…) ainda gravam as versões velhas dessas peças: **não rode
-eles com `--salvar`** sem conferir. Para conferir tudo: `python tools/arte/verifica_arte.py`
-(paleta, alfa, quadros distintos e contorno de cada PNG; `--so-reprovados`).
+tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
+
+- Os `revisao_*.py` gravam o PNG direto, **sem a proteção do `tools/arte/gerados.json`**: uma
+  edição feita à mão na peça é perdida sem aviso. **Faça commit antes de rodá-los** (assim dá
+  para comparar e voltar com o git).
+- O `revisao_08_cutscene.py` monta o casal e as versões "poente" a partir dos PNGs do pato
+  (`pato_parado`, `pato_correndo`, `pato_entrega`): ele **depende do `revisao_01_pato.py`** e
+  deve rodar **depois** dele sempre que o pato mudar.
+- Scripts antigos — **não rode com `--salvar`** sem conferir:
+  - `pato16.py`, `inimigos.py`, `itens.py`, `objetos.py`, `cenario.py`, `fundos.py`,
+    `lote_base.py`, `chefes.py`, `cutscene_arte.py` e `tileset_novos.py` gravariam as versões
+    velhas. Com `--salvar` eles só avisam "substituído por revisao_NN…" e não gravam nada;
+    para forçar a versão velha é preciso `--salvar --antigo`.
+  - `animais.py`, `fazenda.py`, `portais.py` e `torre_rei.py` ainda gravam as peças que só
+    existem neles, mas pulam (avisam `PULEI`) as que hoje são de um `revisao_*.py` (lista
+    `OBSOLETOS` no fim de cada um).
+  - `escadas.py --salvar` refaz só a linha 9 (escadas) do `tileset_pedra.png`; a escada do
+    tileset de grama é do `revisao_11_fundos.py`.
+  - `pato.py` (pato anterior) e `pedra.py` (grava a folha de pedra 4x9, **sem** a linha das
+    escadas; se rodar, rode `escadas.py --salvar` depois) também regravam peças em uso.
+- Os geradores que usam o `pixelkit` (os antigos) respeitam o `gerados.json`: se o PNG foi
+  editado à mão, avisam `PROTEGIDO` e não sobrescrevem. `--forcar` troca todos pela versão do
+  gerador; `--forcar=nome1,nome2` só os listados (nome sem `.png` ou caminho relativo a
+  `assets/sprites/arte/`, ex.: `--forcar=raposa,cenario/celeiro`).
+- Para conferir tudo: `python tools/arte/verifica_arte.py` (paleta, alfa, quadros distintos e
+  contorno de cada PNG; `--so-reprovados`).
+
+## Gerador de fases (`tools/fases/`)
+
+- `gerar.py` monta as cenas das fases reconstruídas na reforma da torre. **Exige o nome da
+  fase** ou `todas`: `python tools/fases/gerar.py fase4` (ou `fase5`, `fase_final`, `todas`);
+  sem argumento só mostra o uso e a prévia em texto, sem gravar. Ele **reescreve**
+  `scenes/<fase>.tscn` inteiro: mudança feita à mão no editor nessas três cenas se perde na
+  próxima geração (mude o desenho no script).
+- `fases_torre.py` é a **fonte** das cenas `fase4` (O Corredor do Rei), `fase5` (A Sala do
+  Trono) e `fase_final` (O Topo da Torre): mapa de tiles, escadas, objetos, falas.
+- `estender.py` (fim estendido e portais das outras fases) e `inimigos_extra.py` (inimigos a
+  mais nas fases 7–9 e escadas de grama) são **migrações já aplicadas** às cenas; só rodam de
+  novo com `--refazer`.
 
 ## Laboratório de mecânicas
 
 `scenes/laboratorio.tscn` tem uma de cada mecânica (caixa, placa e porta, raposa, cipó,
-plataforma móvel, água, checkpoint, vida extra, saída). Abra e rode com F6, ou entre por
-FASES → LABORATÓRIO (só aparece rodando pelo editor). Ele não grava recorde nem progresso.
+plataforma móvel, água, checkpoint, vida extra, saída). Abra a cena e rode com **F6**, ou entre
+por FASES → LABORATÓRIO (só em build de debug, e o botão FASES só aparece no menu depois de
+zerar o jogo). Ele não grava recorde nem progresso.
 
 ## Testes automáticos
 
 Jogam sozinhos, sem abrir janela: a fase de testes `scenes/testes/fase_teste.tscn` (o tutorial
 original do GameMaker, mantido só para os testes), o laboratório e trechos de cada fase
-do jogo (cada pulo, paredão, puzzle e inimigo que precisa ser possível, ou impossível, de passar):
+do jogo (cada pulo, paredão, puzzle e inimigo que precisa ser possível, ou impossível, de passar).
+Recomendado (relógio de física fixo em 60 quadros por segundo, como no jogo):
+
+```
+godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
+```
+
+O comando antigo continua funcionando:
 
 ```
 godot --headless --path . res://tests/test_runner.tscn
 ```
 
-O código de saída é o número de falhas. Rode depois de cada mudança na jogabilidade.
-Os testes usam arquivos de save próprios e não mexem no seu progresso.
+O código de saída é o número de falhas (a rodada inteira leva uns 10 minutos). Rode depois de
+cada mudança na jogabilidade. Os testes usam arquivos de save próprios e não mexem no seu
+progresso.
 
 Para revisar o visual das telas sem jogar, este comando abre uma janela por alguns segundos e
 salva uma captura de cada tela em `%APPDATA%\Godot\app_userdata\Jump Duck\screenshots\`:
@@ -131,35 +190,51 @@ godot --path . res://tests/screenshots.tscn
    paralaxe, saída e uma camada `TilesChao` com o TileSet `assets/tilesets/grama_solida.tres`,
    já marcado como sólido: é só pintar).
 2. No nó raiz ajuste `room_size`; `level_id` pode ficar vazio (usa o nome do arquivo).
+   `portal_inicio` = o portal por onde o pato chega (o mesmo `portal` da saída da fase anterior;
+   vazio = sem portal).
 3. Acrescente a fase em `Game.levels` (`scripts/game.gd`), na ordem em que deve ser jogada,
    com o nome que aparece nas telas. A seleção de fases, o CONTINUAR e o botão PRÓXIMA FASE
    saem dessa lista.
 4. Chão: nós `Block` **ou** um `TileMapLayer` no grupo `solid_tiles` cujo TileSet tenha a
-   camada de *custom data* `solid` (bool) marcada nos tiles que são chão/parede.
-5. Objetos prontos em `scenes/`: `saida` (obrigatória), `checkpoint`, `perigo` (área com
+   camada de *custom data* `solid` (bool) marcada nos tiles que são chão/parede. **Escadas:**
+   linha 9 do tileset (bloco 0 sobe para a direita, bloco 1 sobe para a esquerda; *custom data*
+   `rampa` = 1 / -1); o pato sobe e desce andando.
+5. Objetos prontos em `scenes/`: `saida` (obrigatória; `portal` = arte do próximo cenário,
+   `portal_caminho` … `portal_topo`; `enfeite` = só decoração, não conclui; `exige_chave_rei` =
+   só leva adiante com a chave dourada), `checkpoint`, `perigo` (área com
    `tiles_w`/`tiles_h`; invisível ou com aparência de água), `flor`, `vida` (coração extra),
    `raposa`, `caixa`, `placa` (ligue os `alvos`), `porta`, `plataforma` (deslocamento,
    velocidade, espera; desligue `ativa` para só andar com a placa), `escalavel` (cipó;
    alinhe o topo com o chão de cima), `dica` (placa com texto; `|` quebra a linha) e
-   `decoracao` (moinho, celeiro, cerca, árvore, arbusto, seta de saída, junco), `agua` (água
-   nadável, desenhada translúcida na frente do pato; caixas boiam nela), `chave`, `porta` com
-   `trancada` (abre com a chave), `gaviaozinho` (`alcance` da patrulha), `aguia` (circula em
+   `decoracao` (moinho, celeiro, cerca, árvore, arbusto, seta de saída, junco, pilar, plantações,
+   espantalho, trono, estandarte, tapete), `agua` (água nadável, desenhada translúcida na frente
+   do pato; caixas boiam nela), `chave`, `porta` com `trancada` (abre com a chave),
+   `porta_trono` (porta grande do topo: só abre com a chave dourada, `entrar_ate`,
+   `esconde_o_outro_lado`), `chave_rei` (a chave dourada; normalmente quem a solta é o
+   `gaviao_chefe` com `duelo`), `gaviaozinho` (`alcance` da patrulha), `aguia` (circula em
    volta de onde foi posta), `vento` (direção Direita/Esquerda/Cima, `forca`, `rajada` com
    tempos e `atraso`), `plataforma_cai` (pedra rachada; `tempo_tremendo`, `tempo_volta`),
-   `gaviao_chefe` (limites da arena, `porta_entrada` que fecha na luta), `jacare_chefe` (use
-   `alvos_ao_derrotar` para abrir a porta da arena; todo inimigo tem esse campo) e `jacare` (vive numa
-   `agua`; `comeca_mergulhado` alterna o ciclo entre jacarés). A paralaxe tem
-   `mostrar_torre` para a torre aparecer ao fundo e `cenario` = "Torre por dentro" (parede de
-   tijolos com janelas e tochas). Para as fases da torre use o TileSet
-   `assets/tilesets/pedra_solida.tres` (mesma grade do de grama).
+   `gaviao_chefe` (limites da arena, `porta_entrada` que fecha na luta; `duelo`, `falas_inicio`,
+   `falas_fim`), `jacare_chefe` (use `alvos_ao_derrotar` para abrir a porta da arena; todo
+   inimigo tem esse campo) e `jacare` (vive numa `agua`; `comeca_mergulhado` alterna o ciclo
+   entre jacarés). A paralaxe tem `mostrar_torre` para a torre aparecer ao fundo e `cenario` =
+   "Torre por dentro" (parede de tijolos com janelas e tochas). Para as fases da torre use o
+   TileSet `assets/tilesets/pedra_solida.tres` (mesma grade do de grama).
    Alturas de referência: pulo simples sobe ~34 px (2 tiles), pulo duplo ~68 px (4 tiles);
    5 tiles só com uma caixa embaixo; queda de 6 tiles (96 px) ou mais machuca.
 6. Inimigo novo: script com `extends Enemy` (`scripts/enemy.gd` explica o contrato).
 7. A câmera mostra 384x216 do mundo (um pouco mais afastada que os 320x180 do original;
    `ZOOM` em `scripts/camera.gd`). Detalhes do chão, bichinhos e partículas entram sozinhos
-   (`scripts/ambiente.gd` e `scripts/particulas.gd`). A câmera olha 50 px para cima do pato (como no original; `camera_offset_y` no nó raiz da fase
-   muda isso, as fases de lago usam 0): perigos muito abaixo de uma
-   plataforma ficam fora da tela.
+   (`scripts/ambiente.gd` e `scripts/particulas.gd`). A câmera olha 50 px para cima do pato
+   (como no original; `camera_offset_y` no nó raiz da fase muda isso, as fases de lago usam 0):
+   perigos muito abaixo de uma plataforma ficam fora da tela.
+
+## Publicando uma build
+
+- Em `export_presets.cfg`, **suba `version/code`** (Android) a cada build publicada (e ajuste
+  `version/name`); a loja recusa um código repetido.
+- `project.godot` aparece sempre como modificado só por fim de linha (CRLF/LF): **não faça
+  commit dele** por causa disso.
 
 ## Mapa GameMaker → Godot
 

@@ -28,10 +28,12 @@ const PATA_FELIZ := 32
 const PATA_AGARRADA := 48
 const PATA_RECEBE := 64
 const PATA_PIVO_AGARRADA := Vector2(5, 6)
-## Rei Gaviao: chefe_gaviao.png, 80 quadros de 48 (voo 0..15, grito 16..31, mergulho 32..47).
-const GAVIAO := "chefe_gaviao"
-const GAVIAO_QUADROS := 192  # gaviao_chefe.gd QUADROS (a tira cresceu na revisao de arte)
-const GAVIAO_PIVO := Vector2(24, 29)
+## Rei Gaviao: chefe_gaviao.png, a mesma tira do chefe (gaviao_chefe.gd: 192 quadros de 48 por
+## linha, 5 linhas de dano; aqui so a linha 0). Blocos, tamanho do quadro e pivo vem de la
+## (B_VOO, B_GRITO, B_MERGULHO, _quadro_arte(), _n_quadros(), _pivo()): refazer a arte nao
+## desalinha a cutscene.
+const GaviaoChefe := preload("res://scripts/gaviao_chefe.gd")
+const GAVIAO := GaviaoChefe.ARTE
 const GAVIAO_INICIO := Vector2(430, -40)
 const GAVIAO_PAIRA := Vector2(232, 92)  # pairando para provocar o pato
 const GAVIAO_SAIDA := Vector2(340, -60)  # para o alto, rumo a torre ao fundo (a direita)
@@ -65,8 +67,9 @@ const TEXTOS := [
 	[35.6, 38.0, "...E PARTIU PARA SALVAR A PATA!"],
 ]
 ## Bichos da fazenda: [arte, x, largura do quadro, olha para a esquerda, foge correndo].
-## Tiras de animais.py: parado 0-15; com os blocos novos, fala 16-31, susto 32-47 e (galinha)
-## corre 48-63. Sem o bloco de susto, o pulinho e por codigo.
+## <bicho>.png e so o parado (16 quadros); o susto e a corrida da galinha sao tiras proprias
+## (<bicho>_susto.png, galinha_corre.png: 16 quadros do mesmo tamanho). Reserva: tiras antigas
+## com os blocos susto 32-47 e corre 48-63 na tira principal; sem nada disso, pulinho por codigo.
 const BICHOS := [
 	["galinha", 46.0, 16, false, true],
 	["porco", 78.0, 24, false, false],
@@ -323,30 +326,40 @@ func _draw_bichos() -> void:
 	for b: Array in BICHOS:
 		if not Sprites.has_art(b[0]):
 			continue
-		var tex := Sprites.art(b[0])
+		var arte: String = b[0]
 		var fw: float = b[2]
-		var n := maxi(1, int(tex.get_width() / fw))
-		var fh := float(tex.get_height())
+		var n := maxi(1, int(Sprites.art(arte).get_width() / fw))
 		var x: float = b[1]
 		var esquerda: bool = b[3]
 		var y := FLOOR_Y
 		var fps := 8.0
 		var bloco := 0
 		var foge: bool = b[4] and t > T_SOMBRA + 0.6
-		if foge and n >= BICHO_CORRE + 16:
+		# 1o as tiras proprias (<bicho>_corre / <bicho>_susto, 16 quadros do mesmo tamanho);
+		# depois os blocos 32-63 da tira principal (reserva); por fim o pulinho por codigo
+		if foge and Sprites.has_art(b[0] + "_corre"):
+			arte = b[0] + "_corre"
+			fps = 20.0
+		elif foge and n >= BICHO_CORRE + 16:
 			bloco = BICHO_CORRE
 			fps = 20.0
+		elif susto and Sprites.has_art(b[0] + "_susto"):
+			arte = b[0] + "_susto"
+			fps = 16.0
 		elif susto and n >= BICHO_SUSTO + 16:
 			bloco = BICHO_SUSTO
 			fps = 16.0
 		elif susto:
 			y -= floorf(absf(sin((t + x) * 9.0)) * 4.0)
 			fps = 20.0
+		if arte != b[0]:
+			n = maxi(1, int(Sprites.art(arte).get_width() / fw))
+		var fh := float(Sprites.art(arte).get_height())
 		if foge:
 			x -= 90.0 * _phase(T_SOMBRA + 0.6, T_SOMBRA + 2.2)  # a galinha foge correndo
 			esquerda = true
 		var q := bloco + int(t * fps + x) % 16
-		Sprites.draw_bicho(self, b[0], q, n, Vector2(floorf(fw * 0.5), fh - 1.0), esquerda,
+		Sprites.draw_bicho(self, arte, q, n, Vector2(floorf(fw * 0.5), fh - 1.0), esquerda,
 			Color.WHITE, Vector2(floorf(x), y))
 
 
@@ -404,18 +417,26 @@ func _draw_gaviao() -> void:
 	var tex := Sprites.art(GAVIAO)
 	if tex == null:
 		return
-	var fw := tex.get_width() / float(GAVIAO_QUADROS)
-	var fh := fw
+	var fw := GaviaoChefe._quadro_arte().x
+	var fh := GaviaoChefe._quadro_arte().y
+	var nq := GaviaoChefe._n_quadros()
 	var q: int
 	if t < T_AGARRA:
-		q = 32 + mini(11, int(_phase(T_MERGULHO, T_AGARRA) * 12.0))  # mergulho: a asa fecha
+		# mergulho: a entrada (asa fechando) toca uma vez e o resto repete o laco, como em
+		# gaviao_chefe.gd _quadro_mergulho (entrada de 8 quadros na tira nova, 12 na antiga)
+		var k := int(_phase(T_MERGULHO, T_AGARRA) * 12.0)
+		var entrada := 8 if nq >= GaviaoChefe.QUADROS else 12
+		if k >= entrada:
+			k = entrada + (k - entrada) % (16 - entrada)
+		q = GaviaoChefe.B_MERGULHO + k
 	elif t < T_SOBE or (t > T_PAIRA + 0.4 and t < T_PAIRA + 1.4):
-		q = 16 + int(t * 16.0) % 16  # grito
+		q = GaviaoChefe.B_GRITO + int(t * 16.0) % 16  # grito
 	else:
-		q = int(t * 14.0) % 16  # voo
+		q = GaviaoChefe.B_VOO + int(t * 14.0) % 16  # voo
+	q = posmod(q, nq)
 	# desce vindo da direita e paira olhando o pato (esquerda); sobe indo para a torre (direita)
 	var esquerda := t < T_VOA
-	var pivo := GAVIAO_PIVO * (fw / 48.0)
+	var pivo := GaviaoChefe._pivo()
 	draw_set_transform(gaviao_pos(), 0.0, Vector2(-1, 1) if esquerda else Vector2.ONE)
 	draw_texture_rect_region(tex, Rect2(-pivo, Vector2(fw, fh)), Rect2(q * fw, 0, fw, fh))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

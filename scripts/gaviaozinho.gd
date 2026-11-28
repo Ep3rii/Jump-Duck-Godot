@@ -1,5 +1,5 @@
 extends Enemy
-## Gaviaozinho (Fases 4 a 8): ave de rapina pequena. Voa de um lado para o outro num trajeto
+## Gaviaozinho (fase4 a fase8 e fase_final.tscn): ave de rapina pequena. Voa de um lado para o outro num trajeto
 ## fixo (alcance para cada lado da posicao inicial). Quando ve o pato mais abaixo e um pouco
 ## a frente, grita, para no ar um instante e da um RASANTE: desce em arco, com o ponto mais
 ## baixo onde o pato estava, e sobe do outro lado (da para fugir correndo durante o grito).

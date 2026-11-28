@@ -178,6 +178,17 @@ func _place_meeting(px: float, py: float) -> bool:
 	return Solids.hits(_solids, _mask(px, py))
 
 
+## Vira o pato para d (1/-1). A mascara nao e simetrica (1 px a mais de um lado): virando
+## encostado numa parede ela entraria 1 px nela, entao o pato se afasta esse pixel.
+func _virar(d: int) -> void:
+	if d == 0 or d == xscale:
+		return
+	var ja_sobrepunha := _place_meeting(position.x, position.y)
+	xscale = d
+	if not ja_sobrepunha and _place_meeting(position.x, position.y):
+		position.x -= d
+
+
 ## Levado por uma plataforma movel (plataforma.gd chama depois de se mover).
 func carry_by(d: Vector2, platform: Node) -> void:
 	var snap := Solids.snapshot(get_tree())
@@ -384,7 +395,7 @@ func _step_alive() -> void:
 	_move_y()
 
 	if move != 0:
-		xscale = move
+		_virar(move)
 	_handle_grab()
 
 
@@ -488,7 +499,7 @@ func _step_swim(water: Node2D) -> void:
 			Game.play_sfx("jump")
 			_move_y()
 			if move != 0:
-				xscale = move
+				_virar(move)
 			return
 		if down:
 			swim = "dive"
@@ -512,7 +523,7 @@ func _step_swim(water: Node2D) -> void:
 		if air <= 0:
 			_drown(surf)
 	if move != 0:
-		xscale = move
+		_virar(move)
 
 
 ## Sem folego: perde 1 coracao e volta a superficie (ou ao checkpoint, se em cima for parede).
@@ -576,7 +587,7 @@ func _step_climb() -> bool:
 		spdv = vine.top_y() - position.y
 	_move_y()
 	if move != 0:
-		xscale = move
+		_virar(move)
 	return true
 
 
@@ -617,6 +628,8 @@ func _perto_de_falante() -> bool:
 
 ## Rede de seguranca caso o jogador saia do mapa (buraco sem fundo): volta ao checkpoint.
 func _check_out_of_bounds() -> void:
+	if player_state == "dead":
+		return  # a animacao de morte pode terminar fora da tela; o gameover vem pelo state_timer
 	if position.y > Game.room_height + 96 or position.x < -64 or position.x > Game.room_width + 64:
 		respawn(true)
 
@@ -737,10 +750,17 @@ func _collisions() -> void:
 		if Game.game_state == "playing" and m.intersects(ex.get_mask()):
 			if ex.has_method("liberada") and not ex.liberada():
 				continue
-			if ex.has_method("entrada") and ex.portal != "" and player_state == "alive" and swim == "none":
-				_comeca_saida(ex)
-			elif player_state != "saindo":
-				Game.finish_level()
+			# Machucado, morrendo ou andando sozinho (chegada pelo portal, porta grande) nao
+			# conclui a fase: ao voltar a "alive" ainda em cima da saida, o pato a retoma.
+			# Nenhuma cena leva o pato em "auto" ate uma saida (conferido em porta_trono.gd e
+			# na chegada pelo portal), entao "auto" tambem espera.
+			if player_state == "hurt" or player_state == "dead" or player_state == "auto":
+				continue
+			if player_state == "alive":
+				if ex.has_method("entrada") and ex.portal != "" and swim == "none":
+					_comeca_saida(ex)
+				else:
+					Game.finish_level()
 			return
 
 
@@ -808,7 +828,7 @@ func _step_auto() -> void:
 		player_state = "alive"
 		return
 	spdh = signf(dx) * minf(SAIDA_VEL, absf(dx))
-	xscale = int(signf(dx))
+	_virar(int(signf(dx)))
 	_art.flip_h = xscale < 0
 	_move_x()
 	_desce_degrau(true)
@@ -846,12 +866,14 @@ func _step_saindo() -> void:
 	var dx: float = _saida.entrada().x - position.x
 	if absf(dx) > 0.5 and state_timer == 0:
 		spdh = signf(dx) * minf(SAIDA_VEL, absf(dx))
-		xscale = int(signf(dx))
+		_virar(int(signf(dx)))
 		_move_x()
 		_desce_degrau(true)
 		_art.flip_h = xscale < 0
-		_set_anim("run" if spdv == 0.0 else "fall")
-		return
+		if spdh != 0.0:
+			_set_anim("run" if spdv == 0.0 else "fall")
+			return
+		# bateu em algo antes da entrada (como em _step_auto): chega ali mesmo, olha e some
 	if spdv != 0.0:
 		return
 	state_timer += 1

@@ -1,7 +1,7 @@
 @tool
 extends Node2D
-## Plataforma que cai (Fases 6 a 8): solida, com rachaduras. Pisou (o pato ou uma caixa),
-## ela treme por meio segundo, despenca (deixa de ser solida) e volta para o lugar alguns
+## Plataforma que cai (Fases 5 a 8: scenes/fase5.tscn a fase8.tscn): solida, com rachaduras.
+## Pisou (o pato ou uma caixa), ela treme por meio segundo, despenca (deixa de ser solida) e volta para o lugar alguns
 ## segundos depois (so volta se nada estiver no caminho).
 ## Origem no canto INFERIOR esquerdo, 1 tile de altura, largura em tiles de 16 px.
 ## Some caindo e reaparece em pixel: o alfa do desenho vira quadriculado (PixelFx.material_dither,
@@ -21,6 +21,7 @@ const PixelFx := preload("res://scripts/pixelfx.gd")
 
 const Particulas := preload("res://scripts/particulas.gd")
 const FALL_SHOW_PX := 120.0  # depois de cair isso, some (ate voltar)
+const MARGEM_TELA := 32.0  # folga (px) em volta da tela para ainda redesenhar
 
 const COL_LIGHT := Color("#ead4aa")  # poeira (Endesga 32)
 
@@ -106,7 +107,15 @@ func _physics_process(_delta: float) -> void:
 			_fade = minf(1.0, _fade + 0.05)
 			if _fade >= 1.0:
 				state = "parada"
-	queue_redraw()
+	# fora da tela (com folga) nao redesenha: o proximo quadro na tela ja pega o estado atual
+	if _na_tela():
+		queue_redraw()
+
+
+## Area desenhada (a pedra, mais o tremor e a queda) cruza a tela com MARGEM_TELA de folga?
+func _na_tela() -> bool:
+	var r := get_rect().grow_individual(1.0, 0.0, 1.0, maxf(_fall_y, 0.0))
+	return r.intersects(Rect2(Game.cam_pos, Game.view_size).grow(MARGEM_TELA))
 
 
 func _draw() -> void:

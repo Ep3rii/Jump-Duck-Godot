@@ -8,3 +8,7 @@ tools/arte/saida/*
 !tools/arte/saida/.gdignore
 __pycache__/
 build/
+*.apk
+*.aab
+*.idsig
+*.pck

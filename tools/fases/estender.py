@@ -1,6 +1,9 @@
 """Ajustes nas fases que nao sao geradas (gerar.py): fim estendido, portais de saida e de chegada.
-Idempotente: so estende quando a largura ainda e a ORIGINAL de antes da reforma. Uso: python tools/fases/estender.py"""
-import base64, re, struct, os
+Idempotente: so estende quando a largura ainda e a ORIGINAL de antes da reforma. Ja aplicada nas cenas; para rodar de novo: python tools/fases/estender.py --refazer"""
+import base64, re, struct, os, sys
+
+if "--refazer" not in sys.argv:
+    sys.exit("migracao ja aplicada; use --refazer")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXTRA = 10  # colunas a mais no fim das fases de ceu aberto
 # fase: (estende, portal da saida, portal de chegada)

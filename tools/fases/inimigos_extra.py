@@ -1,6 +1,9 @@
 """Curva de dificuldade (reforma da torre): mais inimigos nas fases 7 a 9 (fase6..fase8) e
-escadas de grama na fazenda e no caminho. Idempotente (nomes fixos). Uso: python tools/fases/inimigos_extra.py"""
-import base64, os, re, struct
+escadas de grama na fazenda e no caminho. Idempotente (nomes fixos). Ja aplicada nas cenas; para rodar de novo: python tools/fases/inimigos_extra.py --refazer"""
+import base64, os, re, struct, sys
+
+if "--refazer" not in sys.argv:
+    sys.exit("migracao ja aplicada; use --refazer")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 EXTRA = {
@@ -16,7 +19,7 @@ ESCADAS = {"tutorial": [(11, 18, (0, 9)), (16, 18, (1, 9))], "fase1": [(69, 16, 
 
 
 def ext_id(s, tipo):
-    m = re.search(r'\[ext_resource type="PackedScene" path="res://scenes/%s\.tscn" id="([^"]+)"\]' % tipo, s)
+    m = re.search(r'\[ext_resource type="PackedScene"(?: uid="[^"]*")? path="res://scenes/%s\.tscn" id="([^"]+)"\]' % tipo, s)
     if m:
         return s, m.group(1)
     novo = "90_%s" % tipo

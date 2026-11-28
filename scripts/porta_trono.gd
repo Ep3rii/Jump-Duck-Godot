@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Porta grande do topo da torre (Fase 10): arte assets/sprites/arte/porta_trono_grande.png
+## Porta grande do topo da torre (fase_final.tscn): arte assets/sprites/arte/porta_trono_grande.png
 ## (16 quadros de 64x96; 0 = fechada e trancada, 1..3 a fechadura solta, 4..15 abrindo).
 ## Fechada, e solida e a camera nao passa dela (Game.camera_limit = o corredor ate a porta):
 ## o que ha do outro lado so aparece quando ela abre. Abre quando o pato chega nela com a

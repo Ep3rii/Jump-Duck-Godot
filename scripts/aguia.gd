@@ -1,5 +1,5 @@
 extends Enemy
-## Aguia (Fases 5 a 8): ave de rapina grande. Circula no alto em volta da posicao inicial.
+## Aguia (fase6, fase7, fase8 e fase_final.tscn): ave de rapina grande. Circula no alto em volta da posicao inicial.
 ## Quando o pato chega perto (abaixo dela), grita e treme por meio segundo, mira onde ele esta
 ## e MERGULHA EM DIAGONAL em linha reta. Se bate no chao ou numa parede, fica com o bico
 ## preso um tempo (a melhor hora para pisar nela); depois sobe de volta para o alto.

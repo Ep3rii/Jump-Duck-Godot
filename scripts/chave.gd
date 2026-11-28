@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Chave (Fases 4, 5 e 8): item que vai para o "bolso" do pato (Game.keys, mostrado no HUD).
+## Chave (fase4 e fase8.tscn): item que vai para o "bolso" do pato (Game.keys, mostrado no HUD).
 ## Encostar numa porta trancada (porta.gd com "trancada") gasta 1 chave e abre a porta.
 ## Origem = ponto no chao embaixo da chave. Arte: assets/sprites/arte/chave.png (16 quadros de
 ## 16x16, tools/arte/revisao_03_itens.py): a chave de prata girando, com o cintilar nos quadros

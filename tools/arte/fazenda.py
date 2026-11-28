@@ -640,6 +640,13 @@ def detalhe(p, quadros=(0, 4, 8, 12), S=10):
     im.resize((W * S, H * S), Image.NEAREST).save(os.path.join(OUT, "fazenda_detalhe.png"))
 
 
+# Pecas que hoje sao gravadas por um revisao_*.py: o --salvar daqui pula essas (senao regravaria a
+# versao velha por cima da nova). As funcoes deste arquivo continuam valendo (revisao_04/08 importam).
+OBSOLETOS = {"plantacao_milho": "revisao_04", "plantacao_repolho": "revisao_04",
+             "plantacao_cenoura": "revisao_04", "espantalho": "revisao_04",
+             "buque_pequeno": "revisao_08", "flor_unica": "revisao_08"}
+
+
 def main():
     p = pecas()
     os.makedirs(OUT_TIRAS, exist_ok=True)
@@ -655,10 +662,15 @@ def main():
     folha(p)
     detalhe(p)
     if "--salvar" in sys.argv:
+        salvos = []
         for nome, qs in p.items():
+            if nome in OBSOLETOS:
+                print("PULEI %s (agora e do %s)" % (nome, OBSOLETOS[nome]))
+                continue
             os.makedirs(DESTINO[nome], exist_ok=True)
             tira_img(qs).save(os.path.join(DESTINO[nome], nome + ".png"))
-        print("salvo:", ", ".join(sorted(p)))
+            salvos.append(nome)
+        print("salvo:", ", ".join(sorted(salvos)))
     print("ok" if total == 0 else "%d avisos" % total)
 
 

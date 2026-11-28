@@ -567,6 +567,9 @@ def folha_para_salvar():
 
 
 if __name__ == "__main__":
+    if "--salvar" in sys.argv and "--antigo" not in sys.argv:
+        print("substituido por revisao_11_fundos.py; use --antigo para forcar")
+        sys.exit(0)
     if "--salvar" in sys.argv:
         folha_para_salvar().save(os.path.join(T.ARTE, "tileset_grama.png"))
         print("salvo em assets/sprites/arte/tileset_grama.png")

@@ -18,9 +18,18 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
+## Quadros de desenho (telas, fades, cutscenes: andam no quadro de processo).
 func frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+## Quadros de fisica: para as esperas de jogabilidade (pato, chefes, vento, camera presa), que
+## andam por quadro de fisica. Com a maquina ocupada um quadro de desenho pode ter 0 ou varios
+## de fisica, e a captura sairia num momento diferente do pedido.
+func quadros_fisica(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
 
 
 func shot(file_name: String) -> void:
@@ -32,11 +41,15 @@ func shot(file_name: String) -> void:
 	print("captura: ", file_name, " ", img.get_size())
 
 
+## Espera o no (chefe) chegar no estado s (ate 300 quadros de fisica). Se nao chegar, avisa no
+## console: a captura seguinte vai mostrar outro momento.
 func _wait_state(n: Node, s: String) -> void:
 	for i in 300:
 		if not is_instance_valid(n) or n.state == s:
 			return
-		await frames(1)
+		await quadros_fisica(1)
+	if is_instance_valid(n):
+		print("AVISO: ", s, " nao chegou (", n.name, " ficou em ", n.state, ")")
 
 
 func wait_ready() -> void:
@@ -105,16 +118,16 @@ func _run() -> void:
 	var p := get_tree().get_first_node_in_group("player")
 	# olhar para cima e para baixo (segurando a tecla: a camera vai junto)
 	p.position = Vector2(200, 304)
-	await frames(30)
+	await quadros_fisica(30)
 	Input.action_press("up")
-	await frames(70)
+	await quadros_fisica(70)
 	await shot("07b_olhando_cima")
 	Input.action_release("up")
 	Input.action_press("down")
-	await frames(70)
+	await quadros_fisica(70)
 	await shot("07c_olhando_baixo")
 	Input.action_release("down")
-	await frames(40)
+	await quadros_fisica(40)
 	# celeiro de fundo (so na fazenda)
 	var cel: Array = get_tree().current_scene.get_node("Parallax").celeiro_lugar()
 	if not cel.is_empty():
@@ -202,31 +215,30 @@ func _run() -> void:
 	await shot("22g_fase3_inicio")
 	p = get_tree().get_first_node_in_group("player")
 	p.position = Vector2(838, 304)  # entra: a arena fecha e a tela inteira e a arena
-	for i in 60:  # espera o deslize da camera (quadros de fisica)
-		await get_tree().physics_frame
+	await quadros_fisica(60)  # espera o deslize da camera
 	await shot("22g2_fase3_arena_fechada")
 	var boss := get_tree().current_scene.get_node("Entidades/JacareGigante")
 	Game.debug_invincible = true
 	p.position = Vector2(1072, 256)
-	await frames(60)
+	await quadros_fisica(60)
 	boss.position.x = 1010.0
 	boss.force_state("aviso", 999)
 	boss.position.y = boss._surface() + boss.DEEP
-	await frames(20)
+	await quadros_fisica(20)
 	await shot("22h_fase3_bolhas")
 	boss._target_x = 1072.0
 	boss.position.x = 1072.0
 	boss._start_leap(p)
-	await frames(14)
+	await quadros_fisica(14)
 	await shot("22i_fase3_salto")
 	p.position = Vector2(904, 256)
 	boss.position.x = 950.0
 	boss.dir = -1
 	boss.force_state("mordida_aviso", 999)
-	await frames(50)
+	await quadros_fisica(50)
 	await shot("22j_fase3_mordida")
 	boss.force_state("dor", 999)
-	await frames(10)
+	await quadros_fisica(10)
 	await shot("22k_fase3_dor_de_dente")
 
 	# Fase 5 (fase4): o corredor do rei
@@ -258,20 +270,23 @@ func _run() -> void:
 	var rei := get_tree().current_scene.get_node("Entidades/Gaviao")
 	p.position = Vector2(1260, 240)
 	await _wait_state(rei, "fala")
-	await frames(60)
+	await quadros_fisica(60)
 	await shot("22s_fase5_rei_fala")
 	rei.force_state("atordoado", 999)
-	await frames(10)
+	await quadros_fisica(10)
 	await shot("22t_fase5_rei_tonto")
 	rei.hp = 1
 	rei._hurt_until = -1
 	p.position = Vector2(rei.position.x, 198)
 	p.spdv = 2.0
-	await frames(40)
+	await quadros_fisica(40)
 	await shot("22u_fase5_rei_desafia")
-	await _wait_state(rei, "")
+	for i in 300:  # o Rei foge voando e some (ou desiste de esperar)
+		if not is_instance_valid(rei):
+			break
+		await quadros_fisica(1)
 	for i in 700:
-		await frames(1)
+		await quadros_fisica(1)
 		if get_tree().get_first_node_in_group("chave_rei") != null and not is_instance_valid(rei):
 			break
 	await frames(40)
@@ -288,15 +303,15 @@ func _run() -> void:
 	await shot("22x_fase6_inicio")
 	p = get_tree().get_first_node_in_group("player")
 	p.position = Vector2(240, 768)  # em cima da pedra 1
-	await frames(15)
+	await quadros_fisica(15)
 	await shot("22y_fase6_pedra_tremendo")
 	var raj := get_tree().current_scene.get_node("Mecanicas/Rajada1")
 	raj._t = 0
 	p.position = Vector2(400, 768)
-	await frames(20)
+	await quadros_fisica(20)
 	await shot("22z_fase6_rajada")
 	p.position = Vector2(584, 768)
-	await frames(70)
+	await quadros_fisica(70)
 	await shot("23a_fase6_corrente")
 
 	Game.game_state = "playing"
@@ -338,29 +353,29 @@ func _run() -> void:
 	var hawk := get_tree().current_scene.get_node("Entidades/Gaviao")
 	p.position = Vector2(300 + 1280, 192)
 	await _wait_state(hawk, "aviso")
-	await frames(10)
+	await quadros_fisica(10)
 	await shot("23h_final_aviso_mergulho")
 	await _wait_state(hawk, "mergulho")
-	await frames(8)
+	await quadros_fisica(8)
 	await shot("23i_final_mergulho")
 	hawk.position = Vector2(222 + 1280, 183)
 	hawk.dir = 1
 	hawk.force_state("carga_aviso", 20)
 	p.position = Vector2(248 + 1280, 144)
-	await frames(10)
+	await quadros_fisica(10)
 	await shot("23j_final_carga_aviso")
 	await _wait_state(hawk, "investida")
-	await frames(16)
+	await quadros_fisica(16)
 	await shot("23k_final_investida")
 	await _wait_state(hawk, "atordoado")
-	await frames(10)
+	await quadros_fisica(10)
 	await shot("23l_final_atordoado")
 	hawk.hp = 6
 	hawk._hurt_until = -1
 	hawk.force_state("atordoado", 999)
 	p.position = Vector2(hawk.position.x, 150)
 	p.spdv = 2.0
-	await frames(30)
+	await quadros_fisica(30)
 	await shot("23m_final_etapa2")
 	Game.debug_invincible = false
 
@@ -376,7 +391,7 @@ func _run() -> void:
 			[8.5, "23p_cutscene_encontro"], [13.0, "23q_cutscene_por_do_sol"], [19.8, "23r_cutscene_fim"]]:
 		cs.t = moment[0]
 		await shot(moment[1])
-	cs.t = 21.95
+	cs.t = cs.DURATION - 0.05
 	for i in 300:
 		await frames(1)
 		if not Game.transitioning and Game.room == "menu":

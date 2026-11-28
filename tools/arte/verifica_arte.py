@@ -8,16 +8,21 @@ Para cada PNG de assets/sprites/arte/ (inclusive cenario/ e fundo/) confere:
      o MESMO desenho so deslocado (translacao inteira), que nao conta como desenho novo;
   4) contorno: na beirada externa da silhueta (pixels opacos que encostam no vazio ligado a borda
      do quadro), a cor dominante deve ser a do contorno da FAMILIA (pixelkit.CONTORNOS) e cobrir
-     pelo menos LIMITE_CONTORNO da beirada.
+     pelo menos LIMITE_CONTORNO da beirada;
+  5) poente: <nome>_poente.png (os 6 degraus de luz empilhados) herda o catalogo de <nome> e
+     cada faixa tem de ter o MESMO alfa de <nome>.png (so a cor muda; a silhueta nao);
+  6) tamanho: quadros por linha da tira (5o campo opcional do CATALOGO, o mesmo numero que o
+     script do jogo espera) e tamanho exato da imagem (TAMANHO_EXATO, ex.: os tilesets).
 
-Uso: python tools/arte/verifica_arte.py [nome ...] [--so-reprovados] [--detalhe]
+Uso: python tools/arte/verifica_arte.py [nome ...] [--so-reprovados] [--detalhe] [--estrito]
   nome: filtra pelos caminhos que contem o texto (ex.: pato_ cenario/trono)
   --so-reprovados: lista so as pecas com algum problema
   --detalhe: mostra os indices dos quadros repetidos e as cores da beirada
-Sempre devolve codigo 0 (e um relatorio; quem decide e quem le).
+  --estrito: sai com codigo 1 se houver algum reprovado (para usar em script)
+Sem --estrito sempre devolve codigo 0 (e um relatorio; quem decide e quem le).
 
-CATALOGO abaixo diz, por peca, o tamanho do quadro, as linhas da tira, a familia do contorno e
-se e animacao em laco de 16. Peca nova sem entrada no catalogo: o quadro e deduzido (quadrado
+CATALOGO abaixo diz, por peca, o tamanho do quadro, as linhas da tira, a familia do contorno,
+se e animacao em laco de 16 e (opcional) quantos quadros a tira tem por linha. Peca nova sem entrada no catalogo: o quadro e deduzido (quadrado
 pela altura, se a largura for multipla dela) e ela aparece como "sem catalogo" no relatorio.
 """
 import os
@@ -53,7 +58,9 @@ EXCECOES_QUADROS = {
 # efeito, fonte).
 H, B, F, P = "heroi", "bicho", "folha", "pedra"
 
-# nome: (largura do quadro, altura do quadro, familia, tipo)
+# nome: (largura do quadro, altura do quadro, familia, tipo[, quadros por linha])
+# quadros por linha (opcional): largura da tira / largura do quadro tem de dar exatamente isso
+# (o mesmo QUADROS do script do jogo; ex.: scripts/jacare.gd, scripts/gaviao_chefe.gd).
 # tipo: 'anim' = laco de 16 (confere distintos); 'estatico' = quadros soltos (estados, pecas);
 #       'anim+1' = quadro 0 a parte (ex.: apagado) e o resto em blocos de 16.
 CATALOGO = {
@@ -66,11 +73,11 @@ CATALOGO = {
     "pato_olhando_baixo": (16, 16, H, "anim"), "pata": (16, 16, H, "anim"),
     # --- bichos, inimigos e chefes
     "galinha": (16, 16, B, "anim"), "porco": (24, 16, B, "anim"), "ovelha": (24, 16, B, "anim"),
-    "vaca": (32, 24, B, "anim"), "raposa": (23, 17, B, "anim"),
+    "vaca": (32, 24, B, "anim"), "raposa": (23, 17, B, "anim", 32),
     # jacares: o verde-escuro 193c3e tambem vale (o plano nao manda regravar o contorno deles)
-    "jacare": (32, 14, (B, F), "anim"),
-    "gaviaozinho": (27, 29, B, "anim"), "aguia": (37, 37, B, "anim"),
-    "chefe_jacare": (72, 32, (B, F), "anim"), "chefe_gaviao": (48, 48, B, "anim"),
+    "jacare": (32, 14, (B, F), "anim", 48),
+    "gaviaozinho": (27, 29, B, "anim", 64), "aguia": (37, 37, B, "anim", 96),
+    "chefe_jacare": (72, 32, (B, F), "anim", 96), "chefe_gaviao": (48, 48, B, "anim", 192),
     # --- itens
     "chave": (16, 16, B, "estatico"), "chave_dourada": (16, 16, B, "anim"),
     "coracao": (16, 16, B, "estatico"), "coracao_grande": (32, 32, B, "anim"),
@@ -144,6 +151,11 @@ CATALOGO.update({
     "ambiente/decalques_chao": (8, 8, None, "estatico"), "bolhas": (8, 8, None, "estatico"),
     "particulas": (8, 8, None, "estatico"),
 })
+# tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
+TAMANHO_EXATO = {
+    "tileset_grama": (64, 160), "tileset_pedra": (64, 160),
+}
+SUFIXO_POENTE = "_poente"
 for _p in ("caminho", "escadaria", "lago", "pantano", "poco", "topo", "torre", "trono", "vento"):
     CATALOGO["cenario/portal_" + _p] = (64, 64, (P, B, F), "anim")
 
@@ -156,6 +168,39 @@ def _deduz(w, h):
     if w % h == 0 and w > h:
         return (h, h, None, "anim" if w // h >= N else "estatico")
     return (w, h, None, "estatico")
+
+
+def _spec(nome):
+    """(spec do catalogo ou None, nome da peca base); <nome>_poente herda o de <nome>."""
+    if nome in CATALOGO:
+        return CATALOGO[nome], nome
+    base = nome[:-len(SUFIXO_POENTE)]
+    if nome.endswith(SUFIXO_POENTE) and base in CATALOGO:
+        return CATALOGO[base], base
+    return None, nome
+
+
+def _confere_alfa_poente(img, path, res):
+    """Cada faixa de <nome>_poente.png tem de ter o alfa de <nome>.png (mesma pasta)."""
+    base_path = path[:-len(SUFIXO_POENTE + ".png")] + ".png"
+    if not os.path.exists(base_path):
+        return
+    base = Image.open(base_path)
+    if base.mode != "RGBA":
+        base = base.convert("RGBA")
+    W, Hh = base.size
+    if img.size[0] != W or img.size[1] % Hh:
+        res["problemas"].append("poente: %dx%d nao e a base %dx%d empilhada" % (
+            img.size[0], img.size[1], W, Hh))
+        return
+    alfa = base.getchannel("A").tobytes()
+    ruins = [k for k in range(img.size[1] // Hh)
+             if img.crop((0, k * Hh, W, (k + 1) * Hh)).getchannel("A").tobytes() != alfa]
+    if ruins:
+        res["problemas"].append("poente: alfa das faixas %s difere de %s (rode de novo o script"
+                                " que gera o _poente)" % (ruins, os.path.basename(base_path)))
+    else:
+        res["info"].append("poente: %d faixas com o alfa da base" % (img.size[1] // Hh))
 
 
 def _quadros(img, fw, fh):
@@ -218,12 +263,20 @@ def verifica(rel, path):
         img = img.convert("RGBA")
     W, Hh = img.size
     nome = rel[:-4]
-    spec = CATALOGO.get(nome)
+    spec, base = _spec(nome)
     if spec is None:
         spec = _deduz(W, Hh)
         res["avisos"].append("sem catalogo (quadro deduzido %dx%d)" % spec[:2])
-    fw, fh, familia, tipo = spec
+    fw, fh, familia, tipo = spec[:4]
+    por_linha = spec[4] if len(spec) > 4 else None
     res["info"].append("%dx%d, quadro %dx%d" % (W, Hh, fw, fh))
+    if base != nome:
+        res["info"].append("catalogo herdado de %s" % base)
+    if nome.endswith(SUFIXO_POENTE):
+        _confere_alfa_poente(img, path, res)
+    if nome in TAMANHO_EXATO and (W, Hh) != TAMANHO_EXATO[nome]:
+        res["problemas"].append("tamanho: %dx%d, esperado exatamente %dx%d" % (
+            (W, Hh) + TAMANHO_EXATO[nome]))
 
     # 1) e 2) paleta e alfa
     fora_pal, meio_alfa = {}, 0
@@ -250,6 +303,8 @@ def verifica(rel, path):
     linhas = _quadros(img, fw, fh)
     nq = len(linhas[0])
     res["info"].append("%d quadros x %d linhas" % (nq, len(linhas)))
+    if por_linha is not None and nq != por_linha:
+        res["problemas"].append("tamanho: %d quadros por linha, o jogo espera %d" % (nq, por_linha))
 
     # 3) quadros distintos por bloco de 16
     if tipo.startswith("anim"):
@@ -266,13 +321,13 @@ def verifica(rel, path):
                 formas = len({_forma(q) for q in bloco})
                 onde = "bloco %d-%d%s" % (b0, b0 + N - 1, (" linha %d" % li) if len(linhas) > 1 else "")
                 if dist < MIN_DISTINTOS:
-                    if nome in EXCECOES_QUADROS:
+                    if base in EXCECOES_QUADROS:
                         res["info"].append("excecao (%s): %s com %d distintos" % (
-                            EXCECOES_QUADROS[nome], onde, dist))
+                            EXCECOES_QUADROS[base], onde, dist))
                     else:
                         res["problemas"].append("quadros: %s com %d desenhos distintos (min %d) %s" % (
                             onde, dist, MIN_DISTINTOS, ids))
-                elif formas < MIN_DISTINTOS and nome not in EXCECOES_QUADROS:
+                elif formas < MIN_DISTINTOS and base not in EXCECOES_QUADROS:
                     res["avisos"].append("quadros: %s tem %d distintos mas so %d desenhos se"
                                          " descontar deslocamento" % (onde, dist, formas))
                 if li == 0 and b0 == ini and dist >= MIN_DISTINTOS and formas >= MIN_DISTINTOS:
@@ -307,6 +362,7 @@ def main(argv):
     filtros = [a for a in argv if not a.startswith("--")]
     so_rep = "--so-reprovados" in argv
     detalhe = "--detalhe" in argv
+    estrito = "--estrito" in argv
     pecas = []
     for d, _, fs in os.walk(ARTE):
         for f in fs:
@@ -319,7 +375,8 @@ def main(argv):
     n_av = 0
     print("Verificador da arte: %d PNGs em assets/sprites/arte" % len(pecas))
     print("regras: Endesga 32, alfa 0/255, >= %d distintos por bloco de %d, contorno da familia"
-          " >= %d%% da beirada" % (MIN_DISTINTOS, N, round(100 * LIMITE_CONTORNO)))
+          " >= %d%% da beirada, alfa do _poente = base, tamanhos do catalogo" % (
+              MIN_DISTINTOS, N, round(100 * LIMITE_CONTORNO)))
     print("-" * 78)
     for rel, path in pecas:
         r = verifica(rel, path)
@@ -346,10 +403,10 @@ def main(argv):
             lst = por_item.setdefault(p.split(":")[0], [])
             if rel not in lst:
                 lst.append(rel)
-    for item in ("paleta", "alfa", "estrutura", "quadros", "contorno"):
+    for item in ("paleta", "alfa", "estrutura", "tamanho", "poente", "quadros", "contorno"):
         if item in por_item:
             print("  %-9s (%d): %s" % (item, len(por_item[item]), ", ".join(por_item[item])))
-    return 0
+    return 1 if (estrito and reprovados) else 0
 
 
 if __name__ == "__main__":

@@ -32,6 +32,7 @@ var _snapped := false
 var _cur := Vector2.ZERO
 var _tinha_limite := false
 var _soltar_de := Vector2.ZERO  # enquadramento no momento em que o limite foi solto
+var _ultimo_mostra := Vector2.ZERO  # enquadramento exibido no quadro anterior (antes do floor)
 var _soltar_t := 0
 var _soltar_n := 0
 var _fechar_off := Vector2.ZERO  # quanto a view estava fora do limite quando ele ligou
@@ -89,8 +90,9 @@ func _update_camera() -> void:
 	var com_limite := lim.has_area()
 
 	if _tinha_limite and not com_limite:
-		# o limite acabou de ser solto: transicao suave a partir de onde a camera esta
-		_soltar_de = _cur
+		# o limite acabou de ser solto: transicao suave a partir do que a tela mostrava (se o
+		# deslize de fechar ainda estava no meio, parte dali e nao do seguir preso: sem pulo)
+		_soltar_de = _ultimo_mostra
 		_soltar_t = 0
 		_soltar_n = Game.camera_soltar_quadros if Game.camera_soltar_quadros > 0 else SOLTAR_QUADROS
 		Game.camera_soltar_quadros = 0
@@ -136,5 +138,6 @@ func _update_camera() -> void:
 		if _soltar_t >= _soltar_n:
 			_soltar_n = 0
 		# o seguir normal (_cur) continua por baixo; so a exibicao e misturada
+	_ultimo_mostra = mostra
 	position = Vector2(floorf(mostra.x), floorf(mostra.y))
 	Game.cam_pos = position

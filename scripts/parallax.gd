@@ -549,11 +549,28 @@ func _solidos_fixos() -> Array:
 	return _solidos
 
 
+## Solidos fixos ainda vivos (is_instance_valid e fora da fila de remocao). O _bate roda
+## centenas de vezes por quadro ao espalhar enfeites: filtra uma vez por quadro (ou quando a
+## lista de origem muda) e reaproveita.
+var _validos: Array = []
+var _validos_quadro := -1
+var _validos_de: Array = []
+
+
+func _solidos_validos(origem: Array) -> Array:
+	var quadro := Engine.get_process_frames()
+	if quadro != _validos_quadro or not is_same(origem, _validos_de):
+		_validos = origem.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
+		_validos_quadro = quadro
+		_validos_de = origem
+	return _validos
+
+
 func _bate(ret: Rect2) -> bool:
 	var snap := _solidos_fixos()
 	if snap.is_empty():
 		return false
-	var nos: Array = (snap[0] as Array).filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
+	var nos := _solidos_validos(snap[0])
 	if Solids.hits([nos, snap[1]], ret):
 		return true
 	for p in snap[2]:

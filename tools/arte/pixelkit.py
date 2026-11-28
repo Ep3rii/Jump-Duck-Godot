@@ -15,7 +15,8 @@ import zlib
 # load_png() amplia 4x ao ler estes arquivos e Canvas.save() reduz 4x ao gravar.
 # PROTECAO: tools/arte/gerados.json guarda a impressao (sha1) de cada PNG como o gerador o
 # gravou. Se o arquivo foi editado a mao depois, o gerador NAO sobrescreve (avisa e pula),
-# a nao ser que se rode com --forcar.
+# a nao ser que se rode com --forcar (tudo) ou --forcar=nome1,nome2 (so esses PNGs; vale o nome
+# sem .png ou o caminho relativo a assets/sprites/arte/, ex.: --forcar=raposa,cenario/celeiro).
 _AQUI = os.path.dirname(os.path.abspath(__file__))
 _RAIZ = os.path.dirname(os.path.dirname(_AQUI))
 ARTE_DIR = os.path.normcase(os.path.join(_RAIZ, "assets", "sprites", "arte"))
@@ -23,7 +24,22 @@ MANIFESTO = os.path.join(_AQUI, "gerados.json")
 AMPLIADOS_4X = {"pato_parado", "pato_mergulhando", "pato_olhando_cima", "pato_olhando_baixo", "pato_coragem", "pato_correndo", "pato_pulando", "pato_apice", "pato_caindo", "pato_dano",
                 "pato_morte", "tileset_grama", "tileset_pedra", "flor", "estrela", "chave", "caixa", "feno",
                 "raposa", "jacare", "gaviaozinho", "aguia"}
-FORCAR = "--forcar" in sys.argv
+FORCAR = "--forcar" in sys.argv  # --forcar puro: forca todos os PNGs
+# --forcar=nome1,nome2: forca so os nomes listados (pode repetir o argumento)
+FORCAR_NOMES = set()
+for _arg in sys.argv:
+    if _arg.startswith("--forcar="):
+        FORCAR_NOMES.update(n.strip().replace("\\", "/").lower() for n in _arg[len("--forcar="):].split(",") if n.strip())
+
+
+def forcado(rel):
+    """True se o PNG (caminho relativo a assets/sprites/arte/) deve ser regravado mesmo editado a mao."""
+    if FORCAR:
+        return True
+    rel = rel.replace("\\", "/").lower()
+    sem_ext = rel[:-4] if rel.lower().endswith(".png") else rel
+    return bool(FORCAR_NOMES & {rel, sem_ext, _nome(rel)})
+
 
 # ---------------------------------------------------------------- 16x16 + Endesga 32 (26/11/2026)
 # A arte do jogo e gravada em 16x16 por bloco (1 pixel do arquivo = 1 pixel do jogo; chefes 32x32).
@@ -391,7 +407,7 @@ class Canvas:
         if _nome(rel) not in SEM_REDUCAO:
             fw, fh = _quadro_de(rel, img.w, img.h)
             img = img.reduz2(fw, fh, emenda(rel)).paleta()
-        if editado_a_mao(path) and not FORCAR:
+        if editado_a_mao(path) and not forcado(rel):
             print("PROTEGIDO: assets/sprites/arte/%s foi editado a mao; nao sobrescrevi "
                   "(rode com --forcar para trocar pela versao do gerador)" % rel)
             return False

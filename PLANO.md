@@ -3,6 +3,13 @@
 Base: resumo do Notion (`jump-duck-resumo.md`) + leitura completa do código atual
 (Godot 4.7, conversão do GameMaker: 1 fase `tutorial_fase1`, 1 inimigo `raposa`, flores, menus desenhados em `ui.gd`).
 
+> **Documento histórico.** Este é o plano do começo da conversão (25/11/2026). A tabela
+> "Andamento" logo abaixo e a seção "Pendências" no fim estão atualizadas; as seções "Estado
+> atual", "Bugs e problemas encontrados", "Fases do plano" e "Decisões" ficam como registro do
+> que foi planejado e decidido naquela época (os números de linha dos links apontam para o
+> código de então). O estado de hoje está no [README.md](README.md) e no
+> [ROTEIRO_FASES.md](ROTEIRO_FASES.md).
+
 > **Como os bugs foram levantados:** só pela leitura do código. Não rodei o jogo (não há
 > binário do Godot no PATH). Se você já viu outros bugs jogando, eles entram na Fase 1.
 
@@ -16,12 +23,12 @@ Base: resumo do Notion (`jump-duck-resumo.md`) + leitura completa do código atu
 | 1 — Bugs e base | ✅ B1–B6 e E1, E2, E3, E6, E7, E8 corrigidos; 40 testes automáticos passando (`tests/test_runner.tscn`). E4 e E5 feitos na Fase 2 |
 | 2 — Sistemas | ✅ Saída (D4), checkpoint, perigo, vida extra, `enemy.gd` com raposa por cima, fim de jogo recomeça a fase (D3), recorde/estrelas/fases liberadas salvos, menu com CONTINUAR, FASES, CRÉDITOS e CONTROLES, volumes de música e efeitos separados, efeitos sonoros sintetizados (provisórios), fade entre cenas; 76 testes passando. Ficou para a Fase 4: arremesso de objetos (D2), que depende dos objetos carregáveis |
 | 4 — Mecânicas | ✅ Caixa (empurrar, subir, pegar, arremessar e pousar), placa de pressão, porta, plataforma móvel, cipó escalável, perigo com aparência de água, laboratório de mecânicas (`scenes/laboratorio.tscn`), cena modelo `fase_base.tscn` com TileSet sólido pronto para pintar; 106 testes passando |
-| 6 — Fases | ✅ Roteiro completo jogável: Tutorial, Fases 1 a 8, Fase Final (gavião em 2 etapas) e a cutscene com a Pata, com placas de dica, arte provisória desenhada em código e testes de cada trecho. Próximo: trocar a arte provisória pela definitiva conforme os sprites ficarem prontos e um ajuste geral de dificuldade/pontuação (ver [ROTEIRO_FASES.md](ROTEIRO_FASES.md)) |
+| 6 — Fases | ✅ 10 fases jogáveis (A Fazenda … O Topo da Torre), cutscene inicial e cutscene final com a Pata, placas de dica e testes de cada trecho. Reforma da torre (28/11/2026): escadas, portais de fim de fase, O Corredor do Rei e A Sala do Trono (duelo com o Rei Gavião e chave dourada no save), porta grande no Topo da Torre; fases 5, 6 e 10 geradas por `tools/fases/gerar.py`. Arte definitiva e revisada (revisão geral de 28/11/2026, `tools/arte/revisao_*.py`: 16x16, Endesga 32, 16 desenhos distintos por animação). Ver [ROTEIRO_FASES.md](ROTEIRO_FASES.md) |
 | 3 e 5 | Feitas junto com as fases que as usam |
 
 ---
 
-## Estado atual (o que já existe)
+## Estado atual (histórico: o que existia em 25/11/2026)
 
 | Item do escopo | Situação no código |
 |---|---|
@@ -36,7 +43,7 @@ Base: resumo do Notion (`jump-duck-resumo.md`) + leitura completa do código atu
 
 ---
 
-## Bugs e problemas encontrados
+## Bugs e problemas encontrados (histórico: todos corrigidos)
 
 ### Bugs de jogo
 
@@ -64,7 +71,7 @@ Base: resumo do Notion (`jump-duck-resumo.md`) + leitura completa do código atu
 
 ---
 
-## Fases do plano
+## Fases do plano (histórico)
 
 A ordem segue a regra "base sólida antes de conteúdo". Tamanho: **P** = algumas horas, **M** = 1–2 dias, **G** = vários dias.
 
@@ -147,7 +154,7 @@ Roteiro completo em [ROTEIRO_FASES.md](ROTEIRO_FASES.md): Tutorial (fazenda/moin
 
 ---
 
-## Decisões (respondidas em 25/11/2026: sugestões aceitas)
+## Decisões (histórico: respondidas em 25/11/2026, sugestões aceitas)
 
 | # | Pergunta | Decidido |
 |---|---|---|
@@ -156,6 +163,15 @@ Roteiro completo em [ROTEIRO_FASES.md](ROTEIRO_FASES.md): Tutorial (fazenda/moin
 | D3 | Ao perder todas as vidas: reinicia **a fase** ou **o jogo todo**? | Reinicia a fase, com vidas cheias |
 | D4 | A fase termina ao **pegar todas as flores** (como hoje) ou ao **chegar na saída**? | Saída; flores viram pontuação/estrelas |
 
-## Próximo passo
+## Pendências
 
-**Fase 3 (inimigos)**: jacaré e gavião herdando `enemy.gd`, começando com sprites provisórios se a arte ainda não existir. Ou, com as mecânicas prontas, conversar sobre as suas ideias de fases (Fase 6).
+- **Ajuste geral de dificuldade e de pontuação** das 10 fases (tempo-alvo, flores, estrelas).
+- **Música:** só existe uma (`assets/audio/MP3_SND_Grasslands.mp3`), tocando no jogo inteiro;
+  faltam as de menu, fazenda, lago, torre, chefes e final/créditos.
+- **Efeitos sonoros** ainda sintetizados em código (provisórios) e **som ambiente** inexistente.
+- **Interface:** ícone de cada fase na seleção de fases.
+- **Perguntas abertas** C3 e C4 do [ROTEIRO_FASES.md](ROTEIRO_FASES.md#ainda-para-confirmar).
+- **Cuidados de manutenção:** os `tools/arte/revisao_*.py` gravam sem a proteção do
+  `gerados.json` (fazer commit antes de rodá-los); subir `version/code` em `export_presets.cfg`
+  a cada build publicada; nunca fazer commit do `project.godot` só por fim de linha (ver o
+  [README.md](README.md)).

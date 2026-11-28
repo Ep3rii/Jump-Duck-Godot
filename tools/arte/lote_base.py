@@ -206,6 +206,10 @@ def tira(quadros):
 
 
 def main():
+    # a arte deste script foi refeita por um revisao_*.py; --salvar sozinho regravaria a versao velha
+    if "--salvar" in sys.argv and "--antigo" not in sys.argv:
+        print("substituido por revisao_07_agua.py/revisao_08_cutscene.py; use --antigo para forcar")
+        return
     p = pecas()
     for nome, qs in p.items():
         t = tira(qs)
