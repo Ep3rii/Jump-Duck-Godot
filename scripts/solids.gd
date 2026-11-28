@@ -35,11 +35,42 @@ static func _layer_hits(layer: TileMapLayer, r: Rect2) -> bool:
 	# Recuo minimo no fim do retangulo: encostar na borda do tile nao conta.
 	var a := layer.local_to_map(layer.to_local(r.position))
 	var b := layer.local_to_map(layer.to_local(r.end - Vector2(0.01, 0.01)))
+	var tem_rampa := ts.get_custom_data_layer_by_name("rampa") >= 0
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			var data := layer.get_cell_tile_data(Vector2i(x, y))
-			if data != null and data.get_custom_data("solid"):
+			if data == null or not data.get_custom_data("solid"):
+				continue
+			var rampa: int = data.get_custom_data("rampa") if tem_rampa else 0
+			if rampa == 0 or _escada_hits(layer, Vector2i(x, y), rampa, r):
 				return true
+	return false
+
+
+## Escada (bloco diagonal, tools/arte/escadas.py): 4 degraus de 4 px. rampa = 1 sobe para a
+## direita, -1 sobe para a esquerda. Cada degrau e um retangulo do topo dele ate o pe do bloco.
+static func _escada_hits(layer: TileMapLayer, cell: Vector2i, rampa: int, r: Rect2) -> bool:
+	var origem := layer.to_global(layer.map_to_local(cell)) - Vector2(8, 8)
+	for k in 4:
+		var col := k if rampa > 0 else 3 - k
+		var alto := 4.0 * (k + 1)
+		if r.intersects(Rect2(origem.x + col * 4.0, origem.y + 16.0 - alto, 4.0, alto)):
+			return true
+	return false
+
+
+## Escada embaixo do ponto (pe de alguem)? Usado para o pato descer degraus sem "cair".
+static func escada_perto(snap: Array, p: Vector2, alcance := 6.0) -> bool:
+	for layer: TileMapLayer in snap[1]:
+		var ts := layer.tile_set
+		if ts == null or ts.get_custom_data_layer_by_name("rampa") < 0:
+			continue
+		for dy in [0.0, alcance]:
+			for dx in [-16.0, -8.0, 0.0, 8.0, 16.0]:
+				var c := layer.local_to_map(layer.to_local(p + Vector2(dx, dy)))
+				var data := layer.get_cell_tile_data(c)
+				if data != null and data.get_custom_data("rampa") != 0:
+					return true
 	return false
 
 

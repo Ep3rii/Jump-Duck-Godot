@@ -26,6 +26,10 @@ const STAGE_HP := 5
 const HITS_PER_STUN := 2
 const HURT_TIME := 40
 const TRANSITION_TIME := 100
+const DUELO_HP := 5
+const DUELO_TONTO := 120  # quadros atordoado depois de cada mergulho no duelo
+const FALA_SEG := 2.8  # segundos de cada legenda das falas
+const ChaveReiScene := preload("res://scenes/chave_rei.tscn")
 
 const VidaScene := preload("res://scenes/vida.tscn")
 const Sprites := preload("res://scripts/sprites.gd")
@@ -48,8 +52,16 @@ const Solids := preload("res://scripts/solids.gd")
 @export var chao := 192.0
 ## Altura do centro no voo: o topo da asa (28 px acima do centro) fica abaixo do teto.
 @export var altura_voo := 66.0
+## Duelo da Sala do Trono (Fase 6): luta breve so com mergulhos. Depois de cada mergulho ele
+## fica atordoado no chao (1 golpe por vez); com DUELO_HP golpes ele nao cai: desafia o pato
+## (falas_fim), deixa cair a chave dourada (chave_rei.tscn) e voa para o topo da torre.
+@export var duelo := false
+## Falas antes da luta (legendas automaticas, Game.legendar): ele so ataca depois delas.
+@export var falas_inicio := PackedStringArray()
+## Falas do fim do duelo (so no duelo), enquanto paira antes de fugir.
+@export var falas_fim := PackedStringArray()
 
-var state := "espera"  # espera | voo | aviso | mergulho | subida | preparar | carga_aviso | investida | atordoado | transicao
+var state := "espera"  # espera | fala | fuga | voo | aviso | mergulho | subida | preparar | carga_aviso | investida | atordoado | transicao
 var dir := -1
 var stage := 1
 var dives_left := 3
@@ -60,6 +72,7 @@ var _vel := Vector2.ZERO
 var _target := Vector2.ZERO
 var _pos_inicial := Vector2.ZERO
 var _coracao: Node2D = null  ## coracao solto na etapa 2 (reiniciar_luta o tira)
+var _chave_solta := false  ## duelo: a chave dourada ja caiu
 var _merg_t := 0.0  ## quadros desde o comeco do mergulho (a asa fecha por etapas so uma vez)
 
 
@@ -77,7 +90,7 @@ func luzes() -> Array:
 func _enemy_ready() -> void:
 	add_to_group("chefe")
 	add_to_group("luz")  # luz.gd: como o pato, o chefe nao escurece longe das tochas
-	max_hp = STAGE_HP * 2
+	max_hp = DUELO_HP if duelo else STAGE_HP * 2
 	hp = max_hp
 	hurt_frames = HURT_TIME
 	effect_offset = Vector2(0, -6)
@@ -92,6 +105,8 @@ func _hover_time() -> int:
 
 
 func _dives() -> int:
+	if duelo:
+		return 9999  # no duelo so mergulha
 	return 3 if stage == 1 else 5
 
 
@@ -148,7 +163,7 @@ func stomp_line_y() -> float:
 
 
 func harmful() -> bool:
-	return hp > 0 and not state in ["espera", "atordoado", "transicao"]
+	return hp > 0 and not state in ["espera", "fala", "fuga", "atordoado", "transicao"]
 
 
 func hit(damage: int = 1) -> void:
@@ -161,13 +176,18 @@ func hit(damage: int = 1) -> void:
 	# penas voando a cada golpe (o dano fica no desenho: nivel_dano)
 	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 6 + golpes())
 	hits_in_stun += 1
-	if hp == STAGE_HP:
+	if duelo:
+		_take_off()  # um golpe por mergulho
+	elif hp == STAGE_HP:
 		_start_transition()
 	elif hits_in_stun >= HITS_PER_STUN:
 		_take_off()
 
 
 func defeat() -> void:
+	if duelo:
+		_fugir()
+		return
 	Game.boss_hp = 0
 	Game.clear_boss()
 	Game.play_sfx("complete")
@@ -191,6 +211,10 @@ func _player() -> Node2D:
 ## A arena terminou de fechar (grade da entrada e da saida descidas): comeca a luta.
 func comecar_luta(_arena: Node = null) -> void:
 	if state != "espera":
+		return
+	if not falas_inicio.is_empty():
+		state = "fala"
+		_timer = roundi(Game.legendar(Array(falas_inicio), FALA_SEG) * 60.0)
 		return
 	_start_fight()
 
@@ -232,6 +256,13 @@ func _physics_process(_delta: float) -> void:
 		if g >= 3 and int(_anim) % maxi(24, 110 - g * 9) == 0:
 			Particulas.emit(get_tree(), "pena", position + Vector2(-dir * 10.0, -4.0), 1)
 	match state:
+		"fala":
+			if p != null:
+				dir = 1 if p.position.x >= position.x else -1
+			if _timer <= 0:
+				_start_fight()
+		"fuga":
+			_fuga_step()
 		"espera":
 			# sem arena (cena de teste antiga): comeca quando o pato entra entre as paredes
 			if not _tem_arena() and p != null and p.position.x > limite_esq + 24.0 and p.position.x < limite_dir:
@@ -316,6 +347,15 @@ func _dive_step() -> void:
 	var r := Rect2(roundf(next.x) - 16.0, roundf(next.y) - 10.0, 32.0, 18.0)
 	var out := next.x < limite_esq + 22.0 or next.x > limite_dir - 22.0 or next.y > chao - 8.0
 	if out or Solids.hits(snap, r, _boxes()) or _bico_bate(snap, next):
+		if duelo:
+			# no duelo o mergulho termina com ele tonto no chao: a hora do pisao
+			position.y = chao - 8.0
+			state = "atordoado"
+			_timer = DUELO_TONTO
+			hits_in_stun = 0
+			Particulas.emit(get_tree(), "pouso", Vector2(position.x, chao - 1.0), 6)
+			Game.play_sfx("thud")
+			return
 		dives_left -= 1
 		state = "subida"
 		Game.play_sfx("thud")
@@ -376,6 +416,40 @@ func _charge_step() -> void:
 		Game.play_sfx("crack")
 		return
 	position = next
+
+
+## Duelo vencido: ele sobe, desafia o pato, deixa cair a chave dourada e voa para o topo.
+func _fugir() -> void:
+	hp = 0
+	Game.boss_hp = 0
+	Game.clear_boss()
+	Game.play_sfx("screech")
+	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 14)
+	state = "fuga"
+	_timer = roundi(Game.legendar(Array(falas_fim), FALA_SEG) * 60.0)
+	_hurt_until = -1
+
+
+func _fuga_step() -> void:
+	var meio := Vector2((limite_esq + limite_dir) * 0.5, altura_voo)
+	if _timer > 0:
+		position = position.move_toward(meio, 2.0)
+		var p := _player()
+		if p != null:
+			dir = 1 if p.position.x >= position.x else -1
+		return
+	if not _chave_solta:
+		_chave_solta = true
+		var chave := ChaveReiScene.instantiate()
+		chave.position = position + Vector2(0, 12)
+		chave.chao = chao
+		get_parent().add_child(chave)
+		Game.play_sfx("swoop")
+	# voa para o alto (rumo ao topo da torre) e some
+	dir = 1
+	position += Vector2(1.2, -3.5)
+	if position.y < -80.0 or position.y < Game.cam_pos.y - 80.0:
+		queue_free()
 
 
 func _take_off() -> void:

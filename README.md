@@ -28,7 +28,10 @@ os PNGs e o MP3 sozinho.
 
 ## Regras do jogo
 
-- A fase termina ao encostar na **saída** (bandeira amarela). As flores valem pontos (até 50);
+- A fase termina ao encostar na **saída**: um portal com a arte do próximo cenário (a entrada do
+  lago, do pântano, da torre, a porta da sala do trono...). O pato para de obedecer, caminha
+  sozinho até ele e some (~3 s, o relógio para). A fase seguinte começa com ele saindo do mesmo
+  portal. **Escadas** (blocos diagonais, linha 9 dos tilesets) sobem e descem andando. As flores valem pontos (até 50);
   o tempo vale o resto (até 50). 90+ = 3 estrelas, 60+ = 2.
 - Encostar num inimigo tira 1 coração; pular em cima derrota (inimigos com `stompable`).
 - Perigos (`perigo.tscn`) e cair para fora do mapa tiram 1 coração e levam ao último
@@ -64,12 +67,12 @@ os PNGs e o MP3 sozinho.
 | Fase 1 | `scenes/fase1.tscn` | caminho até a torre (torre ao fundo): raposa entre buracos, caixa empurrada do ressalto para subir o paredão, placa + porta, arremesso na raposa do patamar, plataforma móvel |
 | Fase 2 | `scenes/fase2.tscn` | o lago: nadar e mergulhar (flor no fundo), caixa que boia empurrada pelo lago até virar degrau, jacarés, parede que só se passa mergulhando |
 | Fase 3 | `scenes/fase3.tscn` | lago com jacarés e túnel submerso, depois a arena do **jacaré gigante** (mini-chefe): bolhas avisam o salto contra as plataformas, mordida forte e "dor de dente", a hora do pisão; 5 pisões abrem a porta da saída |
-| Fase 4 | `scenes/fase4.tscn` | dentro da torre (1/6), 4 andares ligados por cipós: a primeira chave e porta trancada, um gaviãozinho por andar, caixa empurrada para um buraco segurando a placa da sala da 2ª chave, saída numa sacada no alto |
-| Fase 5 | `scenes/fase5.tscn` | torre (2/6), de baixo à direita: paredão de 5 tiles (empurrar a caixa para subir), a águia, chave num ressalto alto (levar a caixa até embaixo), derrubar a caixa de um ressalto até a placa, porta trancada antes da saída |
-| Fase 6 | `scenes/fase6.tscn` | torre (3/6): apresenta as pedras que caem (sobre um poço sem fundo), a rajada de vento contra (esperar acalmar para pular o vão) e a corrente de ar que sobe; depois pedras sobre vãos, rajadas e gaviões em 4 andares |
-| Fase 7 | `scenes/fase7.tscn` | torre (4/6), um poço estreito e alto: escada de pedras que caem, corrente de ar, travessia com vento a favor e gavião, cipó, pedras com rajada contra e a águia, e a última corrente até a saída |
-| Fase 8 | `scenes/fase8.tscn` | torre (5/6), tudo junto: rajada com vãos sem fundo, duas chaves e portas trancadas, pedras sobre poços, correntes de ar, águia e gaviões; vento a favor sobre um vão enorme no fim |
-| Fase Final | `scenes/fase_final.tscn` | a última sala antes do topo: corredor com coração e dica, e a arena do **gavião** (do tamanho da tela, dois ressaltos com caixas); a porta da entrada fecha na luta e a da saída abre quando ele cai |
+| Fase 5 (O Corredor do Rei) | `scenes/fase4.tscn` | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (tapete, estandartes) até a porta da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
+| Fase 6 (A Sala do Trono) | `scenes/fase5.tscn` | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (legendas automáticas) e começa um **duelo breve**: só mergulhos, tonto depois de cada um, 5 pisões. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
+| Fase 7 (A Escadaria) | `scenes/fase6.tscn` | torre: apresenta as pedras que caem (sobre um poço sem fundo), a rajada de vento contra (esperar acalmar para pular o vão) e a corrente de ar que sobe; depois pedras sobre vãos, rajadas e gaviões em 4 andares |
+| Fase 8 (Vento Forte) | `scenes/fase7.tscn` | torre, um poço estreito e alto: escada de pedras que caem, corrente de ar, travessia com vento a favor e gavião, cipó, pedras com rajada contra e a águia, e a última corrente até a saída |
+| Fase 9 (O Poço Alto) | `scenes/fase8.tscn` | torre, tudo junto: rajada com vãos sem fundo, duas chaves e portas trancadas, pedras sobre poços, correntes de ar, águia e gaviões; vento a favor sobre um vão enorme no fim |
+| Fase 10 (O Topo da Torre) | `scenes/fase_final.tscn` | gerada: corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
 | Cutscene | `scenes/cutscene_final.tscn` | botão VER O FINAL na tela de vitória da Fase Final: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
 
 O roteiro das fases seguintes está em [ROTEIRO_FASES.md](ROTEIRO_FASES.md). Toda a decoração

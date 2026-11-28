@@ -6,11 +6,11 @@ extends Node2D
 ## Nao colide com nada. Origem = base, no chao (centro para moinho/celeiro/arvore/arbusto,
 ## canto esquerdo para a cerca). Nao use 'scale': a arte so fica nitida no tamanho dela.
 
-@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho") var tipo := 0:
+@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete") var tipo := 0:
 	set(v):
 		tipo = v
 		queue_redraw()
-## Largura da cerca / do pilar em tiles de 16 px.
+## Largura da cerca / do pilar / do tapete em tiles de 16 px.
 @export var tiles_w := 3:
 	set(v):
 		tiles_w = v
@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if tipo in [0, 3, 6, 8, 9, 10, 11, 12]:  # moinho gira; arvores, junco e plantacoes balancam
+	if tipo in [0, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15]:  # moinho gira; arvores, junco, plantacoes e enfeites do rei mexem
 		_time += delta
 		queue_redraw()
 
@@ -82,14 +82,17 @@ func _draw() -> void:
 			_draw_junco()
 		7:
 			_draw_pilar()
-		9, 10, 11, 12:
+		9, 10, 11, 12, 13, 15:
 			_draw_plantacao()
+		14:
+			_draw_estandarte()
 
 
 ## Plantacoes e espantalho da fazenda (tools/arte/fazenda.py): 16 quadros de vento, centradas
 ## na origem, com o pe na borda do chao. Cada peca balanca num tempo proprio.
 const PLANTACOES := {9: "cenario/plantacao_milho", 10: "cenario/plantacao_repolho",
-	11: "cenario/plantacao_cenoura", 12: "cenario/espantalho"}
+	11: "cenario/plantacao_cenoura", 12: "cenario/espantalho",
+	13: "cenario/trono", 15: "cenario/tapete"}  # torre do rei (tools/arte/torre_rei.py)
 
 
 func _draw_plantacao() -> void:
@@ -98,9 +101,17 @@ func _draw_plantacao() -> void:
 		return
 	var tam := Sprites.art_size(arte, 16)
 	var q := int(_time * 8.0 + position.x * 0.13) % 16
-	for i in maxi(1, tiles_w if tipo != 12 else 1):
+	for i in maxi(1, tiles_w if tipo in [9, 10, 11, 15] else 1):
 		var x := -floorf(tam.x * 0.5) + i * tam.x
-		Sprites.draw_art(self, arte, x, -tam.y + BASE, (q + i * 5) % 16, 16)
+		Sprites.draw_art(self, arte, x, -tam.y + BASE, (q + (0 if tipo == 15 else i * 5)) % 16, 16)
+
+
+## Estandarte do rei: pende da parede; a origem e o ponto de cima (onde ele fica preso).
+func _draw_estandarte() -> void:
+	if not Sprites.has_art("cenario/estandarte"):
+		return
+	var q := int(_time * 8.0 + position.x * 0.13) % 16
+	Sprites.draw_art(self, "cenario/estandarte", -8.0, 0.0, q, 16)
 
 
 ## Faixa de sombra no chao (sombras.gd): comeca embaixo da peca e se estende para a direita,

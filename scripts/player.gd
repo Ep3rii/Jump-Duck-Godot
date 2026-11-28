@@ -11,6 +11,7 @@ const Solids := preload("res://scripts/solids.gd")
 const Vento := preload("res://scripts/vento.gd")
 const Particulas := preload("res://scripts/particulas.gd")
 const Sprites := preload("res://scripts/sprites.gd")
+const PixelFx := preload("res://scripts/pixelfx.gd")
 
 ## Animacoes do pato (16x16 por quadro, paleta Endesga 32).
 ## As outras continuam com os quadros antigos ate serem redesenhadas e aprovadas.
@@ -61,6 +62,12 @@ const DIVE_SPEED := 1.2  # nadando debaixo d'agua
 const FLOAT_DEPTH := 6.0  # o pe fica 6 px abaixo da linha d'agua (meio pato submerso)
 const AIR_MAX := 300  # folego: 5 s debaixo d'agua
 const LIFT_MAX := 2.5  # velocidade maxima subindo numa corrente de ar
+## Fim da fase (saida.gd): anda ate a entrada do portal, olha para ele, some e a fase termina.
+const SAIDA_VEL := 1.25
+const SAIDA_OLHA := 24  # quadros olhando o proximo cenario
+const SAIDA_SOME := 30  # quadros sumindo (quadriculado)
+const SAIDA_ESPERA := 40  # quadros com o portal sozinho antes da tela de fase concluida
+const DEGRAU_MAX := 4  # escada (blocos diagonais): degraus de ate 4 px sobem andando
 
 var spdh := 0.0
 var spdv := 0.0
@@ -74,7 +81,7 @@ var start_x := 0.0
 var start_y := 0.0
 
 var pulos := 2
-var player_state := "alive"  # alive | hurt | dead
+var player_state := "alive"  # alive | hurt | dead | saindo (andando sozinho para o portal)
 var invulnerability_timer := 0
 var state_timer := 0
 var fall_start_y := -1.0
@@ -86,6 +93,7 @@ var climbing := false
 var swim := "none"  # none | surface (boiando) | dive (mergulhado)
 var air := AIR_MAX
 
+var _saida: Node2D = null  # portal do fim da fase (saida.gd) no estado "saindo"
 var _anim := "idle"
 var _squash := Vector2.ONE  # estica no pulo, achata no pouso (volta sozinho para 1)
 var _run_dust := 0
@@ -150,6 +158,8 @@ func carry_by(d: Vector2, platform: Node) -> void:
 
 ## Move spdh pixels; encostando numa parede, chega pixel a pixel e zera spdh.
 func _move_x() -> void:
+	if spdh != 0.0 and _place_meeting(position.x + spdh, position.y) and _sobe_degrau():
+		return
 	if spdh != 0.0 and _place_meeting(position.x + spdh, position.y):
 		var guard := 0
 		while not _place_meeting(position.x + signf(spdh), position.y) and guard < 256:
@@ -157,6 +167,32 @@ func _move_x() -> void:
 			guard += 1
 		spdh = 0.0
 	position.x += spdh
+
+
+## Escada (blocos diagonais): no chao, um degrau de ate 4 px na frente e subido andando.
+func _sobe_degrau() -> bool:
+	if spdv < 0.0 or not _place_meeting(position.x, position.y + 1.0):
+		return false
+	if not Solids.escada_perto(_solids, position + Vector2(signf(spdh) * 8.0, -2.0)):
+		return false
+	for h in range(1, DEGRAU_MAX + 1):
+		if not _place_meeting(position.x + spdh, position.y - h):
+			position.y -= h
+			position.x += spdh
+			return true
+	return false
+
+
+## Descendo a escada: quem estava no chao "gruda" no degrau de baixo em vez de cair 4 px.
+func _desce_degrau(estava_no_chao: bool) -> void:
+	if not estava_no_chao or spdv < 0.0 or _place_meeting(position.x, position.y + 1.0):
+		return
+	if not Solids.escada_perto(_solids, position):
+		return
+	for h in range(1, DEGRAU_MAX + 2):
+		if _place_meeting(position.x, position.y + h + 1.0):
+			position.y = roundf(position.y) + h
+			return
 
 
 func _move_y() -> void:
@@ -218,6 +254,16 @@ func _physics_process(_delta: float) -> void:
 		invulnerability_timer -= 1
 		Game.invulnerability_remaining = invulnerability_timer
 
+	if player_state == "saindo":
+		_step_saindo()
+		return
+	if player_state == "auto":
+		_step_auto()
+		_collisions()
+		return
+	if player_state == "chegando":
+		_step_chegando()
+		return
 	if player_state == "alive":
 		_step_alive()
 	else:
@@ -246,7 +292,9 @@ func _step_alive() -> void:
 	spdh = move * spd_player + wind.x
 	if carrying == null and move != 0 and spdh != 0.0:
 		_push_boxes()
+	var no_chao := _place_meeting(position.x, position.y + 1.0)
 	_move_x()
+	_desce_degrau(no_chao)
 
 	if _step_climb():
 		return
@@ -540,6 +588,9 @@ func _update_sprite() -> void:
 		_art.position.x = float(HURT_SHAKE[int(_art.frame / 2.0) % 4]) if player_state == "hurt" else 0.0
 		return
 	_art.position.x = 0.0
+	if _art.material != null:  # sobrou do portal (testes reposicionam o pato no meio dele)
+		_art.material = null
+		_art.modulate.a = 1.0
 
 	var next_anim := "idle"
 	if move != 0:
@@ -616,8 +667,138 @@ func _collisions() -> void:
 
 	for ex in tree.get_nodes_in_group("exit"):
 		if Game.game_state == "playing" and m.intersects(ex.get_mask()):
-			Game.finish_level()
+			if ex.has_method("liberada") and not ex.liberada():
+				continue
+			if ex.has_method("entrada") and ex.portal != "" and player_state == "alive" and swim == "none":
+				_comeca_saida(ex)
+			elif player_state != "saindo":
+				Game.finish_level()
 			return
+
+
+# ------------------------------------------------- chegando pelo portal (level.gd)
+const CHEGADA_QUADROS := 30
+const CHEGADA_PASSOS := 24.0
+
+
+## Comeco da fase: o pato aparece em quadriculado na entrada do portal e da uns passos.
+func chegar_pelo_portal() -> void:
+	player_state = "chegando"
+	state_timer = 0
+	_art.material = PixelFx.material_dither()
+	_art.modulate.a = 0.0
+
+
+func _step_chegando() -> void:
+	state_timer += 1
+	_set_anim("idle")
+	_art.modulate.a = clampf(float(state_timer) / CHEGADA_QUADROS, 0.0, 1.0)
+	if state_timer >= CHEGADA_QUADROS:
+		_art.modulate.a = 1.0
+		_art.material = null
+		player_state = "alive"
+		conduzir(position.x + CHEGADA_PASSOS * xscale)
+
+
+# ------------------------------------------------- andando sozinho (cenas)
+var _auto_x := 0.0
+var _auto_espera := 0
+
+
+## Tira o controle e leva o pato a pe ate x (a porta grande do topo, a entrada da fase).
+## Chegando, volta a obedecer. Chamar de novo troca o destino.
+func conduzir(x: float, espera := 0) -> void:
+	if player_state != "alive" and player_state != "auto":
+		return
+	player_state = "auto"
+	_auto_x = x
+	_auto_espera = espera
+	spdh = 0.0
+	climbing = false
+	Game.camera_olhar = 0.0
+	if carrying != null:
+		_drop_carried()
+
+
+func _step_auto() -> void:
+	_solids = Solids.snapshot(get_tree())
+	_art.position.x = 0.0
+	_art.scale = Vector2.ONE * Sprites.ART_SCALE
+	_art.visible = true
+	if not _place_meeting(position.x, position.y + 1.0):
+		spdv = minf(spdv + gravidade, max_fall_speed)
+	elif spdv > 0.0:
+		spdv = 0.0
+	_move_y()
+	if _auto_espera > 0:
+		_auto_espera -= 1
+		_set_anim("idle")
+		return
+	var dx: float = _auto_x - position.x
+	if absf(dx) <= 0.5:
+		_set_anim("idle")
+		player_state = "alive"
+		return
+	spdh = signf(dx) * minf(SAIDA_VEL, absf(dx))
+	xscale = int(signf(dx))
+	_art.flip_h = xscale < 0
+	_move_x()
+	_desce_degrau(true)
+	if spdh == 0.0:
+		_auto_x = position.x  # bateu em algo: para ali
+	_set_anim("run" if spdv == 0.0 else "fall")
+
+
+# ------------------------------------------------------- fim da fase (portal)
+func _comeca_saida(portal: Node2D) -> void:
+	_saida = portal
+	player_state = "saindo"
+	state_timer = 0
+	Game.saindo = true
+	Game.camera_olhar = 0.0
+	climbing = false
+	spdh = 0.0
+	if carrying != null:
+		_drop_carried()
+
+
+## Caminha ate a entrada, olha o proximo cenario, some em quadriculado e conclui a fase.
+func _step_saindo() -> void:
+	_solids = Solids.snapshot(get_tree())
+	_art.position.x = 0.0
+	_art.speed_scale = 1.0
+	_art.scale = Vector2.ONE * Sprites.ART_SCALE
+	_art.visible = true
+	# gravidade (o trecho final e chao reto, mas o pato pode encostar na area ainda no ar)
+	if not _place_meeting(position.x, position.y + 1.0):
+		spdv = minf(spdv + gravidade, max_fall_speed)
+	elif spdv > 0.0:
+		spdv = 0.0
+	_move_y()
+	var dx: float = _saida.entrada().x - position.x
+	if absf(dx) > 0.5 and state_timer == 0:
+		spdh = signf(dx) * minf(SAIDA_VEL, absf(dx))
+		xscale = int(signf(dx))
+		_move_x()
+		_desce_degrau(true)
+		_art.flip_h = xscale < 0
+		_set_anim("run" if spdv == 0.0 else "fall")
+		return
+	if spdv != 0.0:
+		return
+	state_timer += 1
+	if state_timer <= SAIDA_OLHA:
+		_set_anim("look_up")  # olha o lugar novo
+		return
+	var k := float(state_timer - SAIDA_OLHA) / SAIDA_SOME
+	if _art.material == null:
+		_art.material = PixelFx.material_dither()
+		Game.play_sfx("checkpoint")
+	_art.modulate.a = clampf(1.0 - k, 0.0, 1.0)
+	_saida.brilho = clampf(k, 0.0, 1.0)
+	if state_timer >= SAIDA_OLHA + SAIDA_SOME + SAIDA_ESPERA:
+		_saida.brilho = 0.0
+		Game.finish_level()
 
 
 ## Pisar (caindo, com o pe acima da linha de pisao) atinge o inimigo; encostar de outro jeito machuca.

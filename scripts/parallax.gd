@@ -19,8 +19,13 @@ const Sprites := preload("res://scripts/sprites.gd")
 @export_enum("Céu", "Torre por dentro") var cenario := 0
 ## Hora do dia: cores do ceu, tom das camadas e luz ambiente da fase.
 @export_enum("Manhã", "Dia", "Tarde", "Entardecer", "Noite") var hora := 1
-## Tamanho da torre ao fundo: ela cresce de fase em fase, conforme o pato chega perto.
-@export_enum("Longe", "Média", "Perto") var torre_distancia := 0
+## Tamanho da torre ao fundo: ela cresce de fase em fase, conforme o pato chega perto
+## (fazenda = muito longe, caminho = longe, lago = media, pantano do jacare = perto; no fim do
+## pantano o portal da saida ja e a base da torre).
+@export_enum("Muito longe", "Longe", "Média", "Perto") var torre_distancia := 0
+## Por dentro da torre: em que altura a fase fica. As janelas mostram o lado de fora cada vez
+## mais do alto (0 = colinas logo abaixo ... 3 = acima das nuvens, 4 = topo, mar de nuvens).
+@export_range(0, 4) var andar := 0
 ## Celeiro ao fundo (ceu aberto): uma peca so por fase, na camada mais perto da tela, que passa
 ## uma vez enquanto o pato anda (nao se repete como as tiras de morro). Fases com celeiro no
 ## plano do jogo (Decoracao "Celeiro") nao ganham outro ao fundo.
@@ -65,9 +70,14 @@ const COLINAS_PERTO := ["fundo/colinas_perto", 0.45, 0.55, 22.0]
 const NUVENS_LONGE := [["fundo/nuvem_pequena", 0.0, 34.0], ["fundo/nuvem_media", 150.0, 20.0],
 	["fundo/nuvem_pequena", 310.0, 50.0]]
 const NUVENS_PERTO := [["fundo/nuvem_grande", 40.0, 58.0], ["fundo/nuvem_media", 300.0, 82.0]]
-const TORRES := ["fundo/torre_longe", "fundo/torre_media", "fundo/torre_perto"]
+const TORRES := ["fundo/torre_muito_longe", "fundo/torre_longe", "fundo/torre_media",
+	"fundo/torre_perto"]
 ## Quanto da base da torre fica escondido atras das colinas (px acima da base da tela).
-const TORRE_BASE := [92.0, 82.0, 62.0]
+const TORRE_BASE := [96.0, 92.0, 82.0, 62.0]
+## Janela da torre por dentro, por andar: onde comeca o verde la embaixo (px a partir do topo
+## do vidro, que tem 46 px; 99 = sem chao) e onde fica a faixa de nuvens (-1 = nenhuma).
+const JANELA_CHAO := [28.0, 36.0, 43.0, 99.0, 99.0]
+const JANELA_NUVEM := [-1.0, -1.0, 16.0, 30.0, 36.0]
 
 # --- por dentro da torre
 const FUNDO_FATOR := 0.5  # a parede anda na metade da velocidade da camera
@@ -225,6 +235,8 @@ func _layer_base(vy: float, vh: float, fator_y: float, acima: float) -> float:
 ## Torre ao longe: perto da borda direita no inicio da fase, 90 px mais para o meio no fim.
 func _draw_tower(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
 	var arte: String = TORRES[torre_distancia]
+	if not Sprites.has_art(arte):
+		return
 	var tam := Sprites.art_size(arte)
 	var progress := clampf(vx / maxf(1.0, Game.room_width - vw), 0.0, 1.0)
 	var cx := floorf(vx + vw - 34.0 - 90.0 * progress)
@@ -624,6 +636,7 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 		# o ceu da hora da fase atras do vidro, e a janela de pedra por cima
 		draw_rect(Rect2(j.x - 12.0, j.y - 22.0, 24.0, 22.0), _cor(ceu[1]))
 		draw_rect(Rect2(j.x - 12.0, j.y, 24.0, 24.0), _cor(ceu[3]))
+		_draw_lado_de_fora(j)
 		if hora == 4:
 			for i in 4:
 				draw_rect(Rect2(j.x - 9.0 + i * 5.0, j.y - 16.0 + (i * 7) % 26, 1, 1), Color.WHITE)
@@ -642,6 +655,31 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 			Sprites.draw_art(self, "fundo/coluna", floorf(cx), floorf(cy))
 			cy += 64.0
 		cx += COLUNA_PASSO
+
+
+## O que se ve pela janela conforme o andar: colinas cada vez mais baixas, depois nuvens.
+func _draw_lado_de_fora(j: Vector2) -> void:
+	var topo := j.y - 22.0
+	var a := clampi(andar, 0, 4)
+	var chao: float = JANELA_CHAO[a]
+	if chao < 46.0:
+		draw_rect(Rect2(j.x - 12.0, topo + chao, 24.0, 46.0 - chao), _cor(0x3e8948))
+		draw_rect(Rect2(j.x - 12.0, topo + chao, 24.0, 1.0), _cor(0x63c74d))
+		if a == 0:  # colina e arvorezinha bem perto
+			draw_rect(Rect2(j.x - 12.0, topo + chao - 3.0, 9.0, 3.0), _cor(0x3e8948))
+			draw_rect(Rect2(j.x + 5.0, topo + chao - 5.0, 3.0, 5.0), _cor(0x265c42))
+	var nuvem: float = JANELA_NUVEM[a]
+	if nuvem >= 0.0:
+		var branco := _cor(0xffffff)
+		var sombra := _cor(0xc0cbdc)
+		if a >= 3:  # acima das nuvens: um mar de nuvens embaixo
+			draw_rect(Rect2(j.x - 12.0, topo + nuvem + 2.0, 24.0, 46.0 - nuvem - 2.0), sombra)
+			for i in 4:
+				draw_rect(Rect2(j.x - 12.0 + i * 6.0, topo + nuvem + float(i % 2), 5.0, 3.0), branco)
+		else:  # uma nuvem passando na altura da janela
+			draw_rect(Rect2(j.x - 7.0, topo + nuvem, 10.0, 3.0), branco)
+			draw_rect(Rect2(j.x - 5.0, topo + nuvem - 2.0, 5.0, 2.0), branco)
+			draw_rect(Rect2(j.x - 7.0, topo + nuvem + 3.0, 10.0, 1.0), sombra)
 
 
 ## Luzes da parede da torre para luz.gd: [posicao, raio, cor, forca, true]. O ultimo campo

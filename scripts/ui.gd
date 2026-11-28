@@ -230,6 +230,8 @@ func _draw() -> void:
 	if Game.in_level and (state == "playing" or state == "pause"
 			or (state in ["settings", "controls", "credits"] and Game.pause_origin == "pause")):
 		_draw_hud(int(tela.x), int(tela.y))
+	if Game.in_level and state == "playing":
+		_draw_legenda(tela)
 
 	# ---------- Menus ----------
 	var dim := ESCURO_PAUSA
@@ -373,6 +375,10 @@ func _draw_hud(w: int, h: int) -> void:
 	_text(tx, 11, txt, COL_YELLOW if Game.current_collectibles >= Game.total_collectibles else Color.WHITE, LEFT)
 
 	var row_y := 21.0  # proxima linha livre embaixo dos coracoes
+	if Game.chave_rei and Game.current_level_name == Game.FINAL_LEVEL and Sprites.has_art("chave_dourada"):
+		# a chave dourada do Rei, guardada desde a Sala do Trono
+		Sprites.draw_frame(self, "chave_dourada", Rect2(4, row_y - 1.0, 16, 16), 0)
+		row_y += 15.0
 	if Game.keys > 0:
 		# chaves no bolso: uma chave desenhada por unidade (cabem 4)
 		for i in mini(Game.keys, 4):
@@ -385,6 +391,18 @@ func _draw_hud(w: int, h: int) -> void:
 		var blink := Game.air_ratio < 0.25 and (Time.get_ticks_msec() / 150) % 2 == 0
 		for i in 5:
 			_air_bubble(6.0 + i * 10.0, row_y + 2.0, i < left and not blink)
+
+
+## Legenda automatica da vez (Game.legendar): faixa escura no alto, fala em amarelo.
+func _draw_legenda(tela: Vector2) -> void:
+	var l: Dictionary = Game.legenda_atual()
+	if l.is_empty():
+		return
+	var s: String = l["texto"]
+	var w := PixelFont.width(s)
+	var y := 30.0
+	draw_rect(Rect2(floorf(tela.x * 0.5 - w * 0.5 - 6.0), y - 8.0, w + 12.0, 16.0), Color("#193c3e"))
+	_text(tela.x * 0.5, y, s, COL_YELLOW if l["fala"] else Color.WHITE, CENTER)
 
 
 ## CONTROLES: uma linha por acao com as 2 teclas dela (Game.teclas); a coluna escolhida fica

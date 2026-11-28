@@ -30,12 +30,12 @@ var levels: Array = [
 	{"id": "fase1", "name": "O CAMINHO"},
 	{"id": "fase2", "name": "O LAGO"},
 	{"id": "fase3", "name": "O JACARÉ GIGANTE"},
-	{"id": "fase4", "name": "A PORTA DA TORRE"},
-	{"id": "fase5", "name": "A ÁGUIA"},
-	{"id": "fase6", "name": "VENTO FORTE"},
-	{"id": "fase7", "name": "O POÇO ALTO"},
-	{"id": "fase8", "name": "QUASE NO TOPO"},
-	{"id": "fase_final", "name": "O GAVIÃO"},
+	{"id": "fase4", "name": "O CORREDOR DO REI"},
+	{"id": "fase5", "name": "A SALA DO TRONO"},
+	{"id": "fase6", "name": "A ESCADARIA"},
+	{"id": "fase7", "name": "VENTO FORTE"},
+	{"id": "fase8", "name": "O POÇO ALTO"},
+	{"id": "fase_final", "name": "O TOPO DA TORRE"},
 ]
 
 ## Fase de testes com todas as mecanicas (nao conta progresso; so aparece em build de debug).
@@ -109,6 +109,8 @@ var invulnerability_remaining := 0
 var current_collectibles := 0
 var total_collectibles := 3
 var level_elapsed_seconds := 0.0
+## O pato encostou na saida e caminha sozinho para o portal (o relogio da fase para).
+var saindo := false
 var level_started := false  # fase em andamento (ainda nao concluida)
 var level_history: Array = []  # resultados das fases desta partida
 var total_score := 0
@@ -125,6 +127,12 @@ var resume_frame := -1
 # --- progresso salvo --------------------------------------------------------
 ## Ja terminou a aventura (viu a cutscene final): libera FASES no menu principal.
 var zerado := false
+## Chave dourada do Rei (cai na Sala do Trono depois do duelo; abre a porta grande do topo).
+## Fica no save: jogando o topo pelo menu FASES ela ja esta com o pato.
+var chave_rei := false
+## Legendas automaticas na tela (falas do Rei Gaviao, etc.): [{texto, fim_ms, fala}].
+## Passam sozinhas, sem apertar nada (ui.gd desenha a da vez no alto da tela).
+var legendas: Array = []
 var unlocked_count := 1  # quantas fases (na ordem de levels) estao liberadas
 var best := {}  # id da fase -> {"score": int, "stars": int, "time": float}
 
@@ -483,6 +491,7 @@ func apagar_progresso() -> void:
 	unlocked_count = 1
 	best = {}
 	zerado = false
+	chave_rei = false
 	save_progress()
 
 
@@ -547,6 +556,8 @@ func begin_level(level: Level) -> void:
 	in_level = true
 	current_level_name = level.level_id
 	level_elapsed_seconds = 0.0
+	saindo = false
+	legendas.clear()
 	air_ratio = 1.0
 	show_air = false
 	boss_visible = false
@@ -684,10 +695,12 @@ func load_progress() -> void:
 	unlocked_count = 1
 	best = {}
 	zerado = false
+	chave_rei = false
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) == OK:
 		unlocked_count = clampi(int(cfg.get_value("progress", "unlocked", 1)), 1, levels.size())
 		zerado = bool(cfg.get_value("progress", "zerado", false))
+		chave_rei = bool(cfg.get_value("progress", "chave_rei", false))
 		var saved = cfg.get_value("progress", "best", {})
 		if saved is Dictionary:
 			best = saved
@@ -698,7 +711,29 @@ func save_progress() -> void:
 	cfg.set_value("progress", "unlocked", unlocked_count)
 	cfg.set_value("progress", "best", best)
 	cfg.set_value("progress", "zerado", zerado)
+	cfg.set_value("progress", "chave_rei", chave_rei)
 	cfg.save(save_path)
+
+
+## Fila de legendas automaticas: cada fala fica 'segundos' na tela, uma depois da outra.
+## fala = true: fala de personagem (amarela). Devolve o total de segundos da fila nova.
+func legendar(textos: Array, segundos := 2.6, fala := true) -> float:
+	var agora := Time.get_ticks_msec()
+	var ini: int = agora
+	if not legendas.is_empty():
+		ini = maxi(agora, int(legendas[-1]["fim_ms"]))
+	for tx: String in textos:
+		ini += int(segundos * 1000.0)
+		legendas.append({"texto": tx, "fim_ms": ini, "dur_ms": int(segundos * 1000.0), "fala": fala})
+	return (ini - agora) / 1000.0
+
+
+## Legenda da vez ({} = nenhuma). As vencidas saem da fila.
+func legenda_atual() -> Dictionary:
+	var agora := Time.get_ticks_msec()
+	while not legendas.is_empty() and int(legendas[0]["fim_ms"]) <= agora:
+		legendas.pop_front()
+	return {} if legendas.is_empty() else legendas[0]
 
 
 # ------------------------------------------------------------- configuracoes
@@ -900,7 +935,7 @@ func _physics_process(delta: float) -> void:
 		_mouse_prev = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		return
 
-	if in_level and level_started and game_state == "playing":
+	if in_level and level_started and game_state == "playing" and not saindo:
 		level_elapsed_seconds += delta
 
 	var esc := Input.is_action_just_pressed("pause")

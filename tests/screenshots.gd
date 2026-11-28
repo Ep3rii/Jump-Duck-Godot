@@ -93,8 +93,9 @@ func _run() -> void:
 			break
 	await frames(10)
 	var intro := get_tree().current_scene
-	for momento in [[2.5, "06c_intro_passeio"], [6.0, "06d_intro_mergulho"], [7.6, "06e_intro_sequestro"],
-			[9.5, "06f_intro_torre"], [13.0, "06g_intro_coragem"]]:
+	for momento in [[2.5, "06c_intro_passeio"], [9.0, "06d_intro_flor"], [11.8, "06e_intro_sombra"],
+			[14.9, "06f_intro_mergulho"], [19.0, "06g_intro_provoca"], [26.5, "06h_intro_torre"],
+			[30.4, "06i_intro_guarda_flor"], [33.5, "06j_intro_coragem"]]:
 		intro.t = momento[0]
 		await shot(momento[1])
 	intro._finish()
@@ -228,58 +229,56 @@ func _run() -> void:
 	await frames(10)
 	await shot("22k_fase3_dor_de_dente")
 
-	# Fase 4: torre por dentro, chave e gaviaozinho
+	# Fase 5 (fase4): o corredor do rei
 	Game.game_state = "playing"
 	Game.room_goto("fase4")
 	await wait_ready()
-	await frames(30)
-	await shot("22l_fase4_inicio")
+	await frames(10)
+	await shot("22l_fase4_chegada_portal")
 	p = get_tree().get_first_node_in_group("player")
-	Game.keys = 1
-	p.position = Vector2(232, 768)
-	await frames(40)
-	await shot("22m_fase4_porta_trancada")
-	Game.keys = 0
-	var g := get_tree().current_scene.get_node("Entidades/Gaviao1")
-	g._cooldown = 0
-	p.position = Vector2(450, 768)
-	await _wait_state(g, "aviso")
-	await shot("22n_fase4_gaviao_grito")
-	await _wait_state(g, "rasante")
-	await frames(14)
-	await shot("22o_fase4_rasante")
-	p.position = Vector2(440, 592)
-	await frames(40)
-	await shot("22p_fase4_caixa_placa")
-	p.position = Vector2(120, 96)
 	await frames(60)
-	await shot("22q_fase4_sacada")
+	for pt in [[Vector2(230, 224), "22m_fase4_escada"], [Vector2(640, 240), "22n_fase4_chave_porta"],
+			[Vector2(1100, 240), "22o_fase4_caixa_placa"], [Vector2(1820, 240), "22p_fase4_plataforma"]]:
+		p.position = pt[0]
+		p.player_state = "alive"
+		await frames(70)
+		await shot(pt[1])
+	var saida4 := get_tree().current_scene.get_node("Itens/Saida")
+	p.position = saida4.position + Vector2(-40, 0)
+	await frames(40)
+	await shot("22q_fase4_portal_trono")
 
-	# Fase 5: aguia e caixas
+	# Fase 6 (fase5): a sala do trono e o duelo
 	Game.game_state = "playing"
 	Game.room_goto("fase5")
 	await wait_ready()
-	await frames(30)
+	await frames(70)
 	await shot("22r_fase5_inicio")
 	p = get_tree().get_first_node_in_group("player")
-	var a := get_tree().current_scene.get_node("Entidades/Aguia1")
-	p.position = Vector2(300, 768)
-	a._cooldown = 0
-	await _wait_state(a, "aviso")
+	var rei := get_tree().current_scene.get_node("Entidades/Gaviao")
+	p.position = Vector2(1260, 240)
+	await _wait_state(rei, "fala")
+	await frames(60)
+	await shot("22s_fase5_rei_fala")
+	rei.force_state("atordoado", 999)
 	await frames(10)
-	await shot("22s_fase5_aguia_grito")
-	await _wait_state(a, "mergulho")
-	await frames(8)
-	await shot("22t_fase5_mergulho")
-	await _wait_state(a, "presa")
-	await frames(10)
-	await shot("22u_fase5_bico_preso")
-	p.position = Vector2(264, 592)
+	await shot("22t_fase5_rei_tonto")
+	rei.hp = 1
+	rei._hurt_until = -1
+	p.position = Vector2(rei.position.x, 198)
+	p.spdv = 2.0
 	await frames(40)
-	await shot("22v_fase5_chave_ressalto")
-	p.position = Vector2(392, 352)
+	await shot("22u_fase5_rei_desafia")
+	await _wait_state(rei, "")
+	for i in 700:
+		await frames(1)
+		if get_tree().get_first_node_in_group("chave_rei") != null and not is_instance_valid(rei):
+			break
 	await frames(40)
-	await shot("22w_fase5_caixa_ressalto")
+	await shot("22v_fase5_chave_dourada")
+	p.position = Vector2(1680, 240)
+	await frames(60)
+	await shot("22w_fase5_escadaria")
 
 	# Fases 6 a 8: vento e pedras que caem
 	Game.game_state = "playing"
@@ -323,25 +322,31 @@ func _run() -> void:
 	await frames(40)
 	await shot("23f_fase8_vao_final")
 
-	# Fase Final: chefe gaviao
+	# Fase 10 (fase_final): corredor, porta grande e chefe
 	Game.game_state = "playing"
 	Game.room_goto("fase_final")
 	await wait_ready()
-	await frames(30)
+	await frames(70)
 	await shot("23g_final_corredor")
+	Game.chave_rei = true
+	var portao := get_tree().current_scene.get_node("Mecanicas/PortaGrande")
+	get_tree().get_first_node_in_group("player").position = portao.position + Vector2(-60, 0)
+	await frames(60)
+	await shot("23g2_final_porta_grande")
+	portao.abrir(true)
 	p = get_tree().get_first_node_in_group("player")
 	var hawk := get_tree().current_scene.get_node("Entidades/Gaviao")
-	p.position = Vector2(300, 160)
+	p.position = Vector2(300 + 1280, 192)
 	await _wait_state(hawk, "aviso")
 	await frames(10)
 	await shot("23h_final_aviso_mergulho")
 	await _wait_state(hawk, "mergulho")
 	await frames(8)
 	await shot("23i_final_mergulho")
-	hawk.position = Vector2(222, 151)
+	hawk.position = Vector2(222 + 1280, 183)
 	hawk.dir = 1
 	hawk.force_state("carga_aviso", 20)
-	p.position = Vector2(248, 112)
+	p.position = Vector2(248 + 1280, 144)
 	await frames(10)
 	await shot("23j_final_carga_aviso")
 	await _wait_state(hawk, "investida")
@@ -353,7 +358,7 @@ func _run() -> void:
 	hawk.hp = 6
 	hawk._hurt_until = -1
 	hawk.force_state("atordoado", 999)
-	p.position = Vector2(hawk.position.x, 118)
+	p.position = Vector2(hawk.position.x, 150)
 	p.spdv = 2.0
 	await frames(30)
 	await shot("23m_final_etapa2")

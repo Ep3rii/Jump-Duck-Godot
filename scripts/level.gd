@@ -17,6 +17,11 @@ const Sprites := preload("res://scripts/sprites.gd")
 ## Quanto a camera olha acima (negativo) ou abaixo (positivo) do pato. O original usa -50
 ## (mais ceu); fases com agua embaixo das plataformas ficam melhores com 0.
 @export var camera_offset_y := -50.0
+## Portal por onde o pato chega (o mesmo do fim da fase anterior, saida.gd): fica atras do
+## ponto de partida e o pato aparece nele e da uns passos para fora. Vazio = sem portal.
+## Opcoes: portal_caminho, portal_lago, portal_pantano, portal_torre, portal_trono,
+## portal_escadaria, portal_vento, portal_poco, portal_topo.
+@export var portal_inicio := ""
 
 
 # _enter_tree roda antes do _ready dos filhos (a camera precisa do tamanho da sala).
@@ -37,6 +42,7 @@ func _ready() -> void:
 	var frame := get_node_or_null("Moldura")
 	if frame != null:
 		frame.visible = false
+	_portal_de_chegada()
 	var amb := Node2D.new()
 	amb.name = "Ambiente"
 	amb.set_script(preload("res://scripts/ambiente.gd"))
@@ -53,6 +59,23 @@ func _ready() -> void:
 	luz.set_script(preload("res://scripts/luz.gd"))
 	add_child(luz)
 	Game.begin_level(self)
+
+
+func _portal_de_chegada() -> void:
+	if portal_inicio.is_empty():
+		return
+	var p := get_tree().get_first_node_in_group("player")
+	if p == null or not is_ancestor_of(p):
+		return
+	var deco := Node2D.new()
+	deco.name = "PortalChegada"
+	deco.set_script(preload("res://scripts/saida.gd"))
+	deco.enfeite = true
+	deco.portal = portal_inicio
+	deco.position = p.position
+	deco.z_index = -600  # atras do pato (-500), na frente do terreno
+	add_child(deco)
+	p.chegar_pelo_portal()
 
 
 ## Sobrescreva para montar partes da fase em codigo.
@@ -89,6 +112,7 @@ func fill_layer_art(layer: TileMapLayer, art_name: String, cells: Array, fixo :=
 const GRASS_TOP_VARIANTS := [16, 17, 18, 19]
 const GRASS_DIRT_VARIANTS := [20, 21, 22, 23]
 const GRASS_PLATFORM_ROW := 8  # tronco e ponte: colocados a mao, o auto-tile nao mexe
+const ESCADA_ROW := 9  # escadas (blocos diagonais): contam como vizinho cheio, mas nao mudam
 
 
 ## Escolhe de novo o bloco de cada celula das camadas de grama pelos vizinhos: pontas, topo,
@@ -102,10 +126,16 @@ func _retile_grass() -> void:
 		if layer.tile_set.tile_size != Vector2i(16, 16):
 			continue  # so os tilesets novos (grama e pedra, blocos de 16)
 		var cells := {}
+		var escadas := {}
 		for c in layer.get_used_cells():
-			if layer.get_cell_atlas_coords(c).y != GRASS_PLATFORM_ROW:
+			var linha := layer.get_cell_atlas_coords(c).y
+			if linha == ESCADA_ROW:
+				escadas[c] = true
+			if linha != GRASS_PLATFORM_ROW:
 				cells[c] = true
 		for c: Vector2i in cells:
+			if escadas.has(c):
+				continue
 			var idx := _grass_tile_for(cells, c, rows)
 			layer.set_cell(c, 0, Vector2i(idx % 4, idx / 4))
 

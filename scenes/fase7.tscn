@@ -33,12 +33,14 @@
 script = ExtResource("1_6q0xe")
 level_id = "fase7"
 room_size = Vector2i(384, 1152)
+portal_inicio = "portal_vento"
 
 [node name="Parallax" type="Node2D" parent="." unique_id=556821604]
 z_index = -990
 script = ExtResource("2_5jfbp")
 cenario = 1
 hora = 4
+andar = 3
 
 [node name="Moldura" type="Node2D" parent="." unique_id=880028232]
 z_index = -800
@@ -171,6 +173,7 @@ script = ExtResource("17_1538a")
 [node name="Saida" type="Node2D" parent="Itens" unique_id=396967593 instance=ExtResource("18_201rl")]
 position = Vector2(328, 160)
 script = ExtResource("19_lg883")
+portal = "portal_poco"
 
 [node name="Entidades" type="Node2D" parent="." unique_id=1453670860]
 z_index = -600
@@ -188,6 +191,15 @@ alcance = 40.0
 [node name="Aguia1" type="Node2D" parent="Entidades" unique_id=713832386 instance=ExtResource("22_v7b1b")]
 position = Vector2(128, 256)
 script = ExtResource("23_d8ot3")
+
+[node name="AguiaExtra1" type="Node2D" parent="Entidades" instance=ExtResource("22_v7b1b")]
+position = Vector2(200, 760)
+
+[node name="GaviaoExtra1" type="Node2D" parent="Entidades" instance=ExtResource("20_q42bm")]
+position = Vector2(120, 408)
+
+[node name="GaviaoExtra2" type="Node2D" parent="Entidades" instance=ExtResource("20_q42bm")]
+position = Vector2(296, 184)
 
 [node name="Dicas" type="Node2D" parent="." unique_id=760840229]
 z_index = -450
