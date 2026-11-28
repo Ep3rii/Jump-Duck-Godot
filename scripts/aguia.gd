@@ -4,15 +4,31 @@ extends Enemy
 ## e MERGULHA EM DIAGONAL em linha reta. Se bate no chao ou numa parede, fica com o bico
 ## preso um tempo (a melhor hora para pisar nela); depois sobe de volta para o alto.
 ## Precisa de 2 golpes (pisao ou caixa arremessada). Origem = meio do corpo.
-## Arte: assets/sprites/arte/aguia.png (16 quadros de voo, 16 de mergulho e 16 de bico preso).
+## Arte: assets/sprites/arte/aguia.png (quadros de 37x37: voo 0-15, mergulho 16-31, bico preso
+## no chao 32-47, grito 48-63, bico preso na parede 64-79, derrota 80-95 rodopiando;
+## tools/arte/revisao_02_inimigos.py) e tontura.png (estrelinhas do bico preso).
 
 const Solids := preload("res://scripts/solids.gd")
 const Sprites := preload("res://scripts/sprites.gd")
-const QUADROS := 48  # voo 0..15, mergulho 16..31, bico preso 32..47
-const PIVO := Vector2(14, 13)  # meio do corpo, no quadro (px do jogo)
+const QUADROS := 96  # ver acima; o numero real sai da largura da tira (arte antiga: 48)
+## Quadro da arte nova (37x37: cabe o rodopio, as asas no alto e o bico preso sem cortar nada).
+const QUADRO_W := 37.0
+const QUADRO_H := 37
+const QUADRO_W_ANTIGO := 31.0  # arte antiga de 48 quadros de 31x26
+const MERGULHO := 16
+const PRESA := 32
+const GRITO := 48
+const PAREDE := 64
+const DERROTA := 80
+const PIVO := Vector2(18, 18)  # meio do corpo, no quadro (px do jogo)
+const PIVO_ANTIGO := Vector2(14, 13)
 ## Bico preso no chao (quadros 32..47): a ponta do bico e o pixel mais baixo do desenho e fica
-## fixa em (19, 18) em todos os quadros; ela vai no ponto em que o bico encosta no piso.
-const PIVO_PRESA := Vector2(19, 18)
+## fixa em (27, 28) em todos os quadros; ela vai no ponto em que o bico encosta no piso.
+const PIVO_PRESA := Vector2(27, 28)
+const PIVO_PRESA_ANTIGO := Vector2(19, 18)  # arte antiga de 48 quadros
+## Bico preso na parede (quadros 64..79): a ponta do bico (o pixel mais a direita) fica fixa
+## em (33, 18) e encosta na parede.
+const PIVO_PAREDE := Vector2(33, 18)
 
 const WARN_TIME := 32
 const DIVE_SPEED := 3.4
@@ -22,7 +38,8 @@ const COOLDOWN := 110
 const SEE_RANGE := 150.0
 const CIRCLE := Vector2(28, 8)  # raio do voo em circulo (x, y)
 
-const COL_STAR := Color("#fee761")  # amarelo da Endesga 32
+const COL_STAR := Color("#fee761")  # amarelo da Endesga 32 (reserva sem tontura.png)
+const TONTURA_FPS := 16.0
 
 var state := "circulo"  # circulo | aviso | mergulho | presa | subindo
 var home := Vector2.ZERO
@@ -50,6 +67,8 @@ func _enemy_ready() -> void:
 	effect_offset = Vector2.ZERO
 	particula_derrota = "pena"
 	particulas_qtd = 14
+	derrota_gravidade = 420.0  # cai rodopiando (e para no piso)
+	derrota_fundo = 7.0  # o rodopio desce ate ~11 px abaixo da origem
 
 
 func get_mask() -> Rect2:
@@ -182,32 +201,57 @@ func _prende(snap: Array) -> void:
 
 
 # ---------------------------------------------------------------- desenho
+func _quadros_tira() -> int:
+	var t := Sprites.art("aguia")
+	var w := QUADRO_W if t.get_height() >= QUADRO_H else QUADRO_W_ANTIGO
+	return maxi(1, int(round(t.get_width() / w)))
+
+
+func derrota_inicio() -> int:
+	return DERROTA if _quadros_tira() >= DERROTA + 16 else -1
+
+
 func _draw() -> void:
-	# circulando/subindo: voo 0..15; aviso: bate mais rapido e treme; mergulho: 16..31;
-	# bico preso no chao: 32..47 (tentando se soltar) com estrelinhas girando acima do corpo;
-	# preso numa parede: o voo batendo rapido, encostado nela (nada de bico para baixo)
+	# circulando/subindo: voo 0..15; aviso: grito 48..63 (parada no ar, bico abrindo); mergulho:
+	# 16..31; bico preso no chao: 32..47 (tentando se soltar); preso numa parede: 64..79 (bico
+	# enfiado de lado, asas batendo); derrota: 80..95. Estrelinhas (tontura.png) no bico preso.
+	var n := _quadros_tira()
+	var nova := n >= DERROTA + 16
 	var q := int(_anim * 16.0 / 36.0) % 16
-	var tremor := Vector2.ZERO
-	var pivo := PIVO
-	if state == "aviso":
+	var desloc := Vector2.ZERO
+	var pivo := PIVO if nova else PIVO_ANTIGO
+	var s := -1.0 if dir < 0 else 1.0
+	if derrotado:
+		q = DERROTA + derrota_quadro
+	elif state == "aviso":
 		q = int(_anim * 16.0 / 18.0) % 16
-		tremor.x = 1.0 if int(_anim / 2.0) % 2 == 0 else -1.0
+		if nova:
+			q += GRITO
 	elif state == "mergulho":
-		q = 16 + int(_anim / 2.0) % 16
+		q = MERGULHO + int(_anim / 2.0) % 16
 	elif state == "presa":
 		if _presa_chao:
-			q = 32 + int(_anim / 2.0) % 16
-			pivo = PIVO_PRESA
-			tremor = _bico
+			q = PRESA + int(_anim / 2.0) % 16
+			pivo = PIVO_PRESA if nova else PIVO_PRESA_ANTIGO
+			desloc = _bico
+		elif nova:
+			# a caixa do mergulho encosta na parede a 6 px da origem: a ponta do bico fica no
+			# ultimo px antes dela e o contorno entra 1 px na parede
+			q = PAREDE + int(_anim / 2.0) % 16
+			pivo = PIVO_PAREDE
+			desloc = Vector2(5.0 * s, 0.0)
 		else:
 			q = int(_anim * 16.0 / 12.0) % 16
-	Sprites.draw_bicho(self, "aguia", q, QUADROS, pivo, dir < 0, Color.WHITE, tremor)
-	if state == "presa":
-		# o corpo fica acima e atras do bico (no chao) ou em volta da origem (parede)
-		var s := -1.0 if dir < 0 else 1.0
-		var meio := Vector2(-5.0 * s, -20.0) + _bico if _presa_chao else Vector2(0.0, -14.0)
-		for i in 3:
-			var ang := _anim * 0.15 + i * TAU / 3.0
-			var c := (meio + Vector2(cos(ang) * 9.0, sin(ang) * 2.0)).floor()
-			draw_rect(Rect2(c.x, c.y - 1, 1, 3), COL_STAR)
-			draw_rect(Rect2(c.x - 1, c.y, 3, 1), COL_STAR)
+	Sprites.draw_bicho(self, "aguia", q, n, pivo, dir < 0, Color.WHITE, desloc)
+	if state == "presa" and not derrotado:
+		# acima da cabeca: atras e acima do bico (chao) ou acima do corpo (parede)
+		var meio := Vector2(-4.0 * s, -15.0) + _bico if _presa_chao else Vector2(-2.0 * s, -10.0)
+		if Sprites.has_art("tontura"):
+			var fq := int(_anim * TONTURA_FPS / 60.0) % 16
+			Sprites.draw_art(self, "tontura", meio.x - 6.0, meio.y - 6.0, fq, 16)
+		else:
+			for i in 3:
+				var ang := _anim * 0.15 + i * TAU / 3.0
+				var c := (meio + Vector2(cos(ang) * 9.0, sin(ang) * 2.0)).floor()
+				draw_rect(Rect2(c.x, c.y - 1, 1, 3), COL_STAR)
+				draw_rect(Rect2(c.x - 1, c.y, 3, 1), COL_STAR)

@@ -1,8 +1,9 @@
 extends Enemy
 ## obj_raposa: inimigo que patrulha ate 64 px para cada lado da posicao inicial.
 ## Vira antes de bater numa parede ou de cair de uma beirada. Morre com um pisao.
-## Arte: assets/sprites/arte/raposa.png (6 quadros de trote, tools/arte/inimigos.py), um pouco
-## maior que o pato; a mascara de colisao continua do tamanho da do pato.
+## Arte: assets/sprites/arte/raposa.png (quadros de 23x17: trote 0-15, derrota 16-31 achatando
+## e rolando de barriga para cima; tools/arte/revisao_02_inimigos.py), um pouco maior que o
+## pato; a mascara de colisao continua do tamanho da do pato.
 
 const Solids := preload("res://scripts/solids.gd")
 
@@ -13,7 +14,9 @@ var dir := -1
 var xscale := 1  # image_xscale: 1 = olhando p/ esquerda (como o sprite original)
 
 const Sprites := preload("res://scripts/sprites.gd")
-const QUADROS := 16
+const QUADROS := 16  # trote
+const QUADRO_W := 23.0  # largura de um quadro da tira (px)
+const DERROTA := 16  # derrota 16..31
 ## Pes da raposa no quadro (px do jogo): a ultima linha (o contorno das patas) fica SOBRE a
 ## borda do chao, como o pato (Player.ART_ORIGIN); com y = 17 ela parecia flutuar 1 px.
 const PIVO := Vector2(12, 16)
@@ -65,7 +68,18 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 
 
+func _quadros_tira() -> int:
+	return maxi(1, int(round(Sprites.art("raposa").get_width() / QUADRO_W)))
+
+
+func derrota_inicio() -> int:
+	return DERROTA if _quadros_tira() >= DERROTA + 16 else -1
+
+
 func _draw() -> void:
 	# xscale 1 = olhando para a esquerda (como no original)
-	# 16 quadros por ciclo de trote (0,7 s, como antes)
-	Sprites.draw_bicho(self, "raposa", int(_t * 16.0 / 42.0) % QUADROS, QUADROS, PIVO, xscale > 0)
+	# 16 quadros por ciclo de trote (0,7 s, como antes); derrotada: 16..31
+	var q := int(_t * 16.0 / 42.0) % QUADROS
+	if derrotado:
+		q = DERROTA + derrota_quadro
+	Sprites.draw_bicho(self, "raposa", q, _quadros_tira(), PIVO, xscale > 0)

@@ -13,18 +13,18 @@ const Particulas := preload("res://scripts/particulas.gd")
 const Sprites := preload("res://scripts/sprites.gd")
 const PixelFx := preload("res://scripts/pixelfx.gd")
 
-## Animacoes do pato (16x16 por quadro, paleta Endesga 32).
-## As outras continuam com os quadros antigos ate serem redesenhadas e aprovadas.
+## Animacoes do pato (16x16 por quadro, 16 desenhos distintos cada, paleta Endesga 32,
+## contorno #262b44). Desenhadas em tools/arte/revisao_01_pato.py (olhar: tools/arte/pato16.py).
 const ART_ANIMS := {
-	# 16 quadros por animacao (tools/arte/pato16.py); fps escolhido para cada ciclo durar o
-	# mesmo que antes (correr 0,5 s, cair 0,75 s, parado 2 s)
+	# fps escolhido para cada ciclo durar o mesmo que antes (correr 0,5 s, cair 0,75 s,
+	# parado 2 s); o dano dura o HURT_TIME (0,5 s) e a morte o DEATH_TIME (1 s), sem laco
 	"idle": ["res://assets/sprites/arte/pato_parado.png", 16, 8.0],
 	"run": ["res://assets/sprites/arte/pato_correndo.png", 16, 32.0],
 	"jump": ["res://assets/sprites/arte/pato_pulando.png", 16, 32.0, false],
 	"apex": ["res://assets/sprites/arte/pato_apice.png", 16, 48.0, false],
 	"fall": ["res://assets/sprites/arte/pato_caindo.png", 16, 21.0],
-	"hurt": ["res://assets/sprites/arte/pato_dano.png", 16, 48.0],
-	"dead": ["res://assets/sprites/arte/pato_morte.png", 16, 14.0],
+	"hurt": ["res://assets/sprites/arte/pato_dano.png", 16, 32.0, false],
+	"dead": ["res://assets/sprites/arte/pato_morte.png", 16, 16.0, false],
 	# olhar para cima / para baixo: vira a cabeca, segura a pose e pisca; para no ultimo quadro
 	"look_up": ["res://assets/sprites/arte/pato_olhando_cima.png", 16, 16.0, false],
 	"look_down": ["res://assets/sprites/arte/pato_olhando_baixo.png", 16, 16.0, false],
@@ -37,9 +37,27 @@ const OLHAR_PX := 64.0
 ## cutscene montam o pato com ART_ANIMS e nao precisam dela; so entra se a tira ja foi importada
 ## (sem ela o pato mergulhado volta a usar a queda).
 const DIVE_ANIM := ["res://assets/sprites/arte/pato_mergulhando.png", 16, 16.0]
-## Tremor do dano feito aqui (o pato_dano.png tem o pato inteiro, sem deslocar): x do desenho
-## em pixels do jogo, pelo quadro da animacao "hurt" ([0, 1, 0, -1][(quadro / 2) % 4]).
-const HURT_SHAKE: Array[int] = [0, 1, 0, -1]
+## Tiras novas (revisao de arte, lote 1). Cada uma so entra se o PNG ja foi importado; sem ela
+## o pato usa a animacao reserva de sempre (ver _update_sprite). As de cutscene e tela de
+## resultado (scared, offer, pick, give, cheer, dizzy) so ficam registradas aqui: quem as toca
+## sao as cenas, montando o pato com PlayerScript.anims().
+const EXTRA_ANIMS := {
+	"walk": ["res://assets/sprites/arte/pato_andando.png", 16, 12.0],
+	"swim": ["res://assets/sprites/arte/pato_nadando.png", 16, 16.0],
+	"swim_idle": ["res://assets/sprites/arte/pato_boiando.png", 16, 8.0],
+	"climb": ["res://assets/sprites/arte/pato_escalando.png", 16, 12.0],
+	"carry_idle": ["res://assets/sprites/arte/pato_carregando_parado.png", 16, 8.0],
+	"carry_run": ["res://assets/sprites/arte/pato_carregando_correndo.png", 16, 24.0],
+	"push": ["res://assets/sprites/arte/pato_empurrando.png", 16, 10.0],
+	"land": ["res://assets/sprites/arte/pato_pousando.png", 16, 48.0, false],
+	"double_jump": ["res://assets/sprites/arte/pato_pulo_duplo.png", 16, 32.0, false],
+	"scared": ["res://assets/sprites/arte/pato_susto.png", 16, 16.0, false],
+	"offer": ["res://assets/sprites/arte/pato_oferece_flor.png", 16, 12.0, false],
+	"pick": ["res://assets/sprites/arte/pato_pega_flor.png", 16, 12.0, false],
+	"give": ["res://assets/sprites/arte/pato_entrega.png", 16, 12.0, false],
+	"cheer": ["res://assets/sprites/arte/pato_comemora.png", 16, 16.0],
+	"dizzy": ["res://assets/sprites/arte/pato_tonto.png", 16, 12.0],
+}
 ## Velocidade vertical abaixo da qual, no ar, o pato esta no "apice" (transicao entre subir e cair).
 const APEX_SPEED := 0.8
 ## Ponto do quadro de 16 que fica nos pes: a ultima linha de contorno cai sobre a borda do chao.
@@ -95,7 +113,9 @@ var air := AIR_MAX
 
 var _saida: Node2D = null  # portal do fim da fase (saida.gd) no estado "saindo"
 var _anim := "idle"
-var _squash := Vector2.ONE  # estica no pulo, achata no pouso (volta sozinho para 1)
+var _pousando := false  # acabou de pousar de uma queda: toca "land" uma vez (no lugar do squash)
+var _pulo_duplo := false  # subindo do segundo pulo: "double_jump" no lugar de "jump"
+var _empurrando := false  # andando contra uma caixa neste quadro: "push"
 var _run_dust := 0
 var _solids: Array = []
 
@@ -110,13 +130,23 @@ func _ready() -> void:
 	start_x = position.x
 	start_y = position.y
 	invulnerability_timer = Game.invulnerability_remaining
-	var anims := ART_ANIMS.duplicate()
+	var lista := anims()
 	if ResourceLoader.exists(DIVE_ANIM[0]):
-		anims["dive"] = DIVE_ANIM
-	_art = Sprites.make_art_sprite(Sprites.art_frames(anims), ART_ORIGIN)
+		lista["dive"] = DIVE_ANIM
+	_art = Sprites.make_art_sprite(Sprites.art_frames(lista), ART_ORIGIN)
 	_art.name = "Arte"
 	add_child(_art)
 	_art.play(_anim)
+
+
+## ART_ANIMS mais as tiras novas que ja existem (o menu e as cenas montam o pato com isto para
+## ter "walk" e as poses de cutscene; sem os PNGs fica igual a ART_ANIMS).
+static func anims() -> Dictionary:
+	var d := ART_ANIMS.duplicate()
+	for k: String in EXTRA_ANIMS:
+		if ResourceLoader.exists(EXTRA_ANIMS[k][0]):
+			d[k] = EXTRA_ANIMS[k]
+	return d
 
 
 ## Sombra no chao (some quando o pato esta dentro d'agua).
@@ -234,6 +264,7 @@ func take_damage(source_x: float = NAN) -> void:
 	else:
 		Game.play_sfx("death")
 	_set_anim("dead" if player_state == "dead" else "hurt")
+	_art.play(_anim)  # dano e morte nao tem laco: recomeca mesmo se ja tinha parado
 	_art.frame = 0  # image_index = 0
 
 
@@ -288,6 +319,7 @@ func _step_alive() -> void:
 		_step_swim(water)
 		return
 	swim = "none"
+	_empurrando = false
 	var wind := Vento.total(get_tree(), get_mask())
 	spdh = move * spd_player + wind.x
 	if carrying == null and move != 0 and spdh != 0.0:
@@ -306,7 +338,7 @@ func _step_alive() -> void:
 				take_damage()
 			if fell > 10.0:
 				Particulas.emit(get_tree(), "pouso", position, 4 if fell < 40.0 else 8)
-				_squash = Vector2(1.25, 0.78)
+				_comeca_pouso()
 			fall_start_y = -1.0
 		pulos = 2
 		if move != 0:
@@ -337,11 +369,16 @@ func _step_alive() -> void:
 		pulos -= 1
 		jump_buffer = 0
 		Game.play_sfx("jump")
-		_squash = Vector2(0.8, 1.22)
+		_pousando = false
 		if pulos == 1:
 			Particulas.emit(get_tree(), "poeira", position, 3)
-		else:  # pulo duplo: anelzinho de ar embaixo do pato
+			_pulo_duplo = false
+		else:  # pulo duplo: anelzinho de ar embaixo do pato e a batida forte de asas
 			Particulas.emit(get_tree(), "anel", position + Vector2(0, -2), 8)
+			_pulo_duplo = true
+			if _anim == "double_jump":
+				_art.play("double_jump")
+				_art.frame = 0
 		fall_start_y = -1.0  # o pulo duplo "amortece" a queda (B4)
 
 	_move_y()
@@ -363,6 +400,16 @@ func _push_boxes() -> void:
 		if box.state == "idle" and probe.intersects(box.get_rect()):
 			spdh = signf(spdh) * PUSH_SPEED
 			box.push(spdh)
+			_empurrando = true
+
+
+## Pousou de uma queda (mais de 10 px): o impacto pintado em pixels ("land") toca uma vez.
+func _comeca_pouso() -> void:
+	_pousando = true
+	_pulo_duplo = false
+	if _anim == "land":
+		_art.play("land")
+		_art.frame = 0
 
 
 ## Caixa encostada na frente do pato (faixa de 4 px depois da mascara).
@@ -583,30 +630,46 @@ func _update_sprite() -> void:
 		_art.scale = Vector2.ONE * Sprites.ART_SCALE
 		_art.visible = true
 		_art.speed_scale = 1.0
+		_art.position.x = 0.0  # o recuo e o encolher ja estao pintados no pato_dano.png
+		_pousando = false
+		_pulo_duplo = false
 		_set_anim("dead" if player_state == "dead" else "hurt")
-		# tremor do dano: so no estado hurt, 1 px para cada lado
-		_art.position.x = float(HURT_SHAKE[int(_art.frame / 2.0) % 4]) if player_state == "hurt" else 0.0
 		return
 	_art.position.x = 0.0
 	if _art.material != null:  # sobrou do portal (testes reposicionam o pato no meio dele)
 		_art.material = null
 		_art.modulate.a = 1.0
 
+	var tem := _art.sprite_frames
 	var next_anim := "idle"
 	if move != 0:
 		next_anim = "run"
+	if swim != "none" or climbing or spdv >= -APEX_SPEED:
+		_pulo_duplo = false  # a batida do pulo duplo so vale enquanto sobe
+	if swim != "none" or climbing or spdv != 0.0 or move != 0:
+		_pousando = false
 	if swim == "surface":
-		pass  # boiando: parado ou "andando" (sem sprite de nado ainda)
+		# boiando: remando ou parado (sem as tiras, o pato em pe de sempre)
+		var nado := "swim" if move != 0 else "swim_idle"
+		if tem.has_animation(nado):
+			next_anim = nado
 	elif swim == "dive":
-		next_anim = "dive" if _art.sprite_frames.has_animation("dive") else "fall"
+		next_anim = "dive" if tem.has_animation("dive") else "fall"
 	elif climbing:
-		next_anim = "jump"  # sem sprite de escalar ainda: quadro do pulo, parado
+		next_anim = "climb" if tem.has_animation("climb") else "jump"
 	elif spdv < -APEX_SPEED:
-		next_anim = "jump"
+		next_anim = "double_jump" if _pulo_duplo and tem.has_animation("double_jump") else "jump"
 	elif spdv > APEX_SPEED:
 		next_anim = "fall"
 	elif spdv != 0.0 and not _place_meeting(position.x, position.y + 1.0):
 		next_anim = "apex"  # no alto do pulo: a asa bate e os pes comecam a descer
+	elif carrying != null:
+		# no chao com a caixa acima da cabeca (pulo e queda continuam iguais)
+		var carga := "carry_run" if next_anim == "run" else "carry_idle"
+		if tem.has_animation(carga):
+			next_anim = carga
+	elif next_anim == "run" and _empurrando and tem.has_animation("push"):
+		next_anim = "push"
 
 	# parado no chao segurando CIMA ou BAIXO: olha (e, segurando um pouco, a camera vai junto)
 	var olhar := 0
@@ -619,6 +682,12 @@ func _update_sprite() -> void:
 			olhar = -1 if up else 1
 	if olhar != 0:
 		next_anim = "look_up" if olhar < 0 else "look_down"
+		_pousando = false
+	elif next_anim == "idle" and _pousando and tem.has_animation("land"):
+		if _anim == "land" and not _art.is_playing():
+			_pousando = false  # o impacto acabou: volta ao parado
+		else:
+			next_anim = "land"
 	olhar_quadros = olhar_quadros + 1 if olhar != 0 and olhar == olhar_dir else (1 if olhar != 0 else 0)
 	olhar_dir = olhar
 	Game.camera_olhar = OLHAR_PX * olhar if olhar_quadros >= OLHAR_ESPERA else 0.0
@@ -630,9 +699,8 @@ func _update_sprite() -> void:
 		_art.speed_scale = 0.5  # parado debaixo d'agua (so subindo devagar): pernada mais lenta
 	else:
 		_art.speed_scale = 1.0
-	# estica/achata a partir dos pes e volta ao normal
-	_squash = _squash.lerp(Vector2.ONE, 0.2)
-	_art.scale = _squash * Sprites.ART_SCALE
+	# sem escala fracionaria: o esticar/achatar agora e quadro pintado (double_jump, land)
+	_art.scale = Vector2.ONE * Sprites.ART_SCALE
 	var blink := invulnerability_timer > 0 and invulnerability_timer % 12 < 6
 	# pisca liga/desliga (sem alfa parcial: nada de cor fora da paleta nem contorno sumindo)
 	_art.visible = not blink

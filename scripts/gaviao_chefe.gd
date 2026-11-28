@@ -34,12 +34,27 @@ const ChaveReiScene := preload("res://scenes/chave_rei.tscn")
 const VidaScene := preload("res://scenes/vida.tscn")
 const Sprites := preload("res://scripts/sprites.gd")
 const ARTE := "chefe_gaviao"
-## chefe_gaviao.png (tools/arte/chefes.py): voo, grito, mergulho, investida, atordoado (16 cada)
-const QUADROS := 80
+## chefe_gaviao.png (tools/arte/revisao_05_chefes.py): quadros de 48x48, 16 por bloco, 5 linhas
+## de dano. Contorno externo 3e2731 (o das aves menores). Blocos (primeiro quadro):
+const B_VOO := 0
+const B_GRITO := 16
+const B_MERGULHO := 32  # 32..39 entrada (tocada 1 vez) e 40..47 laco
+const B_INVESTIDA := 48
+const B_ATORDOADO := 64
+const B_RASPAR := 80  # raspar garras (carga_aviso)
+const B_FURIA := 96  # transicao para a etapa 2: penas erissadas, paleta vermelha pulsando
+const B_FUGA := 112  # fuga do duelo segurando a chave dourada
+const B_FALA := 128  # falas: bico mexendo
+const B_DERROTA := 144  # rodopio com penas (tocado por Derrota depois que o chefe some)
+const B_GRITO_CLARAO := 160  # o grito com a paleta trocada (ffffff/fee761): pisca do aviso
+const B_VOO_FURIA := 176  # o voo com a paleta vermelha: pulsos da etapa 2
+## Quadros da arte nova; a contagem real sai da largura da tira (_n_quadros): com uma tira mais
+## curta (arte antiga de 80 quadros) os blocos que faltam caem no bloco antigo equivalente.
+const QUADROS := 192
 const QUADRO := 48  # lado do quadro em px do jogo (G_LADO em chefes.py)
 const LINHAS_DANO := 5  # linhas da tira: 0 = inteiro ... 4 = muito machucado (G_NIVEIS)
 const PIVO := Vector2(24, 29)  # centro do corpo no quadro de 48 (G_PIVO em chefes.py)
-const PIVO_32 := Vector2(16, 15)  # arte antiga de 32x32 (enquanto a nova nao for gravada)
+const PIVO_32 := Vector2(16, 15)  # reserva: arte antiga de 32x32 (1 linha), se for a gravada
 ## Distancia do centro ate a parede quando a investida bate (a cauda e o bico tem ~24 px).
 const MARGEM_PAREDE := 26.0
 const MARGEM_VOO := 28.0
@@ -191,7 +206,103 @@ func defeat() -> void:
 	Game.boss_hp = 0
 	Game.clear_boss()
 	Game.play_sfx("complete")
-	super()
+	_defeat_sem_poof(_soltar_derrota())
+
+
+## Com a derrota pintada solta, o poof generico do enemy.defeat() (Efeito e particulas no centro)
+## cobriria os primeiros quadros dela: some com o Efeito que o super() acabou de criar e nao solta
+## particulas. Sem a derrota pintada (arte antiga), o poof fica como era.
+func _defeat_sem_poof(d: Node) -> void:
+	var pai := get_parent()
+	var antes := pai.get_child_count() if pai != null else 0
+	if d != null:
+		particulas_qtd = 0
+	super.defeat()
+	if d == null or pai == null:
+		return
+	for k in range(pai.get_child_count() - 1, antes - 1, -1):
+		var n := pai.get_child(k)
+		if n != d and n.scene_file_path == EfeitoScene.resource_path:
+			n.queue_free()
+
+
+## Rodopio da derrota (bloco B_DERROTA da linha de dano final) num no proprio: o chefe some na
+## hora (a arena e os testes contam com isso) e o rodopio sobe, cai ate o chao e some.
+func _soltar_derrota() -> Node:
+	if not _tem_bloco(B_DERROTA) or get_parent() == null:
+		return null
+	var qa := _quadro_arte()
+	var d := Derrota.new()
+	d.textura = Sprites.art(ARTE)
+	d.lado = qa.x
+	d.linha = int(qa.z) - 1
+	d.pivo = _pivo()  # o mesmo pivo do chefe: o rodopio comeca exatamente onde o sprite estava
+	# pouso: a linha opaca mais baixa do rodopio (o maior fundo dos 16 quadros) encosta no chao
+	var fundo := -1
+	for q in range(B_DERROTA, B_DERROTA + 16):
+		fundo = maxi(fundo, _fundo_quadro(q))
+	d.fundo = float(fundo) if fundo >= 0 else qa.y - 1.0
+	d.chao = chao
+	d.espelha = dir < 0
+	d.position = position.round()
+	d.z_as_relative = z_as_relative
+	d.z_index = z_index
+	get_parent().add_child(d)
+	return d
+
+
+## Derrota do gaviao: rodopia (16 quadros, uma volta) subindo e caindo ate o chao, e some em
+## quadriculado (alfa do material_dither, pixel cheio ou vazio). O quadro e desenhado com o mesmo
+## pivo do chefe (PIVO), para nao pular na troca.
+class Derrota extends Node2D:
+	const FxDither := preload("res://scripts/pixelfx.gd")
+	const QUADRO_FPS := 2.0  # quadros de fisica por quadro da arte (uma volta em ~0,5 s)
+	const GRAVIDADE := 0.18
+	const SUMIR := 40.0
+	const BLOCO := 144  # B_DERROTA
+	var textura: Texture2D
+	var lado := 48.0
+	var linha := 0
+	var pivo := Vector2(24, 29)  # PIVO do chefe (passado em _soltar_derrota)
+	var fundo := 47.0  # linha opaca mais baixa dos quadros do rodopio
+	var chao := 192.0
+	var espelha := false
+	var _t := 0.0
+	var _vy := -3.2
+	var _y := 0.0
+	var _no_chao := -1.0
+
+	func _ready() -> void:
+		material = FxDither.material_dither()
+		_y = position.y
+
+	func _physics_process(_delta: float) -> void:
+		if Game.game_state != "playing":
+			return
+		_t += 1.0
+		if _no_chao < 0.0:
+			_vy += GRAVIDADE
+			_y += _vy
+			# a linha 'fundo' do quadro ocupa [y - pivo.y + fundo, +1): termina no chao
+			var pouso := chao - fundo - 1.0 + pivo.y
+			if _vy > 0.0 and _y > pouso:
+				_y = pouso
+				_no_chao = _t
+		else:
+			modulate.a = clampf(1.0 - (_t - _no_chao) / SUMIR, 0.0, 1.0)
+			if _t - _no_chao > SUMIR:
+				queue_free()
+		position.y = roundf(_y)
+		queue_redraw()
+
+	func _draw() -> void:
+		if textura == null:
+			return
+		var q := BLOCO + int(_t / QUADRO_FPS) % 16
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1) if espelha else Vector2.ONE)
+		draw_texture_rect_region(textura, Rect2(-pivo, Vector2(lado, lado)),
+			Rect2(q * lado, linha * lado, lado, lado))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Usado pelos testes para pular direto para um estado.
@@ -380,14 +491,16 @@ func _bico_bate(snap: Array, next: Vector2) -> bool:
 
 
 ## Quadro da arte no mergulho. Descida rasa: o corpo da investida combina mais com a direcao.
-## Senao 0..11 tocam uma vez (a asa fecha por etapas e o corpo inclina) e 12..15 repetem.
+## Senao a entrada (0..7: a asa fecha e o corpo inclina) toca uma vez e o laco (8..15: asa
+## colada tremendo, linhas de vento) repete. Arte antiga (80 quadros): 0..11 e laco de 12..15.
 func _quadro_mergulho() -> int:
 	if absf(_vel.y) < absf(_vel.x) * 0.45:
-		return 48 + int(_anim / 1.5) % 16
+		return B_INVESTIDA + int(_anim / 1.5) % 16
 	var k := int(_merg_t / 1.5)
-	if k >= 12:
-		k = 12 + (k - 12) % 4
-	return 32 + k
+	var entrada := 8 if _n_quadros() >= QUADROS else 12
+	if k >= entrada:
+		k = entrada + (k - entrada) % (16 - entrada)
+	return B_MERGULHO + k
 
 
 func _charge_step() -> void:
@@ -483,18 +596,68 @@ func _boxes() -> Array:
 
 
 # ------------------------------------------------------------------- desenho
-## Tamanho do quadro e numero de linhas da tira gravada (a arte antiga de 32x32 tinha 1 linha).
+## Tamanho do quadro (quadrado) e numero de linhas da tira gravada: 5 linhas de 48 na arte
+## nova; a reserva de 32x32 tinha 1 linha so.
 static func _quadro_arte() -> Vector3:
 	var t := Sprites.art(ARTE)
 	if t == null:
 		return Vector3(QUADRO, QUADRO, 1)
-	var fw := t.get_width() / float(QUADROS)
-	var linhas := maxi(1, roundi(t.get_height() / fw))
-	return Vector3(fw, t.get_height() / float(linhas), linhas)
+	var h := t.get_height()
+	var linhas := LINHAS_DANO if h % LINHAS_DANO == 0 and h / LINHAS_DANO >= QUADRO else 1
+	var lado := h / float(linhas)
+	return Vector3(lado, lado, linhas)
+
+
+## Quadros por linha da tira gravada.
+static func _n_quadros() -> int:
+	var t := Sprites.art(ARTE)
+	if t == null:
+		return QUADROS
+	return maxi(1, roundi(t.get_width() / _quadro_arte().x))
+
+
+## O bloco de 16 quadros que comeca em 'b' existe na tira gravada.
+static func _tem_bloco(b: int) -> bool:
+	return b + 16 <= _n_quadros()
 
 
 static func _pivo() -> Vector2:
 	return PIVO if _quadro_arte().x >= QUADRO else PIVO_32
+
+
+## Quadro da arte para o estado atual. Nada de tinta (modulate): o clarao do grito e a furia
+## da etapa 2 sao blocos pintados com a paleta trocada (B_GRITO_CLARAO, B_FURIA, B_VOO_FURIA).
+func _quadro() -> int:
+	var voo := int(_anim / (1.5 + golpes() * 0.08)) % 16  # ferido bate as asas mais devagar
+	match state:
+		"mergulho":
+			return _quadro_mergulho()
+		"investida":
+			return B_INVESTIDA + int(_anim / 1.5) % 16
+		"atordoado":
+			return B_ATORDOADO + int(_anim / 2.0) % 16
+		"aviso":
+			# grito; pisca claro a cada 3 quadros (o mesmo quadro do grito com a paleta do clarao)
+			var g := B_GRITO + int(_anim) % 16
+			if int(_anim / 3.0) % 2 == 0 and _tem_bloco(B_GRITO_CLARAO):
+				g += B_GRITO_CLARAO - B_GRITO
+			return g
+		"carga_aviso":
+			# pairando baixo e raspando as garras no chao (arte antiga: o bloco do grito)
+			return (B_RASPAR if _tem_bloco(B_RASPAR) else B_GRITO) + int(_anim) % 16
+		"transicao":
+			return (B_FURIA if _tem_bloco(B_FURIA) else B_GRITO) + int(_anim / 1.5) % 16
+		"fala":
+			return (B_FALA if _tem_bloco(B_FALA) else B_VOO) + int(_anim / 2.0) % 16
+		"fuga":
+			# com a chave nas garras enquanto fala; depois de solta-la, so o voo
+			if not _chave_solta and _tem_bloco(B_FUGA):
+				return B_FUGA + int(_anim / 1.5) % 16
+			return B_VOO + int(_anim / 1.5) % 16
+	# voo, subida, preparar, espera: na etapa 2 pulsa vermelho (1 de cada 4 janelas de 6 quadros)
+	if stage == 2 and int(_anim / 6.0) % 4 == 0 and _tem_bloco(B_VOO_FURIA):
+		return B_VOO_FURIA + voo
+	return B_VOO + voo
 
 
 func _draw() -> void:
@@ -502,30 +665,7 @@ func _draw() -> void:
 	if is_hurt() and int(_anim / 2.0) % 2 == 0:
 		return
 	var f := float(dir)
-	var q := 0
-	var cor := Color.WHITE
-	match state:
-		"mergulho":
-			q = _quadro_mergulho()
-		"investida":
-			q = 48 + int(_anim / 1.5) % 16
-		"atordoado":
-			q = 64 + int(_anim / 2.0) % 16
-		"aviso":
-			q = 16 + int(_anim) % 16
-			if int(_anim / 3.0) % 2 == 0:
-				cor = Color(1.5, 1.4, 1.2)  # pisca claro ao gritar
-		"carga_aviso":
-			# bloco do grito (asas no alto): nada fica pendurado ate o chao parecendo pernas
-			q = 16 + int(_anim) % 16
-			cor = Color(1.5, 1.4, 1.2) if int(_anim / 2.0) % 2 == 0 else Color.WHITE
-		_:
-			# ferido bate as asas mais devagar (voo pesado)
-			q = int(_anim / (1.5 + golpes() * 0.08)) % 16
-	if stage == 2 and state != "atordoado":
-		cor = Color(1.0, 0.55, 0.45) if int(_anim / 6.0) % 4 == 0 else cor
-	if state == "transicao":
-		cor = Color(1.0, 0.55, 0.45) if int(_anim / 3.0) % 2 == 0 else Color.WHITE
+	var q := _quadro()
 	var pivo := _pivo()
 	var tremor := position.round() - position  # desenho preso a grade de pixels
 	if state == "carga_aviso":
@@ -544,7 +684,7 @@ func _draw() -> void:
 	var linha := mini(nivel_dano(), int(qa.z) - 1)
 	draw_set_transform(tremor, 0.0, Vector2(-1, 1) if f < 0.0 else Vector2.ONE)
 	draw_texture_rect_region(t, Rect2(-pivo, Vector2(qa.x, qa.y)),
-		Rect2(posmod(q, QUADROS) * qa.x, linha * qa.y, qa.x, qa.y), cor)
+		Rect2(posmod(q, _n_quadros()) * qa.x, linha * qa.y, qa.x, qa.y))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -555,7 +695,7 @@ static var _fundos := PackedInt32Array()
 
 static func _fundo_quadro(q: int) -> int:
 	if _fundos.is_empty():
-		_fundos.resize(QUADROS)
+		_fundos.resize(_n_quadros())
 		_fundos.fill(-1)
 		var t := Sprites.art(ARTE)
 		var img := t.get_image() if t != null else null
@@ -564,7 +704,7 @@ static func _fundo_quadro(q: int) -> int:
 				img.decompress()
 			var qa := _quadro_arte()
 			var fw := int(qa.x)
-			for k in QUADROS:
+			for k in _n_quadros():
 				for y in range(int(qa.y) - 1, -1, -1):
 					var achou := false
 					for x in fw:
@@ -574,7 +714,7 @@ static func _fundo_quadro(q: int) -> int:
 					if achou:
 						_fundos[k] = y
 						break
-	return _fundos[posmod(q, QUADROS)]
+	return _fundos[posmod(q, _fundos.size())]
 
 
 ## Retangulo (relativo ao centro, sem espelhar) da parte opaca de cada quadro da 1a linha que
@@ -584,7 +724,7 @@ static var _pontas := {}
 
 
 static func _ponta_quadro(q: int) -> Rect2:
-	q = posmod(q, QUADROS)
+	q = posmod(q, _n_quadros())
 	if _pontas.has(q):
 		return _pontas[q]
 	var r := Rect2()
@@ -622,7 +762,7 @@ static func _ajuste_atordoado() -> float:
 	if _ajuste_chao == INF:
 		_ajuste_chao = 0.0
 		var fundo := -1
-		for q in range(64, 80):
+		for q in range(B_ATORDOADO, B_ATORDOADO + 16):
 			fundo = maxi(fundo, _fundo_quadro(q))
 		if fundo >= 0:
 			# linha y do quadro ocupa [chao - 8 - pivo.y + y, +1): termina no chao com

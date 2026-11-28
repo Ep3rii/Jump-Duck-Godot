@@ -1,5 +1,6 @@
 extends Node2D
-## Chave dourada do Rei (assets/sprites/arte/chave_dourada.png, 16 quadros de 16x16): o Rei
+## Chave dourada do Rei (assets/sprites/arte/chave_dourada.png, 16 quadros de 16x16 com 16 poses
+## do giro, de tools/arte/revisao_03_itens.py; o quadro 0 e a pose de frente do HUD): o Rei
 ## Gaviao deixa cair na Sala do Trono depois do duelo (gaviao_chefe.gd, modo duelo). Cai ate o
 ## chao e espera o pato. Pegar grava Game.chave_rei no save: ela abre a porta grande do topo
 ## (porta_trono.gd), inclusive jogando o topo depois pelo menu FASES.

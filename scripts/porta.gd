@@ -4,7 +4,7 @@ extends Node2D
 ## placa de pressao (ou de qualquer script). Com "abre_com_sinal" desligado faz o contrario
 ## (fica aberta e o sinal fecha). So fecha quando nada esta no caminho.
 ## Com "trancada" ela ignora sinais: abre (para sempre) quando o pato encosta tendo uma chave
-## (chave.gd), gastando a chave.
+## (chave.gd), gastando a chave: o cadeado gira, estala (a porta destranca) e cai.
 ## Origem no canto INFERIOR esquerdo (como o Block), tamanho em tiles de 16 px.
 
 const Sprites := preload("res://scripts/sprites.gd")
@@ -35,12 +35,26 @@ const Sprites := preload("res://scripts/sprites.gd")
 const CERCA_QUADROS := 16
 const CERCA_PASSO := 0.75  # quadros da animacao por quadro de fisica (~0,35 s para abrir)
 
+## Porta de madeira animada (tools/arte/revisao_06_mecanismos.py): porta_abrir.png, 16 quadros de
+## 16x48 (0 fechada .. 15 aberta, so o batente); a faixa de 16 px de cima e o topo, a do meio o
+## meio (repete nas portas altas) e a de baixo a base. Sem a peca, volta para porta.png.
+const PORTA_ARTE := "porta_abrir"
+## Cadeado da porta trancada: fechadura_abrir.png, 16 quadros de 16x16 (0-3 chave girando,
+## 4 estalo, 5-8 arco abrindo, 9-11 o cadeado assenta 2 px, 12-15 encolhe e vira brilho, sempre
+## dentro do quadro). A porta destranca no estalo (FECHADURA_ABRE) e o resto do cadeado some por
+## cima da porta abrindo.
+const FECHADURA_ARTE := "fechadura_abrir"
+const FECHADURA_QUADROS := 16
+const FECHADURA_ABRE := 4.0
+const FECHADURA_PASSO := 0.75  # ~48 fps: ~6 quadros de fisica (0,1 s) ate o estalo
+
 const Particulas := preload("res://scripts/particulas.gd")
 
 var is_open := false
 var _want_open := false
 var _touching := false  # pato encostado sem chave (para o "negado" tocar uma vez so)
-var _cerca_q := 0.0  # quadro atual da porteira (0 fechada .. 15 aberta)
+var _cerca_q := 0.0  # quadro atual da porta/porteira (0 fechada .. 15 aberta), todos os estilos
+var _tranca_q := -1.0  # quadro do cadeado abrindo (-1 = parado)
 
 
 func _ready() -> void:
@@ -70,13 +84,20 @@ func _try_unlock() -> void:
 	var touching: bool = p.get_mask().grow_individual(1, 0, 1, 0).intersects(get_rect())
 	if touching and Game.keys > 0:
 		Game.keys -= 1
-		trancada = false
-		_want_open = true
 		Game.play_sfx("unlock")
-		Particulas.emit(get_tree(), "brilho", get_rect().get_center(), 14)
+		if Sprites.has_art(FECHADURA_ARTE):
+			_tranca_q = 0.0  # o cadeado gira e estala; a porta destranca no estalo
+		else:
+			_destranca()
 	elif touching and not _touching:
 		Game.play_sfx("denied")
 	_touching = touching
+
+
+func _destranca() -> void:
+	trancada = false
+	_want_open = true
+	Particulas.emit(get_tree(), "brilho", get_rect().get_center(), 14)
 
 
 func _apply(open: bool, silent := false) -> void:
@@ -103,17 +124,26 @@ func _blocked() -> bool:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.game_state != "playing":
 		return
-	if trancada and not is_open:
+	if _tranca_q >= 0.0:
+		var antes := _tranca_q
+		_tranca_q += FECHADURA_PASSO
+		if antes < FECHADURA_ABRE and _tranca_q >= FECHADURA_ABRE and trancada:
+			_destranca()
+		if _tranca_q >= FECHADURA_QUADROS:
+			_tranca_q = -1.0
+		queue_redraw()
+	elif trancada and not is_open:
 		_try_unlock()
 	if _want_open and not is_open:
 		_apply(true)
 	elif not _want_open and is_open and not _blocked():
 		_apply(false)
-	if estilo_cerca:
-		var alvo := CERCA_QUADROS - 1.0 if is_open else 0.0
-		if _cerca_q != alvo:
-			_cerca_q = move_toward(_cerca_q, alvo, CERCA_PASSO)
-			queue_redraw()
+	# quadro da animacao de abrir/fechar (porteira ou porta de madeira); a logica (solida ou nao)
+	# continua instantanea
+	var alvo := CERCA_QUADROS - 1.0 if is_open else 0.0
+	if _cerca_q != alvo:
+		_cerca_q = move_toward(_cerca_q, alvo, CERCA_PASSO)
+		queue_redraw()
 
 
 func _draw_cerca() -> void:
@@ -134,9 +164,40 @@ func _draw_cerca() -> void:
 			y += seg
 
 
+## Porta de madeira pelos quadros de porta_abrir.png, tile a tile (topo, meio repetido, base).
+func _draw_porta_anim() -> void:
+	var q := int(_cerca_q) if not Engine.is_editor_hint() else 0
+	var tex := Sprites.art(PORTA_ARTE)
+	var h := 16.0 * tiles_h
+	for j in tiles_h:
+		var banda := 1
+		if j == 0:
+			banda = 0
+		elif j == tiles_h - 1:
+			banda = 2
+		for i in tiles_w:
+			draw_texture_rect_region(tex, Rect2(i * 16.0, -h + j * 16.0, 16.0, 16.0),
+				Rect2(q * 16.0, banda * 16.0, 16.0, 16.0))
+
+
+func _draw_fechadura() -> void:
+	var w := 16.0 * tiles_w
+	var h := 16.0 * tiles_h
+	if Sprites.has_art(FECHADURA_ARTE):
+		var q := clampi(int(_tranca_q), 0, FECHADURA_QUADROS - 1) if _tranca_q >= 0.0 else 0
+		Sprites.draw_frame(self, FECHADURA_ARTE, Rect2(w * 0.5 - 8.0, -h * 0.5 - 8.0, 16, 16), q)
+	elif trancada:
+		Sprites.draw_frame(self, "porta", Rect2(w * 0.5 - 8.0, -h * 0.5 - 8.0, 16, 16), 3)
+
+
 func _draw() -> void:
 	if estilo_cerca:
 		_draw_cerca()
+		return
+	if Sprites.has_art(PORTA_ARTE):
+		_draw_porta_anim()
+		if trancada or _tranca_q >= 0.0:
+			_draw_fechadura()
 		return
 	# arte: assets/sprites/arte/porta.png (topo, meio, base, fechadura, batente aberto)
 	var w := 16.0 * tiles_w

@@ -189,6 +189,8 @@ func _run() -> void:
 	check(Game.transitioning and get_tree().paused, "fade: tudo pausado durante a troca")
 	await wait_room("cutscene_inicial")
 	await frames(5)
+	for i in 4:  # o relogio da cutscene anda no quadro de PROCESSO (com a maquina ocupada, depois da fisica)
+		await get_tree().process_frame
 	var intro: Node2D = get_tree().current_scene
 	check(Game.game_state == "cutscene" and not Game.in_level and intro.t > 0.0, "jogo novo abre a cutscene inicial")
 	check(intro.DURATION >= 34.0, "cutscene inicial com ritmo calmo (~35 s)")
@@ -364,7 +366,7 @@ func _run() -> void:
 	reset_player(Vector2(fox.position.x, 440))
 	player().spdv = 3.0
 	await frames(8)
-	check(not is_instance_valid(fox) or fox.is_queued_for_deletion(), "pisao derrota a raposa")
+	check(not is_instance_valid(fox) or fox.is_queued_for_deletion() or fox.derrotado, "pisao derrota a raposa")
 	check(player().spdv < 0.0 or player().position.y < 440.0, "pato quica depois do pisao")
 	check(Game.player_lives == Game.max_lives, "pisao nao machuca")
 
@@ -756,9 +758,9 @@ func _test_levels() -> void:
 	await press_key(KEY_X)
 	for i in 60:
 		await frames(1)
-		if not is_instance_valid(fox2) or fox2.is_queued_for_deletion():
+		if not is_instance_valid(fox2) or fox2.is_queued_for_deletion() or fox2.derrotado:
 			break
-	check(not is_instance_valid(fox2) or fox2.is_queued_for_deletion(), "caixa arremessada derrota a raposa do patamar")
+	check(not is_instance_valid(fox2) or fox2.is_queued_for_deletion() or fox2.derrotado, "caixa arremessada derrota a raposa do patamar")
 	c3.position = Vector2(1000, 272)  # tira a caixa do caminho
 	reset_player(Vector2(1100, 272))
 	await double_jump_right(70)
@@ -880,7 +882,7 @@ func _test_fase2() -> void:
 	reset_player(Vector2(j1.position.x, 270))
 	player().spdv = 3.0
 	await frames(10)
-	check(not is_instance_valid(j1) or j1.is_queued_for_deletion(), "pisao derrota o jacare")
+	check(not is_instance_valid(j1) or j1.is_queued_for_deletion() or j1.derrotado, "pisao derrota o jacare")
 	check(Game.player_lives == Game.max_lives, "pisao no jacare nao machuca")
 	j2.position = Vector2(1208, 310)
 	j2.state = "dive"
@@ -1810,7 +1812,7 @@ func _test_mechanics() -> void:
 		await frames(1)
 		if caixa2.state == "idle":
 			break
-	check(not is_instance_valid(fox) or fox.is_queued_for_deletion(), "caixa arremessada derrota a raposa")
+	check(not is_instance_valid(fox) or fox.is_queued_for_deletion() or fox.derrotado, "caixa arremessada derrota a raposa")
 	check(caixa2.state == "idle" and caixa2.is_in_group("solid"), "caixa pousa e volta a ser solida")
 
 	print("-- pousar com BAIXO + X e sem espaco acima")

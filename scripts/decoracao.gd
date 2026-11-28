@@ -1,8 +1,12 @@
 @tool
 extends Node2D
 ## Decoracao de cenario. Moinho, celeiro, cerca, arvores e arbusto usam a arte de
-## assets/sprites/arte/cenario/ (tools/arte/cenario.py), na ESCALA DO PATO: o pato e pequeno e
-## o cenario e grande. Placa de saida, junco e pilar usam objetos.py e o tileset de pedra.
+## assets/sprites/arte/cenario/ (tools/arte/cenario.py; copa, arbusto, pas, moinho, celeiro,
+## plantacoes, espantalho e trono revistos em tools/arte/revisao_04_decoracao.py), na ESCALA DO
+## PATO: o pato e pequeno e o cenario e grande. Placa de saida, junco e pilar usam objetos.py e
+## o tileset de pedra. Tudo que mexe troca de QUADRO PINTADO (16 desenhos), nunca desloca nem
+## escala por codigo: a copa da arvore grande e o arbusto tem 16 quadros de vento (se o PNG for
+## o antigo, de 1 quadro, ele aparece parado).
 ## Nao colide com nada. Origem = base, no chao (centro para moinho/celeiro/arvore/arbusto,
 ## canto esquerdo para a cerca). Nao use 'scale': a arte so fica nitida no tamanho dela.
 
@@ -30,14 +34,16 @@ const MOINHO_CUBO_Y := 26.0  # centro das pas, a partir do topo do corpo (px do 
 ## Comprimento da sombra deitada no chao de cada tipo (0 = sem sombra), em px.
 const SOMBRA := {0: 70.0, 1: 120.0, 3: 64.0, 4: 34.0, 8: 40.0}
 
-const OUTLINE := Color8(40, 28, 20)
-const STONE := Color8(196, 186, 160)
-const STONE_DARK := Color8(150, 140, 116)
-const WOOD := Color8(150, 92, 44)
-const WOOD_DARK := Color8(104, 60, 28)
-const WOOD_LIGHT := Color8(196, 136, 74)
-const LEAF := Color8(71, 160, 40)
-const LEAF_DARK := Color8(40, 110, 30)
+## Ritmo (quadros por segundo) dos loops de cenario: ambientes entre 8 e 16 fps.
+const FPS_VENTO := 8.0     # plantacoes, espantalho, copa, arbusto, estandarte, trono, tapete
+const FPS_JUNCO := 8.0
+const FPS_PAS := 12.0      # pas do moinho (16 quadros = um quarto de volta)
+## Quadros das tiras animadas de cenario.
+const QUADROS := 16
+## Defasagem do vento por x (cada peca balanca num tempo proprio).
+const FASE_X := 0.13
+## Largura de 1 quadro do arbusto (a tira nova tem 16 quadros lado a lado).
+const ARBUSTO_W := 48.0
 
 var _time := 0.0
 
@@ -52,14 +58,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if tipo in [0, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15]:  # moinho gira; arvores, junco, plantacoes e enfeites do rei mexem
+	if tipo in [0, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15]:  # moinho gira; copa, arbusto, junco, plantacoes e enfeites do rei mexem
 		_time += delta
 		queue_redraw()
 
 
-## Balanco suave (px) com fase diferente para cada objeto.
-func _sway(speed: float, amount: float) -> float:
-	return floorf(sin(_time * speed + position.x * 0.07) * amount + 0.5)
+## Quadro (0..15) de um loop de vento a 'fps', com fase diferente para cada objeto.
+func _quadro(fps: float) -> int:
+	return int(fposmod(_time * fps + position.x * FASE_X, float(QUADROS)))
 
 
 func _draw() -> void:
@@ -99,19 +105,18 @@ func _draw_plantacao() -> void:
 	var arte: String = PLANTACOES[tipo]
 	if not Sprites.has_art(arte):
 		return
-	var tam := Sprites.art_size(arte, 16)
-	var q := int(_time * 8.0 + position.x * 0.13) % 16
+	var tam := Sprites.art_size(arte, QUADROS)
+	var q := _quadro(FPS_VENTO)
 	for i in maxi(1, tiles_w if tipo in [9, 10, 11, 15] else 1):
 		var x := -floorf(tam.x * 0.5) + i * tam.x
-		Sprites.draw_art(self, arte, x, -tam.y + BASE, (q + (0 if tipo == 15 else i * 5)) % 16, 16)
+		Sprites.draw_art(self, arte, x, -tam.y + BASE, (q + (0 if tipo == 15 else i * 5)) % QUADROS, QUADROS)
 
 
 ## Estandarte do rei: pende da parede; a origem e o ponto de cima (onde ele fica preso).
 func _draw_estandarte() -> void:
 	if not Sprites.has_art("cenario/estandarte"):
 		return
-	var q := int(_time * 8.0 + position.x * 0.13) % 16
-	Sprites.draw_art(self, "cenario/estandarte", -8.0, 0.0, q, 16)
+	Sprites.draw_art(self, "cenario/estandarte", -8.0, 0.0, _quadro(FPS_VENTO), QUADROS)
 
 
 ## Faixa de sombra no chao (sombras.gd): comeca embaixo da peca e se estende para a direita,
@@ -126,18 +131,14 @@ func altura_copa() -> float:
 	return 78.0 if tipo == 3 else 46.0
 
 
-func _r(x: float, y: float, w: float, h: float, c: Color) -> void:
-	draw_rect(Rect2(x, y, w, h), c)
-
-
 func _draw_moinho() -> void:
 	var tam := Sprites.art_size("cenario/moinho_corpo")
 	var topo := -tam.y + BASE
 	Sprites.draw_art(self, "cenario/moinho_corpo", -floorf(tam.x * 0.5), topo)
 	# pas: 16 quadros desenhados para um quarto de volta (as 4 pas sao iguais), sem girar pixel
-	var quadro := int(_time * 12.0) % 16
-	var pas := Sprites.art_size("cenario/moinho_pas", 16)
-	Sprites.draw_art(self, "cenario/moinho_pas", -floorf(pas.x * 0.5), topo + MOINHO_CUBO_Y - floorf(pas.y * 0.5), quadro, 16)
+	var quadro := int(fposmod(_time * FPS_PAS, float(QUADROS)))
+	var pas := Sprites.art_size("cenario/moinho_pas", QUADROS)
+	Sprites.draw_art(self, "cenario/moinho_pas", -floorf(pas.x * 0.5), topo + MOINHO_CUBO_Y - floorf(pas.y * 0.5), quadro, QUADROS)
 
 
 func _draw_celeiro() -> void:
@@ -156,18 +157,23 @@ func _draw_cerca() -> void:
 		Sprites.draw_art(self, "cenario/cerca", i * 16.0, -24.0 + BASE, quadro, 3)
 
 
-## Tronco parado e copa balancando de leve (1 pixel por vez, sempre na grade da arte).
+## Tronco parado e copa com 16 quadros de vento pintados (tronco e quadro da copa tem o mesmo
+## tamanho e o mesmo canto). A copa antiga, de 1 quadro (a arvore jovem), fica parada.
 func _draw_arvore(nome: String) -> void:
-	var tam := Sprites.art_size(nome + "_copa")
-	var x := -floorf(tam.x * 0.5)
-	var y := -tam.y + BASE
+	var tronco := Sprites.art_size(nome + "_tronco")
+	var n := QUADROS if Sprites.art_size(nome + "_copa").x >= tronco.x * QUADROS else 1
+	var x := -floorf(tronco.x * 0.5)
+	var y := -tronco.y + BASE
 	Sprites.draw_art(self, nome + "_tronco", x, y)
-	Sprites.draw_art(self, nome + "_copa", x + _sway(1.1, 1.0), y)
+	Sprites.draw_art(self, nome + "_copa", x, y, _quadro(FPS_VENTO) if n > 1 else 0, n)
 
 
+## Arbusto: 16 quadros de vento com a base presa (o PNG antigo, de 1 quadro, fica parado).
 func _draw_arbusto() -> void:
-	var tam := Sprites.art_size("cenario/arbusto")
-	Sprites.draw_art(self, "cenario/arbusto", -floorf(tam.x * 0.5), -tam.y + BASE)
+	var n := QUADROS if Sprites.art_size("cenario/arbusto").x >= ARBUSTO_W * QUADROS else 1
+	var tam := Sprites.art_size("cenario/arbusto", n)
+	Sprites.draw_art(self, "cenario/arbusto", -floorf(tam.x * 0.5), -tam.y + BASE,
+		_quadro(FPS_VENTO) if n > 1 else 0, n)
 
 
 func _draw_placa_saida() -> void:
@@ -176,8 +182,7 @@ func _draw_placa_saida() -> void:
 
 func _draw_junco() -> void:
 	# moita de juncos com taboas, balancando com o vento (junco.png, 16 quadros)
-	var q := int(fposmod(_time * 4.6 + position.x * 0.13, 16.0))
-	Sprites.draw_art(self, "junco", -8.0, -28.0 + BASE, q, 16)
+	Sprites.draw_art(self, "junco", -8.0, -28.0 + BASE, _quadro(FPS_JUNCO), QUADROS)
 
 
 ## Pilar de pedra com musgo (cobre os paredoes no meio dos lagos, que no tileset de grama

@@ -7,6 +7,7 @@ extends Node2D
 const Sprites := preload("res://scripts/sprites.gd")
 
 const PixelFont := preload("res://scripts/pixel_font.gd")
+const PixelFx := preload("res://scripts/pixelfx.gd")
 
 @export_multiline var texto := "DICA":
 	set(v):
@@ -32,6 +33,14 @@ const MARGEM_TELA := 2.0
 
 var _balao: Node2D = null
 
+## dica.png (tools/arte/revisao_06_mecanismos.py): 16 quadros de 16x20. 0 = placa parada; com o
+## pato perto (_show > 0) ela balanca de leve e um brilho corre pela tabua (laco a DICA_FPS); com
+## ele longe, termina o balanco e para no 0. A arte antiga (1 quadro) continua valendo.
+const DICA_QUADROS := 16
+const DICA_FPS := 10.0
+var _placa: Node2D = null
+var _dica_q := 0.0
+
 
 func _ready() -> void:
 	add_to_group("dica")
@@ -40,8 +49,13 @@ func _ready() -> void:
 	placa.z_index = Z_PLACA
 	placa.draw.connect(func() -> void:
 		# placa de madeira (dica.png, 16x20 no jogo); o pe do poste fica na origem
-		Sprites.draw_art(placa, "dica", -8.0, -20.0))
+		var n := maxi(1, roundi(Sprites.art("dica").get_width() / 16.0))
+		var q := 0 if n < DICA_QUADROS else clampi(int(_dica_q), 0, DICA_QUADROS - 1)
+		Sprites.draw_art(placa, "dica", -8.0, -20.0, q, n))
 	add_child(placa, false, Node.INTERNAL_MODE_FRONT)
+	_placa = placa
+	# o balao aparece e some em pixel (alfa quadriculado em degraus, nunca meio transparente)
+	material = PixelFx.material_dither()
 	if not Engine.is_editor_hint():
 		# no editor o CanvasLayer nao aparece na vista 2D: la o balao vai direto no _draw()
 		var cl := CanvasLayer.new()
@@ -51,6 +65,7 @@ func _ready() -> void:
 		add_child(cl, false, Node.INTERNAL_MODE_FRONT)
 		_balao = Node2D.new()
 		_balao.name = "Balao"
+		_balao.material = PixelFx.material_dither()
 		_balao.draw.connect(func() -> void: _desenha_balao(_balao))
 		cl.add_child(_balao)
 
@@ -70,6 +85,7 @@ func _process(delta: float) -> void:
 			target = 1.0
 	var before := _show
 	_show = move_toward(_show, target, delta * 6.0)
+	_balanca(delta)
 	if _balao != null:
 		_balao.visible = is_visible_in_tree()
 		if _show > 0.0 or before > 0.0:
@@ -78,6 +94,20 @@ func _process(delta: float) -> void:
 			_balao.queue_redraw()
 	elif _show != before or Engine.is_editor_hint():
 		queue_redraw()
+
+
+## Balanco da placa ligado ao balao: roda enquanto o pato esta perto e termina o laco ao sair.
+func _balanca(delta: float) -> void:
+	if Engine.is_editor_hint() or _placa == null:
+		return
+	if _show <= 0.0 and _dica_q <= 0.0:
+		return
+	var antes := int(_dica_q)
+	_dica_q += delta * DICA_FPS
+	if _dica_q >= DICA_QUADROS:
+		_dica_q = fposmod(_dica_q, DICA_QUADROS) if _show > 0.0 else 0.0
+	if int(_dica_q) != antes:
+		_placa.queue_redraw()
 
 
 func is_showing() -> bool:

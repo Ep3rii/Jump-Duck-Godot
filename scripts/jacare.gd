@@ -3,8 +3,10 @@ extends Enemy
 ## - Na superficie, com a cabeca e as costas para fora: pode ser pisado (1 pisao derrota).
 ## - De tempos em tempos mergulha: ai nao pode ser pisado e so pega quem esta mergulhado.
 ## - Encostar nele machuca (mordida); ele abre a boca quando o pato chega perto.
-## Origem = meio da barriga, embaixo. Arte: assets/sprites/arte/jacare.png (16 quadros nadando
-## e 16 de mordida); a mascara continua do tamanho da do pato.
+## Origem = meio da barriga, embaixo. Arte: assets/sprites/arte/jacare.png (quadros de 32x14:
+## nado 0-15, mordida 16-31, derrota 32-47; tools/arte/revisao_02_inimigos.py); a mascara
+## continua do tamanho da do pato. Desenhado sempre opaco: a parte submersa fica atras da agua
+## e recebe o veu em quadriculado dela.
 
 const Solids := preload("res://scripts/solids.gd")
 
@@ -15,7 +17,9 @@ const Z_SUPERFICIE := -475  # absoluto: logo na frente do no Agua (-480), para a
 const FLOAT_DEPTH := 4.0  # na superficie fica pouco afundado: cabeca, costas e olhos para fora
 const HALF_W := 8.0  # meia largura (16 px, como o pato)
 const Sprites := preload("res://scripts/sprites.gd")
-const QUADROS := 32  # nado 0..15, mordida 16..31 (boca abrindo)
+const QUADRO_W := 32.0  # largura de um quadro da tira (px); o numero de quadros sai da largura
+const QUADROS := 48  # nado 0..15, mordida 16..31 (boca abrindo), derrota 32..47 (vira e afunda)
+const DERROTA := 32
 const PIVO := Vector2(16, 11)  # meio da barriga, no quadro (px do jogo)
 const BODY_H := 9.0
 ## meio comprimento do desenho (32 px: focinho de um lado, ponta da cauda do outro). Vira nas
@@ -117,24 +121,37 @@ func _physics_process(_delta: float) -> void:
 		_acima.queue_redraw()
 
 
-## Quadro atual: nadando 0..15; boca abrindo (mordida) 16..31.
+## A derrota so redesenha o proprio no (a fisica para): o recorte de cima vai junto.
+func _derrota_passo(v: float) -> void:
+	super(v)
+	if _acima != null:
+		_acima.queue_redraw()
+
+
+## Quadros na tira (a arte antiga tinha 32, sem derrota).
+func _quadros_tira(t: Texture2D) -> int:
+	return maxi(1, int(round(t.get_width() / QUADRO_W)))
+
+
+func derrota_inicio() -> int:
+	return DERROTA if _quadros_tira(Sprites.art("jacare")) >= DERROTA + 16 else -1
+
+
+## Quadro atual: nadando 0..15; boca abrindo (mordida) 16..31; derrota 32..47.
 func _quadro() -> int:
+	if derrotado:
+		return DERROTA + derrota_quadro
 	var q := int(_anim * 16.0 / 36.0) % 16
 	if _mouth > 0.05:
 		q = 16 + clampi(int(_mouth * 15.0), 0, 15)
 	return q
 
 
-func _cor() -> Color:
-	# mergulhado fica meio apagado
-	return Color(1, 1, 1, 1.0 if state == "surface" else 0.55)
-
-
 func _draw() -> void:
 	# so as linhas abaixo da linha d'agua, atras da agua (as de cima ficam com _acima: desenhar
 	# o quadro inteiro aqui somaria a transparencia do mergulho na parte de fora)
 	var t := Sprites.art("jacare")
-	var fw := t.get_width() / float(QUADROS)
+	var fw := t.get_width() / float(_quadros_tira(t))
 	var fh := float(t.get_height())
 	var alt := _linhas_acima(fh)
 	if alt >= fh:
@@ -142,7 +159,7 @@ func _draw() -> void:
 	if dir < 0:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 	draw_texture_rect_region(t, Rect2(Vector2(-PIVO.x, alt - PIVO.y), Vector2(fw, fh - alt)),
-		Rect2(_quadro() * fw, alt, fw, fh - alt), _cor())
+		Rect2(_quadro() * fw, alt, fw, fh - alt))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -157,12 +174,12 @@ func _linhas_acima(fh: float) -> float:
 ## So as linhas do quadro acima da linha d'agua, na frente da agua.
 func _draw_acima() -> void:
 	var t := Sprites.art("jacare")
-	var fw := t.get_width() / float(QUADROS)
+	var fw := t.get_width() / float(_quadros_tira(t))
 	var alt := _linhas_acima(float(t.get_height()))
 	if alt <= 0.0:
 		return
 	if dir < 0:
 		_acima.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 	_acima.draw_texture_rect_region(t, Rect2(-PIVO, Vector2(fw, alt)),
-		Rect2(_quadro() * fw, 0.0, fw, alt), _cor())
+		Rect2(_quadro() * fw, 0.0, fw, alt))
 	_acima.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

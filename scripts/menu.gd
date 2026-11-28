@@ -60,7 +60,7 @@ func _ready() -> void:
 	sombras.z_index = -690
 	sombras.set_script(preload("res://scripts/sombras.gd"))
 	add_child(sombras)
-	_duck = Sprites.make_art_sprite(Sprites.art_frames(PlayerScript.ART_ANIMS), PlayerScript.ART_ORIGIN)
+	_duck = Sprites.make_art_sprite(Sprites.art_frames(PlayerScript.anims()), PlayerScript.ART_ORIGIN)
 	_duck.name = "Pato"
 	_duck.z_index = 5
 	add_child(_duck)
@@ -124,9 +124,11 @@ func _process(delta: float) -> void:
 func _update_duck() -> void:
 	_duck.position = Vector2(floorf(_x), GROUND_Y + floorf(_y))
 	_duck.flip_h = _dir < 0
-	var anim := "idle" if _pause > 0.0 else "run"
+	# andando calmo (gingado) no menu; sem a tira "walk", a corrida mais lenta de antes
+	var andar := "walk" if _duck.sprite_frames.has_animation("walk") else "run"
+	var anim := "idle" if _pause > 0.0 else andar
 	if _y < 0.0:
 		anim = "jump" if _vy < -PlayerScript.APEX_SPEED else ("fall" if _vy > PlayerScript.APEX_SPEED else "apex")
 	if _duck.animation != anim:
 		_duck.play(anim)
-	_duck.speed_scale = 0.6 if anim == "run" else 1.0
+	_duck.speed_scale = 0.6 if anim == "run" else 1.0  # "walk" ja tem o ritmo certo (12 fps)

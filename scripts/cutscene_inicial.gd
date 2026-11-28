@@ -21,15 +21,23 @@ const DUCK_START := -20.0
 const DUCK_STOP := 162.0  # para entre o celeiro e a cerca (nao some na porta do celeiro)
 const PATA_GAP := 20.0  # a Pata anda ao lado, um pouco a frente
 const PATA_PIVO := Vector2(8, 15)
+## pata.png (tools/arte/revisao_08_cutscene.py): blocos de 16 quadros. Agarrada = pendurada pelas
+## costas, desenhada com o pivo no ponto de agarre (o alto das costas) em vez dos pes.
+const PATA_ANDANDO := 16
+const PATA_FELIZ := 32
+const PATA_AGARRADA := 48
+const PATA_RECEBE := 64
+const PATA_PIVO_AGARRADA := Vector2(5, 6)
 ## Rei Gaviao: chefe_gaviao.png, 80 quadros de 48 (voo 0..15, grito 16..31, mergulho 32..47).
 const GAVIAO := "chefe_gaviao"
-const GAVIAO_QUADROS := 80
+const GAVIAO_QUADROS := 192  # gaviao_chefe.gd QUADROS (a tira cresceu na revisao de arte)
 const GAVIAO_PIVO := Vector2(24, 29)
 const GAVIAO_INICIO := Vector2(430, -40)
 const GAVIAO_PAIRA := Vector2(232, 92)  # pairando para provocar o pato
 const GAVIAO_SAIDA := Vector2(340, -60)  # para o alto, rumo a torre ao fundo (a direita)
-## Pata pendurada nas garras: abaixo do centro do gaviao.
-const GARRAS := Vector2(0, 20)
+## Ponto das garras (onde ele segura a Pata pelas costas), a partir do centro do gaviao olhando
+## para a ESQUERDA (como na hora de agarrar); virado para a direita o x troca de sinal (garras()).
+const GARRAS := Vector2(-4, 9)
 
 # --- momentos (s)
 const T_PARA := 5.0  # o casal chega e para
@@ -56,13 +64,17 @@ const TEXTOS := [
 	[32.4, 35.2, "ENTÃO REUNIU TODA A SUA CORAGEM..."],
 	[35.6, 38.0, "...E PARTIU PARA SALVAR A PATA!"],
 ]
-## Bichos da fazenda: [arte, x, quadros, olha para a esquerda, foge correndo].
+## Bichos da fazenda: [arte, x, largura do quadro, olha para a esquerda, foge correndo].
+## Tiras de animais.py: parado 0-15; com os blocos novos, fala 16-31, susto 32-47 e (galinha)
+## corre 48-63. Sem o bloco de susto, o pulinho e por codigo.
 const BICHOS := [
 	["galinha", 46.0, 16, false, true],
-	["porco", 78.0, 16, false, false],
-	["ovelha", 232.0, 16, true, false],
-	["vaca", 340.0, 16, true, false],
+	["porco", 78.0, 24, false, false],
+	["ovelha", 232.0, 24, true, false],
+	["vaca", 340.0, 32, true, false],
 ]
+const BICHO_SUSTO := 32
+const BICHO_CORRE := 48
 
 var t := 0.0
 var _done := false
@@ -95,8 +107,10 @@ func _ready() -> void:
 	fundo.mostrar_celeiro = false
 	fundo.z_index = -10
 	add_child(fundo)
-	var anims := PlayerScript.ART_ANIMS.duplicate()
-	anims["coragem"] = ["res://assets/sprites/arte/pato_coragem.png", 16, 12.0, false]
+	# anims() traz as poses de cutscene (scared, offer, pick) quando as tiras existem
+	var anims := PlayerScript.anims()
+	if not anims.has("coragem"):
+		anims["coragem"] = ["res://assets/sprites/arte/pato_coragem.png", 16, 12.0, false]
 	_duck = Sprites.make_art_sprite(Sprites.art_frames(anims), PlayerScript.ART_ORIGIN)
 	_duck.position = Vector2(DUCK_START, FLOOR_Y)
 	_duck.z_index = 5
@@ -117,7 +131,7 @@ func _phase(a: float, b: float) -> float:
 func duck_x() -> float:
 	var x := lerpf(DUCK_START, DUCK_STOP, _phase(0.3, T_PARA))
 	x += 50.0 * _phase(T_VOA + 0.4, T_VOA + 1.6)  # corre atras do gaviao e para
-	x -= 50.0 * _phase(T_PEGA_FLOR, T_PEGA_FLOR + 1.0)  # volta ate a flor caida
+	x -= 46.0 * _phase(T_PEGA_FLOR, T_PEGA_FLOR + 1.0)  # volta ate a flor caida (a flor da tira pick cai no lugar dela)
 	x += 300.0 * _phase(T_PARTE, T_PARTE + 2.2)  # parte para a aventura
 	return x
 
@@ -128,29 +142,70 @@ func duck_anim() -> String:
 	if t > T_PEGA_FLOR and t < T_PEGA_FLOR + 1.0:
 		return "run"
 	if t >= T_PEGA_FLOR + 1.0 and t < T_PEGA_FLOR + 1.8:
-		return "look_down"  # olha a flor no chao e pega
+		return _anim_ou("pick", "look_down")  # olha a flor no chao e pega
 	if t > T_SOMBRA + 0.4 and t < T_PEGA_FLOR:
 		if t > T_VOA + 0.4 and t < T_VOA + 1.6:
 			return "run"
-		return "look_up"  # a sombra, o gaviao em cima e a torre la longe
+		if t < T_SOMBRA + 1.4:
+			return _anim_ou("scared", "look_up")  # o susto com a sombra
+		return "look_up"  # o gaviao em cima e a torre la longe
 	if t >= T_CORAGEM:
 		return "coragem"
+	if t >= T_FLOR and t < T_ENTREGA:
+		return _anim_ou("offer", "idle")  # mostra a flor (a tira inteira cabe na janela)
 	return "idle"
+
+
+## Janelas das poses sem laco: a tira de 16 quadros toca inteira dentro da janela, nem corta
+## no meio nem fica parada no ultimo quadro (speed_scale ajustado no _process).
+const JANELA_POSE := {"offer": T_ENTREGA - T_FLOR, "pick": 0.8, "scared": 1.0}
+
+
+func _velocidade_pose(nome: String) -> float:
+	if not JANELA_POSE.has(nome) or not _duck.sprite_frames.has_animation(nome):
+		return 1.0
+	var sf := _duck.sprite_frames
+	var dura := sf.get_frame_count(nome) / maxf(sf.get_animation_speed(nome), 0.001)
+	return dura / float(JANELA_POSE[nome])
+
+
+## A flor ja vem desenhada nas tiras 'offer' e 'pick': a flor solta nao aparece junto.
+func _flor_na_tira() -> bool:
+	return _duck != null and (_duck.animation == &"offer" or _duck.animation == &"pick")
+
+
+## Animacao do pato se a tira existir (poses de cutscene do lote do pato); senao a reserva.
+func _anim_ou(nome: String, reserva: String) -> String:
+	if _duck != null and _duck.sprite_frames.has_animation(nome):
+		return nome
+	return reserva
 
 
 func duck_esquerda() -> bool:
 	return t > T_PEGA_FLOR and t < T_PEGA_FLOR + 1.0
 
 
-## A Pata: anda junto ate parar; dai e agarrada (T_AGARRA) e levada pelo gaviao.
+## A Pata: anda junto ate parar; dai e agarrada (T_AGARRA) e levada pelo gaviao. Depois de
+## agarrada, pata_pos() e o ponto de agarre (o alto das costas dela, nas garras).
 func pata_pos() -> Vector2:
 	if t < T_AGARRA:
 		return Vector2(floorf(lerpf(DUCK_START, DUCK_STOP, _phase(0.3, T_PARA)) + PATA_GAP), FLOOR_Y)
-	return gaviao_pos() + GARRAS
+	return gaviao_pos() + garras()
+
+
+func gaviao_esquerda() -> bool:
+	return t < T_VOA
+
+
+func garras() -> Vector2:
+	return GARRAS if gaviao_esquerda() else Vector2(-GARRAS.x, GARRAS.y)
 
 
 func gaviao_pos() -> Vector2:
-	var alvo := Vector2(DUCK_STOP + PATA_GAP, FLOOR_Y - GARRAS.y)
+	# desce ate as garras ficarem nas costas da Pata (ela olha para a esquerda, para o pato)
+	var pega := PATA_PIVO_AGARRADA - PATA_PIVO
+	pega.x = -pega.x
+	var alvo := Vector2(DUCK_STOP + PATA_GAP, FLOOR_Y) + pega - GARRAS
 	if t < T_AGARRA:
 		var k := _phase(T_MERGULHO, T_AGARRA)
 		return GAVIAO_INICIO.lerp(alvo, k * k).floor()  # mergulho acelerando
@@ -197,6 +252,7 @@ func _process(delta: float) -> void:
 	_duck.flip_h = duck_esquerda()
 	var a := duck_anim()
 	if _duck.animation != a:
+		_duck.speed_scale = _velocidade_pose(a)
 		_duck.play(a)
 	_som(T_ENTREGA + 0.8, "life")
 	_som(T_SOMBRA, "wind")
@@ -243,7 +299,10 @@ func _draw_cenario() -> void:
 	# tronco e copa sao do mesmo tamanho e vao no mesmo ponto (como decoracao.gd)
 	var arv := Sprites.art_size("cenario/arvore_copa")
 	Sprites.draw_art(self, "cenario/arvore_tronco", 300.0, FLOOR_Y - arv.y)
-	Sprites.draw_art(self, "cenario/arvore_copa", 300.0, FLOOR_Y - arv.y)
+	# a copa balanca ao vento (tira de 16 quadros do tamanho do tronco, se existir)
+	var copa_n := maxi(1, int(Sprites.art_size("cenario/arvore_copa").x / Sprites.art_size("cenario/arvore_tronco").x))
+	Sprites.draw_art(self, "cenario/arvore_copa", 300.0, FLOOR_Y - arv.y,
+		int(fposmod(t * 8.0, float(copa_n))), copa_n)
 	var cerca := Sprites.art_size("cenario/cerca")
 	for i in 3:
 		Sprites.draw_art(self, "cenario/cerca", 200.0 + i * 32.0, FLOOR_Y - cerca.y, i, 3)
@@ -257,35 +316,49 @@ func _draw_cenario() -> void:
 			draw_texture_rect_region(tiles, Rect2(x, y, 16, 16), Rect2(16, 48, 16, 16))
 
 
-## Bichos da fazenda: pastam tranquilos; com a sombra pulam de susto e a galinha foge.
+## Bichos da fazenda: pastam tranquilos; com a sombra levam um susto (bloco 'susto' da tira, ou
+## um pulinho por codigo na tira antiga) e a galinha foge correndo (bloco 'corre', se houver).
 func _draw_bichos() -> void:
 	var susto := t > T_SOMBRA + 0.6 and t < T_AGARRA + 1.0
 	for b: Array in BICHOS:
 		if not Sprites.has_art(b[0]):
 			continue
 		var tex := Sprites.art(b[0])
-		var fw := tex.get_width() / float(b[2])
+		var fw: float = b[2]
+		var n := maxi(1, int(tex.get_width() / fw))
 		var fh := float(tex.get_height())
 		var x: float = b[1]
 		var esquerda: bool = b[3]
 		var y := FLOOR_Y
 		var fps := 8.0
-		if susto:
+		var bloco := 0
+		var foge: bool = b[4] and t > T_SOMBRA + 0.6
+		if foge and n >= BICHO_CORRE + 16:
+			bloco = BICHO_CORRE
+			fps = 20.0
+		elif susto and n >= BICHO_SUSTO + 16:
+			bloco = BICHO_SUSTO
+			fps = 16.0
+		elif susto:
 			y -= floorf(absf(sin((t + x) * 9.0)) * 4.0)
 			fps = 20.0
-		if b[4] and t > T_SOMBRA + 0.6:
+		if foge:
 			x -= 90.0 * _phase(T_SOMBRA + 0.6, T_SOMBRA + 2.2)  # a galinha foge correndo
 			esquerda = true
-		var q := int(t * fps + x) % int(b[2])
-		Sprites.draw_bicho(self, b[0], q, b[2], Vector2(floorf(fw * 0.5), fh - 1.0), esquerda,
+		var q := bloco + int(t * fps + x) % 16
+		Sprites.draw_bicho(self, b[0], q, n, Vector2(floorf(fw * 0.5), fh - 1.0), esquerda,
 			Color.WHITE, Vector2(floorf(x), y))
 
 
-## A sombra do gaviao passando rapido pelo chao (sem alfa: tons escuros da propria grama).
+## A sombra do gaviao passando rapido pelo chao: sombra_gaviao.png (16 quadros de 48x8, 193c3e
+## em pontilhado, asas batendo); sem ela, faixas chapadas.
 func _draw_sombra() -> void:
 	if t < T_SOMBRA or t > T_SOMBRA + 1.6:
 		return
 	var cx := floorf(lerpf(430.0, -110.0, _phase(T_SOMBRA, T_SOMBRA + 1.6)))
+	if Sprites.has_art("sombra_gaviao"):
+		Sprites.draw_art(self, "sombra_gaviao", cx - 24.0, FLOOR_Y, int(t * 16.0) % 16, 16)
+		return
 	var cor := Color("#193c3e")
 	for linha in [[-1.0, 30.0], [0.0, 52.0], [1.0, 70.0], [2.0, 70.0], [3.0, 50.0], [4.0, 26.0]]:
 		draw_rect(Rect2(cx - linha[1] * 0.5, FLOOR_Y + linha[0], linha[1], 1.0), cor)
@@ -293,21 +366,33 @@ func _draw_sombra() -> void:
 
 func _draw_pata() -> void:
 	var p := pata_pos()
-	# pata.png: 0..15 parada, 16..31 andando, 32..47 feliz
+	var n := int(Sprites.art("pata").get_width() / 16)
+	var nova := n >= 96  # tira de revisao_08_cutscene.py (com agarrada e recebe)
+	# pata.png: 0..15 parada, 16..31 andando, 32..47 feliz, 48..63 agarrada, 64..79 recebe
 	var q := int(t * 8.0) % 16
-	if t < T_PARA:
-		q = 16 + int(t * 20.0) % 16
-	elif t > T_ENTREGA + 0.8 and t < T_SOMBRA + 0.6:
-		q = 32 + int(t * 24.0) % 16  # feliz com a flor
-	elif t >= T_AGARRA:
-		q = 16 + int(t * 30.0) % 16  # esperneando nas garras
+	var pivo := PATA_PIVO
 	var olha_esq := t > T_PARA and t < T_AGARRA  # virada para o pato
-	Sprites.draw_bicho(self, "pata", q, 48, PATA_PIVO, olha_esq, Color.WHITE, p)
+	if t < T_PARA:
+		q = PATA_ANDANDO + int(t * 20.0) % 16
+	elif nova and t > T_ENTREGA + 0.6 and t < T_ENTREGA + 1.8:
+		# recebe a flor: abraca (0..15 uma vez) e balanca abracada (8..15)
+		var r := int((t - T_ENTREGA - 0.6) * 16.0)
+		q = PATA_RECEBE + (r if r < 16 else 8 + (r - 16) % 8)
+	elif t > T_ENTREGA + 0.8 and t < T_SOMBRA + 0.6:
+		q = PATA_FELIZ + int(t * 16.0) % 16  # feliz com a flor
+	elif t >= T_AGARRA:
+		if nova:
+			q = PATA_AGARRADA + int(t * 20.0) % 16  # pendurada, se debatendo
+			pivo = PATA_PIVO_AGARRADA
+			olha_esq = gaviao_esquerda()
+		else:
+			q = PATA_ANDANDO + int(t * 30.0) % 16
+	Sprites.draw_bicho(self, "pata", q, n, pivo, olha_esq, Color.WHITE, p)
 
 
 func _draw_flor() -> void:
 	var p: Variant = flor_pos()
-	if p == null or not Sprites.has_art("flor_unica"):
+	if p == null or not Sprites.has_art("flor_unica") or _flor_na_tira():
 		return
 	Sprites.draw_bicho(self, "flor_unica", int(t * 12.0) % 16, 16, Vector2(8, 15), false,
 		Color.WHITE, p)
@@ -337,8 +422,16 @@ func _draw_gaviao() -> void:
 
 
 func _draw_overlay() -> void:
-	# o susto: "!" amarelo sobre o pato
-	if t > T_SOMBRA + 0.4 and t < T_SOMBRA + 2.4:
+	# o susto: "!" amarelo sobre o pato (exclamacao.png: surge 0-3, treme 4-11, some 12-15)
+	if t > T_SOMBRA + 0.4 and t < T_SOMBRA + 2.4 and Sprites.has_art("exclamacao"):
+		var e := t - T_SOMBRA - 0.4
+		var qe := 4 + int((e - 0.25) * 16.0) % 8
+		if e < 0.25:
+			qe = int(e * 16.0)
+		elif e >= 1.6:
+			qe = mini(15, 12 + int((e - 1.6) * 10.0))
+		Sprites.draw_art(_overlay, "exclamacao", floorf(duck_x()) - 8.0, FLOOR_Y - 33.0, qe, 16)
+	elif t > T_SOMBRA + 0.4 and t < T_SOMBRA + 2.4:
 		var pulo := floorf(absf(sin(t * 10.0)) * 2.0)
 		PixelFont.draw_plain(_overlay, duck_x() + 1.0, FLOOR_Y - 26.0 - pulo + 1.0, "!", PixelFont.SHADOW, PixelFont.CENTER, 2.0)
 		PixelFont.draw_plain(_overlay, duck_x(), FLOOR_Y - 26.0 - pulo, "!", Color("#fee761"), PixelFont.CENTER, 2.0)

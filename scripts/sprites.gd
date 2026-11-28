@@ -3,12 +3,15 @@ extends RefCounted
 ## Uso: const Sprites := preload("res://scripts/sprites.gd")
 
 ## Arte (ver "Arte" no ROTEIRO_FASES.md): pixel art 16x16 na paleta Endesga 32, gravada em
-## 1:1 (1 pixel do arquivo = 1 pixel do jogo) para editar a mao. Bloco, pato, itens e bichos:
-## 16x16; chefes: 32x32.
+## 1:1 (1 pixel do arquivo = 1 pixel do jogo) para editar a mao; nada e ampliado por codigo.
+## Bloco, pato, itens e bichos pequenos: quadros de 16x16. Chefes: chefe_jacare em quadros de
+## 72x32 e chefe_gaviao em quadros de 48x48, cada tira com 5 linhas (uma por estagio de dano).
+## Contorno externo de 1 px pela familia da peca (tools/arte/pixelkit.py, CONTORNO_*) e regras
+## conferidas por tools/arte/verifica_arte.py.
 const ART_SCALE := 1.0
 const QUADRO := 16  # quadro padrao (bloco, pato, item) em px
 ## Filtro da arte nova: vizinho mais proximo, para os pixels ficarem nitidos ("crocantes",
-## como o original). Em 4K cada pixel da grade de 32 vira exatamente 5x5 pixels da tela.
+## como o original). A tela de 384x216 amplia por fator inteiro: em 4K cada pixel vira 10x10.
 const ART_FILTER := CanvasItem.TEXTURE_FILTER_NEAREST
 
 ## Cenario grande e fundos (assets/sprites/arte/cenario e /fundo): a mesma densidade (1:1).
@@ -82,7 +85,8 @@ static func draw_frame(ci: CanvasItem, art_name: String, rect: Rect2, frame := 0
 	ci.draw_texture_rect_region(art(art_name), rect, Rect2(frame * q, 0.0, q, q), color)
 
 
-## Desenha um quadro de uma tira de inimigo/bicho da arte nova (2 px do arquivo = 1 px do jogo). 'pivo' = ponto do quadro (em px do jogo) que fica na origem
+## Desenha um quadro de uma tira de inimigo/bicho da arte nova (1:1, 1 px do arquivo = 1 px do
+## jogo; o quadro tem largura da tira / frames_n). 'pivo' = ponto do quadro (em px) que fica na origem
 ## do no. A arte olha para a DIREITA; com olha_esquerda = true ela e espelhada no pivo.
 static func draw_bicho(ci: CanvasItem, art_name: String, frame: int, frames_n: int, pivo: Vector2,
 		olha_esquerda := false, color: Color = Color.WHITE, desloc := Vector2.ZERO) -> void:
@@ -98,8 +102,8 @@ static func draw_bicho(ci: CanvasItem, art_name: String, frame: int, frames_n: i
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## Sprite animado para a arte nova: frames desenhados em 32/64 px, ampliados para o tamanho
-## do jogo. origin_art = ponto do quadro (em pixels do desenho) que fica na origem do no.
+## Sprite animado para a arte nova: quadros 1:1 (ART_SCALE = 1, sem ampliar).
+## origin_art = ponto do quadro (em pixels do desenho) que fica na origem do no.
 static func make_art_sprite(sprite_frames: SpriteFrames, origin_art: Vector2) -> AnimatedSprite2D:
 	var s := AnimatedSprite2D.new()
 	s.sprite_frames = sprite_frames

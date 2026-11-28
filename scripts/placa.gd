@@ -19,6 +19,14 @@ signal changed(pressed: bool)
 
 var pressed := false
 
+## placa.png (tools/arte/revisao_06_mecanismos.py): 16 quadros de 16x16. 0 = solta, 1-7 o botao
+## afunda com um quique (7 = apertada), 8-15 volta subindo. So o DESENHO anda quadro a quadro;
+## 'pressed' e os alvos mudam na hora. Arte antiga (2 quadros: solta e apertada) continua valendo.
+const PLACA_QUADROS := 16
+const PLACA_APERTADA := 7.0
+const PLACA_PASSO := 0.75  # quadros por quadro de fisica (~45 fps: ~0,15 s para afundar)
+var _q := 0.0
+
 
 func _ready() -> void:
 	add_to_group("placa")
@@ -52,8 +60,36 @@ func _physics_process(_delta: float) -> void:
 			var target := get_node_or_null(path)
 			if target != null and target.has_method("set_active"):
 				target.set_active(pressed)
+	_anima()
+
+
+## Avanca o quadro visual: apertada vai ate PLACA_APERTADA; solta, volta pelos quadros 8-15 e
+## para no 0. Mudando no meio, pula para o quadro equivalente da outra metade (p <-> 15 - p).
+func _anima() -> void:
+	var antes := _q
+	if pressed:
+		if _q > PLACA_APERTADA:
+			_q = clampf(15.0 - _q, 0.0, PLACA_APERTADA)
+		_q = move_toward(_q, PLACA_APERTADA, PLACA_PASSO)
+	elif _q > 0.0:
+		if _q <= PLACA_APERTADA:
+			_q = 15.0 - _q
+		_q += PLACA_PASSO
+		if _q >= PLACA_QUADROS:
+			_q = 0.0
+	if _q != antes:
+		queue_redraw()
+
+
+func _quadro() -> int:
+	if Sprites.art("placa").get_width() < 16 * PLACA_QUADROS:
+		return 1 if pressed else 0
+	if Engine.is_editor_hint():
+		return 0
+	return clampi(int(_q), 0, PLACA_QUADROS - 1)
 
 
 func _draw() -> void:
+	var q := _quadro()
 	for i in tiles_w:
-		Sprites.draw_frame(self, "placa", Rect2(i * 16.0, -16.0, 16, 16), 1 if pressed else 0)
+		Sprites.draw_frame(self, "placa", Rect2(i * 16.0, -16.0, 16, 16), q)

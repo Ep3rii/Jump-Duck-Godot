@@ -2,13 +2,17 @@
 extends Node2D
 ## Chave (Fases 4, 5 e 8): item que vai para o "bolso" do pato (Game.keys, mostrado no HUD).
 ## Encostar numa porta trancada (porta.gd com "trancada") gasta 1 chave e abre a porta.
-## Origem = ponto no chao embaixo da chave. Desenho provisorio em codigo.
+## Origem = ponto no chao embaixo da chave. Arte: assets/sprites/arte/chave.png (16 quadros de
+## 16x16, tools/arte/revisao_03_itens.py): a chave de prata girando, com o cintilar nos quadros
+## 1-2. O HUD usa o quadro 0 (de frente).
 
 const EfeitoScene := preload("res://scenes/efeito.tscn")
 const Particulas := preload("res://scripts/particulas.gd")
 
 const Sprites := preload("res://scripts/sprites.gd")
-const COL_LIGHT := Color8(255, 244, 170)
+## Giro desenhado na tira (quadros por segundo).
+const FPS_GIRO := 12.0
+const QUADROS := 16
 
 var _time := 0.0
 
@@ -45,19 +49,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	# flutua em pixels inteiros; o giro e o brilho vem desenhados na tira (nada de escala)
 	var bob := floorf(sin(_time * 3.0) * 1.5)
-	# gira devagar (achata na horizontal e volta)
-	var spin := cos(_time * 2.4)
-	var sx := maxf(0.15, absf(spin))
-	draw_set_transform(Vector2(0, -8 + bob), 0.0, Vector2(sx * (1.0 if spin >= 0.0 else -1.0), 1.0))
-	draw_key(self, Vector2.ZERO)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# brilho piscando
-	if int(_time * 4.0) % 6 == 0:
-		draw_rect(Rect2(3, -14 + bob, 1, 3), COL_LIGHT)
-		draw_rect(Rect2(2, -13 + bob, 3, 1), COL_LIGHT)
+	draw_key(self, Vector2(0, -8 + bob), int(_time * FPS_GIRO) % QUADROS)
 
 
-## Desenha a chave (assets/sprites/arte/chave.png, 16x16) centrada em c; o HUD usa a mesma funcao.
-static func draw_key(ci: CanvasItem, c: Vector2) -> void:
-	Sprites.draw_frame(ci, "chave", Rect2(c.x - 8.0, c.y - 8.0, 16.0, 16.0))
+## Desenha a chave (assets/sprites/arte/chave.png, quadros de 16x16) centrada em c; o HUD usa a
+## mesma funcao com o quadro 0. Se a tira ainda tiver 1 quadro so, fica sempre no quadro 0.
+static func draw_key(ci: CanvasItem, c: Vector2, frame := 0) -> void:
+	var n := int(Sprites.art("chave").get_width()) / Sprites.QUADRO
+	var q := posmod(frame, n) if n > 1 else 0
+	Sprites.draw_frame(ci, "chave", Rect2(c.x - 8.0, c.y - 8.0, 16.0, 16.0), q)

@@ -23,6 +23,11 @@ const Sprites := preload("res://scripts/sprites.gd")
 ## Fundo da agua e os tracinhos dele: cores da ENDESGA 32 (a paleta da arte).
 const COL_WATER_DEEP := Color("#124e89")
 const COL_WATER_LINE := Color("#0099db")
+## Mesmos tiles e ritmos do lago (agua.gd): corpo animado em agua_corpo.png e espuma em agua.png,
+## tiles vizinhos defasados para a onda nao andar em bloco.
+const CORPO := "agua_corpo"
+const CORPO_FPS := 8.0
+const ESPUMA_FPS := 16.0
 
 var _time := 0.0
 
@@ -43,6 +48,17 @@ func get_rect() -> Rect2:
 
 
 func _draw() -> void:
+	if aparencia == 1 and Sprites.has_art(CORPO):
+		var hh := 16.0 * tiles_h
+		var fc := int(_time * CORPO_FPS)
+		for j in range(1, tiles_h):
+			for i in tiles_w:
+				Sprites.draw_frame(self, CORPO, Rect2(i * 16.0, -hh + j * 16.0, 16.0, 16.0),
+					posmod(fc + i * 5 + j * 3, 16))
+		var fe := int(_time * ESPUMA_FPS)
+		for i in tiles_w:
+			Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -hh, 16.0, 16.0), posmod(fe + i * 4, 16))
+		return
 	if aparencia == 1:
 		var h := 16.0 * tiles_h
 		draw_rect(Rect2(0, -h, 16.0 * tiles_w, h), COL_WATER_DEEP)
@@ -55,9 +71,9 @@ func _draw() -> void:
 				draw_rect(Rect2(i * 16.0 + x, y, 3.0, 1.0), COL_WATER_LINE)
 			y += 8.0
 			linha += 1
-		var frame := int(_time * 16.0)
+		var frame := int(_time * ESPUMA_FPS)
 		for i in tiles_w:
-			Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -h, 16.0, 16.0), posmod(frame, 16))
+			Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -h, 16.0, 16.0), posmod(frame + i * 4, 16))
 		return
 	if Engine.is_editor_hint():
 		var r := Rect2(0.0, -16.0 * tiles_h, 16.0 * tiles_w, 16.0 * tiles_h)

@@ -4,9 +4,30 @@ extends Node2D
 ##   teias e musgo pendurado (dentro da torre), escolhidos por posicao (sempre iguais);
 ## - bichinhos: borboletas (fazenda), libelulas (lago) ou poeira flutuando na luz (torre);
 ## - folhas caindo das arvores.
-## Tudo desenhado em codigo e so o que esta perto da camera.
+## Desenhado com a arte 1:1 de tools/arte/revisao_12_ambiente.py (tiras de 16 quadros, ver
+## ART_*), so o que esta perto da camera. Se a arte faltar, cai no desenho em codigo de reserva.
 
 const Particulas := preload("res://scripts/particulas.gd")
+const Sprites := preload("res://scripts/sprites.gd")
+
+## Arte (assets/sprites/arte/ambiente/, quadros de 8x8, 16 por linha):
+## borboleta (linha 0 amarela, 1 laranja; centro (4,4)), libelula (olha para a direita; centro
+## (4,4)) e decalques_chao (linhas DEC_*; tufo e flor com a base em (4,7), musgo pendurado com o
+## topo em (4,0); a linha DEC_ESTATICOS tem quadros unicos).
+const ART_BORBOLETA := "ambiente/borboleta"
+const ART_LIBELULA := "ambiente/libelula"
+const ART_DECALQUES := "ambiente/decalques_chao"
+const CELULA := Vector2(8, 8)
+const DEC_TUFO_BAIXO := 0
+const DEC_TUFO_ALTO := 1
+const DEC_FLOR := 2  # 2..5: branca, amarela, rosa, roxa (a mesma ordem de PETALS)
+const DEC_MUSGO_CURTO := 6
+const DEC_MUSGO_LONGO := 7
+const DEC_ESTATICOS := 8  # quadro 0 pedrinha, 1 entulho, 2 teia (canto esquerdo), 3 musgo de chao
+## Ritmo dos lacos (quadros por segundo): decalques devagar, asas mais rapidas.
+const FPS_CHAO := 10.0
+const FPS_BORBOLETA := 16.0
+const FPS_LIBELULA := 32.0
 
 # Cores so da ENDESGA 32 (a paleta da arte, ver tools/arte/pixelkit.py), sem clarear/escurecer
 # em codigo: o tom de luz e o de sombra sao outra cor da paleta.
@@ -64,10 +85,16 @@ var _solid_cells := {}
 var _solid_rects: Array[Rect2] = []
 var _time := 0.0
 var _leaf_timer := 0
+var _arte_chao := false
+var _arte_borboleta := false
+var _arte_libelula := false
 
 
 func _ready() -> void:
 	z_index = -790  # na frente do terreno, atras de itens e personagens
+	_arte_chao = Sprites.has_art(ART_DECALQUES)
+	_arte_borboleta = Sprites.has_art(ART_BORBOLETA)
+	_arte_libelula = Sprites.has_art(ART_LIBELULA)
 	var level := get_parent()
 	var par := level.get_node_or_null("Parallax")
 	if par != null and int(par.get("cenario")) == 1:
@@ -208,6 +235,48 @@ func _drop_leaf() -> void:
 			Particulas.emit(get_tree(), "folha", d.position + Vector2(randf_range(-22, 22), -d.altura_copa()), 1)
 
 
+## Desenha o quadro q da linha 'linha' de uma tira de celulas 8x8 com o canto em pos (1:1).
+## espelha = vira na horizontal dentro da propria celula.
+func _quadro(nome: String, linha: int, q: int, pos: Vector2, espelha := false) -> void:
+	var src := Rect2(posmod(q, 16) * CELULA.x, linha * CELULA.y, CELULA.x, CELULA.y)
+	if espelha:
+		draw_set_transform(pos + Vector2(CELULA.x, 0), 0.0, Vector2(-1, 1))
+		draw_texture_rect_region(Sprites.art(nome), Rect2(Vector2.ZERO, CELULA), src)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_texture_rect_region(Sprites.art(nome), Rect2(pos, CELULA), src)
+
+
+## Decalque da arte (base em (4,7) para os de chao); devolve false se a arte falta.
+func _draw_detalhe_arte(p: Vector2, kind: String, h: int) -> bool:
+	if not _arte_chao:
+		return false
+	var q := int(_time * FPS_CHAO) + h  # fase por posicao (o vento nao bate igual em todos)
+	var base := p.floor() - Vector2(4, 8)
+	match kind:
+		"tufo":
+			_quadro(ART_DECALQUES, DEC_TUFO_ALTO if h % 3 == 2 else DEC_TUFO_BAIXO, q, base)
+		"flor":
+			_quadro(ART_DECALQUES, DEC_FLOR + h % PETALS.size(), q, base)
+		"pedrinha":
+			_quadro(ART_DECALQUES, DEC_ESTATICOS, 0, base)
+		"entulho":
+			_quadro(ART_DECALQUES, DEC_ESTATICOS, 1, base)
+		"musgo":
+			_quadro(ART_DECALQUES, DEC_ESTATICOS, 3, base)
+		"teia":
+			# canto esquerdo ou direito do bloco de ar (h = 1: direito, espelhada)
+			var direita := h == 1
+			_quadro(ART_DECALQUES, DEC_ESTATICOS, 2, p.floor() + Vector2(8.0 if direita else 0.0, 0.0), direita)
+		"musgo_pendurado":
+			# topo (4,0) do quadro preso no teto, onde ficavam os fios do desenho antigo
+			var longo := h % 6 >= 3
+			_quadro(ART_DECALQUES, DEC_MUSGO_LONGO if longo else DEC_MUSGO_CURTO, q, p.floor() + Vector2(2, 0))
+		_:
+			return false
+	return true
+
+
 func _draw() -> void:
 	var v := _view().grow(16)
 	for d: Array in _details:
@@ -215,6 +284,8 @@ func _draw() -> void:
 		if not v.has_point(p):
 			continue
 		var h: int = d[2]
+		if _draw_detalhe_arte(p, d[1], h):
+			continue
 		match d[1]:
 			"tufo":
 				# 3 folhinhas de 1 px; so a ponta balanca, 1 px inteiro por vez
@@ -269,6 +340,15 @@ func _draw_bugs() -> void:
 		var p: Vector2 = (b[0] as Vector2).floor()
 		var t: float = b[2]
 		if p.x < -9999.0 or _solido(p):
+			continue
+		if tipo == Tipo.FAZENDA and _arte_borboleta:
+			# borboleta da arte: 16 fases da batida de asa, cor por bicho (linha 0 ou 1)
+			_quadro(ART_BORBOLETA, int(t) % 2, int(_time * FPS_BORBOLETA + t * 5.0), p - Vector2(4, 4))
+			continue
+		if tipo == Tipo.LAGO and _arte_libelula:
+			# libelula da arte: olha para onde voa (a arte olha para a direita)
+			var esq := (b[1] as Vector2).x < 0.0
+			_quadro(ART_LIBELULA, 0, int(_time * FPS_LIBELULA + t * 5.0), p - Vector2(4, 4), esq)
 			continue
 		match tipo:
 			Tipo.FAZENDA:  # borboleta: asas abrindo e fechando

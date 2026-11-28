@@ -1,9 +1,10 @@
 extends Node2D
 ## obj_efeito: brilho que toca uma vez e se destroi (evento Animation End do GameMaker).
-## Arte: assets/sprites/arte/brilho.png (5 quadros, tools/arte/objetos.py).
+## Arte: assets/sprites/arte/brilho.png (16 quadros de 16x16, tools/arte/revisao_03_itens.py):
+## ponto que abre em cruz, vira anel e solta faiscas que caem e somem (0,5 s a 32 fps).
 
 const Sprites := preload("res://scripts/sprites.gd")
-const ANIMS := {"default": ["res://assets/sprites/arte/brilho.png", 16, 38.0, false]}
+const ANIMS := {"default": ["res://assets/sprites/arte/brilho.png", 16, 32.0, false]}
 
 var sprite: AnimatedSprite2D
 

@@ -2,14 +2,25 @@ extends Enemy
 ## Gaviaozinho (Fases 4 a 8): ave de rapina pequena. Voa de um lado para o outro num trajeto
 ## fixo (alcance para cada lado da posicao inicial). Quando ve o pato mais abaixo e um pouco
 ## a frente, grita, para no ar um instante e da um RASANTE: desce em arco, com o ponto mais
-## baixo onde o pato estava, e sobe do outro lado (da para fugir correndo durante o grito). Pisao ou caixa arremessada derrota (1 golpe). Nao atravessa paredes no rasante (so
+## baixo onde o pato estava, e sobe do outro lado (da para fugir correndo durante o grito).
+## Pisao ou caixa arremessada derrota (1 golpe). Nao atravessa paredes no rasante (so
 ## mergulha com o caminho livre). Origem = meio do corpo. Arte: assets/sprites/arte/
-## gaviaozinho.png (6 quadros de voo e 1 de rasante).
+## gaviaozinho.png (quadros de 27x29: voo 0-15, rasante 16-31 pela fase do arco, grito 32-47,
+## derrota 48-63 rodopiando; tools/arte/revisao_02_inimigos.py).
 
 const Solids := preload("res://scripts/solids.gd")
 const Sprites := preload("res://scripts/sprites.gd")
-const QUADROS := 32  # voo 0..15, rasante 16..31
-const PIVO := Vector2(10, 10)  # meio do corpo, no quadro (px do jogo)
+const QUADROS := 64  # voo 0..15, rasante 16..31, grito 32..47, derrota 48..63
+## Quadro da arte nova (27x29: cabe a asa no alto, as garras do rasante e o rodopio sem cortar);
+## o numero de quadros sai da largura da tira. A arte antiga tinha 32 quadros de 23x19.
+const QUADRO_W := 27.0
+const QUADRO_H := 29
+const QUADRO_W_ANTIGO := 23.0
+const RASANTE := 16
+const GRITO := 32
+const DERROTA := 48
+const PIVO := Vector2(13, 14)  # meio do corpo, no quadro (px do jogo)
+const PIVO_ANTIGO := Vector2(10, 10)
 
 const WARN_TIME := 22
 const COOLDOWN := 90
@@ -47,6 +58,8 @@ func _enemy_ready() -> void:
 	cruise_y = position.y
 	effect_offset = Vector2.ZERO
 	particula_derrota = "pena"
+	derrota_gravidade = 420.0  # cai rodopiando (e para no piso)
+	derrota_fundo = 4.0  # o rodopio desce ate ~8 px abaixo da origem
 
 
 func get_mask() -> Rect2:
@@ -125,12 +138,29 @@ func _start_swoop(p: Node2D) -> void:
 
 
 # ---------------------------------------------------------------- desenho
+func _quadros_tira() -> int:
+	var t := Sprites.art("gaviaozinho")
+	var w := QUADRO_W if t.get_height() >= QUADRO_H else QUADRO_W_ANTIGO
+	return maxi(1, int(round(t.get_width() / w)))
+
+
+func derrota_inicio() -> int:
+	return DERROTA if _quadros_tira() >= DERROTA + 16 else -1
+
+
 func _draw() -> void:
-	# voo: quadros 0..5 batendo as asas (mais rapido no aviso, piscando claro); rasante: 6
-	var q := 16 + int(_anim / 2.0) % 16
-	var cor := Color.WHITE
-	if state != "rasante":
-		q = int(_anim * 16.0 / (18.0 if state == "aviso" else 30.0)) % 16
-		if state == "aviso" and int(_anim / 3.0) % 2 == 0:
-			cor = Color(1.6, 1.4, 1.2)
-	Sprites.draw_bicho(self, "gaviaozinho", q, QUADROS, PIVO, dir < 0, cor)
+	# voo: 0..15 batendo as asas; rasante: 16..31 escolhido pela fase do arco (_t: desce de bico
+	# para baixo, abre as garras no ponto mais baixo, sobe batendo); aviso: grito 32..47 (bico
+	# abrindo, crista arrepiada, asas erguendo); derrota: 48..63. Tudo pintado: nada de tingir.
+	var n := _quadros_tira()
+	var q := int(_anim * 16.0 / 30.0) % 16
+	if derrotado:
+		q = DERROTA + derrota_quadro
+	elif state == "rasante":
+		q = RASANTE + clampi(int(_t * 16.0), 0, 15)
+	elif state == "aviso":
+		q = int(_anim * 16.0 / 18.0) % 16
+		if n >= GRITO + 16:
+			q += GRITO
+	var pivo := PIVO if n >= DERROTA + 16 else PIVO_ANTIGO
+	Sprites.draw_bicho(self, "gaviaozinho", q, n, pivo, dir < 0)

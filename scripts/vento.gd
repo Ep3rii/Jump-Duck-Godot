@@ -36,6 +36,13 @@ const WARN := 40  # frames de aviso antes da rajada
 const FAIXA := 16.0
 const ESPACO := 96.0
 
+## vento.png (tools/arte/revisao_06_mecanismos.py): 2 linhas de 16 quadros de 12x12 (linha 0
+## horizontal apontando para a direita, linha 1 vertical para cima). Cada risco nasce, enrola uma
+## espiral e se desfaz enquanto atravessa a faixa: o quadro vem da fase d / comp do risco. A arte
+## antiga (2 quadros, 24x12) continua valendo.
+const RISCO := 12.0
+const RISCO_QUADROS := 16
+
 var _t := 0
 var _anim := 0.0
 
@@ -145,13 +152,24 @@ func _draw() -> void:
 			if not is_blowing() and (f + k) % 2 == 1:
 				continue
 			var d := floorf(fposmod(_anim * speed + inicio + k * passo, comp))
+			var q := clampi(int(d / comp * RISCO_QUADROS), 0, RISCO_QUADROS - 1)
 			if vertical:
-				Sprites.draw_art(self, "vento", centro - 6.0, -d - 12.0, 1, 2)
+				_risco(centro - 6.0, -d - 12.0, q, true)
 			elif direcao == 1:
 				# para a esquerda: o quadro horizontal aponta para a direita, entao e espelhado
 				# (o risco de 12 px fica no mesmo lugar, centrado em x)
 				draw_set_transform(Vector2(w - d, 0.0), 0.0, Vector2(-1, 1))
-				Sprites.draw_art(self, "vento", -6.0, -centro - 6.0, 0, 2)
+				_risco(-6.0, -centro - 6.0, q, false)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			else:
-				Sprites.draw_art(self, "vento", d - 6.0, -centro - 6.0, 0, 2)
+				_risco(d - 6.0, -centro - 6.0, q, false)
+
+
+## Um risco de vento de 12x12 com o canto superior esquerdo em (x, y); q = fase (0..15).
+func _risco(x: float, y: float, q: int, vertical: bool) -> void:
+	var tex := Sprites.art("vento")
+	if tex.get_height() < RISCO * 2.0:
+		Sprites.draw_art(self, "vento", x, y, 1 if vertical else 0, 2)
+		return
+	draw_texture_rect_region(tex, Rect2(x, y, RISCO, RISCO),
+		Rect2(q * RISCO, (RISCO if vertical else 0.0), RISCO, RISCO))

@@ -84,9 +84,20 @@ existir a arte definitiva.
 A arte nova fica em `assets/sprites/arte/`, em PNG **1:1** (dá para editar à mão em qualquer
 editor de pixel art; veja "Editar a arte à mão" no [ROTEIRO_FASES.md](ROTEIRO_FASES.md#arte)).
 A regra é **pixel art 16x16** (1 pixel do arquivo = 1 pixel do jogo) na paleta **Endesga 32**:
-blocos e entidades pequenas em **16x16**, chefes em **32x32**, e toda animação com 16 quadros. No código, `Sprites.make_art_sprite()` e `Sprites.draw_bicho()` ampliam a
-arte (`Sprites.ART_SCALE`). A janela desenha em alta resolução (`stretch mode` =
-`canvas_items`), então o detalhe aparece na tela mesmo com o jogo em 320x180.
+blocos e entidades pequenas em **16x16**, chefes maiores (jacaré 72x32, gavião 48x48), e
+toda animação com 16 quadros **realmente diferentes**. Contorno de 1 px por família: `262b44`
+pato e Pata, `3e2731` bichos/inimigos/itens/objetos, `193c3e` vegetação, `181425` pedra da
+torre e molduras (constantes `CONTORNO_*` em `tools/arte/pixelkit.py`). A janela desenha em
+alta resolução (`stretch mode` = `canvas_items`).
+
+**Revisão de arte (fonte atual):** as peças refeitas na revisão saem dos scripts
+`tools/arte/revisao_01_pato.py` … `revisao_12_ambiente.py` (pato, inimigos, itens, decoração,
+chefes, mecanismos, água, cutscenes, bichos, UI, fundos, ambiente) — rode `python
+tools/arte/revisao_NN_*.py --salvar` para regravar. Os scripts antigos (`pato16.py`,
+`inimigos.py`, `itens.py`, `objetos.py`, `cenario.py`, `fundos.py`, `lote_base.py`,
+`chefes.py`, `cutscene_arte.py`…) ainda gravam as versões velhas dessas peças: **não rode
+eles com `--salvar`** sem conferir. Para conferir tudo: `python tools/arte/verifica_arte.py`
+(paleta, alfa, quadros distintos e contorno de cada PNG; `--so-reprovados`).
 
 ## Laboratório de mecânicas
 

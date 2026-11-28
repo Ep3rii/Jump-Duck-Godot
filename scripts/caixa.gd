@@ -26,6 +26,10 @@ var state := "idle"  # idle | carried | thrown
 var vel := Vector2.ZERO
 var carrier: Node2D = null
 var _start_pos := Vector2.ZERO
+## Boiando: o DESENHO sobe e desce 1 px inteiro (seno arredondado); a caixa (colisao) fica parada.
+const BOIA_VEL := 0.07  # radianos por quadro de fisica (~1,5 s por balanco)
+var _boiando := false
+var _boia_t := 0.0
 
 
 func _ready() -> void:
@@ -185,6 +189,13 @@ func _water_here() -> Node2D:
 
 func _fall() -> void:
 	var water := _water_here()
+	var boiava := _boiando
+	_boiando = water != null
+	if _boiando:
+		_boia_t += BOIA_VEL
+		queue_redraw()
+	elif boiava:
+		queue_redraw()
 	if water != null:
 		# boia: a base fica 4 px abaixo da linha d'agua (da para subir nela nadando)
 		var target: float = water.surface_y() + 4.0
@@ -251,4 +262,7 @@ func _fly() -> void:
 
 # ---------------------------------------------------------------- desenho
 func _draw() -> void:
-	Sprites.draw_frame(self, "feno" if aparencia == 1 else "caixa", Rect2(-8, -16, 16, 16))
+	var bob := 0.0
+	if _boiando and state == "idle":
+		bob = roundf(0.5 + 0.5 * sin(_boia_t))  # 0 ou 1 px
+	Sprites.draw_frame(self, "feno" if aparencia == 1 else "caixa", Rect2(-8, -16 + bob, 16, 16))

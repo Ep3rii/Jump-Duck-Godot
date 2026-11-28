@@ -19,10 +19,19 @@ const PixelFx := preload("res://scripts/pixelfx.gd")
 		queue_redraw()
 
 ## Fundo opaco do lago (atras de tudo, na frente do parallax): sem ele os morros do fundo
-## apareciam "dentro" d'agua. As mesmas duas faixas de azul de antes (metade de cima e metade
-## funda), agora chapadas: o veu da frente usa estas cores e some por cima delas.
-const COL_BACK := Color8(64, 134, 209)
-const COL_BACK_DEEP := Color8(38, 100, 183)
+## apareciam "dentro" d'agua. Cores da Endesga 32: 0099db (agua perto da superficie) e 124e89
+## (agua funda). Com a arte nova (agua_corpo.png, tools/arte/revisao_07_agua.py) o corpo inteiro
+## e o tile animado do lago (fundo 124e89 com reflexos 0099db); sem ela, as duas faixas chapadas
+## de antes (metade de cima e metade funda). O veu da frente usa estas cores e some por cima.
+const COL_BACK := Color("#0099db")
+const COL_BACK_DEEP := Color("#124e89")
+## Corpo do lago: tile de 16x16 em 16 quadros que ladrilha nos 4 lados. Ondula devagar (loop
+## ambiente) e cada tile comeca numa fase diferente para a grade nao aparecer.
+const CORPO := "agua_corpo"
+const CORPO_FPS := 8.0
+## Espuma da superficie (agua.png): 16 quadros por segundo, uma volta da crista; tiles vizinhos
+## defasados de 4 quadros.
+const ESPUMA_FPS := 16.0
 ## Veu da frente: fracao de pixels acesos (Bayer 4x4, os limiares mais baixos) na cor do fundo
 ## daquela altura. Leve (2/16, pontinhos em diagonal) para o pato mergulhado manter o contorno
 ## escuro e o laranja do bico.
@@ -88,10 +97,14 @@ static var _sh_fundo: Shader
 var _time := 0.0
 var _mat_fundo: ShaderMaterial
 var _veu: Node2D
+var _fundo: Node2D
+## true quando a arte nova do lago existe (corpo em tile + faiscas embutidas na espuma).
+var _arte_nova := false
 
 
 func _ready() -> void:
 	add_to_group("agua")
+	_arte_nova = Sprites.has_art(CORPO)
 	var fundo := Node2D.new()
 	fundo.name = "Fundo"
 	fundo.z_as_relative = false
@@ -104,12 +117,9 @@ func _ready() -> void:
 	_mat_fundo.set_shader_parameter("cobertura", RAIO_COBERTURA)
 	_mat_fundo.set_shader_parameter("raio", RAIO)
 	fundo.material = _mat_fundo
-	fundo.draw.connect(func() -> void:
-		var w := 16.0 * tiles_w
-		var h := 16.0 * tiles_h
-		fundo.draw_rect(Rect2(0, -h + 4, w, h - 4), COL_BACK)
-		fundo.draw_rect(Rect2(0, -h * 0.5, w, h * 0.5), COL_BACK_DEEP))
+	fundo.draw.connect(_draw_fundo)
 	add_child(fundo)
+	_fundo = fundo
 	# veu da frente (filho: desenha depois da agua, por cima do pato mergulhado); o alfa da cor
 	# vira cobertura do quadriculado no PixelFx.material_dither(), pixel cheio ou vazio
 	_veu = Node2D.new()
@@ -165,14 +175,36 @@ func _atualiza_fundo() -> void:
 	_mat_fundo.set_shader_parameter("altura", 16.0 * tiles_h)
 	if _veu != null:
 		_veu.queue_redraw()
+	if _fundo != null and _arte_nova:
+		_fundo.queue_redraw()  # o corpo do lago e animado
+
+
+## Fundo do lago (no no "Fundo", com o shader dos raios por cima de tudo que ele desenha).
+func _draw_fundo() -> void:
+	var w := 16.0 * tiles_w
+	var h := 16.0 * tiles_h
+	if not _arte_nova:
+		_fundo.draw_rect(Rect2(0, -h + 4, w, h - 4), COL_BACK)
+		_fundo.draw_rect(Rect2(0, -h * 0.5, w, h * 0.5), COL_BACK_DEEP)
+		return
+	# por baixo da espuma (as linhas 0-2 do tile da superficie podem ser vazias: ceu nos vaos)
+	_fundo.draw_rect(Rect2(0, -h + 4, w, 12.0), COL_BACK_DEEP)
+	var frame := int(_time * CORPO_FPS)
+	for j in range(1, tiles_h):
+		for i in tiles_w:
+			Sprites.draw_frame(_fundo, CORPO, Rect2(i * 16.0, -h + j * 16.0, 16.0, 16.0),
+				posmod(frame + i * 5 + j * 3, 16))
 
 
 ## Veu em quadriculado: abaixo da espuma (opaca, 16 px) ate o fundo, na cor do fundo de cada
-## metade (no fundo nao aparece; no que esta mergulhado vira pontinhos de agua).
+## metade (no fundo nao aparece; no que esta mergulhado vira pontinhos de agua). Com a arte nova
+## o corpo e todo 124e89 (os reflexos 0099db sao poucos), entao o veu inteiro e dessa cor.
 func _draw_veu() -> void:
 	var w := 16.0 * tiles_w
 	var h := 16.0 * tiles_h
-	if h > 16.0:
+	if h > 16.0 and _arte_nova:
+		_veu.draw_rect(Rect2(0, -h + 16.0, w, h - 16.0), Color(COL_BACK_DEEP, VEU_COBERTURA))
+	elif h > 16.0:
 		var meio := -h * 0.5
 		var topo := -h + 16.0
 		if topo < meio:
@@ -185,10 +217,12 @@ func _draw_veu() -> void:
 func _draw() -> void:
 	var w := 16.0 * tiles_w
 	var h := 16.0 * tiles_h
-	var frame := int(_time * 16.0)  # 16 quadros por segundo (uma volta da espuma)
+	var frame := int(_time * ESPUMA_FPS)  # 16 quadros por segundo (uma volta da espuma)
 	for i in tiles_w:
 		Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -h, 16.0, 16.0), posmod(frame + i * 4, 16))
-	# brilhinhos na superficie: opacos e da paleta, em degraus (ponto -> cruz -> ponto), sem alfa
+	if _arte_nova:
+		return  # as faiscas ja vem pintadas na tira da espuma (2 por tile, fases proprias)
+	# reserva (arte antiga): brilhinhos opacos e da paleta, em degraus (ponto -> cruz -> ponto)
 	for i in tiles_w * 2:
 		var ph := _time * 1.7 + i * 2.39
 		var s := sin(ph)

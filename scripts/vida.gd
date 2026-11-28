@@ -1,9 +1,13 @@
 extends Node2D
 ## Vida extra: devolve 1 coracao (ate o maximo). Com a vida cheia, fica onde esta.
-## Usa o sprite do coracao do HUD (32x32) desenhado pela metade, flutuando.
+## Arte: assets/sprites/arte/vida.png (16 quadros de 16x16, tools/arte/revisao_03_itens.py):
+## batida dupla crescendo 1 px por quadro e pausa com reflexo, flutuando em pixels inteiros.
+## Sem a tira, usa o coracao do HUD (coracao.png) com o pulso antigo como reserva.
 
 const Sprites := preload("res://scripts/sprites.gd")
 const EfeitoScene := preload("res://scenes/efeito.tscn")
+const FPS_BATIDA := 16.0
+const QUADROS := 16
 
 var _time := 0.0
 
@@ -36,7 +40,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var bob := floorf(sin(_time * 3.0) * 1.5)
-	# bate como um coracao: duas batidas rapidas e uma pausa
+	if Sprites.has_art("vida"):
+		Sprites.draw_frame(self, "vida", Rect2(-8.0, -18.0 + bob, 16.0, 16.0),
+			int(_time * FPS_BATIDA) % QUADROS)
+		return
+	# reserva: bate como um coracao: duas batidas rapidas e uma pausa
 	var beat := fposmod(_time, 1.2)
 	var pulse := 1.0 + (0.12 if beat < 0.1 or (beat > 0.22 and beat < 0.32) else 0.0)
 	var s := 0.5 * pulse

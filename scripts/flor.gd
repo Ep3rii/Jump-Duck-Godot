@@ -4,18 +4,15 @@ extends Node2D
 const EfeitoScene := preload("res://scenes/efeito.tscn")
 
 const Sprites := preload("res://scripts/sprites.gd")
-## A rosa original com o dobro de detalhe (assets/sprites/arte/flor.png, 4 quadros).
-const ART_ANIMS := {"default": ["res://assets/sprites/arte/flor.png", 16, 20.0]}
-const ART_ORIGIN := Vector2(8, 14)  # o mesmo ponto do original, em px
-## Brilho de item (Endesga 32 #fee761 e #ffffff): a flor pisca como a chave, para ler como
-## coletavel. Ela fica sempre plantada no chao (as fases so poem flor sobre chao firme).
-const COL_BRILHO := Color8(254, 231, 97)
-const COL_BRILHO_MEIO := Color8(255, 255, 255)
-## Pontos (px do jogo, relativos a origem) onde a estrelinha aparece, um de cada vez.
-const PONTOS_BRILHO := [Vector2(-6, -12), Vector2(5, -9), Vector2(-5, -6), Vector2(6, -13)]
+## A rosa (assets/sprites/arte/flor.png, 16 quadros de 16x16, tools/arte/revisao_03_itens.py):
+## cabeca e folhas balancando e a estrelinha de brilho girando em volta, ja desenhada nos quadros
+## (le como coletavel). A base do caule fica no pixel (7, 15) de todos os quadros, logo a
+## esquerda da origem: a flor fica sempre plantada no chao (as fases so poem flor sobre chao
+## firme).
+const ART_ANIMS := {"default": ["res://assets/sprites/arte/flor.png", 16, 12.0]}
+const ART_ORIGIN := Vector2(8, 15)  # base do caule (a linha 15 fica logo acima do chao)
 
 var sprite: AnimatedSprite2D
-var _time := 0.0
 var _fase := 0.0
 
 
@@ -27,33 +24,13 @@ func _ready() -> void:
 	sprite.name = "Sprite"
 	add_child(sprite)
 	sprite.play("default")
-	# cada flor pisca num tempo proprio (nao brilham todas juntas)
+	# cada flor comeca num quadro proprio (nao balancam nem brilham todas juntas); a flor fica
+	# plantada no chao (pedido do dono: nunca flutuando)
 	_fase = fposmod(position.x * 0.071 + position.y * 0.037, TAU)
+	sprite.frame = int(_fase / TAU * 16.0) % 16
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	# a flor fica plantada no chao (pedido do dono: nunca flutuando); so o brilho pisca
-	queue_redraw()
-
-
-func _draw() -> void:
-	# estrelinha de brilho: aparece em 3 de cada 8 passos (~0,6 s ligada, ~1 s apagada)
-	var passo := int(_time * 5.0 + _fase * 4.0)
-	if passo % 8 >= 3:
-		return
-	var c: Vector2 = PONTOS_BRILHO[(passo >> 3) % PONTOS_BRILHO.size()]
-	c.y += sprite.position.y if sprite != null else 0.0
-	if passo % 8 == 1:
-		# meio do piscar: cruz de 3x3 com miolo branco
-		draw_rect(Rect2(c.x - 1.0, c.y, 3, 1), COL_BRILHO)
-		draw_rect(Rect2(c.x, c.y - 1.0, 1, 3), COL_BRILHO)
-		draw_rect(Rect2(c.x, c.y, 1, 1), COL_BRILHO_MEIO)
-	else:
-		draw_rect(Rect2(c.x, c.y, 1, 1), COL_BRILHO)
-
-
-## Mascara de colisao (bbox 5..10 x 3..13 do sprite 16x16 com origem 8,14).
+## Mascara de colisao (6x11 px logo acima da origem: o caule e o botao).
 func get_mask() -> Rect2:
 	return Rect2(roundf(position.x) - 3.0, roundf(position.y) - 11.0, 6.0, 11.0)
 

@@ -1,7 +1,7 @@
 class_name Enemy
 extends Node2D
 const PixelFx := preload("res://scripts/pixelfx.gd")
-## Base de todos os inimigos (raposa hoje; jacare, gaviao e o chefe depois).
+## Base de todos os inimigos (raposa, jacare, gaviaozinho, aguia e os chefes).
 ##
 ## Contrato com o jogador (player.gd):
 ## - get_mask(): retangulo que machuca / pode ser atingido (o "hurtbox" do inimigo);
@@ -16,6 +16,8 @@ signal defeated
 
 const EfeitoScene := preload("res://scenes/efeito.tscn")
 const Particulas := preload("res://scripts/particulas.gd")
+## (nome proprio: as aves ja tem a constante Solids e GDScript nao deixa repetir a do pai)
+const SolidosDerrota := preload("res://scripts/solids.gd")
 
 ## Golpes para derrotar (pisao e arremesso tiram 1 cada).
 @export var max_hp := 1
@@ -33,6 +35,23 @@ var particulas_qtd := 10
 
 ## Quadros apagado / aceso no pisca de dano.
 const PISCA_QUADROS := 5.0
+## Animacao de derrota: 16 quadros pintados na tira do inimigo (ver derrota_inicio()).
+const DERROTA_QUADROS := 16
+const DERROTA_FPS := 24.0
+
+## true depois de defeat() enquanto a animacao de derrota toca (o no ainda existe, mas nao
+## machuca, nao pode ser atingido e saiu do grupo "enemy").
+var derrotado := false
+## Quadro atual da derrota (0..15).
+var derrota_quadro := 0
+## Queda durante a derrota (px/s^2; 0 = fica no lugar). As aves caem rodopiando, mas param no
+## topo do solido de baixo (nunca atravessam o piso).
+var derrota_gravidade := 0.0
+## Quanto o desenho da derrota desce abaixo da base de get_mask() (px); a queda para quando
+## essa linha encosta no piso.
+var derrota_fundo := 0.0
+var _derrota_y0 := 0.0
+var _derrota_y_max := 0.0
 
 var hp := 1
 var _hurt_until := -1
@@ -79,7 +98,7 @@ func harmful() -> bool:
 
 
 func hit(damage: int = 1) -> void:
-	if hp <= 0 or is_hurt():
+	if hp <= 0 or derrotado or is_hurt():
 		return
 	hp -= damage
 	if hp <= 0:
@@ -105,6 +124,12 @@ func _piscar() -> void:
 	_pisca.tween_callback(func() -> void: modulate.a = 1.0)
 
 
+## Primeiro quadro do bloco de derrota (16 quadros) na tira do inimigo; -1 = sem animacao
+## (some na hora, como antes). Os inimigos com a arte nova sobrescrevem.
+func derrota_inicio() -> int:
+	return -1
+
+
 func defeat() -> void:
 	hp = 0
 	Game.play_sfx("stomp")
@@ -117,4 +142,52 @@ func defeat() -> void:
 	get_parent().add_child(fx)
 	Particulas.emit(get_tree(), particula_derrota, position + effect_offset, particulas_qtd)
 	defeated.emit()
-	queue_free()
+	if derrota_inicio() < 0:
+		queue_free()
+		return
+	# derrota pintada: para a fisica do inimigo, sai dos grupos de colisao e toca os 16
+	# quadros; so some no fim
+	derrotado = true
+	stompable = false
+	remove_from_group("enemy")
+	remove_from_group("sombra")
+	set_physics_process(false)
+	if _pisca != null and _pisca.is_valid():
+		_pisca.kill()
+	modulate.a = 1.0
+	_derrota_y0 = position.y
+	_derrota_y_max = _chao_da_derrota() if derrota_gravidade > 0.0 else position.y
+	var tw := create_tween()
+	tw.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_method(_derrota_passo, 0.0, float(DERROTA_QUADROS), DERROTA_QUADROS / DERROTA_FPS)
+	tw.tween_callback(queue_free)
+
+
+func _derrota_passo(v: float) -> void:
+	derrota_quadro = clampi(int(v), 0, DERROTA_QUADROS - 1)
+	if derrota_gravidade > 0.0:
+		var t := v / DERROTA_FPS
+		position.y = roundf(minf(_derrota_y0 + 0.5 * derrota_gravidade * t * t, _derrota_y_max))
+	queue_redraw()
+
+
+## Ate onde a queda da derrota pode levar position.y: desce a base da mascara (estreitada ao
+## meio, para nao raspar numa parede do lado, e esticada derrota_fundo px para baixo) de 1 em 1
+## px ate encostar num solido. Se ja comeca dentro de um (ex.: aguia de bico preso no chao),
+## sobe ate o desenho sair do piso.
+func _chao_da_derrota() -> float:
+	var m := get_mask()
+	var r := Rect2(m.position.x + m.size.x * 0.25, m.position.y, m.size.x * 0.5, m.size.y + derrota_fundo)
+	var snap := SolidosDerrota.snapshot(get_tree())
+	var d := 0.0
+	while d > -(derrota_fundo + 2.0) and SolidosDerrota.hits(snap, Rect2(r.position + Vector2(0.0, d), r.size)):
+		d -= 1.0
+	if SolidosDerrota.hits(snap, Rect2(r.position + Vector2(0.0, d), r.size)):
+		return position.y  # espremido entre solidos: nao cai
+	if d < 0.0:
+		return position.y + d
+	var tempo := DERROTA_QUADROS / DERROTA_FPS
+	var queda := ceilf(0.5 * derrota_gravidade * tempo * tempo)
+	while d < queda and not SolidosDerrota.hits(snap, Rect2(r.position + Vector2(0.0, d + 1.0), r.size)):
+		d += 1.0
+	return position.y + d

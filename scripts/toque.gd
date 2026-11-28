@@ -12,6 +12,20 @@ extends Node2D
 ## Transparencia em pixel: modulate.a com o material de dither (pixel cheio ou vazio).
 
 const PixelFx := preload("res://scripts/pixelfx.gd")
+const Sprites := preload("res://scripts/sprites.gd")
+
+## Arte dos botoes (ui/botoes_toque.png, de tools/arte/revisao_10_ui.py), 1:1. Linha de cima,
+## quadros de 48x48: direcional solto e os bracos apertados (cima, baixo, esquerda, direita),
+## que se desenham POR CIMA do solto. Linha de baixo (y = 48), quadros de 32x32: A solto,
+## A apertado, B solto, B apertado, pausa solta, pausa apertada (16x16 no meio da celula).
+## Sem a peca gravada, os botoes sao desenhados em codigo (reserva).
+const ARTE := "ui/botoes_toque"
+const ARTE_DPAD := 48.0
+const ARTE_BOTAO := 32.0
+const ARTE_BRACOS := {"up": 1, "down": 2, "left": 3, "right": 4}
+## ponto da celula de 32x32 que fica no centro do botao (o desenho solto tem 1 px de sombra
+## embaixo; o apertado ja vem 1 px mais baixo)
+const ARTE_BOTAO_CENTRO := Vector2(16, 15)
 
 const DPAD_C := Vector2(42, 172)  # centro do direcional
 const DPAD_BRACO := 13  # do centro ate o fim de cada braco
@@ -207,10 +221,43 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	if not ativo():
 		return
+	if Sprites.has_art(ARTE):
+		_draw_arte()
+		return
 	_draw_dpad()
 	_draw_botao(PULO_C, PULO_R, _apertadas.has("jump"), COR_PULO, "pulo")
 	_draw_botao(PEGA_C, PEGA_R, _apertadas.has("grab"), COR_PEGA, "pega")
 	_draw_pausa()
+
+
+## Botoes da arte: solto aparece em dither (ALFA), apertado fica cheio. So o alfa muda (o
+## material de dither transforma em pixel cheio ou vazio); a cor da arte nao e tingida.
+func _draw_arte() -> void:
+	var tex := Sprites.art(ARTE)
+	var any := false
+	for a: String in ARTE_BRACOS:
+		any = any or _apertadas.has(a)
+	var d := ARTE_DPAD
+	var canto := (DPAD_C - Vector2(d, d) * 0.5).floor()
+	draw_texture_rect_region(tex, Rect2(canto, Vector2(d, d)), Rect2(0, 0, d, d),
+		Color(1, 1, 1, 1.0 if any else ALFA))
+	for a: String in ARTE_BRACOS:
+		if _apertadas.has(a):
+			draw_texture_rect_region(tex, Rect2(canto, Vector2(d, d)),
+				Rect2(ARTE_BRACOS[a] * d, 0, d, d))
+	_draw_botao_arte(PULO_C, 0, _apertadas.has("jump"))
+	_draw_botao_arte(PEGA_C, 2, _apertadas.has("grab"))
+	_draw_botao_arte(PAUSA.get_center(), 4, _apertadas.has("pause"))
+
+
+## Botao redondo (ou a pausa) da arte com o centro em c; 'quadro' = celula do solto (o
+## apertado e a seguinte).
+func _draw_botao_arte(c: Vector2, quadro: int, on: bool) -> void:
+	var b := ARTE_BOTAO
+	var q := quadro + (1 if on else 0)
+	var canto := (c - ARTE_BOTAO_CENTRO).floor()
+	draw_texture_rect_region(Sprites.art(ARTE), Rect2(canto, Vector2(b, b)),
+		Rect2(q * b, ARTE_DPAD, b, b), Color(1, 1, 1, 1.0 if on else ALFA))
 
 
 ## Cor com o alfa de solto/apertado (o material de dither transforma em pixel cheio ou vazio).

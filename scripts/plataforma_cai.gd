@@ -24,6 +24,12 @@ const FALL_SHOW_PX := 120.0  # depois de cair isso, some (ate voltar)
 
 const COL_LIGHT := Color("#ead4aa")  # poeira (Endesga 32)
 
+## pedra_cai.png (tools/arte/revisao_06_mecanismos.py): 2 linhas de 16 quadros de 16x16. Linha 0:
+## a rachadura cresce durante o tremor (quadro 0 = inteira, parada). Linha 1: o bloco se desfaz em
+## lascas enquanto cai, e a mesma linha tocada ao contrario o refaz na volta. Arte antiga (1 linha,
+## 2 quadros: inteira e rachada) continua funcionando.
+const PEDRA_QUADROS := 16
+
 var state := "parada"  # parada | tremendo | caindo | voltando
 var _timer := 0
 var _fall_y := 0.0
@@ -116,17 +122,20 @@ func _draw() -> void:
 		a = clampf(1.0 - _fall_y / 120.0, 0.0, 1.0)
 	elif state == "voltando":
 		a = _fade
-	# pedra inteira parada; rachada tremendo, caindo e voltando (pedra_cai.png)
-	var q := 0 if state == "parada" else 1
+	var ql := _quadro()
+	var q := ql.x
+	var linha := ql.y
 	var luz: Node = null
 	if not Engine.is_editor_hint() and is_inside_tree():
 		luz = get_tree().get_first_node_in_group("pelicula_luz")
 	var area := Rect2(global_position + Vector2(o.x, o.y - 16.0), Vector2(w, 16.0))
 	if luz == null or not luz.fundo_ilumina(area):
+		var tex := Sprites.art("pedra_cai")
 		for k in tiles_w:
-			Sprites.draw_frame(self, "pedra_cai", Rect2(o.x + k * 16.0, o.y - 16.0, 16, 16), q, Color(1, 1, 1, a))
+			draw_texture_rect_region(tex, Rect2(o.x + k * 16.0, o.y - 16.0, 16, 16),
+				Rect2(q * 16.0, linha * 16.0, 16.0, 16.0), Color(1, 1, 1, a))
 	else:
-		_draw_sem_clareira(luz, o, q, a)
+		_draw_sem_clareira(luz, o, q, a, linha)
 	# poeira caindo enquanto treme
 	if state == "tremendo":
 		for i in 3:
@@ -135,13 +144,30 @@ func _draw() -> void:
 			draw_rect(Rect2(px, py + 1.0, 1, 1), COL_LIGHT)
 
 
+## Quadro (x) e linha (y) de pedra_cai.png para o estado atual.
+func _quadro() -> Vector2i:
+	if Sprites.art("pedra_cai").get_height() < 32:
+		# arte antiga: pedra inteira parada; rachada tremendo, caindo e voltando
+		return Vector2i(0 if state == "parada" else 1, 0)
+	var ultimo := PEDRA_QUADROS - 1
+	match state:
+		"tremendo":
+			var t := 1.0 - float(_timer) / maxf(1.0, float(tempo_tremendo))
+			return Vector2i(clampi(int(t * PEDRA_QUADROS), 0, ultimo), 0)
+		"caindo":
+			return Vector2i(clampi(int(_fall_y / FALL_SHOW_PX * PEDRA_QUADROS), 0, ultimo), 1)
+		"voltando":
+			return Vector2i(clampi(int((1.0 - _fade) * PEDRA_QUADROS), 0, ultimo), 1)
+	return Vector2i.ZERO
+
+
 ## Perto de uma tocha a pelicula de luz (luz.gd) clareia so parte das pedras e o mesmo
 ## objeto aparece em duas cores na tela. Aqui cada pixel desconta a luz que as tochas e
 ## janelas da parede vao somar nele: a pedra fica no tom da luz ambiente (ou do brilho do
 ## pato, que continua valendo), igual em qualquer lugar.
 ## A conta e feita em blocos de 2x2 px (as faixas de luz sao largas) e pixels vizinhos de
 ## mesma luz vao num desenho so (uma faixa por linha).
-func _draw_sem_clareira(luz: Node, o: Vector2, q: int, a: float) -> void:
+func _draw_sem_clareira(luz: Node, o: Vector2, q: int, a: float, linha := 0) -> void:
 	var tex := Sprites.art("pedra_cai")
 	var s := float(Sprites.QUADRO_DE.get("pedra_cai", Sprites.QUADRO)) / 16.0
 	var w := 16 * tiles_w
@@ -160,7 +186,7 @@ func _draw_sem_clareira(luz: Node, o: Vector2, q: int, a: float) -> void:
 				var sem: Color = luz.luz_em(pp, true, lista)
 				cor = Color(sem.r / l.r, sem.g / l.g, sem.b / l.b, a)
 			if x == w or (x > x0 and not cor.is_equal_approx(cor0)):
-				_faixa(tex, o, q, s, x0, x, y, cor0)
+				_faixa(tex, o, q, s, x0, x, y, cor0, linha)
 				x0 = x
 			if x == x0:
 				cor0 = cor
@@ -168,12 +194,13 @@ func _draw_sem_clareira(luz: Node, o: Vector2, q: int, a: float) -> void:
 
 
 ## Faixa de pixels [x0, x1) das linhas y e y + 1 das pedras, cortada nos limites de cada tile.
-func _faixa(tex: Texture2D, o: Vector2, q: int, s: float, x0: int, x1: int, y: int, cor: Color) -> void:
+func _faixa(tex: Texture2D, o: Vector2, q: int, s: float, x0: int, x1: int, y: int, cor: Color,
+		linha := 0) -> void:
 	var x := x0
 	while x < x1:
 		var fim := mini(x1, (floori(x / 16.0) + 1) * 16)
 		var u := float(x % 16)
 		var n := float(fim - x)
 		draw_texture_rect_region(tex, Rect2(o.x + x, o.y - 16.0 + y, n, 2.0),
-			Rect2(q * 16.0 * s + u * s, y * s, n * s, 2.0 * s), cor)
+			Rect2(q * 16.0 * s + u * s, (linha * 16.0 + y) * s, n * s, 2.0 * s), cor)
 		x = fim

@@ -32,7 +32,14 @@ const BITE_REACH := 10.0
 const Z_SALTO := -470  # absoluto: na frente do Jogador (-500) e da Agua (-480), atras das Dicas
 const Z_BOLHAS := -479  # absoluto: logo na frente da Agua (-480), que cobriria as bolhas do aviso
 const Sprites := preload("res://scripts/sprites.gd")
-const QUADROS := 64  # chefe_jacare.png: nado, salto, mordida e dor, 16 quadros cada
+## chefe_jacare.png (tools/arte/revisao_05_chefes.py): quadros de 72x32, 16 por estado:
+## 0..15 nado, 16..31 salto (um quadro por fase do arco: 16 saindo da agua .. 31 caindo),
+## 32..47 mordida (abertura), 48..63 dor de dente, 64..79 pisao (tocado 1 vez, estado ferido),
+## 80..95 derrota (vira de barriga; tocada por Derrota depois que o chefe some).
+## A contagem real sai da largura da tira (_n_quadros): a tira antiga de 64 quadros tambem
+## funciona (sem pisao/derrota: ferido usa o quadro 48 e a derrota some na hora).
+const QUADROS := 96
+const QUADRO_W := 72.0
 ## Cada linha da tira (32 px de altura) e um estagio de dano: linha 0 inteiro, 1..4 = golpes levados
 ## (JG_ESTAGIOS em tools/arte/chefes.py). Uma tira de 1 linha so (arte antiga) tambem funciona.
 const LINHA_H := 32.0
@@ -53,6 +60,12 @@ var _lunge := 0.0
 var _anim := 0.0
 var _bolhas: Node2D = null  # filho que desenha as bolhas do aviso na frente da agua
 var _pos0 := Vector2.ZERO  # posicao inicial (reiniciar_luta)
+var _vy0 := 0.0  # velocidade de saida do salto (escolhe o quadro pela fase do arco)
+## No salto o chefe vai para a frente da agua (Z_SALTO); a parte ainda debaixo da linha d'agua e
+## desenhada por este filho no z das Entidades (atras da agua), onde o veu em quadriculado do
+## lago a cobre como cobre o resto do corpo submerso (sem alfa e sem tinta).
+var _debaixo: Node2D = null
+var _z_base := 0  # z absoluto do chefe fora do salto (o das Entidades)
 
 
 func sombra_largura() -> float:
@@ -73,6 +86,14 @@ func _enemy_ready() -> void:
 	_bolhas.visible = false
 	_bolhas.draw.connect(_draw_bubbles)
 	add_child(_bolhas)
+	_z_base = _z_absoluto()
+	_debaixo = Node2D.new()
+	_debaixo.name = "Debaixo"
+	_debaixo.z_as_relative = false
+	_debaixo.z_index = _z_base
+	_debaixo.visible = false
+	_debaixo.draw.connect(func() -> void: _draw_cortado(_debaixo, _quadro(), false, true))
+	add_child(_debaixo)
 	for w in get_tree().get_nodes_in_group("agua"):
 		if w.get_rect().has_point(position + Vector2(0, -2)):
 			water = w
@@ -156,7 +177,91 @@ func defeat() -> void:
 	Game.boss_hp = 0
 	Game.clear_boss()
 	Game.play_sfx("complete")
-	super()
+	_defeat_sem_poof(_soltar_derrota())
+
+
+## Com a derrota pintada solta, o poof generico do enemy.defeat() (Efeito e particulas no centro)
+## cobriria os primeiros quadros dela: some com o Efeito que o super() acabou de criar e nao solta
+## particulas. Sem a derrota pintada (arte antiga), o poof fica como era.
+func _defeat_sem_poof(d: Node) -> void:
+	var pai := get_parent()
+	var antes := pai.get_child_count() if pai != null else 0
+	if d != null:
+		particulas_qtd = 0
+	super.defeat()
+	if d == null or pai == null:
+		return
+	for k in range(pai.get_child_count() - 1, antes - 1, -1):
+		var n := pai.get_child(k)
+		if n != d and n.scene_file_path == EfeitoScene.resource_path:
+			n.queue_free()
+
+
+## A derrota pintada (quadros 80..95 da linha de dano final) fica com um no proprio (Derrota),
+## porque o chefe some na hora (a arena e os testes contam com isso).
+func _soltar_derrota() -> Node:
+	var t := Sprites.art("chefe_jacare")
+	if t == null or _n_quadros(t) < 96 or get_parent() == null:
+		return null
+	var d := Derrota.new()
+	d.textura = t
+	var linhas := maxi(1, int(t.get_height() / LINHA_H))
+	d.fh = float(t.get_height()) / linhas
+	d.linha = linhas - 1
+	d.fw = t.get_width() / float(_n_quadros(t))
+	d.pivo = _pivo(d.fw)
+	d.espelha = dir < 0
+	d.position = position.round()
+	d.z_as_relative = false
+	d.z_index = _z_base  # atras da agua: o veu do lago cobre o que afunda
+	get_parent().add_child(d)
+	return d
+
+
+## Derrota do jacare gigante: vira de barriga e afunda (16 quadros a 16 por segundo), depois
+## some em quadriculado (alfa do material_dither, pixel cheio ou vazio).
+class Derrota extends Node2D:
+	const FxDither := preload("res://scripts/pixelfx.gd")
+	const BLOCO := 80
+	const FPS := 16.0
+	const AFUNDA := 0.35  # px por quadro de fisica depois do ultimo quadro
+	const SUMIR := 45.0  # quadros de fisica sumindo em quadriculado
+	var textura: Texture2D
+	var fw := 72.0
+	var fh := 32.0
+	var linha := 0
+	var pivo := Vector2(36, 28)
+	var espelha := false
+	var _t := 0.0
+	var _y := 0.0
+
+	func _ready() -> void:
+		material = FxDither.material_dither()
+		_y = position.y
+
+	func _quadro() -> int:
+		return mini(int(_t * FPS / 60.0), 15)
+
+	func _physics_process(_delta: float) -> void:
+		if Game.game_state != "playing":
+			return
+		_t += 1.0
+		var fim := 16.0 * 60.0 / FPS
+		if _t > fim:
+			_y += AFUNDA
+			position.y = roundf(_y)
+			modulate.a = clampf(1.0 - (_t - fim) / SUMIR, 0.0, 1.0)
+			if _t > fim + SUMIR:
+				queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		if textura == null:
+			return
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1) if espelha else Vector2.ONE)
+		draw_texture_rect_region(textura, Rect2(-pivo, Vector2(fw, fh)),
+			Rect2((BLOCO + _quadro()) * fw, linha * fh, fw, fh))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Usado pelos testes para pular direto para um estado.
@@ -251,6 +356,9 @@ func _physics_process(_delta: float) -> void:
 	_bolhas.visible = state == "aviso"
 	if _bolhas.visible:
 		_bolhas.queue_redraw()
+	_debaixo.visible = state == "salto"
+	if _debaixo.visible:
+		_debaixo.queue_redraw()
 	queue_redraw()
 
 
@@ -285,42 +393,67 @@ func _start_leap(p: Node2D) -> void:
 	peak = clampf(peak, _surface() - 130.0, _surface() - 32.0)
 	position.y = _surface()
 	_vy = -sqrt(2.0 * LEAP_GRAVITY * (position.y - peak))
+	_vy0 = -_vy
 	state = "salto"
 	_mouth = 1.0
 	Game.play_sfx("splash")
 
 
 # ---------------------------------------------------------------- desenho
-func _draw() -> void:
-	# nadando: 0..15; salto: 16..23 subindo (focinho para cima), 24..31 descendo; mordida:
-	# 32..47 (boca abrindo); dor: 48..63
-	var q := int(_anim * 16.0 / (36.0 + 6.0 * dano())) % 16  # cansado: nada com mais calma
+## Quadros na tira gravada (96 na arte nova; a tira antiga tinha 64).
+static func _n_quadros(t: Texture2D) -> int:
+	if t == null:
+		return 64  # sem a peca: o mesmo numero de quadros da arte antiga (so a reserva desenha)
+	return maxi(1, roundi(t.get_width() / QUADRO_W))
+
+
+## z absoluto deste no agora (soma dos z relativos ate o primeiro absoluto).
+func _z_absoluto() -> int:
+	var z := 0
+	var n: Node = self
+	while n is CanvasItem:
+		var ci := n as CanvasItem
+		z += ci.z_index
+		if not ci.z_as_relative:
+			break
+		n = n.get_parent()
+	return clampi(z, RenderingServer.CANVAS_ITEM_Z_MIN, RenderingServer.CANVAS_ITEM_Z_MAX)
+
+
+## Quadro da tira para o estado atual.
+func _quadro() -> int:
+	var n := _n_quadros(Sprites.art("chefe_jacare"))
+	var q := int(_anim * 16.0 / (36.0 + 6.0 * dano())) % 16  # nado (cansado: com mais calma)
 	match state:
 		"salto":
-			q = (16 if _vy < 0.0 else 24) + int(_anim / 3.0) % 8
+			# um quadro por fase do arco: saindo da agua (16) .. apice (~23) .. caindo (31)
+			var v0 := maxf(_vy0, 0.01)
+			q = 16 + clampi(int(remap(_vy, -v0, v0, 0.0, 15.0)), 0, 15)
 		"mordida_aviso", "mordida":
 			q = 32 + clampi(int(_mouth * 15.0), 0, 15)
 		"dor":
 			q = 48 + int(_anim / 3.0) % 16
 		"ferido":
-			q = 48
-	var submerged := state in ["nadando", "aviso", "ferido", "espera"]
-	if submerged:
-		# o que passa da linha d'agua fica opaco; o que esta debaixo, translucido (a agua cobre)
-		var pisca := state == "ferido" and int(_anim / 5.0) % 2 == 0
-		_draw_cortado(q, Color(1, 1, 1, 0.25 if pisca else 1.0), Color(1, 1, 1, 0.25 if pisca else 0.6))
-	elif state == "salto":
-		# no salto o chefe fica NA FRENTE da agua (Z_SALTO): a parte ainda debaixo d'agua (no
-		# primeiro e no ultimo quadro) e tingida como se a agua a cobrisse, em vez de aparecer
-		# opaca e sumir de repente quando ele volta para tras da agua
-		_draw_cortado(q, Color.WHITE, COR_DEBAIXO_DAGUA)
+			# pisao: cabeca achatada, olhos tontos, bolhas e volta ao normal (1 vez em HURT_TIME)
+			if n >= 80:
+				q = 64 + clampi(int((HURT_TIME - _timer) * 16.0 / HURT_TIME), 0, 15)
+			else:
+				q = 48
+	return q
+
+
+func _draw() -> void:
+	if not Sprites.has_art("chefe_jacare"):
+		return
+	var q := _quadro()
+	if state == "salto":
+		# na frente da agua (Z_SALTO) so as linhas acima da linha d'agua; as de baixo ficam com
+		# _debaixo, atras da agua, sob o veu em quadriculado do lago
+		_draw_cortado(self, q, true, false)
 	else:
-		_draw_cortado(q, Color.WHITE, Color.WHITE, Vector2(_lunge * float(dir), 0.0))
-
-
-## Tinta da parte submersa quando o chefe esta na frente da agua: parecida com o sprite a 0.6
-## atras da agua translucida (Agua.COL_BODY).
-const COR_DEBAIXO_DAGUA := Color(0.55, 0.72, 0.95, 0.6)
+		# atras da agua (z das Entidades): o quadro inteiro opaco; a parte submersa recebe o veu
+		# em quadriculado do lago (agua.gd), sem alfa nem tinta
+		_draw_cortado(self, q, true, true, Vector2(_lunge * float(dir), 0.0))
 
 
 ## Pivo do quadro pela largura real da tira (centro em X, barriga em Y), em px inteiros.
@@ -328,11 +461,14 @@ func _pivo(fw: float) -> Vector2:
 	return Vector2(floorf(fw * Sprites.ART_SCALE * 0.5), PIVO.y)
 
 
-## Desenha o quadro q (na linha do dano acumulado) dividido na linha d'agua: acima com 'cima',
-## abaixo com 'baixo'. 'desloc' empurra o desenho (bote da mordida), em px inteiros.
-func _draw_cortado(q: int, cima: Color, baixo: Color, desloc := Vector2.ZERO) -> void:
+## Desenha em 'ci' o quadro q (na linha do dano acumulado) dividido na linha d'agua: as linhas
+## de cima se 'cima', as de baixo se 'baixo'. 'desloc' empurra o desenho (bote da mordida).
+func _draw_cortado(ci: CanvasItem, q: int, cima: bool, baixo: bool, desloc := Vector2.ZERO) -> void:
 	var t := Sprites.art("chefe_jacare")
-	var fw := t.get_width() / float(QUADROS)
+	if t == null or water == null:
+		return
+	var n := _n_quadros(t)
+	var fw := t.get_width() / float(n)
 	var linhas := maxi(1, int(t.get_height() / LINHA_H))
 	var fh := float(t.get_height()) / linhas
 	var sy := fh * mini(dano(), linhas - 1)
@@ -340,14 +476,14 @@ func _draw_cortado(q: int, cima: Color, baixo: Color, desloc := Vector2.ZERO) ->
 	var pv := _pivo(fw)
 	# linha do quadro (em px da textura) que fica na linha d'agua
 	var corte := clampf(roundf((water.surface_y() - global_position.y + pv.y) / esc), 0.0, fh)
-	var sx := posmod(q, QUADROS) * fw
-	draw_set_transform(desloc.round(), 0.0, Vector2(-1, 1) if dir < 0 else Vector2.ONE)
-	if corte > 0.0:
-		draw_texture_rect_region(t, Rect2(-pv, Vector2(fw, corte) * esc), Rect2(sx, sy, fw, corte), cima)
-	if corte < fh:
-		draw_texture_rect_region(t, Rect2(Vector2(-pv.x, -pv.y + corte * esc), Vector2(fw, fh - corte) * esc),
-			Rect2(sx, sy + corte, fw, fh - corte), baixo)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var sx := posmod(q, n) * fw
+	ci.draw_set_transform(desloc.round(), 0.0, Vector2(-1, 1) if dir < 0 else Vector2.ONE)
+	if cima and corte > 0.0:
+		ci.draw_texture_rect_region(t, Rect2(-pv, Vector2(fw, corte) * esc), Rect2(sx, sy, fw, corte))
+	if baixo and corte < fh:
+		ci.draw_texture_rect_region(t, Rect2(Vector2(-pv.x, -pv.y + corte * esc), Vector2(fw, fh - corte) * esc),
+			Rect2(sx, sy + corte, fw, fh - corte))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Bolhas do aviso em pixel art (cores da ENDESGA 32): aneis brancos de 5x5 e 3x3 com contorno
@@ -378,9 +514,35 @@ func _pixels(o: Vector2, forma: Array, cor: Color) -> void:
 		_bolhas.draw_rect(Rect2(o.x + c.x, o.y + c.y, 1, 1), cor)
 
 
+## bolhas.png (lote de ambiente/particulas): linhas de 8 px de altura -- 0 pequena, 1 media,
+## 2 grande, 16 quadros de 8x8 (subindo/balancando e, nos ultimos 4, estourando) -- e a linha 3
+## com o domo de aviso em quadros de 16x8. Sem a peca (ou com outro formato), as listas de
+## pixels acima continuam como reserva.
+const BOLHAS := "bolhas"
+const BOLHA_Q := 8.0
+
+
+func _bolhas_arte() -> Texture2D:
+	if not Sprites.has_art(BOLHAS):
+		return null
+	var t := Sprites.art(BOLHAS)
+	if t == null or t.get_height() < BOLHA_Q * 2.0 or t.get_width() < BOLHA_Q * 16.0:
+		return null
+	return t
+
+
+func _bolha_arte(t: Texture2D, linha: int, q: int, centro: Vector2) -> void:
+	_bolhas.draw_texture_rect_region(t, Rect2(centro - Vector2(BOLHA_Q, BOLHA_Q) * 0.5, Vector2(BOLHA_Q, BOLHA_Q)),
+		Rect2(posmod(q, 16) * BOLHA_Q, linha * BOLHA_Q, BOLHA_Q, BOLHA_Q))
+
+
 func _draw_bubbles() -> void:
 	var t := WARN_TIME - _timer
 	var top := roundf(water.surface_y() - position.y)
+	var arte := _bolhas_arte()
+	if arte != null:
+		_draw_bubbles_arte(arte, t, top)
+		return
 	for i in 4:
 		var k := fposmod(t * 0.6 + i * 9.0, 30.0)
 		var bx := roundf(-10.0 + i * 6.0 + sin((t + i * 7) * 0.3) * 1.0)
@@ -406,3 +568,32 @@ func _draw_bubbles() -> void:
 		_pixels(o, DOMO_CONTORNO, COR_CONTORNO_BOLHA)
 		_pixels(o, DOMO, COR_BRILHO)
 		_pixels(o, DOMO_MIOLO, COR_BOLHA)
+
+
+## As mesmas bolhas do aviso com os quadros de bolhas.png (mesmo caminho e mesmo ritmo).
+func _draw_bubbles_arte(arte: Texture2D, t: int, top: float) -> void:
+	for i in 4:
+		var k := fposmod(t * 0.6 + i * 9.0, 30.0)
+		var bx := roundf(-10.0 + i * 6.0 + sin((t + i * 7) * 0.3) * 1.0)
+		var by := roundf(top + 22.0 - k)
+		var linha := 1 if i % 2 == 1 else 0
+		if by >= top + 3.0:
+			# 2..11: subindo e balancando (0-1 = nascendo, so no fundo)
+			var q := 2 + (int(t / 3.0) + i * 3) % 10 if k > 3.0 else int(k / 2.0)
+			_bolha_arte(arte, linha, q, Vector2(bx, by - 3.0))
+		elif k < 26.0:
+			# estouro na linha da agua: os 4 ultimos quadros da tira
+			_bolha_arte(arte, linha, 12 + clampi(int((k - 19.0) / 7.0 * 4.0), 0, 3), Vector2(bx, top - 2.0))
+	var domos := int(arte.get_width() / (BOLHA_Q * 2.0))
+	if arte.get_height() < BOLHA_Q * 4.0 or domos < 1:
+		return
+	for j in 3:
+		# visivel 12 de cada 18 quadros (como a reserva); a vida do domo (brota, respira,
+		# estoura) acompanha essa janela
+		var fase := fposmod(t + j * 5.0, 18.0) - 6.0
+		if fase < 0.0:
+			continue
+		var o := Vector2(-9.0 + j * 7.0 - 6.0, top - BOLHA_Q)  # base do domo na linha da agua
+		var q := mini(int(fase * 16.0 / 12.0), domos - 1)
+		_bolhas.draw_texture_rect_region(arte, Rect2(o, Vector2(BOLHA_Q * 2.0, BOLHA_Q)),
+			Rect2(q * BOLHA_Q * 2.0, BOLHA_Q * 3.0, BOLHA_Q * 2.0, BOLHA_Q))

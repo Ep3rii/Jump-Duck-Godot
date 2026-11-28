@@ -50,7 +50,8 @@ func top_y() -> float:
 
 
 func _draw() -> void:
-	# trechos de cipo de 16 px empilhados (cipo.png, 2 quadros de folhas balancando)
+	# trechos de cipo de 16 px empilhados (cipo.png, 16 quadros de 16x16 com folhas e flor
+	# balancando em fases diferentes; emenda em y=0/15). Cada trecho anda meio laco a frente.
 	var q := int(_time * 17.6) % 16
 	for j in tiles_h:
 		Sprites.draw_frame(self, "cipo", Rect2(encosto_x, -16.0 * (j + 1), 16, 16), (q + j * 8) % 16)

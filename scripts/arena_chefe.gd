@@ -7,10 +7,11 @@ extends Node2D
 ## - retangulo: a area da arena. Quando o pato entra INTEIRO nele (e ja passou dos portoes), a
 ##   arena fecha: a camera fica presa ao retangulo (Game.camera_limit, camera.gd) e nunca mostra
 ##   nada fora dele, nem o que havia antes. Use um retangulo de pelo menos 384x216 (a tela);
-##   se for menor, a sobra da tela vira parede escura em pixel art (tijolos da torre ou terra
-##   da fazenda, ver _desenha_cortina) enquanto a arena esta fechada.
+##   se for menor, a sobra da tela vira parede em pixel art (o bloco de miolo do tileset de
+##   pedra da torre ou de terra da fazenda, ver _desenha_cortina) enquanto a arena esta fechada.
 ## - tipo_portao: "fazenda" (barranco de grama que sobe do chao, lagoa do jacare) ou "torre"
-##   (grade de ferro que desce do teto, torre do gaviao). Arte: tools/arte/objetos.py.
+##   (grade de ferro que desce do teto, torre do gaviao). Arte: tools/arte/revisao_05_chefes.py
+##   (16 desenhos diferentes; as alturas sao as de PORTAO_ALTURAS em tools/arte/objetos.py).
 ## - portoes_entrada / portoes_saida: canto INFERIOR esquerdo de cada portao (como Block e
 ##   Porta). Cada portao tem 16x48 px; empilhe/enfileire varios para passagens maiores. Ponha
 ##   os portoes DENTRO do retangulo, encostados na borda (assim a camera presa mostra o portao
@@ -73,7 +74,12 @@ const Sprites := preload("res://scripts/sprites.gd")
 ## ou igual ao tempo dos portoes fecharem (Portao.FECHADO * Portao.PASSO = 30).
 @export var fechar_quadros := 30
 
-## Paredes escuras da sobra da tela (Endesga 32): fundo, juntas/veios e brilho de 1 px.
+## Parede da sobra da tela: o bloco de miolo (indice 13: coluna 1, linha 3 do atlas de 4x10)
+## dos tilesets, preso a grade de 16 px do mundo, com uma linha de 1 px no contorno da familia
+## (181425 pedra / 3e2731 terra) encostada na arena. As cores abaixo sao a reserva sem o tileset.
+const TILE_MIOLO := Vector2i(1, 3)
+const TERRA_VARIANTES := [20, 21, 22, 23]  # GRASS_DIRT_VARIANTS do level.gd (terra com pedrinhas)
+const TILESETS := {"torre": "tileset_pedra", "fazenda": "tileset_grama"}
 const COR_CORTINA := Color("181425")
 const COR_TIJOLO := Color("262b44")
 const COR_TIJOLO_LUZ := Color("3a4466")
@@ -440,19 +446,36 @@ func _desenha_cortina() -> void:
 		faixas.append(Rect2(r.position.x, r.end.y, r.size.x, v.end.y - r.end.y))
 	for f in faixas:
 		_parede(f.intersection(tela))
-	# borda de 1 px encostada na arena (so nos lados que tem parede)
-	var luz := COR_TIJOLO_LUZ if tipo_portao == "torre" else COR_TERRA_LUZ
+	# borda de 1 px encostada na arena (so nos lados que tem parede), no contorno da familia
+	var luz := COR_CORTINA if tipo_portao == "torre" else COR_TERRA
+	if not Sprites.has_art(TILESETS.get(tipo_portao, "")):
+		luz = COR_TIJOLO_LUZ if tipo_portao == "torre" else COR_TERRA_LUZ
 	if v.position.x < r.position.x:
 		_cortina.draw_rect(Rect2(r.position.x - 1, v.position.y, 1, v.size.y).intersection(tela), luz)
 	if v.end.x > r.end.x:
 		_cortina.draw_rect(Rect2(r.end.x, v.position.y, 1, v.size.y).intersection(tela), luz)
 
 
-## Preenche 'f' (mundo) com a parede escura do tipo da arena, em pixels inteiros.
+## Preenche 'f' (mundo) com a parede do tipo da arena, em pixels inteiros: blocos de miolo do
+## tileset presos a grade de 16 px do mundo (recortados na borda de 'f').
 func _parede(f: Rect2) -> void:
 	if not f.has_area():
 		return
 	f = Rect2(f.position.floor(), f.size.ceil())
+	var nome: String = TILESETS.get(tipo_portao, "")
+	if Sprites.has_art(nome):
+		var tiles := Sprites.art(nome)
+		for ty in range(floori(f.position.y / 16.0), ceili(f.end.y / 16.0)):
+			for tx in range(floori(f.position.x / 16.0), ceili(f.end.x / 16.0)):
+				var bloco := Rect2(tx * 16.0, ty * 16.0, 16.0, 16.0)
+				var r := bloco.intersection(f)
+				if not r.has_area():
+					continue
+				var src0 := Vector2(_tile_miolo(tx, ty) * 16)
+				_cortina.draw_texture_rect_region(tiles, r,
+					Rect2(src0 + (r.position - bloco.position), r.size))
+		return
+	# reserva (sem o tileset): parede escura com tijolos / pedrinhas desenhados
 	_cortina.draw_rect(f, COR_CORTINA)
 	var x0 := int(f.position.x)
 	var y0 := int(f.position.y)
@@ -475,6 +498,18 @@ func _parede(f: Rect2) -> void:
 					_risco(Rect2(x + h, y + posmod(h * 3, 7), 2, 1), f, COR_TERRA)
 				elif h == 9:
 					_risco(Rect2(x + 3, y + 5, 1, 1), f, COR_TERRA_LUZ)
+
+
+## Bloco de miolo (coluna, linha no tileset de 4 colunas) da parede no bloco (tx, ty) do mundo.
+## Na pedra o miolo 13 ja tem textura. Na terra o 13 e quase liso: alterna as variantes 20..23
+## com o mesmo hash do level.gd (GRASS_DIRT_VARIANTS), para a sobra da tela nao virar uma faixa
+## laranja chapada ao lado do chao do nivel.
+func _tile_miolo(tx: int, ty: int) -> Vector2i:
+	if tipo_portao != "fazenda":
+		return TILE_MIOLO
+	var h2 := absi((tx * 73856093) ^ (ty * 19349663) ^ (7 * 83492791)) % 100
+	var idx: int = TERRA_VARIANTES[h2 % 4] if h2 < 22 else 13
+	return Vector2i(idx % 4, idx / 4)
 
 
 func _risco(r: Rect2, f: Rect2, cor: Color) -> void:

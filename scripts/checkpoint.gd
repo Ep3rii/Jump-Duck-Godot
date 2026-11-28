@@ -7,9 +7,22 @@ extends Node2D
 const Sprites := preload("res://scripts/sprites.gd")
 
 
+## checkpoint.png (tools/arte/revisao_06_mecanismos.py): 33 quadros de 14x28. 0 = apagado
+## (bandeira vermelha murcha no pe do mastro), 1-16 = a bandeira sobe o mastro e vira verde
+## (quadro escolhido por _raise), 17-32 = tremulando no alto (laco de 16 a CK_FPS). A arte antiga
+## de 17 quadros (0 apagado, 1-16 tremulando) continua valendo.
+const CK_QUADROS := 33
+const CK_QUADROS_ANTIGO := 17
+const CK_FPS := 14.0
+const CK_SUBIDA := 1.5  # _raise por segundo (~0,67 s para a bandeira subir)
+## O fim da subida (quadro 16) e igual ao quadro 17 + CK_EMENDA do tremular: o laco comeca no
+## quadro seguinte a ele, sem salto de pose quando a bandeira chega ao alto.
+const CK_EMENDA := 12
+
 var active := false
 var _time := 0.0
 var _raise := 0.0  # 0 = bandeira embaixo (apagada) .. 1 = no alto (acesa)
+var _t_alto := 0.0  # _time em que a bandeira chegou ao alto (inicio do tremular)
 
 
 func _ready() -> void:
@@ -40,11 +53,24 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_time += delta
-	_raise = move_toward(_raise, 1.0 if active else 0.0, delta * 3.0)
+	var antes := _raise
+	_raise = move_toward(_raise, 1.0 if active else 0.0, delta * CK_SUBIDA)
+	if antes < 1.0 and _raise >= 1.0:
+		_t_alto = _time
 	queue_redraw()
 
 
 func _draw() -> void:
-	# apagado: bandeira cinza murcha; aceso: verde no alto, tremulando (checkpoint.png)
-	var q := 0 if _raise < 0.5 else 1 + int(_time * 37.0) % 16
-	Sprites.draw_bicho(self, "checkpoint", q, 17, Vector2(4, 28))
+	var n := roundi(Sprites.art("checkpoint").get_width() / 14.0)
+	if n < CK_QUADROS:
+		# arte antiga: apagado ou verde no alto, tremulando
+		var q0 := 0 if _raise < 0.5 else 1 + int(_time * CK_FPS) % 16
+		Sprites.draw_bicho(self, "checkpoint", q0, CK_QUADROS_ANTIGO, Vector2(4, 28))
+		return
+	var q := 0
+	if _raise >= 1.0:
+		q = 17 + (CK_EMENDA + 1 + int((_time - _t_alto) * CK_FPS)) % 16
+	elif _raise > 0.0:
+		# subindo (ou descendo, quando outro checkpoint acende): quadros 1-16 pela altura
+		q = 1 + clampi(int(_raise * 16.0), 0, 15)
+	Sprites.draw_bicho(self, "checkpoint", q, CK_QUADROS, Vector2(4, 28))

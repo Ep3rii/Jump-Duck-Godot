@@ -78,6 +78,27 @@ const TORRE_BASE := [96.0, 92.0, 82.0, 62.0]
 ## do vidro, que tem 46 px; 99 = sem chao) e onde fica a faixa de nuvens (-1 = nenhuma).
 const JANELA_CHAO := [28.0, 36.0, 43.0, 99.0, 99.0]
 const JANELA_NUVEM := [-1.0, -1.0, 16.0, 30.0, 36.0]
+## Vista pela janela pintada (fundo/janela_vista.png, tools/arte/revisao_11_fundos.py): 5 quadros
+## de 24x46, um por andar, com o ceu transparente. As linhas [y0, y1) de JANELA_FAIXA emendam na
+## horizontal (so nuvem, com linha vazia em cima e embaixo) e rolam 1 px a cada JANELA_ROLA_MS.
+## Sem a peca, o lado de fora volta a ser desenhado com retangulos (_draw_lado_de_fora_reserva).
+const JANELA_VISTA := "fundo/janela_vista"
+const JANELA_VISTA_TAM := Vector2(24.0, 46.0)
+const JANELA_FAIXA := [[5.0, 10.0], [9.0, 14.0], [13.0, 19.0], [9.0, 12.0], [11.0, 13.0]]
+const JANELA_ROLA_MS := 400.0
+## Estrelas da janela a noite: piscam alternando estas duas cores da paleta (sem alfa).
+const ESTRELA_CORES := [Color("#ffffff"), Color("#8b9bb4")]
+const ESTRELA_PISCA_MS := 700.0
+
+## Ritmo das animacoes do fundo (quadros por segundo; tiras de 16 quadros).
+const TOCHA_FPS := 12.0
+const BANDEIRA_FPS := 8.0
+const PASSARO_FPS := 16.0
+## Passarinho distante (fundo/passaro.png: 16 quadros de 8x8, origem no centro).
+const PASSARO_ARTE := "fundo/passaro"
+## Estandarte da parede (fundo/bandeira.png): quadros de 20x44 lado a lado (1 = parado).
+const BANDEIRA_ARTE := "fundo/bandeira"
+const BANDEIRA_LARGURA := 20.0
 
 # --- por dentro da torre
 const FUNDO_FATOR := 0.5  # a parede anda na metade da velocidade da camera
@@ -249,6 +270,7 @@ func _draw_birds(vx: float, vy: float, vw: float) -> void:
 	var now := _time_ms
 	var period := 14000.0
 	var col := _cor(0x3a4466) if hora < 4 else _cor(0x181425)
+	var arte := Sprites.has_art(PASSARO_ARTE)
 	for flock in 2:
 		var t := fposmod(now + flock * 6100.0, period) / period  # 0..1 atravessando a tela
 		var bx := vx - 40.0 + t * (vw + 80.0)
@@ -256,6 +278,11 @@ func _draw_birds(vx: float, vy: float, vw: float) -> void:
 		for i in 3:
 			var px := floorf(bx - i * 9.0)
 			var py := floorf(by + absf(i - 1) * 4.0 + (i % 2) * 2.0)
+			if arte:
+				# cada passaro com a batida de asas defasada (nada de bando batendo junto)
+				var q := posmod(int(now * PASSARO_FPS / 1000.0) + i * 5 + flock * 7, 16)
+				Sprites.draw_art(self, PASSARO_ARTE, px - 4.0, py - 4.0, q, 16)
+				continue
 			var up := int(now / 180.0 + i) % 2 == 0
 			var wy := py - 1.0 if up else py + 1.0
 			draw_rect(Rect2(px - 2, wy, 2, 1), col)
@@ -633,18 +660,25 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 	var pts := _wall_points(vx, vy, vw, vh)
 	var ceu: Array = HORAS[hora]["ceu"]
 	for j: Vector2 in pts[0]:
-		# o ceu da hora da fase atras do vidro, e a janela de pedra por cima
+		# o ceu da hora da fase atras do vidro, as estrelas (a noite), o lado de fora e a janela
+		# de pedra por cima
 		draw_rect(Rect2(j.x - 12.0, j.y - 22.0, 24.0, 22.0), _cor(ceu[1]))
 		draw_rect(Rect2(j.x - 12.0, j.y, 24.0, 24.0), _cor(ceu[3]))
-		_draw_lado_de_fora(j)
 		if hora == 4:
 			for i in 4:
-				draw_rect(Rect2(j.x - 9.0 + i * 5.0, j.y - 16.0 + (i * 7) % 26, 1, 1), Color.WHITE)
+				var pisca := posmod(int(now / ESTRELA_PISCA_MS) + i, 2)
+				draw_rect(Rect2(j.x - 9.0 + i * 5.0, j.y - 16.0 + (i * 7) % 26, 1, 1),
+					ESTRELA_CORES[pisca])
+		_draw_lado_de_fora(j)
 		Sprites.draw_art(self, "fundo/janela", j.x - 18.0, j.y - 30.0)
+	var b_quadros := maxi(1, int(Sprites.art_size(BANDEIRA_ARTE).x / BANDEIRA_LARGURA))
 	for b: Vector2 in pts[2]:
-		Sprites.draw_art(self, "fundo/bandeira", b.x - 10.0, b.y)
+		var bq := 0
+		if b_quadros > 1:
+			bq = int(fposmod(now * BANDEIRA_FPS / 1000.0 + b.x * 0.13, float(b_quadros)))
+		Sprites.draw_art(self, BANDEIRA_ARTE, b.x - 10.0, b.y, bq, b_quadros)
 	for t: Vector2 in pts[1]:
-		var quadro := int(now / 40.0 + t.x * 0.37) % 16
+		var quadro := int(fposmod(now * TOCHA_FPS / 1000.0 + t.x * 0.37, 16.0))
 		Sprites.draw_art(self, "fundo/tocha", t.x - 8.0, t.y - 10.0, quadro, 16)
 	# colunas na frente da parede (andam um pouco mais rapido: dao profundidade)
 	var cx := vx - fposmod(vx * COLUNA_FATOR, COLUNA_PASSO) - COLUNA_PASSO + 100.0
@@ -658,9 +692,33 @@ func _draw_tower_inside(vx: float, vy: float, vw: float, vh: float) -> void:
 
 
 ## O que se ve pela janela conforme o andar: colinas cada vez mais baixas, depois nuvens.
+## Com a arte (JANELA_VISTA), o quadro do andar e desenhado 1:1 em tres fatias: acima da faixa
+## que rola, a faixa (deslocada 1 px a cada JANELA_ROLA_MS, dando a volta em 24 px) e abaixo.
 func _draw_lado_de_fora(j: Vector2) -> void:
-	var topo := j.y - 22.0
 	var a := clampi(andar, 0, 4)
+	if not Sprites.has_art(JANELA_VISTA):
+		_draw_lado_de_fora_reserva(j, a)
+		return
+	var tex := Sprites.art(JANELA_VISTA)
+	var w := JANELA_VISTA_TAM.x
+	var h := JANELA_VISTA_TAM.y
+	var x0 := j.x - 12.0
+	var y0 := j.y - 22.0
+	var sx := a * w
+	var f0: float = JANELA_FAIXA[a][0]
+	var f1: float = JANELA_FAIXA[a][1]
+	draw_texture_rect_region(tex, Rect2(x0, y0, w, f0), Rect2(sx, 0.0, w, f0))
+	draw_texture_rect_region(tex, Rect2(x0, y0 + f1, w, h - f1), Rect2(sx, f1, w, h - f1))
+	var s := float(posmod(int(_time_ms / JANELA_ROLA_MS), int(w)))
+	var fh := f1 - f0
+	draw_texture_rect_region(tex, Rect2(x0, y0 + f0, w - s, fh), Rect2(sx + s, f0, w - s, fh))
+	if s > 0.0:
+		draw_texture_rect_region(tex, Rect2(x0 + w - s, y0 + f0, s, fh), Rect2(sx, f0, s, fh))
+
+
+## Lado de fora desenhado com retangulos (reserva, quando a arte da vista nao existe).
+func _draw_lado_de_fora_reserva(j: Vector2, a: int) -> void:
+	var topo := j.y - 22.0
 	var chao: float = JANELA_CHAO[a]
 	if chao < 46.0:
 		draw_rect(Rect2(j.x - 12.0, topo + chao, 24.0, 46.0 - chao), _cor(0x3e8948))

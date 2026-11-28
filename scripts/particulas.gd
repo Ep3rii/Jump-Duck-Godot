@@ -1,9 +1,21 @@
 extends Node2D
-## Particulas leves desenhadas em codigo (poeira, respingos, bolhas, penas, folhas, brilhos,
-## pedrinhas). Um no "Particulas" por cena, criado sob demanda; para junto com a pausa.
+## Particulas leves (poeira, respingos, bolhas, penas, folhas, brilhos, pedrinhas). Um no
+## "Particulas" por cena, criado sob demanda; para junto com a pausa.
 ## Uso: Particulas.emit(get_tree(), "poeira", posicao, quantidade)
+## Bolha, folha, pena, pelo, pedrinha e brilho sao desenhados por quadro das tiras 1:1 de
+## tools/arte/revisao_12_ambiente.py (bolhas.png e particulas.png, celulas 8x8 com o desenho
+## centrado em (4,4)) e brilho_mini.png (lote 3); a fisica e a mesma. Sem a arte, o desenho em
+## codigo de reserva. Poeira, pouso, anel, respingo e vento seguem em codigo (1-3 px).
 
 const MAX := 400
+const Sprites := preload("res://scripts/sprites.gd")
+
+const ART_BOLHAS := "bolhas"  # linhas: 0 pequena, 1 media, 2 grande (3 = domo do jacare)
+const ART_PARTICULAS := "particulas"
+const ART_BRILHO := "brilho_mini"
+const CELULA := Vector2(8, 8)
+## linhas de particulas.png
+const LINHA := {"folha": 0, "folha_outono": 1, "pena": 2, "pelo": 3, "pelo_branco": 4, "pedrinha": 5}
 
 ## [cor, cor alternativa, gravidade, arrasto, vida (frames), tamanho]
 ## Todas opacas e da Endesga 32 (tools/arte/pixelkit.py): nada de alfa nem cor fora da paleta.
@@ -24,11 +36,17 @@ const KINDS := {
 
 var _parts: Array = []  # cada uma: [pos, vel, vida, vida_max, tipo, cor, tamanho, fase]
 var _rng := RandomNumberGenerator.new()
+var _arte_bolhas := false
+var _arte_particulas := false
+var _arte_brilho := false
 
 
 func _ready() -> void:
 	z_index = -440
 	_rng.seed = 4242
+	_arte_bolhas = Sprites.has_art(ART_BOLHAS)
+	_arte_particulas = Sprites.has_art(ART_PARTICULAS)
+	_arte_brilho = Sprites.has_art(ART_BRILHO)
 
 
 ## Solta 'count' particulas do tipo 'kind' em 'pos'. 'dir' empurra todas numa direcao.
@@ -105,12 +123,56 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## Quadro q (0..15) da linha 'linha' de uma tira de celulas 8x8, centrado em o (1:1).
+func _celula(nome: String, linha: int, q: int, o: Vector2) -> void:
+	draw_texture_rect_region(Sprites.art(nome), Rect2(o - Vector2(4, 4), CELULA),
+		Rect2(posmod(q, 16) * CELULA.x, linha * CELULA.y, CELULA.x, CELULA.y))
+
+
+## Desenha pela arte as particulas que tem tira; devolve false para cair no desenho em codigo.
+func _draw_arte(p: Array, t: float, o: Vector2) -> bool:
+	var kind: String = p[4]
+	var vida := clampi(int((1.0 - t) * 16.0), 0, 15)  # vida inteira em 16 quadros
+	match kind:
+		"bolha":
+			if not _arte_bolhas:
+				return false
+			# nasce, sobe oscilando (o balanco ja esta no desenho) e estoura no fim da vida
+			var s: float = p[6]
+			_celula(ART_BOLHAS, 0 if s < 1.8 else (1 if s < 2.4 else 2), vida, o)
+		"brilho":
+			if not _arte_brilho:
+				return false
+			_celula(ART_BRILHO, 0, vida, o)
+		"folha", "pena":
+			if not _arte_particulas:
+				return false
+			# o quadro acompanha o giro (a mesma fase que faz cair balancando)
+			var giro: float = p[7] * (1.0 if kind == "pena" else 1.3)
+			var linha: int = LINHA["pena"]
+			if kind == "folha":
+				linha = LINHA["folha"] if p[5] == KINDS["folha"][0] else LINHA["folha_outono"]
+			_celula(ART_PARTICULAS, linha, floori(giro / TAU * 16.0), o)
+		"pelo", "pedrinha":
+			if not _arte_particulas:
+				return false
+			var linha: int = LINHA["pedrinha"]
+			if kind == "pelo":
+				linha = LINHA["pelo"] if p[5] == KINDS["pelo"][0] else LINHA["pelo_branco"]
+			_celula(ART_PARTICULAS, linha, floori((p[3] - p[2]) * 0.6 + p[7] * 2.5), o)
+		_:
+			return false
+	return true
+
+
 func _draw() -> void:
 	for p: Array in _parts:
 		var t: float = float(p[2]) / float(p[3])  # 1 -> 0
 		var c: Color = p[5]
 		var o: Vector2 = (p[0] as Vector2).round()
 		var s: float = p[6]
+		if _draw_arte(p, t, o):
+			continue
 		match p[4]:
 			"poeira", "pouso":
 				# bloquinho que encolhe em degraus (3 -> 2 -> 1 px)
