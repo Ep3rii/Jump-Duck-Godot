@@ -14,7 +14,15 @@ Para cada fase:
                 chao, em quadriculado; level.gd troca os blocos pelos de topo de terra batida
                 (cenario/estrada.png, tools/arte/revisao_16_estrada.py) e tira os tufos do
                 ambiente de cima dela;
-      "tapete": o topo da plataforma da saida vira piso com tapete (pedra, linha 11);
+      "tapete": o topo da plataforma da saida vira piso com tapete (pedra, linha 11); com
+                TAPETE_INICIO, o chao do comeco tambem (o fim da fase anterior, fase7, termina
+                no tapete ate a borda);
+      "lajes":  fim do brejo -> base da torre (fase3 -> fase4, que COMECA ao ar livre na lama
+                com lajes de pedra): lajes de pedra ("TerrenoSeguinte", pedra_solida.tres) na
+                lama, celula a celula no MESMO Bayer 4x4 da fase4 (fases_torre._pedra_na_lama),
+                cada vez mais ate a borda; a fracao na ultima coluna emenda com a da coluna 0
+                da fase4 (ver LAJES_SEGUINTE). O Parallax ganha comeco_seguinte (parallax.gd):
+                na placa a paisagem fica igual ao primeiro quadro da fase4;
       "brejo":  transicao GRADUAL fazenda -> brejo (fase1, a fase 2 do jogo). O Terreno continua
                 com o tileset de grama (a fase segue sendo FAZENDA para o ambiente.gd). Primeiro
                 colunas inteiras vao para a camada solida "TerrenoUmido" (grama_umida_solida.tres),
@@ -50,11 +58,27 @@ TERRA = [(1, 3), (1, 5), (2, 5), (1, 3), (0, 5), (1, 3), (3, 5)]  # blocos de te
 #        12 Brejo, 13 Brejo fundo (cadeia do brejo: ver o comeco do parallax.gd)
 FASES = {
     "tutorial": (False, 1, 2, ("terra", 302, 310), []),
-    "fase1": (True, 2, 12, ("brejo", 105, 135), []),
+    # brejo inteiro a partir da coluna 126 (onde a camera para no fim): a ultima tela e so
+    # brejo, como o comeco da fase2 (antes 105..135 deixava grama umida na beira da tela)
+    "fase1": (True, 2, 12, ("brejo", 100, 126), []),
     "fase2": (True, 12, 13, ("nenhum", 0, 0), []),
-    "fase3": (True, 13, 5, ("pedra", 85, 92), []),
-    "fase8": (True, 10, 11, ("tapete", 38, 47), [(0, 34), (0, 35), (47, 9), (47, 10), (47, 11)]),
+    # lajes: fracao (col - 91) / 9 nas colunas 92..99 (0,11 .. 0,89); a fase4 continua com 0,75
+    "fase3": (True, 13, 5, ("lajes", 91, 100), []),
+    # porta da esquerda com 3 blocos de altura (linhas 33..35), como a da direita da fase7
+    "fase8": (True, 10, 11, ("tapete", 38, 47),
+              [(0, 33), (0, 34), (0, 35), (47, 9), (47, 10), (47, 11)]),
 }
+# tipo "tapete": tapete tambem no chao do COMECO (colunas c0..c1 na linha do chao do pato): o fim
+# da fase anterior (fase7, fases_torre.vento_forte) termina com o tapete ate a borda
+TAPETE_INICIO = {"fase8": (0, 8)}
+# piso com tapete (linha 11 do pedra_solida.tres), igual ao gerar.py (Mapa.tapete)
+TAPETE_ESQ, TAPETE_MEIO, TAPETE_DIR, TAPETE_LISO = (0, 11), (1, 11), (2, 11), (3, 11)
+# tipo "lajes": fase seguinte (que comeca ao ar livre com tema_anterior) e a fracao de pedra da
+# coluna 0 dela (fases_torre._pedra_na_lama(0)), para conferir a emenda
+LAJES_SEGUINTE = {"fase3": ("fase4", 0.75)}
+# tamanho da tela e folga da camera (camera.gd TELA/OFF_X), para achar a camera do 1o quadro
+TELA_W = 384.0
+CAMERA_OFF_X = 2.0
 # tipo "brejo": estrada do comeco (inteira antes de e0, some ate e1) e grama umida (comeca em
 # u0, inteira de u1 em diante); o brejo usa as colunas de FASES (b0, b1)
 MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (45, 75)}}
@@ -117,6 +141,38 @@ def entra_mancha(col, lin, c0, c1):
     limiar = _ruido_suave(col + 0.5, lin + 0.5, 3)
     # o ruido fica quase todo entre 0,1 e 0,9: estica o avanco para cobrir essa faixa
     return limiar < 0.12 + avanco * 0.8
+
+
+def fracao_lajes(col, c0, c1):
+    """Tipo "lajes": fracao de pedra na coluna (0 ate c0, sobe em linha reta ate c1)."""
+    return min(1.0, max(0.0, (col - c0) / float(c1 - c0)))
+
+
+def entra_laje(col, lin, c0, c1):
+    """Mesma regra da fase4 (fases_torre.corredor_do_rei): BAYER4[lin % 4][col % 4] / 16 abaixo
+    da fracao. Com a largura da sala multipla de 4 as fases ficam em fase no Bayer."""
+    return BAYER4[lin % 4][col % 4] / 16.0 < fracao_lajes(col, c0, c1)
+
+
+def tapete_em(x, x0, x1, ponta_esq=True, ponta_dir=True):
+    """Bloco do tapete na coluna x (como gerar.Mapa.tapete)."""
+    if x == x0 and ponta_esq:
+        return TAPETE_ESQ
+    if x == x1 and ponta_dir:
+        return TAPETE_DIR
+    return TAPETE_LISO if x % 5 == 3 else TAPETE_MEIO
+
+
+def comeco_da_fase(fase):
+    """(anterior_ate, camera x do 1o quadro) da fase que comeca ao ar livre (tema_anterior).
+    A camera centra o pato (+ OFF_X), presa na sala (camera.gd _alvo_livre/_fit)."""
+    s = cu.ler(fase)
+    ate = float(cu.prop(s, "Parallax", "anterior_ate"))
+    w, _ = cu.vec(cu.prop(s, "Level", "room_size"))
+    m = re.search(r'\[node name="[^"]+" type="Node2D" parent="Jogador"[^\n]*\]\nposition = (Vector2\([^)]*\))', s)
+    px = cu.vec(m.group(1))[0]
+    cam = min(max(0.0, px + CAMERA_OFF_X - TELA_W / 2.0), max(0.0, w - TELA_W))
+    return ate, cam
 
 
 def entra(col, c0, c1):
@@ -185,6 +241,12 @@ def mescla(fase):
     if fase in PAISAGEM:
         s = cu.poe_prop(s, "Parallax", "hora", str(PAISAGEM[fase][0]))
         s = cu.poe_prop(s, "Parallax", "torre_distancia", str(PAISAGEM[fase][1]))
+    if fase in LAJES_SEGUINTE:
+        # a proxima fase comeca ao ar livre: x na tela da fachada dela no 1o quadro
+        ate, cam = comeco_da_fase(LAJES_SEGUINTE[fase][0])
+        s = cu.poe_prop(s, "Parallax", "comeco_seguinte", "%.1f" % (ate - cam))
+    else:
+        s = cu.tira_prop(s, "Parallax", "comeco_seguinte")
     # chao
     m, head, cells = cu.celulas(s)
     _, _, seg_antigo = cu.celulas(s, "TerrenoSeguinte")
@@ -196,10 +258,15 @@ def mescla(fase):
     w, h = cu.vec(cu.prop(s, "Level", "room_size"))
     cols = int(w // 16)
     tset = cu.prop(s, "Terreno", "tile_set")
-    if tipo == "pedra":
+    if tipo in ("pedra", "lajes"):
+        regra = entra_celula if tipo == "pedra" else entra_laje
+        if tipo == "lajes":
+            seguinte, f0 = LAJES_SEGUINTE[fase]
+            assert cols % 4 == 0, "lajes: largura da sala fora do Bayer 4x4 da fase seguinte"
+            assert abs(fracao_lajes(cols - 1, c0, c1) - f0) <= 0.25, "lajes: emenda com %s" % seguinte
         seg = {}
         for (x, y), v in list(cells.items()):
-            if entra_celula(x, y, c0, c1) and v[2] not in (8, 9):
+            if regra(x, y, c0, c1) and v[2] not in (8, 9):
                 seg[(x, y)] = (0, 1, 3, 0)  # bloco cheio de pedra; o auto-tile escolhe o desenho
                 del cells[(x, y)]
         s = cu.troca_celulas(s, "Terreno", head, cells)
@@ -230,8 +297,18 @@ def mescla(fase):
         assert (c0, topo_y) in cells and (c0, topo_y - 1) not in cells, "plataforma do tapete?"
         for x in range(c0, c1 + 1):
             if (x, topo_y) in cells:
-                ponta = 0 if x == c0 else 1  # a outra ponta sai da sala: so meio
-                cells[(x, topo_y)] = (0, ponta, 11, 0)
+                # a outra ponta sai da sala: so meio (como gerar.Mapa.tapete com ponta_dir=False)
+                ax, ay = tapete_em(x, c0, c1, ponta_dir=False)
+                cells[(x, topo_y)] = (0, ax, ay, 0)
+        if fase in TAPETE_INICIO:
+            # chao do pato no comeco: o tapete vem da borda (sem ponta na esquerda)
+            i0, i1 = TAPETE_INICIO[fase]
+            m_p = re.search(r'\[node name="Player"[^\n]*\]\nposition = (Vector2\([^)]*\))', s)
+            lin = int(cu.vec(m_p.group(1))[1] // 16)
+            for x in range(i0, i1 + 1):
+                assert (x, lin) in cells and (x, lin - 1) not in cells, "tapete do comeco sem chao"
+                ax, ay = tapete_em(x, i0, i1, ponta_esq=False)
+                cells[(x, lin)] = (0, ax, ay, 0)
         s = cu.troca_celulas(s, "Terreno", head, cells)
         s = cu.tira_no(s, "TerrenoSeguinte")
         s = cu.tira_no(s, "ChaoSeguinte")

@@ -312,13 +312,74 @@ def _abre(f):
     return 0.45 * t + 0.55 * (1 - math.cos(math.pi * t)) / 2
 
 
+# Corredor atras das folhas (lote 35, portao em 1o plano): um tunel com profundidade em vez de
+# um retangulo chapado. Ponto de fuga no meio do vao; as paredes de lado (fiadas convergindo e
+# pilares cada vez mais juntos) fecham ate a boca do fundo, onde uma portinha distante e
+# quente (a escada do topo) fica acesa; no chao o tapete vermelho da torre some na distancia.
+FUGA = (23.5, 41.0)               # ponto de fuga (centro de pixel)
+FUNDO_X0, FUNDO_X1 = 16, 31       # boca do fundo do corredor
+FUNDO_Y0, FUNDO_Y1 = 29, 52       # topo e chao da boca do fundo
+MAD_FUNDO = c("3e2731")           # tons quentes apagados da portinha distante
+TAP, TAP_SOMBRA, TAP_BEIRA = c("a22633"), c("3e2731"), c("be4a2f")
+
+
 def _corredor():
     px = {}
+    perto = CHAO - 1                     # ultima linha do chao (62)
     for (x, y) in VAO:
-        if y >= CHAO - 3:
-            px[(x, y)] = REJ if y < CHAO - 1 else P_SOMBRA  # o chao do corredor
+        xc = x + 0.5
+        # fracao do caminho entre a beira do vao (0) e a boca do fundo (1)
+        if xc < FUNDO_X0:
+            fl = (FUNDO_X0 - xc) / (FUNDO_X0 - VAO_X0)          # parede esquerda
+        elif xc > FUNDO_X1 + 1:
+            fl = (xc - FUNDO_X1 - 1) / (VAO_X1 + 1 - FUNDO_X1 - 1)  # parede direita
         else:
-            px[(x, y)] = ESC
+            fl = 0.0
+        topo = FUNDO_Y0 - fl * (FUNDO_Y0 - 16)       # linha do teto descendo para a boca
+        chao = FUNDO_Y1 + fl * (perto - FUNDO_Y1)    # linha do chao subindo para a boca
+        if y >= chao - 0.01 and y >= FUNDO_Y1:
+            # chao em perspectiva: faixas mais claras perto, tapete no meio
+            t = (y - FUNDO_Y1) / float(perto - FUNDO_Y1)   # 0 longe .. 1 perto
+            meio = 4.0 + 5.0 * t                            # meia largura do tapete
+            dx = abs(xc - 24.0)
+            if dx <= meio:
+                if dx > meio - 1.0:
+                    cor = TAP_BEIRA if t > 0.5 else TAP_SOMBRA   # barra dourada apagada
+                else:
+                    cor = TAP if t > 0.25 else TAP_SOMBRA
+            else:
+                cor = P_SOMBRA if t > 0.6 else REJ
+            if y in (FUNDO_Y1 + 3, FUNDO_Y1 + 7) and cor in (P_SOMBRA, REJ):
+                cor = ESC if cor == REJ else REJ               # juntas transversais
+            px[(x, y)] = cor
+        elif fl > 0.0 and topo <= y < chao:
+            # paredes de lado: fiadas que convergem para o ponto de fuga e pilares
+            cor = REJ
+            for h in (0.25, 0.5, 0.75):
+                yy = topo + h * (chao - topo)
+                if abs(y + 0.5 - yy) < 0.5:
+                    cor = ESC
+            if round(fl * 10) in (10, 6, 3) and abs(fl * 10 - round(fl * 10)) < 0.3:
+                cor = P_SOMBRA if xc < 24 else ESC      # quina dos pilares (luz da esquerda)
+            if abs(y + 0.5 - topo) < 0.75 or abs(y + 0.5 - chao) < 0.75:
+                cor = ESC                               # aresta teto/parede e parede/chao
+            px[(x, y)] = cor
+        else:
+            px[(x, y)] = ESC                            # teto e o fundo escuro
+    # a boca do fundo: portinha distante acesa (calor da escada do topo)
+    for y in range(FUNDO_Y0 + 9, FUNDO_Y1):
+        for x in range(21, 27):
+            arco = y == FUNDO_Y0 + 9 and x in (21, 26)
+            if arco:
+                continue
+            borda = x in (21, 26) or y == FUNDO_Y0 + 9 or (y == FUNDO_Y0 + 10 and x in (22, 25))
+            px[(x, y)] = MAD_FUNDO if borda else MAD_SOMBRA
+    for (x, y) in ((23, FUNDO_Y1 - 4), (24, FUNDO_Y1 - 4), (23, FUNDO_Y1 - 5)):
+        px[(x, y)] = OURO[2]                            # a tocha la longe
+    px[(24, FUNDO_Y1 - 5)] = OURO[1]
+    px[(23, FUNDO_Y1 - 6)] = OURO[0]
+    for x in range(21, 27):
+        px[(x, FUNDO_Y1 - 1)] = MAD_SOMBRA if 22 <= x <= 25 else MAD_FUNDO  # luz no chao
     return px
 
 

@@ -48,15 +48,19 @@ const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
 const INTRO_SCENE := "cutscene_inicial"
 ## Versao do save (progress/versao). 2 = depois da reforma da torre, 3 = escadas de degraus
-## finos, 4 = fazenda longa, brejo, escadas vai-e-volta e portao do topo (ver _migrar_progresso).
-const SAVE_VERSAO := 4
+## finos, 4 = fazenda longa, brejo, escadas vai-e-volta e portao do topo, 5 = pulo mais baixo,
+## checkpoints invisiveis, jacare da mordida presa e torre redecorada (ver _migrar_progresso).
+const SAVE_VERSAO := 5
 ## Fases cujo conteudo mudou em cada versao do save: recordes e flores antigos nao valem mais.
 ## Versao 2 (reforma da torre): fase4, fase5 e fase_final reconstruidas. Versao 3: a escadaria
 ## (fase6) e o vento forte (fase7) refeitas com escadas de degraus finos. Versao 4: a fazenda
 ## bem mais longa, o caminho e o brejo (fase1..fase3), as escadas vai-e-volta (fase6, fase7) e o
-## portao do topo (fase8 e fase_final).
+## portao do topo (fase8 e fase_final). Versao 5: o pulo mais baixo refez os paredoes da fazenda
+## e do caminho, a arena do jacare ganhou a mordida presa no tronco, a torre comeca no brejo e
+## ganhou decoracao, e o portao do topo e a arena final mudaram (so o brejo, fase2, ficou igual).
 const FASES_REFEITAS := {2: ["fase4", "fase5", "fase_final"], 3: ["fase6", "fase7"],
-	4: ["tutorial", "fase1", "fase2", "fase3", "fase6", "fase7", "fase8", "fase_final"]}
+	4: ["tutorial", "fase1", "fase2", "fase3", "fase6", "fase7", "fase8", "fase_final"],
+	5: ["tutorial", "fase1", "fase3", "fase4", "fase5", "fase6", "fase7", "fase8", "fase_final"]}
 
 const FADE_TIME := 0.2
 const SETTINGS_ADJUST_ROWS := 4  # TELA, JANELA, MUSICA, EFEITOS (ajustaveis com esq/dir)
@@ -711,6 +715,8 @@ func clear_boss() -> void:
 	boss_visible = false
 
 
+## Ponto de volta: chamado pelo checkpoint (invisivel) na unica vez em que e pego; o ultimo
+## pego vale. Zerado em begin_level (recomecar/morrer de vez recarrega a fase).
 func set_checkpoint(pos: Vector2) -> void:
 	has_checkpoint = true
 	checkpoint_pos = pos

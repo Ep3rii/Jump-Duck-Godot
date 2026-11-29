@@ -16,6 +16,12 @@ Tiles (tileset de pedra 16x16, auto-tile em level.gd _retile_grass):
   (1, 10) sobe para a esquerda, (2, 10) patamar fino (laje de 4 px no topo da celula);
   piso com tapete (linha 11, bloco cheio na linha de topo do chao): (0, 11) ponta esquerda,
   (1, 11) meio, (2, 11) ponta direita, (3, 11) meio sem enfeite.
+Camadas extras com outro tileset (Fase.camada, ex.: "TerrenoBrejo" com brejo_solida no comeco
+da fase4): solidas, no z do Terreno; o auto-tile do level.gd emenda os vizinhos entre elas.
+Decoracao da torre (decoracao.gd tipos 24..36): Fase.decor confere a caixa de cada peca (fora
+dos tiles, peca de chao em piso reto, de teto pendurada num bloco, sem cobrir item, inimigo,
+placa, tocha, vento nem f.sem_enfeite); conferir_desenho repete a conferencia na gravacao. O
+espalhamento por regras fica em enfeites_torre.py (chame depois de tochas_auto).
 Camadas: "Terreno" (chao, paredes, escadas solidas, patamares finos e tapete) e, para os lances
 finos que se cruzam, "EscadasFundo" (atras do pato) e "EscadasFrente" (na frente dele), ambas
 filhas do Level no grupo solid_tiles (level.gd poe o z_index; o pato num lance ignora os lances
@@ -226,21 +232,65 @@ AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 
                 "decoracao": 20, "player": 16}
 
 
+# Decoracao da torre (decoracao.gd tipos 24..36, tools/arte/revisao_34_torre_decor.py): caixa
+# ocupada (x0, x1, y0, y1) em px relativa a origem e onde a peca fica presa. CHAO = origem no
+# meio da base (a base assenta no piso); PAREDE = origem no meio da borda de cima (pendurada na
+# parede do fundo, nao precisa de tile encostado); TETO = presa na borda de baixo de um tile.
+ESTANTE, BARRIL, PILHA_BARRIS, ARMADURA, CORRENTES, TAPECARIA = 24, 25, 26, 27, 28, 29
+CAIXOTES, RETRATO, JANELA_GRADE, TEIA, VELAS, CANDELABRO, ESCUDO = 30, 31, 32, 33, 34, 35, 36
+DECOR_TORRE = {
+    ESTANTE: ("chao", (-16, 16, -48, 0)), BARRIL: ("chao", (-8, 8, -18, 0)),
+    PILHA_BARRIS: ("chao", (-20, 20, -32, 0)), ARMADURA: ("chao", (-12, 18, -46, 0)),
+    CAIXOTES: ("chao", (-16, 16, -32, 0)), VELAS: ("chao", (-8, 8, -16, 0)),
+    CANDELABRO: ("chao", (-9, 9, -40, 0)), TAPECARIA: ("parede", (-12, 12, 0, 56)),
+    RETRATO: ("parede", (-12, 12, 0, 30)), JANELA_GRADE: ("parede", (-12, 12, 0, 32)),
+    ESCUDO: ("parede", (-14, 14, 0, 28)), CORRENTES: ("teto", None), TEIA: ("teto", None),
+}
+# pecas que acendem (contam no limite de luzes por tela de luz.gd)
+DECOR_LUZ = (VELAS, CANDELABRO, JANELA_GRADE)
+# letras da previa ascii
+DECOR_LETRA = {ESTANTE: "e", BARRIL: "b", PILHA_BARRIS: "b", ARMADURA: "a", CAIXOTES: "c",
+               VELAS: "v", CANDELABRO: "v", RETRATO: "r", JANELA_GRADE: "j", ESCUDO: "s",
+               TAPECARIA: "~", CORRENTES: "|", TEIA: "w"}
+
+
+def caixa_decor(tipo, props):
+    """Caixa (x0, x1, y0, y1) relativa a origem de uma decoracao da torre, ou None."""
+    if tipo == CORRENTES:
+        return (-12, 12, 0, 16 * max(3, props.get("tiles_h", 4)))
+    if tipo == TEIA:
+        return (-32, 0, 0, 32) if props.get("espelhado") else (0, 32, 0, 32)
+    d = DECOR_TORRE.get(tipo)
+    return d[1] if d else None
+
+
 class Fase:
     def __init__(self, level_id, cols, rows, hora=3, andar=0, tema=0, tema_seguinte=0,
                  transicao=None, camera_offset_y=-50.0, tileset="pedra_solida",
-                 entrada_andando=True):
+                 entrada_andando=True, tema_anterior=0, anterior_ate=None):
         self.level_id = level_id
         self.mapa = Mapa(cols, rows)
         self.frente = Mapa(cols, rows)  # lances finos na frente do pato (EscadasFrente)
         self.fundo = Mapa(cols, rows)  # lances finos atras do pato (EscadasFundo)
+        self.extras = []  # (nome, Mapa, tileset): outras camadas solidas (outro tileset)
         self.hora, self.andar = hora, andar
         self.tema, self.tema_seguinte, self.transicao = tema, tema_seguinte, transicao
+        # parallax.gd tema_anterior / anterior_ate: a esquerda da fachada aparece o tema anterior
+        self.tema_anterior, self.anterior_ate = tema_anterior, anterior_ate
         self.entrada_andando = entrada_andando
         self.camera_offset_y = camera_offset_y
         self.tileset = tileset
         self.objs = []  # (tipo, nome, pos, props)
         self._n = {}
+        self.sem_enfeite = []  # retangulos (x0, y0, x1, y1) px onde a decoracao da torre nao vai
+
+    def camada(self, nome, tileset):
+        """Outra camada solida de blocos de 16 (grupo solid_tiles, z do Terreno) com outro
+        tileset (ex.: brejo_solida no comeco da fase4); o auto-tile do level.gd emenda os
+        vizinhos de todas as camadas. Devolve o Mapa dela."""
+        m = Mapa(self.mapa.cols, self.mapa.rows)
+        self.extras.append((nome, m, tileset))
+        return m
 
     def add(self, tipo_obj, x, y, nome=None, **props):
         tipo = tipo_obj
@@ -264,7 +314,7 @@ class Fase:
 
     def _tile(self, cel):
         """Tile em qualquer camada (Terreno primeiro)."""
-        for m in (self.mapa, self.fundo, self.frente):
+        for m in [self.mapa, self.fundo, self.frente] + [e[1] for e in self.extras]:
             if cel in m.cells:
                 return m.cells[cel]
         return None
@@ -290,6 +340,13 @@ class Fase:
             if meia is None:
                 continue
             if tipo == "decoracao" and props.get("tipo") == TOCHA:
+                continue
+            cx = caixa_decor(props.get("tipo"), props) if tipo == "decoracao" else None
+            if cx is not None:
+                # decoracao da torre: so nao pode encostar no desenho da tocha (folga de 6 px)
+                x0, x1, y0, y1 = cx
+                if ox + x0 - 6 < x + 8 and x - 8 < ox + x1 + 6 and oy + y0 - 6 < y + 5 and y - 15 < oy + y1 + 6:
+                    return False
                 continue
             if tipo == "decoracao" and props.get("tipo") == 13:
                 meia = 40  # trono
@@ -342,6 +399,8 @@ class Fase:
         add_ext("Script", "res://scripts/level.gd", "level")
         add_ext("Script", "res://scripts/parallax.gd", "parallax")
         add_ext("TileSet", "res://assets/tilesets/%s.tres" % self.tileset, "tileset")
+        for ts in sorted({e[2] for e in self.extras}):
+            add_ext("TileSet", "res://assets/tilesets/%s.tres" % ts, "ts_" + ts)
         add_ext("Script", "res://scripts/camera.gd", "camera")
         for t in tipos:
             add_ext("PackedScene", "res://scenes/%s.tscn" % CENAS[t], t)
@@ -362,6 +421,9 @@ class Fase:
             par.append("tema_seguinte = %d" % self.tema_seguinte)
         if self.transicao is not None:
             par.append("transicao = %s" % gd(float(self.transicao)))
+        if self.tema_anterior and self.anterior_ate is not None:
+            par.append("tema_anterior = %d" % self.tema_anterior)
+            par.append("anterior_ate = %s" % gd(float(self.anterior_ate)))
         out += par + [""]
         # moldura: paredes e teto fora da sala (so seguram o pato)
         out += ['[node name="Moldura" type="Node2D" parent="."]', "z_index = -800", ""]
@@ -375,6 +437,10 @@ class Fase:
         out += ['[node name="Terreno" type="TileMapLayer" parent="." groups=["solid_tiles"]]',
                 "z_index = -800", 'tile_map_data = PackedByteArray("%s")' % self.mapa.dados(),
                 'tile_set = ExtResource("%s")' % ids["tileset"], ""]
+        for nome, m, ts in self.extras:
+            out += ['[node name="%s" type="TileMapLayer" parent="." groups=["solid_tiles"]]' % nome,
+                    "z_index = -800", 'tile_map_data = PackedByteArray("%s")' % m.dados(),
+                    'tile_set = ExtResource("%s")' % ids["ts_" + ts], ""]
         for nome, m, z in self._camadas():
             out += ['[node name="%s" type="TileMapLayer" parent="." groups=["solid_tiles"]]' % nome,
                     "z_index = %d" % z, 'tile_map_data = PackedByteArray("%s")' % m.dados(),
@@ -408,6 +474,7 @@ class Fase:
         nos = {"", "Parallax", "Moldura", "Moldura/ParedeEsq", "Moldura/ParedeDir", "Moldura/Teto",
                "Terreno", "Camera"}
         nos |= {nome for nome, m, z in self._camadas()}
+        nos |= {nome for nome, m, ts in self.extras}
         for tipo, nome, pos, props in self.objs:
             nos.add(GRUPO[tipo])
             nos.add("%s/%s" % (GRUPO[tipo], nome))
@@ -456,10 +523,123 @@ class Fase:
                 return True
         return False
 
+    # ------------------------------------------------------- decoracao da torre
+    # caixa aproximada (x0, x1, y0, y1) dos objetos que a decoracao nao pode cobrir
+    _CAIXA_OBJ = {"flor": (-8, 8, -16, 0), "vida": (-8, 8, -16, 0), "chave": (-8, 8, -16, 0),
+                  "dica": (-12, 12, -24, 0), "saida": (-16, 16, -32, 0), "caixa": (-8, 8, -16, 0),
+                  "gaviaozinho": (-14, 14, -16, 14), "aguia": (-16, 16, -16, 16),
+                  "player": (-8, 8, -16, 0), "porta": (0, 16, -48, 0), "placa": (0, 32, -8, 0)}
+
+    def _caixas_ocupadas(self, sem=None):
+        """Retangulos (x0, y0, x1, y1) de objetos, ventos (com 'vento': True) e decoracoes da
+        torre/tochas ja postas, menos o objeto 'sem'."""
+        out = []
+        for o in self.objs:
+            if o is sem:
+                continue
+            tipo, nome, (ox, oy), props = o
+            if tipo == "vento":
+                w, h = props.get("tiles_w", 4), props.get("tiles_h", 4)
+                out.append(("vento", (ox, oy - 16 * h, ox + 16 * w, oy)))
+            elif tipo == "decoracao":
+                if props.get("tipo") == TOCHA:
+                    out.append(("decor", (ox - 8, oy - 15, ox + 8, oy + 5)))
+                else:
+                    cx = caixa_decor(props.get("tipo"), props)
+                    if cx is not None:
+                        out.append(("decor", (ox + cx[0], oy + cx[2], ox + cx[1], oy + cx[3])))
+            elif tipo in ("plataforma_cai", "plataforma"):
+                w = 16 * props.get("tiles_w", 2 if tipo == "plataforma_cai" else 3)
+                dx, dy = props.get("deslocamento", (0, 0)) if tipo == "plataforma" else (0, 0)
+                out.append(("obj", (ox + min(0, dx), oy - 16 + min(0, dy), ox + w + max(0, dx),
+                                    oy + max(0, dy))))
+            elif tipo in self._CAIXA_OBJ:
+                a, b, c, d = self._CAIXA_OBJ[tipo]
+                if tipo == "gaviaozinho":  # a faixa inteira da patrulha (start_x +- alcance)
+                    al = props.get("alcance", 64.0)
+                    a, b = a - al, b + al
+                out.append(("obj", (ox + a, oy + c, ox + b, oy + d)))
+        return out
+
+    def _bloco_cheio(self, cel):
+        """Bloco cheio (ou tapete) do Terreno ou de uma camada extra na celula."""
+        for m in [self.mapa] + [e[1] for e in self.extras]:
+            t = m.cells.get(cel)
+            if t is not None:
+                return t[1] not in (8, 9, 10)
+        return False
+
+    def _piso_reto(self, x0, x1, y):
+        """Todo o trecho [x0, x1) tem piso reto (bloco, tapete, laje ou patamar fino, nada de
+        lance) com o topo em y."""
+        if y % T:
+            return False
+        for xx in range(int(x0), int(x1), 4):
+            t = self._tile((xx // T, y // T))
+            if t is None or t[1] in (9, 10) and t != FINO_PATAMAR:
+                return False
+        t = self._tile(((int(x1) - 1) // T, y // T))
+        return t is not None and not (t[1] in (9, 10) and t != FINO_PATAMAR)
+
+    def decor_erro(self, x, y, tipo, props, sem=None):
+        """Motivo para a decoracao da torre nao caber em (x, y), ou None: a caixa fica fora dos
+        tiles (degraus inclusive), a peca de chao assenta em piso reto, a de teto pende de um
+        tile, e nada cobre item, placa, inimigo, outra decoracao ou tocha (nem vento, nas de
+        parede e teto)."""
+        espaco, _ = DECOR_TORRE[tipo]
+        x0, x1, y0, y1 = caixa_decor(tipo, props)
+        if not self._livre(x + x0, y + y0, x + x1, y + y1):
+            return "encosta num tile"
+        if espaco == "chao" and not self._piso_reto(x + x0 + 1, x + x1 - 1, y):
+            return "sem piso reto embaixo"
+        if espaco == "chao" and not self._livre(x + x0 - 3, y + y0 - 6, x + x1 + 3, y):
+            return "colada num degrau ou parede"  # nada enfiado embaixo de lance
+        if espaco == "teto":
+            # pende da borda de baixo de um bloco cheio (degrau e patamar fino nao seguram); a
+            # teia tambem encosta numa parede de bloco cheio do lado
+            ax = x + 4 if tipo == TEIA and not props.get("espelhado") else x - 4
+            if y % T or not self._bloco_cheio((int(ax // T), y // T - 1)):
+                return "nao pende de um bloco"
+            if tipo == TEIA:
+                wx = x - 4 if not props.get("espelhado") else x + 4
+                if not self._bloco_cheio((int(wx // T), y // T)):
+                    return "nao encosta numa parede"
+        for a, b, c, d in self.sem_enfeite:
+            if x + x0 < c and a < x + x1 and y + y0 < d and b < y + y1:
+                return "numa area sem enfeite"
+        r = (x + x0 - 2, y + y0 - 2, x + x1 + 2, y + y1 + 2)
+        for kind, (a, b, c, d) in self._caixas_ocupadas(sem):
+            if kind == "vento" and espaco == "chao":
+                continue
+            if r[0] < c and a < r[2] and r[1] < d and b < r[3]:
+                return "cobre %s" % kind
+        return None
+
+    def decor(self, x, y, tipo, obrigatorio=True, **props):
+        """Poe a decoracao da torre se ela couber (decor_erro); com obrigatorio, para o gerador
+        com o motivo. Devolve True se pos."""
+        erro = self.decor_erro(x, y, tipo, props)
+        if erro:
+            if obrigatorio:
+                sys.exit("ERRO em %s: decoracao tipo %d em (%s, %s) %s" % (self.level_id, tipo, x, y, erro))
+            return False
+        self.add("decoracao", x, y, tipo=tipo, **props)
+        return True
+
     def conferir_desenho(self):
         """Erros de desenho: item/pato/placa flutuando ou enterrado, chao do Terreno em cima de
-        um lance fino, tochas encostando em tile."""
+        um lance fino, tochas encostando em tile, decoracao da torre fora do lugar."""
         erros = []
+        for o in self.objs:
+            tipo, nome, (x, y), props = o
+            if tipo == "decoracao" and props.get("tipo") in DECOR_TORRE:
+                e = self.decor_erro(x, y, props["tipo"], props, sem=o)
+                if e:
+                    erros.append("decoracao %s em (%s, %s) %s" % (nome, x, y, e))
+        for nome, m, ts in self.extras:
+            for c in m.cells:
+                if c in self.mapa.cells:
+                    erros.append("camada %s em %s por cima de um tile do Terreno" % (nome, c))
         for tipo, nome, (x, y), props in self.objs:
             if tipo in EM_PE and not self._apoio(x, y):
                 erros.append("%s %s em (%s, %s) nao esta em cima de chao/degrau" % (tipo, nome, x, y))
@@ -471,6 +651,46 @@ class Fase:
             for c in cam.cells:
                 if c in self.mapa.cells:
                     erros.append("lance fino em %s por cima de um tile do Terreno" % (c,))
+        erros += self.conferir_gavioezinhos()
+        return erros
+
+    # mascara do gaviaozinho (gaviaozinho.gd): +-8 px em x em volta do corpo
+    GAVIAOZINHO_MASK = 8
+
+    def conferir_gavioezinhos(self):
+        """Gaviaozinho nunca entre plataformas na diagonal: na faixa start_x +- alcance, com a
+        mascara de +-8 px incluida, nao pode haver degrau (solido ou fino) da altura do corpo
+        ate o chao. Se ha chao 20 px abaixo da origem (patrulha baixa, altura_voo), o piso tem
+        de ser reto em toda a faixa (amostras a cada 4 px, degrau fino conta como lance)."""
+        erros = []
+        for tipo, nome, (x, y), props in self.objs:
+            if tipo != "gaviaozinho":
+                continue
+            al = props.get("alcance", 64.0)
+            x0, x1 = x - al - self.GAVIAOZINHO_MASK, x + al + self.GAVIAOZINHO_MASK
+            if props.get("altura_voo", 20.0) > 0:
+                # como o _assenta: procura o chao ate 112 px abaixo; se o piso e reto na faixa
+                # toda, ele desce para 20 px acima dele, e a faixa e conferida ali
+                for yy in range(int(y), int(y) + 113):
+                    if yy % T == 0 and self._tile((int(x // T), yy // T)) is not None:
+                        if self._piso_reto(x0, x1, yy):
+                            y = yy - 20
+                        break
+            chao = y + 20
+            for xx in list(range(int(x0), int(x1), 4)) + [int(x1) - 1]:  # corpo em [x0, x1)
+                for cy in range(int((y - 16) // T), int(chao // T) + 1):
+                    t = self._tile((int(xx // T), cy))
+                    if t is not None and (t in (SOBE_DIR, SOBE_ESQ) or t[1] in (9, 10) and t != FINO_PATAMAR):
+                        erros.append("gaviaozinho %s em (%s, %s) alc %s: degrau %s na faixa %d..%d"
+                                     % (nome, x, y, al, (int(xx // T), cy), x0, x1))
+                        break
+                else:
+                    continue
+                break
+            if self._tile((int(x // T), int(chao // T))) is not None and chao % T == 0 \
+                    and not self._piso_reto(x0, x1, chao):
+                erros.append("gaviaozinho %s em (%s, %s) alc %s: piso nao e reto em %d..%d"
+                             % (nome, x, y, al, x0, x1))
         return erros
 
     def gravar(self):
@@ -485,7 +705,10 @@ class Fase:
     def ascii(self):
         """Previa do mapa (tiles e letras dos objetos), para conferir no terminal.
         # bloco, / \\ degraus (solidos no Terreno, finos nas camadas; X = dois lances que se
-        cruzam), - laje ou patamar fino, T tapete, t tocha."""
+        cruzam), - laje ou patamar fino, T tapete, % camada extra (outro tileset), t tocha.
+        Decoracao da torre: e estante, b barril/pilha, a armadura, c caixotes, v velas/candelabro,
+        r retrato, j janela, s escudo, ~ tapecaria, | correntes, w teia (chao na linha de cima
+        do piso; parede e teto na linha onde a peca fica presa)."""
         let = {"flor": "f", "chave": "k", "porta": "D", "caixa": "x", "gaviaozinho": "g", "aguia": "A",
                "checkpoint": "C", "saida": "S", "player": "P", "vida": "v", "placa": "_",
                "plataforma": "=", "plataforma_cai": "~", "escalavel": "|", "dica": "i",
@@ -494,6 +717,9 @@ class Fase:
         for (x, y), t in self.mapa.cells.items():
             g[y][x] = ("/" if t == SOBE_DIR else "\\" if t == SOBE_ESQ else "-" if t[1] in (8, 10)
                        else "T" if t[1] == 11 else "#")
+        for nome, m, ts in self.extras:
+            for (x, y), t in m.cells.items():
+                g[y][x] = "%"
         for cam in (self.fundo, self.frente):
             for (x, y), t in cam.cells.items():
                 ch = "/" if t == FINO_SOBE_DIR else "\\" if t == FINO_SOBE_ESQ else "-"
@@ -508,6 +734,12 @@ class Fase:
         for tipo, nome, (x, y), props in self.objs:
             if tipo == "decoracao" and props.get("tipo") == TOCHA:
                 ch, gy = "t", int(y // T)
+            elif tipo == "decoracao" and props.get("tipo") in DECOR_LETRA:
+                # chao: na linha de cima do piso; parede/teto: na linha do ponto de fixacao
+                ch = DECOR_LETRA[props["tipo"]]
+                gy = int((y - 1) // T) if DECOR_TORRE[props["tipo"]][0] == "chao" else int(y // T)
+                if props["tipo"] == TEIA:
+                    x = x + (-8 if props.get("espelhado") else 8)
             elif tipo == "plataforma_cai":
                 for i in range(props.get("tiles_w", 2)):
                     xx, yy = int(x // T) + i, int(y // T) - 1

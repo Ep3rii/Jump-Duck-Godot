@@ -30,8 +30,13 @@ extends Node2D
 ##   tutorial: tema Fazenda      -> tema_seguinte Caminho
 ##   fase1:    tema Caminho      -> tema_seguinte Brejo        (transicao longa: campo -> brejo)
 ##   fase2:    tema Brejo        -> tema_seguinte Brejo fundo  (so a torre ao fundo cresce)
-##   fase3:    tema Brejo fundo  -> tema_seguinte Base da torre (a parede da torre cobre a tela
-##             toda na placa, como o Corredor por dentro da fase4)
+##   fase3:    tema Brejo fundo  -> tema_seguinte Base da torre (com comeco_seguinte: na placa a
+##             parede da torre para onde o TemaAnterior da fase4 a mostra no primeiro quadro,
+##             atras da margem do brejo; o resto da tela continua brejo, como o comeco da fase4)
+##   fase4:    tema_anterior Base da torre (anterior_ate = fachada) -> tema Corredor: a fase
+##             comeca na beira do brejo, do lado de fora; a esquerda da fachada da torre a tela
+##             mostra o brejo com a parede da torre crescendo atras dela, a direita o Corredor
+##             (TemaAnterior recortado por RecorteAnterior, clip_children). Depois Trono no fim.
 
 const Sprites := preload("res://scripts/sprites.gd")
 const PixelFx := preload("res://scripts/pixelfx.gd")
@@ -99,6 +104,21 @@ const TRANSICAO_PERTO := 96.0
 	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema_seguinte := 0
 ## A quantos px da placa de saida (do meio da tela ate ela) a paisagem comeca a mudar (~2 telas).
 @export var transicao := 768.0
+## Quando a PROXIMA fase comeca ao ar livre (o tema_anterior dela e este tema_seguinte, ex.: fase3
+## -> fase4): x NA TELA (px) da fachada dela no primeiro quadro (anterior_ate - camera inicial).
+## Na placa, o tema seguinte fica igual ao comeco dela: a parede da torre (peca torre_enorme)
+## entra pela direita so ate onde ela esta no comeco da proxima fase, atras da margem do brejo e
+## com a tinta da hora (como o TemaAnterior desenha), em vez de cobrir a tela toda. Negativo = a
+## parede cobre a tela toda na placa (a proxima fase comeca por dentro da torre).
+@export var comeco_seguinte := -1.0
+## Tema da fase ANTERIOR, ao ar livre, no COMECO da fase (ex.: fase4 comeca na beira do brejo e
+## entra na torre): a esquerda da fachada (anterior_ate) aparece o tema anterior inteiro, a
+## direita o tema desta fase. Nenhum = a fase comeca no proprio tema.
+@export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
+	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema_anterior := 0
+## X do mundo (px) da fachada que separa o lado de fora (tema_anterior) do lado de dentro: fica
+## atras da coluna de tiles da fachada, entao a troca nao aparece. Negativo = sem tema anterior.
+@export var anterior_ate := -1.0
 
 ## Por hora: 5 faixas do ceu (de cima para baixo), tom das camadas, tom das nuvens, astro
 ## (sol/lua), posicao dele na tela (fracao), tom dele e luz ambiente da fase.
@@ -192,33 +212,69 @@ var progresso_tema := 0.0
 var _alcance := -1.0
 ## Luz ambiente propria do tema (campo "luz" de TEMAS; alfa 0 = usa a da hora).
 var _luz_tema := Color(0, 0, 0, 0)
+## TEMA ANTERIOR (comeco da fase ao ar livre): o filho "TemaAnterior" (este mesmo script) desenha
+## o tema anterior por cima, dentro do filho "RecorteAnterior" (tambem este script, so desenha o
+## retangulo da tela a esquerda da fachada) com clip_children: cada pixel a esquerda da fachada
+## e do lado de fora, a direita e do lado de dentro, sem quadriculado nem fade.
+var _eh_anterior := false
+var _eh_recorte := false
+var _anterior = null  # (sem tipo: os metodos sao deste script)
+var _recorte: Node2D = null
+## X do mundo da fachada, no filho TemaAnterior e no RecorteAnterior.
+var _fachada_x := -1.0
 
 
 func _ready() -> void:
-	if _eh_seguinte:
+	if _eh_seguinte or _eh_anterior or _eh_recorte:
 		return
 	add_to_group("luz")
 	if tema > 0 and tema < TEMAS.size():
 		_pecas = (TEMAS[tema]["pecas"] as Array).duplicate()
 	if tema_seguinte > 0 and tema_seguinte < TEMAS.size() and transicao > 0.0:
-		var t: Dictionary = TEMAS[tema_seguinte]
-		var f: Node2D = (get_script() as GDScript).new()
+		var f := _filho_do_tema(tema_seguinte, "TemaSeguinte")
 		f.set("_eh_seguinte", true)
-		f.name = "TemaSeguinte"
-		f.set("cenario", t["cenario"])
-		f.set("hora", t["hora"])
-		f.set("mostrar_torre", t["torre"])
-		f.set("torre_distancia", t["dist"])
-		f.set("andar", t["andar"])
-		f.set("mostrar_celeiro", false)
-		f.set("_pecas", (t["pecas"] as Array).duplicate())
-		if t.has("luz"):
-			f.set("_luz_tema", t["luz"])
 		f.material = PixelFx.material_dither()
 		f.modulate.a = 0.0
 		f.visible = false
 		_seguinte = f
 		add_child(f)
+	if tema_anterior > 0 and tema_anterior < TEMAS.size() and anterior_ate > 0.0:
+		var r: Node2D = (get_script() as GDScript).new()
+		r.set("_eh_recorte", true)
+		r.set("_fachada_x", anterior_ate)
+		r.name = "RecorteAnterior"
+		r.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		var a := _filho_do_tema(tema_anterior, "TemaAnterior")
+		a.set("_eh_anterior", true)
+		a.set("_fachada_x", anterior_ate)
+		r.add_child(a)
+		_anterior = a
+		_recorte = r
+		add_child(r)
+
+
+## Filho que desenha o tema t (TEMAS) com este mesmo script.
+func _filho_do_tema(t_idx: int, nome: String) -> Node2D:
+	var t: Dictionary = TEMAS[t_idx]
+	var f: Node2D = (get_script() as GDScript).new()
+	f.name = nome
+	f.set("cenario", t["cenario"])
+	f.set("hora", t["hora"])
+	f.set("mostrar_torre", t["torre"])
+	f.set("torre_distancia", t["dist"])
+	f.set("andar", t["andar"])
+	f.set("mostrar_celeiro", false)
+	f.set("_pecas", (t["pecas"] as Array).duplicate())
+	if t.has("luz"):
+		f.set("_luz_tema", t["luz"])
+	return f
+
+
+## Fracao da tela (0..1) a esquerda da fachada, do lado de fora (0 sem tema anterior).
+func fracao_anterior() -> float:
+	if _anterior == null:
+		return 0.0
+	return clampf((anterior_ate - Game.cam_pos.x) / maxf(1.0, Game.view_size.x), 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -227,6 +283,9 @@ func _process(delta: float) -> void:
 		progresso_tema = _progresso_da_transicao()
 		_seguinte.visible = progresso_tema > 0.0
 		_seguinte.modulate.a = progresso_tema
+	if _recorte != null:
+		# fachada fora da tela pela esquerda: o lado de fora ja nao aparece
+		_recorte.visible = fracao_anterior() > 0.0
 	queue_redraw()
 
 
@@ -296,6 +355,10 @@ func luz_ambiente() -> Color:
 	var c: Color = AMBIENTE_TORRE[hora] if cenario == 1 else HORAS[hora]["ambiente"]
 	if _luz_tema.a > 0.0:
 		c = Color(_luz_tema, 1.0)
+	var k_ant := fracao_anterior()
+	if k_ant > 0.0:
+		# no comeco ao ar livre, a luz do lado de fora conforme a parte da tela do lado de fora
+		c = c.lerp(_anterior.luz_ambiente(), k_ant)
 	if _seguinte != null and progresso_tema > 0.0:
 		c = c.lerp(_seguinte.luz_ambiente(), progresso_tema)
 	return c
@@ -306,6 +369,12 @@ func _draw() -> void:
 	var vy := floorf(Game.cam_pos.y)
 	var vw: float = Game.view_size.x
 	var vh: float = Game.view_size.y
+	if _eh_recorte:
+		# mascara do clip_children: a parte da tela a esquerda da fachada
+		var fx := minf(floorf(_fachada_x), vx + vw)
+		if fx > vx:
+			draw_rect(Rect2(vx, vy, fx - vx, vh), Color(1, 1, 1))
+		return
 	if cenario == 1:
 		_draw_tower_inside(vx, vy, vw, vh)
 		return
@@ -336,8 +405,10 @@ func _draw() -> void:
 	if not brejo:
 		_draw_birds(vx, vy, vw)
 	# parede da torre: no tema principal fica atras da margem do brejo; no filho do tema seguinte
-	# vai por ultimo (abaixo), para cobrir a margem, a nevoa e os vaga-lumes de perto na placa
-	var parede_por_ultimo := _eh_seguinte
+	# vai por ultimo (abaixo), para cobrir a margem, a nevoa e os vaga-lumes de perto na placa;
+	# se a proxima fase comeca ao ar livre (comeco_seguinte), fica atras da margem como no
+	# TemaAnterior dela
+	var parede_por_ultimo := _eh_seguinte and _comeco_seguinte() < 0.0
 	if "torre_enorme" in _pecas and not parede_por_ultimo:
 		_draw_torre_enorme(vx, vy, vw, vh, tinta)
 	if brejo:
@@ -632,18 +703,31 @@ func _draw_arvores_mortas(vx: float, vy: float, vw: float, vh: float, cor: Color
 ## Parede da torre, enorme, do lado direito: chega mais perto conforme o pato chega na placa.
 ## Desenhada pelo filho do tema seguinte (fim do brejo -> torre), a parede entra pela direita
 ## junto com o quadriculado e, na placa (progresso 1), cobre a tela inteira: o fim da fase fica
-## com a mesma parede de tijolos do comeco da fase seguinte, por dentro da torre.
+## com a mesma parede de tijolos do comeco da fase seguinte, por dentro da torre. Com
+## comeco_seguinte (a proxima fase comeca ao ar livre, ex.: fase3 -> fase4), na placa ela para
+## onde o TemaAnterior da proxima fase a desenha no primeiro quadro: o fim e o comeco iguais.
 func _draw_torre_enorme(vx: float, vy: float, vw: float, vh: float, cor: Color) -> void:
 	var falta := 0.0
-	if is_inside_tree():
+	if _eh_anterior:
+		# comeco da fase ao ar livre: a parede cresce atras da fachada (a torre onde o pato entra)
+		falta = _fachada_x - (vx + vw * 0.5)
+	elif is_inside_tree():
 		var ex := get_tree().get_first_node_in_group("exit") as Node2D
 		if ex != null:
 			falta = ex.global_position.x - (vx + vw * 0.5)
-	var beira := _grade(vx + vw * TORRE_ENORME_BEIRA + maxf(-vw * 0.3, falta * TORRE_ENORME_FATOR))
+	var beira := _grade(vx + _beira_torre_enorme(vw, falta))
 	var pai := get_parent()
 	if _eh_seguinte and pai != null and "progresso_tema" in pai:
 		var k: float = pai.progresso_tema
-		beira = _grade(vx + (vw + 30.0) * (1.0 - k) - 30.0)
+		var fim := _comeco_seguinte()
+		if fim >= 0.0:
+			# para onde o TemaAnterior da proxima fase a desenha no primeiro quadro dela (falta =
+			# fachada na tela - meio da tela); entra pela direita (a coluna sobra 14 px a esquerda)
+			var de := vw + 14.0
+			var ate := _beira_torre_enorme(vw, fim - vw * 0.5)
+			beira = _grade(vx + de + (ate - de) * k)
+		else:
+			beira = _grade(vx + (vw + 30.0) * (1.0 - k) - 30.0)
 	if beira >= vx + vw:
 		return
 	var y := vy - fposmod(vy * 0.5, 64.0)
@@ -661,6 +745,22 @@ func _draw_torre_enorme(vx: float, vy: float, vw: float, vh: float, cor: Color) 
 		draw_rect(Rect2(jx - 12.0, jy - 22.0, 24.0, 46.0), _cor(0xfeae34) * cor)
 		draw_rect(Rect2(jx - 12.0, jy + 6.0, 24.0, 18.0), _cor(0xf77622) * cor)
 		Sprites.draw_art(self, "fundo/janela", jx - 18.0, jy - 30.0, 0, 1, cor)
+
+
+## X na tela (px) da beira esquerda da parede enorme, com a placa (ou a fachada) a 'falta' px do
+## meio da tela.
+static func _beira_torre_enorme(vw: float, falta: float) -> float:
+	return vw * TORRE_ENORME_BEIRA + maxf(-vw * 0.3, falta * TORRE_ENORME_FATOR)
+
+
+## comeco_seguinte do Parallax principal (no filho TemaSeguinte, o do pai); < 0 = nao usa.
+func _comeco_seguinte() -> float:
+	if not _eh_seguinte:
+		return -1.0
+	var pai := get_parent()
+	if pai == null or not ("comeco_seguinte" in pai):
+		return -1.0
+	return float(pai.get("comeco_seguinte"))
 
 
 ## Faixa de nevoa em quadriculado rolando com o vento. n = [fator x, fator y, acima, vento].
@@ -940,7 +1040,8 @@ var _enfeites := {}
 var _solidos: Array = []
 
 
-## Solidos parados da fase (tiles, blocos, portas) e as placas de pressao. Caixas e
+## Solidos parados da fase (tiles, blocos, portas), as placas de pressao e os enfeites da torre
+## (grupo enfeite_torre, decoracao.gd). Caixas e
 ## plataformas moveis ficam de fora: mudam de lugar.
 func _solidos_fixos() -> Array:
 	if (_solidos.is_empty() or _solidos[1].is_empty()) and is_inside_tree():
@@ -951,7 +1052,7 @@ func _solidos_fixos() -> Array:
 			if not movel:
 				nos.append(n)
 		_solidos = [nos, get_tree().get_nodes_in_group("solid_tiles"),
-			get_tree().get_nodes_in_group("placa")]
+			get_tree().get_nodes_in_group("placa"), get_tree().get_nodes_in_group("enfeite_torre")]
 	return _solidos
 
 
@@ -984,6 +1085,11 @@ func _bate(ret: Rect2) -> bool:
 			continue
 		var tw: int = p.get("tiles_w") if p.get("tiles_w") != null else 1
 		if ret.intersects(Rect2(p.global_position.x, p.global_position.y - 16.0, 16.0 * tw, 16.0)):
+			return true
+	# enfeites da torre e tochas (decoracao.gd caixa_enfeite): janela e estandarte do fundo nao
+	# ficam atras de tapecaria, armadura, estante... (nada sobreposto na parede)
+	for d in snap[3]:
+		if is_instance_valid(d) and ret.intersects((d as Node2D).call("caixa_enfeite").grow(2.0)):
 			return true
 	return false
 

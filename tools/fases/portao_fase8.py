@@ -15,6 +15,20 @@ Agora:
     (rei_passagem.tscn, disparado quando o pato pousa na plataforma da esquerda do alto);
   - duas tochas de parede na frente do portao; a AguiaExtra1 vai um pouco para a esquerda (longe
     de onde o Rei para).
+Pedido 2026-11-28d (lote fase8-cena):
+  - o portao fica em PRIMEIRO PLANO (portao_topo.gd, lote 35): em (712, 192), modo 0 (saida),
+    direcao 1 e muro_frente no padrao (-1 = muro de 32 px ate a borda, x 736..768, y 128..192).
+    O pato some dentro dele. Atras do portao (colunas 46..47, linhas 9..11, o corredor ate a
+    borda) entra um FUNDO ESCURO (Polygon2D "FundoPortao", z -860) para nunca aparecer a
+    paisagem de fora por ali, mesmo sem a arte do muro;
+  - a placa de saida (Saida, 752, 192) fica INVISIVEL (saida.gd invisivel = true): continua sendo
+    o grupo "exit" atras do portao, mas quem mostra a saida e o portao;
+  - Rajada1 forca 1.3 -> 0.5 (vento mais suave; o teto antigo cortava para 0.7);
+  - gaviaozinhos (nunca entre plataformas na diagonal): GaviaoExtra3 (680, 280) com
+    altura_voo = 0.0 (nao pode descer para y >= 332 entre x 616 e 768: saida da Corrente1);
+    GaviaoExtra1 desce para a patrulha baixa (152, 364), chao 384 nivelado e sem corrente na
+    faixa; Gaviao1, Gaviao2 e GaviaoExtra2 ficam sobre os vaos;
+  - pulos revalidados com o pulo novo (-3.75): python tools/fases/valida_fase8.py.
 A mescla do fim (mescla_fim.py, tipo "tapete" de 38 a 47) continua valendo: o piso com tapete
 passa pela soleira do portao ate a borda, como o comeco da fase 10 (fase_final.tscn), que sai do
 mesmo portao.
@@ -39,6 +53,8 @@ EXT = [
     ("PackedScene", "res://scenes/decoracao.tscn", "decoracao_f8"),
 ]
 TOCHAS = [(584, 152), (648, 152)]
+# fundo escuro atras do portao (Endesga 32 #181425), entre a ombreira de dentro e a borda
+FUNDO_COR = "0.0941, 0.0784, 0.1451, 1"
 
 
 def tiles(cells):
@@ -85,6 +101,10 @@ def nos(s):
     s = cu.poe_prop(s, "Chave2", "position", "Vector2(152, 192)")
     s = cu.poe_prop(s, "Saida", "position", "Vector2(752, 192)")
     s = cu.poe_prop(s, "Saida", "direcao", "1")
+    s = cu.poe_prop(s, "Saida", "invisivel", "true")
+    s = cu.poe_prop(s, "Rajada1", "forca", "0.5")
+    s = cu.poe_prop(s, "GaviaoExtra3", "altura_voo", "0.0")
+    s = cu.poe_prop(s, "GaviaoExtra1", "position", "Vector2(152, 364)")
     s = cu.poe_prop(s, "AguiaExtra1", "position", "Vector2(520, 72)")
     if cu.corpo(s, "PortaoTopo") is None:
         s = depois_de(s, "Corrente2", no("PortaoTopo", "Mecanicas", "portao_topo", [
@@ -99,6 +119,16 @@ def nos(s):
             bloco += cu.NL + no("Tocha%d" % (i + 1), "Decoracao", "decoracao_f8", [
                 ("position", "Vector2(%d, %d)" % (x, y)), ("tipo", "16")])
         s = depois_de(s, "Terreno", bloco)
+    if cu.corpo(s, "FundoPortao") is None:
+        x0, x1 = (PORTAO_COLS[1] + 1) * 16, 48 * 16
+        y0, y1 = PORTAO_Y - 64, PORTAO_Y
+        bloco = cu.NL.join([
+            '[node name="FundoPortao" type="Polygon2D" parent="."]',
+            "z_index = -860",
+            "color = Color(%s)" % FUNDO_COR,
+            "polygon = PackedVector2Array(%d, %d, %d, %d, %d, %d, %d, %d)" % (
+                x0, y0, x1, y0, x1, y1, x0, y1)]) + cu.NL
+        s = depois_de(s, "Tocha%d" % len(TOCHAS), bloco)
     return s
 
 
@@ -118,7 +148,8 @@ def main():
 
 
 def mapa(s):
-    """Mapa ascii do Terreno com o portao (G), a chave (k), a placa (S) e as correntes (^)."""
+    """Mapa ascii do Terreno com o portao (G), a chave (k), a placa invisivel (S), os
+    gaviaozinhos (v), o fundo escuro atras do portao (=) e as correntes (^)."""
     _, _, cells = cu.celulas(s)
     w, h = cu.vec(cu.prop(s, "Level", "room_size"))
     cols, rows = int(w // 16), int(h // 16)
@@ -129,6 +160,10 @@ def mapa(s):
     for y in range(8, 12):
         for x in range(PORTAO_COLS[0], PORTAO_COLS[1] + 1):
             g[y][x] = "G"
+    for y in range(8, 12):
+        for x in range(PORTAO_COLS[1] + 1, cols):
+            if g[y][x] == ".":
+                g[y][x] = "="
     for nome, ch in [("Chave1", "k"), ("Chave2", "k"), ("Saida", "S"), ("Player", "P"),
                      ("Checkpoint1", "C"), ("Checkpoint2", "C"), ("Checkpoint3", "C"),
                      ("Porta1", "D")]:
@@ -136,6 +171,11 @@ def mapa(s):
         if v:
             x, y = cu.vec(v)
             g[int((y - 1) // 16)][int(x // 16)] = ch
+    for nome in ("Gaviao1", "Gaviao2", "GaviaoExtra1", "GaviaoExtra2", "GaviaoExtra3"):
+        v = cu.prop(s, nome, "position")
+        if v:
+            x, y = cu.vec(v)
+            g[int(y // 16)][int(x // 16)] = "v"
     for nome in ("Corrente1", "Corrente2"):
         x, y = cu.vec(cu.prop(s, nome, "position"))
         tw = int(cu.prop(s, nome, "tiles_w") or 1)

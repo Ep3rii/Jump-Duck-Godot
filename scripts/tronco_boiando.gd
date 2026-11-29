@@ -11,6 +11,12 @@ extends Node2D
 ## posicao dele - 16 * tiles_h). Largura em blocos de 16 px (2 a 4). A parte solida vai de 6 px
 ## acima da superficie ate 3 px abaixo (o topo do tronco, onde o pato pisa, fica em y - 6).
 ## Nadando na superficie o pato bate de lado no tronco: sobe pulando ou passa mergulhando.
+##
+## MORDIDO (jacare_chefe.gd, mordida presa no tronco): mordido(true) quando a bocarra do chefe
+## crava na ponta do tronco. Enquanto isso ele afunda mais (afunda_mordido), mais depressa, e
+## treme 1 px (o jacare se debatendo e puxando), levando junto quem esta em cima; mordido(false)
+## solta e ele volta a boiar como antes. pato_em_cima() diz se o pato esta parado nele (o bote do
+## chefe acerta quem ficou no tronco).
 
 const Sprites := preload("res://scripts/sprites.gd")
 
@@ -23,6 +29,9 @@ const TOPO := -6.0
 const ALTURA := 9.0
 ## Quadros de fisica por pixel ao afundar/voltar (afunda devagar, como madeira de verdade).
 const PASSO_AFUNDA := 5
+## Mordido: quadros de fisica por pixel (afunda depressa) e periodo do tremor (quadros).
+const PASSO_MORDIDO := 2
+const TREMOR_QUADROS := 5
 ## O tronco fica na frente da agua (o no Agua das fases usa z_index -480) e atras do pato.
 const Z := -475
 
@@ -34,6 +43,8 @@ const Z := -475
 @export_range(0, 3) var afunda_px := 2
 ## Quantos px ele sobe e desce sozinho (balanco na agua parada).
 @export_range(0, 2) var balanco_px := 1
+## Quantos px ele afunda com a boca do jacare cravada nele.
+@export_range(0, 4) var afunda_mordido := 3
 ## Defasagem do balanco (s): troncos vizinhos nao balancam juntos.
 @export var fase := 0.0
 ## Usa o pedaco com musgo e cogumelo no meio (troncos de 3 ou 4 blocos).
@@ -48,6 +59,8 @@ var _afundado := 0  # px afundados agora (0..afunda_px)
 var _passo := 0
 var _time := 0.0
 var _q := -1
+var _mordido := false
+var _tremor := 0  # quadros de fisica desde que foi mordido (ritmo do tremor)
 
 
 func _ready() -> void:
@@ -67,6 +80,27 @@ func get_rect() -> Rect2:
 ## Plataformas aceitam set_active (placas de pressao); o tronco nao liga nem desliga.
 func set_active(_on: bool) -> void:
 	pass
+
+
+## A boca do jacare chefe cravou (true) ou soltou (false) o tronco.
+func mordido(on: bool) -> void:
+	if on == _mordido:
+		return
+	_mordido = on
+	_tremor = 0
+	_passo = 0
+
+
+func esta_mordido() -> bool:
+	return _mordido
+
+
+## O pato (vivo) esta parado em cima do tronco?
+func pato_em_cima() -> bool:
+	for r in _riders():
+		if r.is_in_group("player"):
+			return true
+	return false
 
 
 ## Quem esta em cima (pato vivo e caixas paradas), como em plataforma.gd.
@@ -104,14 +138,23 @@ func _physics_process(_delta: float) -> void:
 		return
 	var riders := _riders()
 	var alvo := afunda_px if not riders.is_empty() else 0
+	if _mordido:
+		alvo = maxi(alvo, afunda_mordido)
+		_tremor += 1
 	_passo += 1
-	if _passo >= PASSO_AFUNDA:
+	if _passo >= (PASSO_MORDIDO if _mordido else PASSO_AFUNDA):
 		_passo = 0
 		if _afundado < alvo:
 			_afundado += 1
 		elif _afundado > alvo:
 			_afundado -= 1
-	var y := _origin.y + _afundado + (0 if not riders.is_empty() else _balanco())
+	var mexe := 0
+	if _mordido:
+		# o jacare se debate: o tronco sobe 1 px e volta, num ritmo quebrado (nao e balanco)
+		mexe = -1 if int(_tremor / float(TREMOR_QUADROS)) % 3 == 1 else 0
+	elif riders.is_empty():
+		mexe = _balanco()
+	var y := _origin.y + _afundado + mexe
 	if y == position.y:
 		return
 	var old := position

@@ -19,12 +19,29 @@ extends Node2D
 ## com o pato dentro). Depois da chegada, uma trava fina do lado de fora (BARREIRA) impede que o
 ## pato saia da sala pela borda enquanto o portao nao esta fechado.
 ## Origem = meio da soleira (o pe do portao, no chao).
+##
+## PRIMEIRO PLANO (lote 35, tools/arte/revisao_35_portao_frente.py): o portao tem duas camadas.
+## O FUNDO (este no, z da Mecanicas) e o portao inteiro com o corredor em perspectiva atras das
+## folhas. A FRENTE (no filho "Frente", z absoluto Z_FRENTE, logo na frente do Jogador -500) e
+## a ombreira + a folha do lado por onde o pato entra/sai (lado_frente()), uma sombra pontilhada
+## na metade de dentro do vao e o MURO de pedra da ombreira ate a borda da sala (muro_frente).
+## Cada pixel da frente e copia do fundo: sem o pato nada muda; com ele, a frente o cobre e ele
+## some no escuro do portao (saida, fase 9) ou sai de dentro dele (entrada, fase 10).
 
 const Sprites := preload("res://scripts/sprites.gd")
 const Chave := preload("res://scripts/chave.gd")
 const Particulas := preload("res://scripts/particulas.gd")
 
 const ARTE := "portao_topo"
+## Camada da frente: o lado direito e o esquerdo (mesmos 16 quadros do fundo) e o muro (16x64).
+const ARTE_FRENTE := "portao_topo_frente"
+const ARTE_FRENTE_ESQ := "portao_topo_frente_esq"
+const ARTE_MURO := "portao_topo_muro"
+const MURO_W := 16.0
+## z absoluto da frente: na frente do Jogador (-500), atras das placas (-450) e particulas (-440).
+const Z_FRENTE := -490
+## Sem largura da sala (no editor, fora de uma fase) o muro tem este tanto.
+const MURO_EDITOR := 32.0
 const QUADROS := 16
 const LARGURA := 48.0
 const ALTURA := 64.0
@@ -51,9 +68,18 @@ const FOLGA := 2.0
 @export_enum("Saída (abre com a chave)", "Entrada (fecha atrás do pato)") var modo := 0:
 	set(v):
 		modo = v
-		queue_redraw()
+		_redesenha()
 ## Para onde o pato atravessa (1 = direita, -1 = esquerda).
-@export var direcao := 1
+@export var direcao := 1:
+	set(v):
+		direcao = v
+		_redesenha()
+## Muro de pedra na FRENTE do pato, da ombreira (lado_frente) para fora, em px: -1 = ate a borda
+## da sala (o pato some atras dele ate sair da tela), 0 = sem muro.
+@export var muro_frente := -1.0:
+	set(v):
+		muro_frente = v
+		_redesenha()
 
 var estado := "fechado"  # fechado | chave | destrancando | abrindo | aberto | fechando
 var _t := 0
@@ -61,9 +87,11 @@ var _time := 0.0
 var _aviso_ate := 0
 var _chave_de := Vector2.ZERO  # onde a chave aparece (acima da cabeca do pato, global)
 var _ja_chegou := false  # modo entrada: o pato ja terminou o 'chegando' (liga a BARREIRA)
+var _frente: Node2D = null  # camada na frente do pato (desenhada por _desenha_frente)
 
 
 func _ready() -> void:
+	_cria_frente()
 	if Engine.is_editor_hint():
 		return
 	add_to_group("solid")
@@ -73,6 +101,30 @@ func _ready() -> void:
 		add_to_group("exit")
 	else:
 		estado = "aberto"
+
+
+## O no filho que desenha a camada da frente (nao vai para a cena salva: sem owner).
+func _cria_frente() -> void:
+	if _frente != null:
+		return
+	_frente = Node2D.new()
+	_frente.name = "Frente"
+	_frente.z_as_relative = false
+	_frente.z_index = Z_FRENTE
+	_frente.draw.connect(_desenha_frente)
+	add_child(_frente)
+
+
+func _redesenha() -> void:
+	queue_redraw()
+	if _frente != null:
+		_frente.queue_redraw()
+
+
+## Lado (1 direita, -1 esquerda) que fica na frente do pato: o lado "de dentro" do portao, para
+## onde ele vai na saida e de onde ele vem na entrada.
+func lado_frente() -> int:
+	return sentido() if modo == 0 else -sentido()
 
 
 ## Luz quente no brasao fechado; aberto, o corredor clareia um pouco (luz.gd).
@@ -293,7 +345,7 @@ func _reabre() -> void:
 # ------------------------------------------------------------------- desenho
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	_redesenha()
 
 
 ## Onde a chave esta (global) no voo ate a fechadura.
@@ -310,12 +362,65 @@ func _pos_chave() -> Vector2:
 	return a.lerp(b, k2).round()
 
 
+func _quadro_desenho() -> int:
+	if Engine.is_editor_hint():
+		return 0 if modo == 0 else QUADROS - 1
+	return quadro()
+
+
+## FUNDO (atras do pato): o portao inteiro, com o corredor em perspectiva atras das folhas.
 func _draw() -> void:
 	if not Sprites.has_art(ARTE):
 		draw_rect(Rect2(-LARGURA * 0.5, -ALTURA, LARGURA, ALTURA), Color("#3e2731"))
 		return
-	var q := quadro() if not Engine.is_editor_hint() else (0 if modo == 0 else QUADROS - 1)
-	Sprites.draw_art(self, ARTE, -LARGURA * 0.5, -ALTURA, q, QUADROS)
+	Sprites.draw_art(self, ARTE, -LARGURA * 0.5, -ALTURA, _quadro_desenho(), QUADROS)
+
+
+## FRENTE (na frente do pato): ombreira + folha do lado de dentro, a sombra do vao e o muro; e a
+## chave voando (por cima de tudo do portao, ate entrar na fechadura).
+func _desenha_frente() -> void:
+	var lado := lado_frente()
+	var arte := ARTE_FRENTE if lado > 0 else ARTE_FRENTE_ESQ
+	if Sprites.has_art(arte):
+		Sprites.draw_art(_frente, arte, -LARGURA * 0.5, -ALTURA, _quadro_desenho(), QUADROS)
+	var w := _muro_largura()
+	if w > 0.0 and Sprites.has_art(ARTE_MURO):
+		var t := Sprites.art(ARTE_MURO)
+		var feito := 0.0
+		while feito < w:
+			var pedaco := minf(MURO_W, w - feito)
+			if lado > 0:
+				_frente.draw_texture_rect_region(t, Rect2(LARGURA * 0.5 + feito, -ALTURA, pedaco,
+					ALTURA), Rect2(0.0, 0.0, pedaco, ALTURA))
+			else:
+				# para a esquerda: o pedaco cortado fica na ponta de fora (a emenda com a ombreira
+				# e sempre a do lado direito do bloco)
+				_frente.draw_texture_rect_region(t, Rect2(-LARGURA * 0.5 - feito - pedaco,
+					-ALTURA, pedaco, ALTURA), Rect2(MURO_W - pedaco, 0.0, pedaco, ALTURA))
+			feito += pedaco
 	if estado == "chave" and not Engine.is_editor_hint():
 		# a chave de prata girando no caminho (o quadro 4 da arte ja a mostra na fechadura)
-		Chave.draw_key(self, to_local(_pos_chave()), int(_time * 18.0))
+		Chave.draw_key(_frente, to_local(_pos_chave()), int(_time * 18.0))
+
+
+## Largura (px) do muro da frente: muro_frente, ou (-1) ate a borda da sala no lado_frente.
+func _muro_largura() -> float:
+	if muro_frente >= 0.0:
+		return muro_frente
+	var sala := _largura_sala()
+	if sala <= 0.0:
+		return MURO_EDITOR
+	var x := roundf(global_position.x)
+	var w := sala - (x + LARGURA * 0.5) if lado_frente() > 0 else x - LARGURA * 0.5
+	return clampf(w, 0.0, 512.0)
+
+
+func _largura_sala() -> float:
+	if not Engine.is_editor_hint():
+		return float(Game.room_width)
+	var n: Node = get_parent()
+	while n != null:
+		if "room_size" in n:
+			return float(n.room_size.x)
+		n = n.get_parent()
+	return 0.0

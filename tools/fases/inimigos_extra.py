@@ -8,10 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 EXTRA = {
     # fase: [(tipo, nome, x, y)]
-    "fase6": [("gaviaozinho", "GaviaoExtra1", 328, 664), ("aguia", "AguiaExtra1", 360, 488),
-              ("gaviaozinho", "GaviaoExtra2", 232, 136)],
-    "fase7": [("aguia", "AguiaExtra1", 200, 760), ("gaviaozinho", "GaviaoExtra1", 120, 408),
-              ("gaviaozinho", "GaviaoExtra2", 296, 184)],
+    # fase6 e fase7 sairam daqui: sao geradas por gerar.py + fases_torre.py (os inimigos delas
+    # ficam la; gravar de novo apagava estes nos) e os gavioezinhos novos voam baixo, entao as
+    # posicoes antigas (no meio dos lances, na diagonal entre plataformas) nao servem mais.
     "fase8": [("aguia", "AguiaExtra1", 600, 72), ("gaviaozinho", "GaviaoExtra1", 152, 296),
               ("gaviaozinho", "GaviaoExtra2", 520, 456), ("gaviaozinho", "GaviaoExtra3", 680, 280)],
 }

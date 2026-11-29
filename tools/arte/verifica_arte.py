@@ -77,7 +77,7 @@ CATALOGO = {
     # jacares: o verde-escuro 193c3e tambem vale (o plano nao manda regravar o contorno deles)
     "jacare": (32, 14, (B, F), "anim", 48),
     "gaviaozinho": (27, 29, B, "anim", 64), "aguia": (37, 37, B, "anim", 96),
-    "chefe_jacare": (72, 32, (B, F), "anim", 144),  # revisao_14_jacare.py: +dano, desmaio, desmaiado
+    "chefe_jacare": (88, 36, (B, F), "anim", 112),  # revisao_32_jacare.py: boca longa, mordida presa no tronco
     "chefe_gaviao": (48, 48, B, "anim", 192),
     # --- itens
     "chave": (16, 16, B, "estatico"), "chave_dourada": (16, 16, B, "anim"),
@@ -96,6 +96,9 @@ CATALOGO = {
     "cerca_portao": (16, 48, B, "anim"), "cerca_portao_alta": (16, 96, B, "anim"),
     "portao_fazenda": (16, 48, B, "anim"), "portao_torre": (16, 48, (P, B), "anim"),
     "vento": (12, 12, None, "anim"),
+    # revisao_33_gaviaozinho.py: vento fino e suave, investida completa do gaviaozinho
+    "vento_fino": (16, 16, None, "anim", 16),
+    "gaviaozinho_ataque": (27, 29, B, "anim", 48),
     # --- vegetacao
     "cipo": (16, 16, F, "anim"), "junco": (16, 28, F, "anim"),
     # --- texturas que emendam (contorno nao se aplica do mesmo jeito)
@@ -157,6 +160,10 @@ CATALOGO.update({
     "ui/icone_ler": (9, 10, P, "anim", 16), "ui/seta_avancar": (7, 8, P, "anim", 16),
     # revisao_30_portao.py: portao do topo (fim da fase 9 / comeco da fase 10)
     "portao_topo": (48, 64, (P, B), "anim", 16),
+    # revisao_35_portao_frente.py: camada da frente do portao do topo (cobre o pato) e o muro
+    "portao_topo_frente": (48, 64, None, "anim", 16),
+    "portao_topo_frente_esq": (48, 64, None, "anim", 16),
+    "portao_topo_muro": (16, 64, None, "estatico"),
 })
 # tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
 TAMANHO_EXATO = {
@@ -182,6 +189,16 @@ CATALOGO.update({
     "fundo/nevoa": (128, 16, None, "estatico"),
 })
 TAMANHO_EXATO.update({"tileset_brejo": (64, 160), "tileset_grama_umida": (64, 160)})
+# --- torre (revisao_34_torre_decor.py)
+CATALOGO.update({
+    "cenario/estante": (32, 48, B, "estatico", 2), "cenario/barril": (16, 18, B, "estatico", 2),
+    "cenario/barris_pilha": (40, 32, B, "estatico", 1), "cenario/armadura": (30, 46, P, "anim", 16),
+    "cenario/correntes": (24, 48, P, "anim", 16), "cenario/corrente_elo": (24, 16, P, "estatico", 1),
+    "cenario/tapecaria": (24, 56, B, "anim", 16), "cenario/caixotes": (32, 32, B, "estatico", 2),
+    "cenario/retrato_rei": (24, 30, B, "estatico", 1), "cenario/janela_grade": (24, 32, P, "anim", 16),
+    "cenario/teia": (32, 32, None, "anim", 16), "cenario/velas": (16, 16, B, "anim", 16),
+    "cenario/candelabro": (18, 40, P, "anim", 16), "cenario/escudo": (28, 28, P, "estatico", 3),
+})
 
 
 def _hex(c):

@@ -9,8 +9,15 @@ extends Enemy
 ##    ao bater no chao (ou num ressalto) sobe de volta. 3 mergulhos na etapa 1, 5 na etapa 2;
 ## 3. INVESTIDA: desce ate a parede do lado oposto ao pato, raspa as garras e atravessa a arena
 ##    rente ao chao (pule por cima ou suba num ressalto)... e bate na parede da torre;
-## 4. atordoado: fica no chao com estrelinhas, sem machucar: a hora facil (aguenta 2 golpes,
-##    pisao ou caixa arremessada). Depois de 2 golpes, ou quando o tempo acaba, levanta voo.
+## 4. atordoado: fica no chao com estrelinhas, sem machucar: a hora facil (aguenta 2 pisoes).
+##    Depois de 2 pisoes, ou quando o tempo acaba, levanta voo.
+## CAIXA ARREMESSADA (caixa.gd -> acerto_de_caixa): nao tira vida, ATORDOA. Vale no voo, aviso,
+## mergulho, subida e nos 3 passos da investida (preparar, carga_aviso, investida); nas falas, na
+## fuga do duelo, na transicao de etapa, ja atordoado ou caindo, nao. Acertado, ele despenca
+## (estado "caindo": sem machucar e sem levar golpe, com um empurraozinho para o lado da caixa)
+## ate o chao ou um ressalto e fica atordoado como depois da investida: a hora do pisao. Para nao
+## virar laco infinito, so outra caixa o atordoa depois que ele volta a atacar (proximo aviso ou
+## carga_aviso: _caixa_pronta).
 ## O PISAO VALE ate no meio do ataque (pode_levar_golpe: mergulho, queda, preparar, raspar as
 ## garras, investida): tira 1, ele pisca (sem machucar) e o ataque e interrompido -- recua para o
 ## alto (_recuar). No maximo 1 golpe por ataque fora do atordoado (_golpe_no_ataque, zerado so no
@@ -70,6 +77,13 @@ const ESTADOS_NO_ALTO := ["voo", "aviso", "subida"]
 ## Distancia do centro ate a parede quando a investida bate (a cauda e o bico tem ~24 px).
 const MARGEM_PAREDE := 26.0
 const MARGEM_VOO := 28.0
+## Estados em que a caixa arremessada o atordoa (se _caixa_pronta).
+const ESTADOS_CAIXA_ATORDOA := ["voo", "aviso", "mergulho", "subida", "preparar", "carga_aviso", "investida"]
+## Queda depois da caixa: gravidade, velocidade maxima e o empurrao para o lado da caixa.
+const QUEDA_GRAVIDADE := 0.35
+const QUEDA_MAX := 6.0
+const QUEDA_EMPURRAO := 1.2
+const QUEDA_ATRITO := 0.92
 const Solids := preload("res://scripts/solids.gd")
 
 
@@ -88,7 +102,7 @@ const Solids := preload("res://scripts/solids.gd")
 ## Falas do fim do duelo (so no duelo), enquanto paira antes de fugir.
 @export var falas_fim := PackedStringArray()
 
-var state := "espera"  # espera | fala | fuga | voo | aviso | mergulho | queda (so no duelo) | subida | preparar | carga_aviso | investida | atordoado | transicao
+var state := "espera"  # espera | fala | fuga | voo | aviso | mergulho | queda (so no duelo) | subida | preparar | carga_aviso | investida | caindo (caixa) | atordoado | transicao
 var dir := -1
 var stage := 1
 var dives_left := 3
@@ -104,6 +118,11 @@ var _merg_t := 0.0  ## quadros desde o comeco do mergulho (a asa fecha por etapa
 ## Ja levou 1 golpe neste ataque (fora do atordoado): nao leva outro ate o proximo aviso ou
 ## carga_aviso. Garante 1 golpe por ataque, mesmo que o pato o alcance de novo.
 var _golpe_no_ataque := false
+## A caixa arremessada pode atordoa-lo agora? false depois de um atordoamento por caixa, true de
+## novo quando ele volta a atacar (aviso / carga_aviso), ao comecar ou reiniciar a luta.
+var _caixa_pronta := true
+## Quantas vezes a caixa o atordoou (testes e HUD de depuracao).
+var atordoado_por_caixa := 0
 
 
 func sombra_largura() -> float:
@@ -194,14 +213,14 @@ func stomp_line_y() -> float:
 
 func harmful() -> bool:
 	# piscando depois do golpe nao machuca: o pisao que o faz levantar voo nao fere o pato logo depois
-	return hp > 0 and not is_hurt() and not state in ["espera", "fala", "fuga", "atordoado", "transicao"]
+	return hp > 0 and not is_hurt() and not state in ["espera", "fala", "fuga", "caindo", "atordoado", "transicao"]
 
 
-## Pode levar golpe (pisao ou caixa) agora? Atordoado sempre; nos ataques (mergulho, queda,
-## preparar, carga_aviso, investida) 1 vez por ataque; pairando no alto, nas falas e na
-## transicao, nunca.
+## Pode levar golpe (pisao) agora? Atordoado sempre; nos ataques (mergulho, queda, preparar,
+## carga_aviso, investida) 1 vez por ataque; pairando no alto, nas falas, na transicao e
+## despencando depois da caixa (caindo), nunca. A caixa nao tira vida: acerto_de_caixa().
 func pode_levar_golpe() -> bool:
-	if hp <= 0 or derrotado or state in ESTADOS_SEM_GOLPE:
+	if hp <= 0 or derrotado or state in ESTADOS_SEM_GOLPE or state == "caindo":
 		return false
 	if state == "atordoado":
 		return true
@@ -236,7 +255,7 @@ func hit(damage: int = 1) -> void:
 		_take_off()
 
 
-## Pisado (ou acertado pela caixa) no meio do ataque: o ataque e interrompido e ele sobe de
+## Pisado no meio do ataque: o ataque e interrompido e ele sobe de
 ## volta ao voo (subida), piscando e sem machucar por HURT_TIME. O ciclo segue de onde estava:
 ## o mergulho interrompido conta como feito; a investida interrompida (ou a preparacao dela)
 ## fecha o ciclo e os mergulhos recomecam. Ate o proximo aviso/carga_aviso nao leva outro golpe.
@@ -251,6 +270,108 @@ func _recuar(estava: String) -> void:
 	_vel = Vector2.ZERO
 	hits_in_stun = 0
 	Game.play_sfx("screech")
+
+
+# ---------------------------------------------------------------- caixa arremessada
+## A caixa pode atordoa-lo agora?
+func caixa_atordoa() -> bool:
+	return hp > 0 and not derrotado and _caixa_pronta and state in ESTADOS_CAIXA_ATORDOA
+
+
+## Chamado pela caixa arremessada (caixa.gd) quando ela encosta no corpo. NAO tira vida.
+## Devolve o que a caixa deve fazer:
+## "atordoou" = acertou e ele despenca atordoado (a caixa quica e cai);
+## "quicou"   = bateu nele sem efeito (ja atordoado/caindo, ou caixa ainda nao liberada);
+## ""         = atravessa (falas, fuga, transicao, espera: ele nao esta na luta).
+func acerto_de_caixa(caixa: Node2D) -> String:
+	if hp <= 0 or derrotado or state in ESTADOS_SEM_GOLPE:
+		return ""
+	if not caixa_atordoa():
+		return "quicou"
+	var lado := 1.0
+	if caixa != null:
+		var vx: float = caixa.vel.x
+		lado = signf(vx) if vx != 0.0 else signf(position.x - caixa.position.x)
+		if lado == 0.0:
+			lado = 1.0
+	_derrubar(lado)
+	return "atordoou"
+
+
+## Acertado pela caixa: despenca (estado caindo) com um empurraozinho para o lado dela. Ao tocar
+## o chao (ou um ressalto) fica atordoado (_pousar_caido).
+func _derrubar(lado: float) -> void:
+	_caixa_pronta = false
+	atordoado_por_caixa += 1
+	state = "caindo"
+	_vel = Vector2(lado * QUEDA_EMPURRAO, 0.0)
+	hits_in_stun = 0
+	dir = -int(lado)  # a cabeca vira para o lado de onde a caixa veio
+	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 6 + golpes())
+	Particulas.emit(get_tree(), "brilho", position + Vector2(-lado * 12.0, -10.0), 5)
+	Game.play_sfx("crack")
+	Game.play_sfx("screech")
+
+
+## Corpo para a queda (base em centro + 8, como no mergulho).
+func _rect_queda(p: Vector2) -> Rect2:
+	return Rect2(roundf(p.x) - 16.0, roundf(p.y) - 10.0, 32.0, 18.0)
+
+
+## Despencando depois da caixa: cai com gravidade ate o chao da arena ou o topo de um ressalto
+## (solido ou degrau fino); as caixas nao seguram (ele cai por cima delas ate o piso). Se a
+## caixa o pegou com o corpo dentro de um ressalto (subindo atravessa), so o chao segura ate
+## ele sair de dentro.
+func _caindo_step() -> void:
+	var snap := Solids.snapshot(get_tree())
+	var x_min := limite_esq + MARGEM_PAREDE
+	var x_max := limite_dir - MARGEM_PAREDE
+	# empurrao para o lado, parando nas paredes e nos solidos
+	_vel.x *= QUEDA_ATRITO
+	if absf(_vel.x) < 0.05:
+		_vel.x = 0.0
+	if _vel.x != 0.0:
+		var nx := clampf(position.x + _vel.x, x_min, x_max)
+		var dentro_x := Solids.hits(snap, _rect_queda(position), _boxes())
+		if dentro_x or not Solids.hits(snap, _rect_queda(Vector2(nx, position.y)), _boxes()):
+			position.x = nx
+		else:
+			_vel.x = 0.0
+	_vel.y = minf(_vel.y + QUEDA_GRAVIDADE, QUEDA_MAX)
+	var alvo := chao - 8.0
+	var passo := ceili(_vel.y)
+	var dy := _vel.y / maxf(1.0, float(passo))
+	for _k in passo:
+		var dentro := Solids.hits(snap, _rect_queda(position), _boxes())
+		var pe := roundf(position.y) + 8.0
+		var next := Vector2(position.x, minf(position.y + dy, alvo))
+		if not dentro and Solids.hits_pe(snap, _rect_queda(next), pe, _boxes()):
+			position.y = roundf(position.y)
+			var guarda := 0
+			while guarda < 8 and not Solids.hits_pe(snap, _rect_queda(position + Vector2(0, 1)),
+					roundf(position.y) + 8.0, _boxes()):
+				position.y += 1.0
+				guarda += 1
+			_pousar_caido()
+			return
+		position = next
+		if position.y >= alvo:
+			position.y = alvo
+			_pousar_caido()
+			return
+
+
+## Fim da queda da caixa: atordoado (o tempo do atordoado da investida; no duelo, DUELO_TONTO).
+func _pousar_caido() -> void:
+	_vel = Vector2.ZERO
+	state = "atordoado"
+	_timer = DUELO_TONTO if duelo else _stun_time()
+	hits_in_stun = 0
+	Particulas.emit(get_tree(), "pouso", Vector2(position.x - dir * 30.0, position.y + 7.0), 6,
+		Vector2(-dir * 1.0, 0.0))
+	if golpes() > 0:
+		Particulas.emit(get_tree(), "pena", position + Vector2(0, -10), 2 + floori(golpes() / 2.0))
+	Game.play_sfx("thud")
 
 
 func defeat() -> void:
@@ -364,6 +485,7 @@ func force_state(s: String, frames := 999) -> void:
 	state = s
 	_timer = frames
 	_golpe_no_ataque = false
+	_caixa_pronta = true
 	if s == "atordoado":
 		position.y = chao - 8.0
 		hits_in_stun = 0
@@ -393,6 +515,7 @@ func reiniciar_luta() -> void:
 	_hurt_until = -1
 	hits_in_stun = 0
 	_golpe_no_ataque = false
+	_caixa_pronta = true
 	dives_left = _dives()
 	_timer = 0
 	_vel = Vector2.ZERO
@@ -445,6 +568,7 @@ func _physics_process(_delta: float) -> void:
 					state = "aviso"
 					_timer = _warn_time()
 					_golpe_no_ataque = false  # ataque novo: aceita 1 golpe de novo
+					_caixa_pronta = true  # e a caixa volta a atordoar
 					Game.play_sfx("screech")
 				else:
 					state = "preparar"
@@ -472,6 +596,7 @@ func _physics_process(_delta: float) -> void:
 				state = "carga_aviso"
 				_timer = _charge_warn()
 				_golpe_no_ataque = false  # ataque novo: aceita 1 golpe de novo
+				_caixa_pronta = true  # e a caixa volta a atordoar
 				dir = 1 if position.x < (limite_esq + limite_dir) * 0.5 else -1
 				Game.play_sfx("screech")
 		"carga_aviso":
@@ -481,6 +606,8 @@ func _physics_process(_delta: float) -> void:
 				Game.play_sfx("swoop")
 		"investida":
 			_charge_step()
+		"caindo":
+			_caindo_step()
 		"atordoado":
 			if _timer <= 0:
 				_take_off()
@@ -497,6 +624,7 @@ func _physics_process(_delta: float) -> void:
 func _start_fight() -> void:
 	state = "voo"
 	_golpe_no_ataque = false
+	_caixa_pronta = true
 	_timer = _hover_time()
 	dives_left = _dives()
 	Game.set_boss(DISPLAY_NAME, hp, max_hp)  # so os valores: o HUD nao desenha barra de chefe
@@ -726,7 +854,7 @@ func _quadro() -> int:
 			return _quadro_mergulho()
 		"investida":
 			return B_INVESTIDA + int(_anim / 1.5) % 16
-		"atordoado":
+		"atordoado", "caindo":
 			return B_ATORDOADO + int(_anim / 2.0) % 16
 		"aviso":
 			# grito; pisca claro a cada 3 quadros (o mesmo quadro do grito com a paleta do clarao)
@@ -762,7 +890,7 @@ func _draw() -> void:
 	var tremor := position.round() - position  # desenho preso a grade de pixels
 	if state == "carga_aviso":
 		tremor.x += 1.0 if int(_anim / 2.0) % 2 == 0 else -1.0
-	elif state == "atordoado":
+	elif state == "atordoado" or state == "caindo":
 		tremor.y += _ajuste_atordoado()  # caido: a ultima linha da arte encosta no chao
 	elif state == "mergulho" or state == "queda":
 		# o mergulho para com o centro em chao - 8 (a colisao nao muda), mas a pose em diagonal

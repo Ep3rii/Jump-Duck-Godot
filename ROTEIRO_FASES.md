@@ -162,6 +162,64 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   no alto da fase 9, o Rei desce pela claraboia, provoca o pato e some (`rei_passagem.gd`).
 - **Save versão 4:** recordes da fazenda, das fases 2 a 4, 7 a 10 descartados (os mapas mudaram).
 
+## Checkpoints, pulo, jacaré, gaviãozinho, vento e portões (28/11/2026, 4º pedido)
+
+Neste pedido as fases foram numeradas pelo nome do arquivo (fase4 = O Corredor do Rei, fase5 = A
+Sala do Trono, fase6/fase7 = A Escadaria/Vento Forte, fase8 = O Poço Alto, final = O Topo).
+
+- **Checkpoints invisíveis** (`checkpoint.gd`): sem bandeira, animação, brilho nem som; no editor
+  aparece um retângulo verde para achar o nó. Cada um é pego **uma vez só** (`pego`): voltar até
+  um anterior não o reativa, e o ponto de volta é sempre o do último pego. Recomeçar zera tudo.
+- **Menos placas:** a fazenda ficou com 10 (as 2 da história e 1 por mecânica nova, com os textos
+  juntados); a fase 2 (`fase1.tscn`) ficou sem placa (a vaca já avisa do brejo); o Vento Forte
+  ficou só com a da pedra solta. Ficaram as do aviso dos jacarés e do jacaré gigante.
+- **Pulo mais baixo:** `spd_pulo` -4 → -3,75. Pulo simples 34 → 30 px, duplo 68 → 60 px, quique
+  do pisão 22 → 19,5 px. O simples não sobe mais 2 blocos e o duplo não sobe 4. Revalidado com
+  `tools/fases/alcance_pulo.py`, `revalida_fases.py` e `valida_fase8.py` (e a bateria do Godot):
+  na fazenda o murinho do começo tem 1 bloco, o paredão do feno 4, o paredão da caixa 4, o das
+  duas caixas 5 e a laje da flor alta desceu 1 bloco; na fase 2 o ressalto do começo vai até o
+  paredão (a caixa 1 encosta nele), o muro tem 4 blocos e o alto depois da raposa 2 desceu 1
+  bloco; brejo, arena do jacaré e torre não precisaram mudar.
+- **Jacaré gigante** (`jacare_chefe.gd`, arte `revisao_32_jacare.py`, quadros de 88x36): boca
+  mais longa, quadros refeitos sem cortes, e a "dor de dente" virou a **mordida presa no
+  tronco**: ele escolhe o tronco do pato, sobe na ponta dele com bolhas e a boca abrindo e dá o
+  bote. Quem ficou no tronco leva a mordida (e ele solta); quem pulou fora (o tronco vizinho é a
+  esquiva certa e nunca machuca: rente à água a máscara dele fica abaixo do pé de quem está num
+  tronco) faz a boca **cravar na madeira**: ~4 s preso, se debatendo e puxando o tronco, com
+  estrelinhas, sem machucar quem encosta. É a hora do pisão (no dorso ou na cabeça). Ao soltar,
+  20 quadros sem machucar enquanto mergulha.
+- **Fase 5 (`fase4.tscn`):** começa na lama do brejo com lajes e névoa (`TerrenoBrejo`), a
+  paisagem do brejo e a parede da torre entrando pela direita, até a porta da torre; o resto do
+  corredor andou 352 px. O fim da fase 4 (`fase3.tscn`) já termina na lama com lajes e névoa,
+  emendando com ele (`Parallax.comeco_seguinte`).
+- **Fase 6 (`fase5.tscn`):** depois do duelo uma pequena subida (escada de 3 degraus) até o
+  patamar da placa de saída.
+- **Fases 7 e 8 (`fase6`/`fase7`):** cenário cheio com 13 enfeites novos (`decoracao.gd` tipos
+  24..36, arte `revisao_34_torre_decor.py`: estante, barril, pilha de barris, armadura, correntes,
+  tapeçaria, caixotes, retrato do Rei, janela com grade, teia, velas, candelabro, escudo; velas,
+  candelabro e janela acendem). **Vento suave** (`vento.gd`): força 0,5 que cresce e some aos
+  poucos (`aceleracao`), riscos finos e transparentes (`vento_fino.png`).
+- **Gaviãozinho** (`gaviaozinho.gd`, arte `revisao_33_gaviaozinho.py`): voa baixo (20 px acima do
+  chão, só sobre chão reto) e devagar, tem a vista curta e demora a avistar (um "!" cresce);
+  avistou, investida na hora com a animação inteira (preparo, investida, recuperação) e volta
+  devagar, sem nunca entrar em parede (se preso, volta pelo rastro). Nenhum inimigo fica entre
+  plataformas na diagonal: o gerador confere (`Fase.conferir_gavioezinhos`) e os da escadaria,
+  do vento forte e do poço alto foram mudados de lugar (um saiu).
+- **Portão do topo em 1º plano** (`portao_topo.gd`, `revisao_35_portao_frente.py`): a metade da
+  frente (ombreira, folha de dentro, sombra pontilhada e um muro de pedra até a borda da sala) é
+  desenhada na frente do pato (nó `Frente`, z -490). Na fase 9 (`fase8.tscn`) o pato some dentro
+  dele; atrás, um corredor em perspectiva com o tapete e uma luz no fundo, e o fundo escuro
+  (`FundoPortao`) até a borda; a placa de saída fica invisível (`Saida.invisivel`). Na fase 10 o
+  pato sai de dentro do mesmo portão.
+- **Arena final** (`fase_final.tscn`): andou 3 blocos para a direita (antessala com teto entre a
+  porta grande e a grade; o pato entra sozinho até 64 px dentro da arena, `entrar_ate`), as
+  plataformas viraram **meio-blocos** finos (de mão única, como os degraus) e há uma caixa de
+  reserva no chão junto da grade da saída. **A caixa atordoa o Rei** (`acerto_de_caixa`): não tira
+  vida; no voo, aviso, mergulhos e investida ele despenca (`caindo`) e fica tonto no chão ou num
+  meio-bloco, a hora do pisão (que continua sendo o golpe). Depois de um atordoamento por caixa,
+  outra caixa só o derruba quando ele voltar a atacar.
+- **Save versão 5:** recordes de todas as fases menos o brejo (`fase2`) descartados.
+
 ## Como cada coisa nova funciona (decidido)
 
 ### Nado (Fases 2 e 3)
@@ -178,8 +236,9 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
 
 ### Mini-chefe jacaré (Fase 3)
 - De tempos em tempos **salta da água e ataca os troncos** (onde o pato está).
-- Quando fica na superfície, dá **uma mordida forte** e depois fica um tempo parado
-  **"com dor de dente"**. É a janela para pisar na cabeça dele.
+- Depois dos saltos dá o **bote na ponta do tronco** do pato. Quem fica leva a mordida; quem pula
+  fora faz a boca **cravar na madeira** e ele fica preso, atordoado (estrelinhas), sem
+  machucar: é a janela para pisar nele (a "dor de dente" antiga saiu em 28/11/2026).
 - **5 pisões** para vencer. Derrotado, ele **desmaia** (olhos em X, estrelinhas) e fica boiando
   no lugar como plataforma (o pato anda em cima dele); a saída da arena abre.
 - A arena não tem margem seca: o lago vai de portão a portão. Colado no portão, o pato ainda
@@ -187,9 +246,10 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
 
 ### Aves de rapina (Fases 4 a 8) — feito
 Inimigos voadores da família do gavião, em dois tipos:
-- **Gaviãozinho** (`gaviaozinho.gd`): voa num trajeto fixo. Ao ver o pato abaixo e um pouco à frente,
-  grita, para no ar e dá um **rasante** em arco cujo ponto mais baixo é onde o pato estava no grito
-  (correr depois do grito escapa). 1 golpe (pisão ou caixa).
+- **Gaviãozinho** (`gaviaozinho.gd`): patrulha baixo e devagar (20 px acima do chão reto). Demora
+  a avistar o pato à frente (um "!" cresce) e então dá a **investida** com a animação inteira
+  (preparo, investida, recuperação) e volta devagar (desde 28/11/2026; antes era o rasante em
+  arco). 1 golpe (pisão ou caixa).
 - **Águia** (`aguia.gd`): circula no alto, grita e treme, e **mergulha em diagonal** em linha reta
   até onde o pato estava. Se bate no chão ou na parede, fica com o **bico preso** um tempo (a hora
   de pisar); depois sobe de volta. 2 golpes (pisão ou caixa).
@@ -208,8 +268,8 @@ Inimigos voadores da família do gavião, em dois tipos:
   Rei, a Sala do Trono e o Topo da Torre são horizontais, com escadas.
 
 ### Vento e plataformas que caem (Fases 6 a 8) — feito
-- **Vento** (`vento.gd`): área com listras que empurra o pato (e as caixas paradas) para a direita
-  ou para a esquerda, constante ou em **rajadas** (as listras voltam um pouco antes de cada rajada,
+- **Vento** (`vento.gd`): área com riscos finos que empurra o pato (e as caixas paradas) para a
+  direita ou para a esquerda, suave (o empurrão cresce aos poucos até 0,5), constante ou em **rajadas** (as listras voltam um pouco antes de cada rajada,
   avisando). A direção **Cima** é uma corrente de ar que levanta o pato até o andar de cima
   (substitui o cipó em alguns lugares; dentro dela cair não machuca).
 - **Plataforma que cai** (`plataforma_cai.gd`, pedra rachada): treme meio segundo ao ser pisada,
@@ -217,7 +277,8 @@ Inimigos voadores da família do gavião, em dois tipos:
 
 ### Chefe gavião (Fase Final) — feito (`gaviao_chefe.gd`)
 - Ataca em **sequências de mergulhos**. No fim da sequência **bate na parede da torre e fica atordoado**.
-- Atordoado, pode ser atingido **das duas formas**: pisão ou caixa arremessada.
+- Atordoado, leva o **pisão**. A **caixa arremessada atordoa** (no voo, nos mergulhos e na
+  investida ele despenca e fica tonto), mas não tira vida (desde 28/11/2026).
 - **Etapa 1:** 5 acertos. **Etapa 2:** mais 5 acertos, com ele mais agressivo
   (*proposta:* mergulhos mais rápidos e mais mergulhos por sequência).
 - Só 2 etapas. (A barra de vida no HUD foi proposta, mas não existe: o dano acumulado aparece só
@@ -225,7 +286,8 @@ Inimigos voadores da família do gavião, em dois tipos:
 - Como ficou: cada sequência tem 3 mergulhos (5 na etapa 2) e termina com uma **investida** rente
   ao chão de uma parede à outra; a batida na parede deixa ele atordoado. Atordoado, aceita até
   2 golpes e levanta voo. Na troca de etapa ele fica vermelho e deixa cair um coração. A arena
-  tem o tamanho exato da tela, com dois ressaltos (fogem da investida) e uma caixa em cada um.
+  tem o tamanho exato da tela, com dois meio-blocos finos (fogem da investida) e uma caixa em
+  cada um, mais uma de reserva no chão junto da saída.
 
 ### Cutscene final — feito (`cutscene.gd`)
 - No topo da torre, o pato encontra a **Pata**; os dois olham o pôr do sol. Termina nos créditos.
@@ -386,7 +448,7 @@ próximo"). Salvou, o Godot reimporta sozinho e o jogo já mostra a mudança.
    | `jacare.png` | 32x14 | 48 | nado, mordida, derrota |
    | `gaviaozinho.png` | 27x29 | 64 | voo, rasante, grito, derrota |
    | `aguia.png` | 37x37 | 96 | voo, mergulho, bico preso no chão, grito, bico preso na parede, derrota |
-   | `chefe_jacare.png` | 72x32 | 144 por linha, 5 linhas (uma por estágio de dano) | nado, salto, mordida, dor de dente, pisão, derrota (antigos); dano, desmaio, desmaiado (`revisao_14_jacare.py`) |
+   | `chefe_jacare.png` | 88x36 | 112 por linha, 5 linhas (uma por estágio de dano) | nado, salto, mordida, preso no tronco, dano, desmaio, desmaiado (`revisao_32_jacare.py`) |
    | `chefe_gaviao.png` | 48x48 | 192 por linha, 5 linhas (uma por estágio de dano) | 12 blocos (voo, grito, mergulho, investida…; lista em `gaviao_chefe.gd`) |
    | `galinha.png` / `ovelha.png`, `porco.png` / `vaca.png` (e `_fala`, `_susto`) | 16x16 / 24x16 / 32x24 | 16 | uma por arquivo |
    | `flor`, `agua`, `agua_corpo`, `brilho`, `cipo`, `chave`, `chave_dourada`, `vida` | 16x16 | 16 | uma |

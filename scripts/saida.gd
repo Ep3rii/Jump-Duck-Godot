@@ -24,6 +24,13 @@ const ALTURA := 96.0
 		queue_redraw()
 ## Sala do Trono: a saida so leva adiante com a chave dourada do Rei (Game.chave_rei) na mao.
 @export var exige_chave_rei := false
+## Placa escondida: a saida continua valendo (grupo "exit", mesma area e mesmo fim de fase), so
+## nao aparece nem acende luz. Para quando outra peca ja mostra a saida (o portao do topo da
+## fase8.tscn). No editor ela aparece apagada, para achar o no.
+@export var invisivel := false:
+	set(v):
+		invisivel = v
+		queue_redraw()
 
 ## Legado (portal antigo): ignorado. Fica guardado (sem aparecer no inspetor) para o editor
 ## nao apagar o campo das cenas antigas que ainda gravam "portal = ..." ao salvar.
@@ -36,7 +43,8 @@ var _aviso_ate := 0
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		add_to_group("exit")
-		add_to_group("luz")
+		if not invisivel:
+			add_to_group("luz")
 
 
 ## Uma luz pequena e quente na tabua (luz.gd): nas fases escuras da torre a placa aparece de
@@ -79,6 +87,8 @@ func liberada() -> bool:
 
 
 func _process(delta: float) -> void:
+	if invisivel and not Engine.is_editor_hint():
+		return
 	_time += delta
 	queue_redraw()
 
@@ -86,5 +96,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not Sprites.has_art(ARTE):
 		return
+	if invisivel and not Engine.is_editor_hint():
+		return
 	var q := int(_time * FPS + global_position.x * 0.13) % QUADROS
-	Sprites.draw_bicho(self, ARTE, q, QUADROS, PE, sentido() < 0)
+	var cor := Color(1, 1, 1, 0.35) if invisivel else Color.WHITE
+	Sprites.draw_bicho(self, ARTE, q, QUADROS, PE, sentido() < 0, cor)

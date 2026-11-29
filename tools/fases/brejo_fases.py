@@ -6,9 +6,10 @@ Pedido de 28/11/2026 (itens 4, 5 e 6), na numeracao do jogo:
                        umido: grama -> grama umida -> lama do brejo (camadas TerrenoUmido e
                        TerrenoSeguinte, tools/fases/mescla_fim.py tipo "brejo"); o parallax vai do
                        Caminho para o Brejo ao longo de quase toda a fase (transicao 1600). A placa
-                       de pressao e a porta sairam (isso e so da torre): no lugar, um muro de 5
-                       blocos no planalto que so se sobe com a caixa + pulo duplo (o mesmo desafio
-                       do paredao de 5 da fase 1), com um degrau do outro lado para descer sem dano.
+                       de pressao e a porta sairam (isso e so da torre): no lugar, um muro de 4
+                       blocos no planalto (era 5 com o pulo antigo) que so se sobe com a caixa +
+                       pulo duplo (o mesmo desafio do paredao do feno da fase 1), com um degrau do
+                       outro lado para descer sem dano. Sem placa (pedido 2026-11-28d).
                        Decoracao: da fazenda (cerca, milho, espantalho) para juncos, taboas,
                        tocos, cogumelos, arvores mortas e um mangue na beira do brejo.
   fase 3 (fase2.tscn)  BREJO inteiro: tileset do brejo, agua turva (Agua estilo "brejo"), parallax
@@ -23,6 +24,9 @@ Pedido de 28/11/2026 (itens 4, 5 e 6), na numeracao do jogo:
                        acima d'agua) viraram TRONCOS BOIANDO na superficie (tronco_boiando.tscn).
                        A coluna de pedra do lago B tambem virou raizes de mangue.
 
+Pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d): os pulos obrigatorios das tres fases sao
+revalidados por tools/fases/revalida_fases.py (simulacao da fisica do player.gd).
+
 Idempotente: pode rodar de novo (tira e refaz os nos que cria; as celulas mexidas sao fixas).
 Chama mescla_fim.mescla() de cada fase no fim (chao do fim, paisagem, hora).
 Uso: python tools/fases/brejo_fases.py            grava as 3 cenas, mostra os mapas e confere
@@ -33,14 +37,16 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import alcance_pulo as ap  # noqa: E402
 import cena_util as cu  # noqa: E402
 import mescla_fim  # noqa: E402
 
 T = 16
 QUEDA_DANO = 96   # player.gd FALL_DAMAGE_HEIGHT
-PULO_APICE = 34   # subida do pulo simples (4 + 3,75 + ... + 0,25 px)
-PULO_DUPLO = 64   # alcance do pulo duplo (o paredao de 5 da fase 1 se sobe com caixa + duplo)
-PULO_DUPLO_MAX = 68  # o 2o pulo bem no apice do 1o (34 + 34)
+# pulo do pato (spd_pulo -3.75, pedido 2026-11-28d; tools/fases/alcance_pulo.py)
+PULO_APICE = int(ap.altura_simples())     # 30 px: o simples sobe 1 bloco
+PULO_DUPLO = int(ap.altura_dupla()[0])    # 60 px: o duplo sobe 3 blocos (4 = 64 nao)
+PULO_DUPLO_MAX = PULO_DUPLO
 CAIXA = 16
 
 DEC = "res://scenes/decoracao.tscn"
@@ -51,19 +57,34 @@ BREJO_ID = mescla_fim.BREJO_ID
 
 # tipos de decoracao.gd
 JUNCO, ARVORE_MORTA, MANGUE, TABOA, COGUMELOS, TOCO, VITORIA = 6, 17, 18, 19, 20, 21, 22
+NEVOA = 23  # faixa de nevoa (tiles_w blocos; origem no meio da faixa)
 # vitoria-regia na frente da agua (no Agua: z -480) e do pato (-500), atras do tronco (-475)
 Z_VITORIA = -476
 
 # ---------------------------------------------------------------- fase 2 (fase1.tscn)
-# muro de 5 (topo y=144) e degrau de 3 do outro lado (y=176), longe do bloco solto da Flor2
+# muro de 4 (topo y=160; era 5, topo 144, com o pulo antigo) e degrau de 3 do outro lado (y=176), longe do bloco solto da Flor2
 # (coluna 47, topo y=176): de cima dele o pulo duplo alcanca ~100 px, e o muro fica a 144
 # descida do lado de la do muro: andando, o pato passa direto por um degrau de 1 bloco (cai 16 px
 # em ~11 quadros e anda 22 px), entao as quedas se somam (do topo do muro ao chao baixo daria 128
 # px). Patamar de 3 blocos em y=208 (colunas 60..62): do muro ele cai no patamar e do patamar no
 # chao baixo (64 px cada), sem dano.
 F1_DESCIDA = [(60, 13)] + [(x, y) for x in (61, 62) for y in range(13, 17)]
-F1_MURO = [(57, y) for y in range(9, 14)] + [(58, y) for y in range(9, 14)] + \
+# pulo de 30 px (pedido 2026-11-28d): o muro baixou para 4 blocos acima do planalto (topo y=160):
+# sem caixa faltam 64 px (o duplo vai a 60), de cima da caixa 48
+F1_MURO = [(57, y) for y in range(10, 14)] + [(58, y) for y in range(10, 14)] + \
           [(59, y) for y in range(11, 14)] + F1_DESCIDA
+# Outros ajustes do pulo novo (celulas fixas: rodar de novo nao muda nada):
+#  - o chao entre o ressalto e o paredao do comeco (colunas 34-39) subiu 1 bloco (vira um
+#    ressalto so, ate o paredao): a caixa 1 empurrada ate o paredao fica 16 px mais alta e de
+#    cima dela faltam 48 px (antes, da caixa no chao, faltavam 64, hoje impossivel); do ressalto
+#    sem a caixa faltam 64;
+#  - o alto depois do patamar da raposa 2 (colunas 75-90) baixou 1 bloco (topo y=208): do
+#    patamar (y=256) faltam 48 px; do chao baixo (272) faltam 64 (continua sem dar);
+#  - (57|58, 9): a linha de cima do muro antigo.
+F1_RESSALTO = [(x, 18) for x in range(34, 40)]
+F1_TIRA_CEL = [(57, 9), (58, 9)] + [(x, 12) for x in range(75, 91)]
+# objetos que acompanham o chao novo (no, x, y)
+F1_POSICOES = [("Cenoura1", 592, 288), ("Flor3", 1304, 208), ("Arvore3", 1376, 208)]
 F1_TIRA = ["Porta1", "Placa1", "Arbusto3", "Cerca2"]
 # (no, tipo, x, extras); o y e o topo do chao na coluna de x
 F1_DECOR = [
@@ -94,7 +115,6 @@ F1_GUARDAS = [
     ("GuardaCaixa2", ["Caixa2"], (640, 0, 265, 232), (640, 0, 272, 232)),
 ]
 F1_ARVORE2 = (984, 272)  # a arvore do planalto saiu de tras do muro
-F1_DICA = "A TORRE DO REI GAVIÃO|FICA ALÉM DO BREJO"
 F1_VACA = ["MUUU... DAQUI PARA A FRENTE|O CHÃO VIRA BREJO", "CUIDE-SE NA LAMA,|PATO. MUUU!"]
 
 # ---------------------------------------------------------------- fase 3 (fase2.tscn)
@@ -146,6 +166,10 @@ F3_DECOR = [
     ("ArvoreMorta2", ARVORE_MORTA, 1264, {}),
     ("Cogumelos2", COGUMELOS, 1300, {}),
     ("Mangue1", MANGUE, 1328, {"tiles_h": 3}),
+    # nevoa baixa ate a borda: emenda com a do comeco da fase4 (fases_torre.corredor_do_rei,
+    # faixas em y = chao - 10 e chao - 22 a partir de x 0), que comeca na beira do brejo
+    ("NevoaSaida1", NEVOA, 1424, {"tiles_w": 11, "dy": -10}),
+    ("NevoaSaida2", NEVOA, 1456, {"tiles_w": 9, "dy": -22}),
 ]
 F3_MECANICAS = [
     ("RaizesMangue1", "raizes", 576, 304, {"altura_tiles": 19, "fundo_px": 48}),
@@ -268,6 +292,7 @@ def decor_props(s, cells, tipo, x, extra):
         t = topo(cells, int(x // T))
         assert t is not None, "decoracao sem chao (x=%d)" % x
         y = t * T
+    y += extra.get("dy", 0)  # nevoa: um pouco acima do chao
     props = [("position", pos(x, y)), ("tipo", tipo)]
     for k in ("tiles_w", "tiles_h"):
         if k in extra:
@@ -328,10 +353,14 @@ def tira_terreno_das_camadas(s, tira):
 def fase1(s):
     for n in F1_TIRA:
         s = cu.tira_no(s, n)
-    s = mexe_celulas(s, poe=F1_MURO)
+    s = mexe_celulas(s, poe=F1_MURO + F1_RESSALTO, tira=F1_TIRA_CEL)
+    s = tira_terreno_das_camadas(s, F1_TIRA_CEL)
+    for nome, x, y in F1_POSICOES:
+        s = cu.poe_prop(s, nome, "position", pos(x, y))
     s = cu.poe_prop(s, "Caixa2", "position", pos(*F1_CAIXA2))
     s = cu.poe_prop(s, "Arvore2", "position", pos(*F1_ARVORE2))
-    s = cu.poe_prop(s, "Dica1", "texto", '"%s"' % F1_DICA)
+    # menos placas (pedido 2026-11-28d): a da fase 2 saiu (a Vaca ja avisa do brejo)
+    s = cu.tira_no(s, "Dica1")
     s = cu.poe_prop(s, "Vaca", "falas", "PackedStringArray(%s)" % ", ".join('"%s"' % f for f in F1_VACA))
     for nome, _, _, _ in F1_DECOR:
         s = cu.tira_no(s, nome)
@@ -456,14 +485,14 @@ def mapa(s, c0=None, c1=None):
 def alcance(sobe, pulos=2, vel=2.0):
     """Maior distancia horizontal (px) de um pulo (simples ou duplo, o 2o pulo no melhor quadro)
     que termina 'sobe' px acima do ponto de saida (negativo = abaixo). Fisica do player.gd:
-    pulo -4, gravidade 0.25, queda maxima 6, corrida 2 px/quadro."""
+    pulo ap.SPD_PULO (-3.75), gravidade 0.25, queda maxima 6, corrida 2 px/quadro."""
     melhor = -1.0
     for q2 in ([None] if pulos == 1 else range(1, 40)):
-        y, vy, x, t = 0.0, -4.0, 0.0, 0
+        y, vy, x, t = 0.0, ap.SPD_PULO, 0.0, 0
         while t < 400:
             t += 1
             if q2 is not None and t == q2:
-                vy = -4.0
+                vy = ap.SPD_PULO
             vy = min(vy + 0.25, 6.0)
             y += vy
             x += vel
@@ -531,8 +560,8 @@ def confere_guardas(s, cells, erros):
             if chao is None:
                 continue
             chao *= T
-            # pes do pato: do chao ate o ponto mais alto do pulo duplo (68 px)
-            for pe in range(chao, chao - 69, -2):
+            # pes do pato: do chao ate o ponto mais alto do pulo duplo
+            for pe in range(chao, chao - PULO_DUPLO - 1, -2):
                 if not (ly <= pe < ly + lh):
                     continue
                 for d in (1, -1):
@@ -565,7 +594,7 @@ def confere(fase, s):
             erros.append("%s fora do chao em (%d, %d)" % (m, x, y))
     if fase == "fase1":
         # muro: so com caixa + pulo duplo; descida do outro lado sem dano
-        chao, muro, degrau, depois = 224, 144, 176, 224
+        chao, muro, degrau, depois = 224, 160, 176, 208
         if chao - muro <= PULO_DUPLO:
             erros.append("muro pulavel sem caixa")
         if chao - CAIXA - muro > PULO_DUPLO:
@@ -581,8 +610,7 @@ def confere(fase, s):
         for n in ("Porta1", "Placa1"):
             if cu.corpo(s, n) is not None:
                 erros.append("%s ainda na fase" % n)
-        # muro: do alto da caixa faltam 64 px, o pulo duplo vai no maximo a 68 (janela curta
-        # perto do apice; com a grade de 16 px, 64 e o unico valor que nao se sobe sem caixa)
+        # muro: sem a caixa faltam 64 px e o pulo duplo vai a 60; de cima da caixa faltam 48
         print("muro: sem caixa faltam %d px, de cima da caixa %d (pulo duplo: ate %d)"
               % (chao - muro, chao - CAIXA - muro, PULO_DUPLO_MAX))
         confere_guardas(s, cells, erros)

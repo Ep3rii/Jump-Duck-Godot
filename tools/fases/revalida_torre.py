@@ -1,0 +1,36 @@
+"""Revalida os pulos obrigatorios das cenas da torre geradas (fase4, fase5, fase6, fase_final) com o
+pulo novo (alcance_pulo.py, spd_pulo -3.75): vao_max de cada ponto contra o vao do desenho.
+Uso: python tools/fases/revalida_torre.py"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import alcance_pulo as ap  # noqa: E402
+
+# (fase, ponto, queda_blocos (neg = sobe), vao_px, pulos minimos que o desenho pede)
+P = [
+ ("fase4", "buraco de 3 blocos (colunas 73-75)", 0, 48, 1),
+ ("fase4", "ressalto da chave (sobe 3 = 48 px, obrigatorio p/ a porta)", -3, 16, 2),
+ ("fase4", "chao -> plataforma movel (sobe 1, vao 16 a 96)", -1, 16, 1),
+ ("fase4", "plataforma movel -> chao (cai 1, vao 0 a 16)", 1, 16, 1),
+ ("fase5", "chao -> pedra que cai (sobe 1, vao 32)", -1, 32, 1),
+ ("fase5", "pedra -> chao (cai 1, vao 32)", 1, 32, 1),
+ ("fase5", "buraco direto sem a pedra (96 px, nivelado)", 0, 96, 2),
+ ("fase5", "ressalto da flor (opcional, sobe 3)", -3, 16, 2),
+ ("fase6", "pedras das passarelas (vao 32, nivelado)", 0, 32, 1),
+ ("fase6", "ressaltos finos da linha 43 (opcional, sobe 3)", -3, 16, 2),
+ ("fase_final", "buraco de 4 blocos (colunas 31-34)", 0, 64, 1),
+ ("fase_final", "degrau novo (coluna 49, sobe 1)", -1, 16, 1),
+ ("fase_final", "degrau -> bloco 50-52 (sobe 1)", -1, 16, 1),
+ ("fase_final", "bloco 50-52 -> chao (cai 2)", 2, 16, 1),
+ ("fase_final", "chao -> plataforma movel (sobe 1, vao 16)", -1, 16, 1),
+ ("fase_final", "plataforma -> chao (cai 1, vao ate 32)", 1, 32, 1),
+ ("fase_final", "chao da arena -> meio-bloco fino (sobe 3 = 48 px)", -3, 16, 2),
+]
+print("pulo simples %.1f px, duplo %.1f px" % (ap.altura_simples(), ap.altura_dupla(ap.SPD_PULO)[0]))
+for fase, nome, q, vao, pul in P:
+    mx = ap.vao_max(q, pul)
+    mx_s = ap.vao_max(q, 1)
+    ok = mx >= vao
+    print("%-10s %-58s pede %s: alcance %s px (simples %s) -> %s" % (fase, nome, "duplo" if pul == 2 else "simples", mx, mx_s, "OK" if ok else "FALHA"))
+print("antigo bloco 50-52 sem degrau (sobe 2 no simples):", ap.sobe(2, 1), "| antiga plataforma da fase4/5 a 32 px (sobe 2 no simples):", ap.vao_max(-2, 1))

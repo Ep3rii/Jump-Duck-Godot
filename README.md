@@ -47,35 +47,51 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
 - **Degraus finos** (torre, linha 10 do tileset de pedra) são de mão única: só seguram pisando
   por cima; por baixo e pelos lados o pato atravessa, e BAIXO + PULO em cima deles desce
   através. Os lances podem se cruzar (camadas `EscadasFrente` / `EscadasFundo`).
+- **Pulo** (`spd_pulo` -3,75 em `player.gd`): o simples sobe 30 px (não vence 2 blocos sozinho),
+  o duplo ~60 px (sobe 3 blocos, 4 não). `python tools/fases/alcance_pulo.py` mostra a tabela
+  de alturas e vãos (com `--compara` lado a lado com o pulo antigo de 34/68 px).
 - Encostar num inimigo tira 1 coração; pular em cima derrota (inimigos com `stompable`).
 - Perigos (`perigo.tscn`) e cair para fora do mapa tiram 1 coração e levam ao último
-  **checkpoint** (bandeirinha que fica verde) ou ao início da fase.
+  **checkpoint** ou ao início da fase. Os checkpoints são **invisíveis** (sem bandeira, som ou
+  aviso; no editor aparece um retângulo verde) e cada um só é pego **uma vez**: voltar até um
+  checkpoint anterior não o reativa, vale sempre o último pego. Recomeçar a fase zera tudo.
 - Sem corações: FIM DE JOGO, e TENTAR DE NOVO recomeça **a mesma fase** com vidas cheias.
 - Recorde e estrelas de cada fase, as fases liberadas, se o jogo já foi zerado e a chave
   dourada do Rei ficam em `user://jump_duck_save.cfg`. Menu principal: JOGAR (instalação nova,
   começa pela cutscene inicial) ou CONTINUAR, NOVO JOGO (apaga o progresso, com confirmação),
   OPÇÕES e SAIR; **FASES só aparece depois de zerar o jogo**.
 - **Caixas:** o pato empurra andando contra elas, sobe nelas, pega (X/J) e arremessa. A caixa
-  arremessada derrota inimigos. Caixa que cai para fora do mapa volta ao lugar inicial.
+  arremessada derrota inimigos (no Rei Gavião ela **atordoa** e não tira vida). Caixa que cai
+  para fora do mapa volta ao lugar inicial.
 - **Placa de pressão:** fica apertada com o pato ou uma caixa em cima e liga seus `alvos`
   (portas e plataformas móveis).
 - **Chave e porta trancada:** a chave vai para o bolso (aparece no HUD, embaixo dos corações);
   encostar numa porta com fechadura gasta 1 chave e abre a porta para sempre.
 - **Chave dourada do Rei:** cai na Sala do Trono depois do duelo, fica no save e é a única que
   abre a porta grande do Topo da Torre (e a saída da Sala do Trono só leva adiante com ela).
-- **Aves de rapina:** o gaviãozinho patrulha no alto e dá um rasante em arco onde o pato estava
-  quando ele gritou (correr depois do grito escapa); a águia circula, grita, mergulha em
-  diagonal e, se bate no chão, fica com o bico preso (2 golpes). Pisão ou caixa arremessada.
-- **Vento:** áreas com listras empurram o pato (e caixas paradas) para o lado; as rajadas
-  ligam e desligam, e as listras voltam um pouco antes de cada rajada. A **corrente de ar** para
-  cima levanta o pato até o andar de cima, e dentro dela cair não machuca.
+- **Aves de rapina:** o gaviãozinho patrulha **baixo e devagar** (20 px acima do chão, só onde o
+  chão embaixo da patrulha é reto; nas escadas e saídas de poço fica onde a cena o pôs), tem a
+  vista curta e para a frente e **demora a avistar** (um "!" cresce em cima dele enquanto olha);
+  avistou, dá a **investida** na hora, com a animação inteira (preparo, investida, recuperação),
+  sem nunca entrar em parede, e volta devagar. Nenhum inimigo fica entre plataformas na
+  diagonal. A águia circula, grita, mergulha em diagonal e, se bate no chão, fica com o bico
+  preso (2 golpes). Pisão ou caixa arremessada.
+- **Vento:** áreas com riscos finos e transparentes empurram o pato (e caixas paradas) para o
+  lado, **suave**: o empurrão cresce aos poucos até 0,5 px/quadro (`forca`, `aceleracao`) e
+  some aos poucos ao sair; as rajadas ligam e desligam, e os riscos voltam um pouco antes de
+  cada rajada. A **corrente de ar** para cima levanta o pato até o andar de cima, e dentro dela
+  cair não machuca.
 - **Pedra rachada:** treme quando o pato (ou uma caixa) pisa, cai depois de meio segundo e volta
   para o lugar uns 3 segundos depois.
 - **Chefe gavião (O Topo da Torre):** paira no alto e ataca em sequências de mergulhos; no fim de
   cada sequência desce até uma parede e atravessa a arena rente ao chão (pule por cima ou suba
-  num ressalto) até bater na parede do outro lado e ficar **atordoado**. Só então leva golpe
-  (pisão ou caixa arremessada; 2 por vez). São 2 etapas de 5 golpes; na segunda ele fica mais
-  rápido, mergulha mais vezes e deixa cair um coração. A câmera fica presa na arena durante a luta.
+  num **meio-bloco**, as plataformas finas de mão única da arena) até bater na parede do outro
+  lado e ficar **atordoado**. O **pisão** é o golpe (2 por vez no atordoado, 1 no meio de um
+  ataque). A **caixa arremessada não tira vida: atordoa**. No voo, no aviso, nos mergulhos e na
+  investida ele despenca e fica tonto no chão (ou num meio-bloco), a hora do pisão; depois de
+  um atordoamento por caixa, outra caixa só o derruba quando ele voltar a atacar. São 2 etapas de
+  5 golpes; na segunda ele fica mais rápido, mergulha mais vezes e deixa cair um coração. A
+  câmera fica presa na arena durante a luta.
 
 ## Fases
 
@@ -85,16 +101,16 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | # | Fase (cena) | Conteúdo |
 |---|---|---|
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | abre o jogo novo (JOGAR / NOVO JOGO): manhã na fazenda, o pato dá uma flor à Pata, o Rei Gavião a leva para a torre e o pato parte atrás dela (~38 s; Enter, Espaço ou Esc pulam). Termina no tutorial |
-| 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda longa (5120 px, `tools/fases/fase1_longa.py`), uma placa por lição (perto aparece só uma setinha; CIMA abre o texto): andar, pulo e pulo duplo, olhar, queda alta + cipó, feno até o paredão, laguinho raso (nadar, mergulhar), pisar na raposa, subir pelo cipó, carregar a caixa por cima do murinho e pousar, caixa + pulo duplo no paredão de 5, arremessar na raposa do cercado, flor alta de cima da caixa, duas caixas empilhadas no paredão de 6, águia; 8 flores, sem placa de pressão, porta nem chave (só na torre) |
-| 2 | O CAMINHO (`scenes/fase1.tscn`) | transição gradual da fazenda para o brejo: começa na estrada de terra em que a fase 1 termina e o chão vai de grama a grama úmida e a lama do brejo (camadas `TerrenoUmido`/`TerrenoSeguinte`), com o fundo indo do caminho ao brejo; raposa entre buracos, caixa empurrada do ressalto para subir o paredão, muro de 5 blocos no planalto que só se sobe com a caixa + pulo duplo (as duas caixas têm uma guarda, `scripts/guarda_caixas.gd`, que as devolve ao início se forem parar onde o pato não alcança), arremesso na raposa do patamar, plataforma móvel |
+| 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda longa (5120 px, `tools/fases/fase1_longa.py`), 10 placas (2 da história e 1 por mecânica nova; perto aparece só uma setinha; CIMA abre o texto): andar, pulo e pulo duplo (murinho de 1 bloco), queda alta + cipó, feno até o paredão de 4, laguinho raso (nadar, mergulhar), pisar na raposa, subir pelo cipó, carregar a caixa por cima do murinho e pousar, caixa + pulo duplo no paredão de 4, arremessar na raposa do cercado, flor alta de cima da caixa, duas caixas empilhadas no paredão de 5, águia; 8 flores, sem placa de pressão, porta nem chave (só na torre) |
+| 2 | O CAMINHO (`scenes/fase1.tscn`) | transição gradual da fazenda para o brejo: começa na estrada de terra em que a fase 1 termina e o chão vai de grama a grama úmida e a lama do brejo (camadas `TerrenoUmido`/`TerrenoSeguinte`), com o fundo indo do caminho ao brejo; sem placa; raposa entre buracos, caixa empurrada pelo ressalto até encostar no paredão para subir nele, muro de 4 blocos no planalto que só se sobe com a caixa + pulo duplo (as duas caixas têm uma guarda, `scripts/guarda_caixas.gd`, que as devolve ao início se forem parar onde o pato não alcança), arremesso na raposa do patamar, plataforma móvel |
 | 3 | O BREJO (`scenes/fase2.tscn`) | o **brejo** (tileset do brejo, água turva, taboas, árvores mortas, vitórias-régias, troncos boiando): nadar e mergulhar (flor no fundo), caixa que boia empurrada até virar degrau, jacarés, raízes de mangue que só se passam mergulhando por baixo |
-| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | brejo com jacarés e raízes de mangue submersas, depois a arena do **jacaré gigante** (mini-chefe), aberta (barreira invisível, sem paredes de terra) e com três troncos boiando na superfície: bolhas avisam o salto, mordida forte e "dor de dente", a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre; no fim o chão passa para a pedra da torre |
-| 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: o pato entra na torre e segue o corredor real (piso com tapete, estandartes, tochas de parede) até a placa da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
-| 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (caixa de texto que espera PULO/ENTER) e começa um **duelo breve**: só mergulhos, tonto depois de cada um (o pisão também vale no meio do mergulho), 5 golpes. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída (escadaria) só leva adiante com a chave |
-| 7 | A ESCADARIA (`scenes/fase6.tscn`) | gerada: torre vertical (~6 telas) subida por **escadas vai-e-volta** de degraus finos numa camada só (BAIXO + PULO desce; os lances não se cruzam: cada um sobe até um patamar junto da parede e o próximo volta para o outro lado), ligadas por passarelas com pedras que caem (cair de uma pedra custa dano); gaviõezinhos, uma águia, flores no chão, num degrau e nos patamares de fora do caminho |
-| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical (~7 telas), as mesmas escadas vai-e-volta com **rajadas de vento** soprando nos lances, duas **correntes de ar** entre as torres, pedras nos patamares do caminho (uma placa avisa da pedra solta antes da rajada), um salão embaixo da segunda torre com vida e flor, gaviões e duas águias |
-| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre, tudo junto: rajada com vãos sem fundo, chave e porta trancada, pedras sobre poços, correntes de ar, águia e gaviões; no alto o Rei passa pela claraboia e provoca o pato (música tensa, câmera no portão), vento a favor sobre um vão enorme e, no fim, a sala do **portão do topo** (`portao_topo.tscn`), que só abre com a segunda chave (sem rota por cima) e é a saída da fase |
-| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: começa saindo do mesmo portão do topo (ele fecha atrás do pato); corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); o pato entra sozinho, o Rei fala e começa a luta final na arena do **gavião** (dois ressaltos com caixas) |
+| 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | brejo com jacarés e raízes de mangue submersas, depois a arena do **jacaré gigante** (mini-chefe), aberta (barreira invisível, sem paredes de terra) e com três troncos boiando na superfície: bolhas avisam o salto; o bote é no pato em cima de um tronco: quem fica no tronco leva a mordida, quem pula fora (para o tronco vizinho, sem levar dano) faz a boca **cravar na madeira** e ele fica preso se debatendo, com estrelinhas (não machuca), a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre; no fim o chão passa para a pedra da torre |
+| 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: começa na lama do brejo (camada `TerrenoBrejo`, névoa e a paisagem do brejo com a parede da torre entrando pela direita) e o pato entra na torre e segue o corredor real (piso com tapete, estandartes, tochas de parede) até a placa da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
+| 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (caixa de texto que espera PULO/ENTER) e começa um **duelo breve**: só mergulhos, tonto depois de cada um (o pisão também vale no meio do mergulho), 5 golpes. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; depois da arena uma pequena subida (escada de 3 degraus) leva à saída (escadaria), que só leva adiante com a chave |
+| 7 | A ESCADARIA (`scenes/fase6.tscn`) | gerada: torre vertical (~6 telas) subida por **escadas vai-e-volta** de degraus finos numa camada só (BAIXO + PULO desce; os lances não se cruzam: cada um sobe até um patamar junto da parede e o próximo volta para o outro lado), ligadas por passarelas com pedras que caem (cair de uma pedra custa dano); cenário cheio (estantes, barris, armaduras, tapeçarias, retratos do Rei, escudos, janelas com grade, teias, correntes, velas e candelabros acesos); gaviõezinhos só sobre piso reto, uma águia, flores no chão, num degrau e nos patamares de fora do caminho |
+| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical (~7 telas), as mesmas escadas vai-e-volta com **rajadas de vento** suaves soprando nos lances, duas **correntes de ar** entre as torres, pedras nos patamares do caminho (a única placa avisa da pedra solta antes da rajada), a decoração nova da torre, um salão embaixo da segunda torre com vida e flor, gaviões e duas águias |
+| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre, tudo junto: rajada com vãos sem fundo, chave e porta trancada, pedras sobre poços, correntes de ar, águia e gaviões; no alto o Rei passa pela claraboia e provoca o pato (música tensa, câmera no portão), vento a favor sobre um vão enorme e, no fim, a sala do **portão do topo** (`portao_topo.tscn`), que só abre com a segunda chave (sem rota por cima) e é a saída da fase: a metade da frente do portão (ombreira, folha, sombra e um muro até a borda) fica na frente do pato, que some dentro dele; atrás, um corredor em perspectiva com o tapete; a placa de saída fica invisível |
+| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: começa saindo de dentro do mesmo portão do topo (a frente dele cobre o pato; depois ele fecha atrás); corredor longo com gaviões, águia e plataforma até a **porta grande**, que só abre com a chave dourada (a câmera não passa dela antes); uma antessala de 3 blocos e o pato entra sozinho na arena, o Rei fala e começa a luta final na arena do **gavião** (dois meio-blocos finos com uma caixa em cada e uma caixa de reserva junto da saída; a caixa atordoa o Rei) |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
 
 O roteiro e o histórico das decisões das fases estão em [ROTEIRO_FASES.md](ROTEIRO_FASES.md).
@@ -104,7 +120,7 @@ O roteiro e o histórico das decisões das fases estão em [ROTEIRO_FASES.md](RO
 A arte nova fica em `assets/sprites/arte/`, em PNG **1:1** (dá para editar à mão em qualquer
 editor de pixel art; veja "Editar a arte à mão" no [ROTEIRO_FASES.md](ROTEIRO_FASES.md#arte)).
 A regra é **pixel art 16x16** (1 pixel do arquivo = 1 pixel do jogo) na paleta **Endesga 32**:
-blocos e entidades pequenas em **16x16**, chefes maiores (jacaré 72x32, gavião 48x48), e
+blocos e entidades pequenas em **16x16**, chefes maiores (jacaré 88x36, gavião 48x48), e
 toda animação com 16 quadros **realmente diferentes**. Contorno de 1 px por família: `262b44`
 pato e Pata, `3e2731` bichos/inimigos/itens/objetos, `193c3e` vegetação, `181425` pedra da
 torre e molduras (constantes `CONTORNO_*` em `tools/arte/pixelkit.py`). A janela desenha em
@@ -141,6 +157,11 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
   `assets/sprites/arte/`, ex.: `--forcar=raposa,cenario/celeiro`).
 - Para conferir tudo: `python tools/arte/verifica_arte.py` (paleta, alfa, quadros distintos e
   contorno de cada PNG; `--so-reprovados`).
+- Peças do 4º pedido de 28/11/2026: `revisao_32_jacare.py` (jacaré gigante 88x36, boca longa e a
+  mordida presa no tronco), `revisao_33_gaviaozinho.py` (investida do gaviãozinho e o vento
+  fino), `revisao_34_torre_decor.py` (14 peças de decoração da torre em `cenario/`) e
+  `revisao_35_portao_frente.py` (frente do portão do topo e o muro; rode depois do
+  `revisao_30_portao.py`, porque a frente é copiada do fundo).
 
 ## Gerador de fases (`tools/fases/`)
 
@@ -166,6 +187,14 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
 - `estender.py` (fim estendido e portais das outras fases) e `inimigos_extra.py` (inimigos a
   mais nas fases 7–9 e escadas de grama) são **migrações já aplicadas** às cenas; só rodam de
   novo com `--refazer`.
+- Conferências (porte da física do `player.gd` em Python, sem abrir o Godot):
+  `alcance_pulo.py` (alturas e vãos do pulo; também é módulo), `revalida_fases.py
+  [tutorial|fase1|fase2|fase3|todas]` (passagens com caixa, cipó e plataforma e o caminho até a
+  saída sem dano, com `revalida_pulos.py`), `valida_fase8.py` (pulos do poço alto com vento e
+  pedras que caem), `revalida_torre.py` (fases da torre) e `confere_emendas.py` (paisagem, chão,
+  porta e tapete nas 9 emendas entre fases). `gerar.py` também recusa gravar uma fase com um
+  gaviãozinho patrulhando por cima de degrau (`Fase.conferir_gavioezinhos`); a decoração
+  automática da torre vem de `enfeites_torre.py`.
 
 ## Laboratório de mecânicas
 

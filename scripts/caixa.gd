@@ -3,6 +3,7 @@ extends Node2D
 ## Caixa de madeira 16x16 (decisoes D1/D2): cai com gravidade, e solida (da para subir nela),
 ## o pato empurra andando contra ela, pega com X/J e arremessa com X/J de novo
 ## (BAIXO + X/J pousa a caixa na frente). Arremessada, derrota inimigos e pressiona placas.
+## No Rei Gaviao a caixa nao tira vida: ATORDOA (gaviao_chefe.gd acerto_de_caixa) e quica.
 ## Origem = centro da base, no chao (igual ao jogador).
 ## Se cair para fora do mapa, volta para onde comecou (o puzzle nunca trava).
 
@@ -26,6 +27,8 @@ var state := "idle"  # idle | carried | thrown
 var vel := Vector2.ZERO
 var carrier: Node2D = null
 var _start_pos := Vector2.ZERO
+## Inimigo que esta caixa ja acertou neste voo (zera ao pousar ou ser arremessada de novo).
+var _acertado: Node = null
 ## Boiando: o DESENHO sobe e desce 1 px inteiro (seno arredondado); a caixa (colisao) fica parada.
 const BOIA_VEL := 0.07  # radianos por quadro de fisica (~1,5 s por balanco)
 var _boiando := false
@@ -133,6 +136,7 @@ func release(dir: int, gentle: bool) -> bool:
 		return false
 	vel = Vector2(THROW_SPEED.x * dir, THROW_SPEED.y)
 	state = "thrown"
+	_acertado = null
 	carrier = null
 	z_as_relative = true
 	z_index = 0
@@ -157,6 +161,7 @@ func reset_to_start() -> void:
 
 func _land() -> void:
 	state = "idle"
+	_acertado = null
 	carrier = null
 	z_as_relative = true
 	z_index = 0
@@ -235,14 +240,27 @@ func _move_y(snap: Array) -> bool:
 
 func _fly() -> void:
 	var snap := Solids.snapshot(get_tree())
-	# Inimigos no caminho levam o golpe; a caixa quica para tras.
+	# Inimigos no caminho levam o golpe; a caixa quica para tras e cai. Quem tem
+	# acerto_de_caixa() (o Rei Gaviao) decide a reacao: atordoar sem tirar vida, so quicar ou
+	# deixar a caixa atravessar (""). Cada voo acerta um inimigo 1 vez so (_acertado): quicando
+	# ainda encostada nele, a caixa nao volta a bater e a virar de lado.
 	for enemy in get_tree().get_nodes_in_group("enemy"):
-		if not enemy.is_queued_for_deletion() and enemy.hp > 0 \
-				and _rect_at(position).intersects(enemy.get_mask()):
+		if enemy == _acertado or enemy.is_queued_for_deletion() or enemy.hp <= 0 \
+				or not _rect_at(position).intersects(enemy.get_mask()):
+			continue
+		if enemy.has_method("acerto_de_caixa"):
+			var reacao: String = enemy.acerto_de_caixa(self)
+			if reacao == "":
+				continue
+			if reacao == "quicou":
+				Game.play_sfx("thud")
+		else:
 			enemy.hit(1)
-			vel.x = -vel.x * 0.3
-			vel.y = -1.5
-			break
+		_acertado = enemy
+		Particulas.emit(get_tree(), "poeira", position + Vector2(0, -8), 3)
+		vel.x = -vel.x * 0.3
+		vel.y = -1.5
+		break
 
 	if vel.x != 0.0 and Solids.hits(snap, _rect_at(position + Vector2(vel.x, 0)), [self]):
 		var guard := 0

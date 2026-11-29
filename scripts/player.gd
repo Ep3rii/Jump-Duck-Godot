@@ -1,7 +1,9 @@
 extends Node2D
 ## obj_player do GameMaker. A logica de movimento e colisao foi portada passo a passo
 ## (60 passos por segundo = _physics_process) para manter exatamente a mesma sensacao:
-## gravidade 0.25, pulo -4, pulo duplo, buffer de pulo, dano por queda longa etc.
+## gravidade 0.25, pulo duplo, buffer de pulo, dano por queda longa etc. O pulo foi baixado de
+## -4 (o pe subia 34 px) para -3,75 (30 px; duplo 60 px) no pedido 2026-11-28d; alcances
+## medidos em tools/fases/alcance_pulo.py (porte desta fisica).
 ##
 ## Colisao: o GameMaker usa a mascara de colisao do sprite. Aqui a mascara e um Rect2
 ## equivalente (bbox 9..23 x 8..22 do sprite 32x32 com origem 16,23), espelhada quando
@@ -99,7 +101,10 @@ var spdv := 0.0
 var spd_player := 2.0
 
 var gravidade := 0.25
-var spd_pulo := -4.0
+## Pulo simples: o pe sobe 30 px (3,75 + 3,5 + ... + 0,25), nao sobe 2 blocos; o duplo no apice
+## chega a 60 px (sobe 3 blocos, nao 4). Pular da agua e do cipo usam o mesmo valor e o quique
+## do pisao e 0,8 dele (19,5 px). tools/fases/alcance_pulo.py tem de acompanhar este numero.
+var spd_pulo := -3.75
 var max_fall_speed := 6.0
 var jump_buffer := 0
 var start_x := 0.0
@@ -824,9 +829,10 @@ func _collisions() -> void:
 		if not item.is_queued_for_deletion() and m.intersects(item.get_mask()):
 			item.collect(self)
 
+	# checkpoints invisiveis: pegar nao toca som nem mostra nada (checkpoint.gd)
 	for cp in tree.get_nodes_in_group("checkpoint"):
-		if m.intersects(cp.get_mask()) and cp.activate():
-			Game.play_sfx("checkpoint")
+		if m.intersects(cp.get_mask()):
+			cp.activate()
 
 	for enemy in tree.get_nodes_in_group("enemy"):
 		if Game.game_state != "playing" or player_state == "dead":
