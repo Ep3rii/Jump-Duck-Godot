@@ -1,8 +1,13 @@
-"""Fase 10 (fase_final): O TOPO DA TORRE (ver a docstring do fases_torre.py)."""
-from fases_torre_partes.comum import aberturas, estandartes, saida
+"""Fase 10 (fase_final): O TOPO DA TORRE (ver a docstring do fases_torre.py). Desde o pedido de
+2026-12-13 e o TERRACO a ceu aberto: sem teto, com ameias (decoracao tipo 37) ao longo do
+caminho e da arena; o pato sai pela porta de madeira do terraco (portao_topo, arte de
+revisao_37_porta_terraco.py). Nada pendurado no ar: sem estandartes nem tochas de parede (nao ha
+parede ao fundo), so na casinha da escada e no portal da porta grande."""
+import enfeites_torre as et
+from fases_torre_partes.comum import aberturas, saida
+from gerar_partes.decor_torre import AMEIA
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
-from gerar_partes.tochas import tochas_auto
 from gerar_partes.valores_godot import NP, PSA, PV2, R2, V2
 
 # ------------------------------------------------------------------- Fase 10
@@ -25,7 +30,8 @@ def _terreno(f, m):
     # pato entra pela abertura da borda e sai de dentro dele (fim da fase 9 = o mesmo portao). O
     # muro da frente (portao_topo.gd, muro_frente padrao) cobre a coluna 0 entre a ombreira e a
     # borda na altura do portao; em cima dele a parede de tiles fecha ate o teto.
-    m.bloco(PORTAO_F10[0], 2, PORTAO_F10[1], LINHA_CHAO - 5)
+    m.vazio(1, 0, m.cols - 2, 1)  # ceu aberto: sem teto
+    m.bloco(0, 3, PORTAO_F10[1] + 1, LINHA_CHAO - 5)  # casinha da escada, com a porta do terraco
     m.escada_sobe(15, LINHA_CHAO, 2)
     m.chao(17, 24, LINHA_CHAO - 2)
     m.escada_desce(25, LINHA_CHAO - 2, 2)
@@ -50,7 +56,13 @@ def _terreno(f, m):
     for a, b in [(27, 30), (35, 48), (53, 55), (61, 91 + ARENA_ANDOU), (112 + ARENA_ANDOU, m.cols - 2)]:
         m.tapete(a, b, LINHA_CHAO)
     m.tapete(18, 23, LINHA_CHAO - 2)
-    estandartes(f, [5, 20, 40, 64, 72, 80, 86] + [k + ARENA_ANDOU for k in (98, 104, 116, 122)], y=40)
+
+
+def _ameias(f):
+    """O parapeito do terraco: ameias no chao, atras do pato, de 32 em 32 px (pecas_de_chao pula
+    as que esbarram em objeto, escada ou estrutura)."""
+    W = f.mapa.cols * 16
+    et.pecas_de_chao(f, (0, 0, W, f.mapa.rows * 16), [AMEIA], passo=32, deslocar=0)
 
 
 def _objetos_do_corredor(f, Y):
@@ -99,7 +111,6 @@ def topo_da_torre():
     _objetos_do_corredor(f, Y)
     _arena(f, Y)
     saida(f, LINHA_CHAO)
-    # nada de tocha alem da porta grande (a arena tem as proprias grades e a parede escura)
-    tochas_auto(f, evita=[(px(88), 0, px(m.cols), px(LINHA_CHAO))])
+    _ameias(f)
     return f
 

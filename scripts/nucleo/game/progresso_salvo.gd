@@ -121,6 +121,8 @@ func registrar_resultado(resultado: Dictionary) -> bool:
 	reg["flores"] = mini(maxi(int(prev.get("flores", 0)), int(resultado["collectibles"])),
 		flores_total)
 	reg["flores_total"] = flores_total
+	# medalha de tempo: uma vez ganha, fica (como as flores, a parte do recorde de pontos)
+	reg["medalha"] = bool(prev.get("medalha", false)) or bool(resultado.get("medalha", false))
 	best[id] = reg
 	if id == ListaFases.FASE_FINAL:
 		final_concluido = true

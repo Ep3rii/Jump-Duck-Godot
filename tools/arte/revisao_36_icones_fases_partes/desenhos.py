@@ -125,3 +125,16 @@ ICONES = [
         "OOOOOOOOO"]),
 ]
 LADO = 9
+
+# Medalha de tempo (ui/medalha.png, 9x9): fita vermelha e o disco dourado com brilho.
+MEDALHA = [
+    "ORRO.ORRO",
+    ".ORRORRO.",
+    "..ORRRO..",
+    "..OOOOO..",
+    ".OYYYYyO.",
+    "OYWYYYYyO",
+    "OYYYYYyyO",
+    ".OyyyyyO.",
+    "..OOOOO..",
+]

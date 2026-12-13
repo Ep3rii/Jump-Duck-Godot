@@ -17,7 +17,8 @@ const PONTOS_TEMPO := 50.0
 const PONTOS_FLORES := 50.0
 
 
-## Resultado de uma fase concluida (uma entrada de Game.partida.level_history).
+## Resultado de uma fase concluida (uma entrada de Game.partida.level_history). "medalha":
+## terminou ate o tempo-alvo (medalha de tempo, pedido 2026-12-13).
 static func resultado_fase(level_name: String, segundos: float, flores: int,
 		flores_total: int) -> Dictionary:
 	var cheio: float = TEMPOS_ALVO.get(level_name, TEMPO_CHEIO_S)
@@ -33,6 +34,7 @@ static func resultado_fase(level_name: String, segundos: float, flores: int,
 		"time_points": time_points,
 		"collectible_points": collectible_points,
 		"score": time_points + collectible_points,
+		"medalha": TEMPOS_ALVO.has(level_name) and segundos <= TEMPOS_ALVO[level_name],
 	}
 
 

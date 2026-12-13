@@ -33,6 +33,7 @@ func rodar() -> void:
 func _vento_forte_carregada() -> void:
 	print("-- fase 8: vento forte (escadas vai-e-volta com rajadas e correntes)")
 	verifica.check(Game.estado.current_level_name == "fase7" and Game.partida.total_collectibles == 4, "vento forte carregada com 4 flores")
+	verifica.check((mundo.node("Ambiente") as Ambiente).clima.tipo == "folhas", "no vento forte voam folhas e gravetos")
 	verifica.check(mundo.node("EscadasFundo") != null and arvore.current_scene.get_node_or_null("EscadasFrente") == null,
 		"escadas vai-e-volta numa camada so")
 	verifica.check(arvore.get_nodes_in_group("dica").size() == 1, "uma placa so (avisa da pedra solta)")

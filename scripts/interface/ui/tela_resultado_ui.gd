@@ -6,6 +6,7 @@ extends RefCounted
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
+const MEDALHA := "ui/medalha"  # 9x9 (tools/arte/revisao_36_icones_fases.py)
 const CENTRO_X := 160.0
 ## Estrela do resultado acendendo (estrela_ganha.png, 16 quadros sem laco), uma por vez.
 const ESTRELA_GANHA := "estrela_ganha"
@@ -79,8 +80,11 @@ func _desenha_patos(oy: float, now: int) -> void:
 
 func _desenha_pontos(resultado: Dictionary, oy: float) -> void:
 	var cx := CENTRO_X
-	_pincel.texto(cx, 86 + oy, "TEMPO: %.1f S   +%d" % [resultado["time_seconds"], resultado["time_points"]],
-		Color.WHITE, PixelFont.CENTER)
+	var tempo := "TEMPO: %.1f S   +%d" % [resultado["time_seconds"], resultado["time_points"]]
+	_pincel.texto(cx, 86 + oy, tempo, Color.WHITE, PixelFont.CENTER)
+	if resultado.get("medalha", false):  # medalha de tempo: terminou ate o tempo-alvo
+		var mx := floorf(cx - PixelFont.width(tempo) * 0.5 - 13.0)
+		Sprites.draw_frame(_ci, MEDALHA, Rect2(mx, floorf(86.0 + oy - 5.0), 9.0, 9.0))
 	_pincel.texto(cx, 97 + oy, "FLORES: %d DE %d   +%d" % [resultado["collectibles"],
 		resultado["collectible_total"], resultado["collectible_points"]], Color.WHITE, PixelFont.CENTER)
 	# Pontos da fase (0..100); com mais de uma fase jogada, mostra tambem o total do jogo.

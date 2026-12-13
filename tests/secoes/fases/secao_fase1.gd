@@ -34,6 +34,7 @@ func _buraco_sem_fundo() -> void:
 	verifica.check(Game.estado.current_level_name == "fase1" and Game.partida.total_collectibles == 4, "fase 1 carregada com 4 flores")
 	verifica.check(Game.audio.musica_atual == "caminho", "o caminho toca a musica dele (%s)" % Game.audio.musica_atual)
 	verifica.check(Game.audio.ambiente_atual == "fazenda", "no caminho soam a brisa e os passarinhos (%s)" % Game.audio.ambiente_atual)
+	verifica.check((mundo.node("Ambiente") as Ambiente).clima.tipo == "", "no caminho nao chove")
 	var par: Node = mundo.node("Parallax")
 	verifica.check(par.mostrar_torre, "torre aparece ao fundo")
 	verifica.check(par.hora == 1 and par.torre_distancia == 1, "fase 1: dia claro, torre longe")

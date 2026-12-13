@@ -10,6 +10,7 @@ const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 ## (lista_fases.gd), o ultimo = cadeado.
 const ICONES := "ui/icones_fases"
 const ICONE_TRANCADA := 10
+const MEDALHA := "ui/medalha"  # medalha de tempo (9x9), ao lado dos pontos
 
 var _ci: CanvasItem
 var _pincel: PincelUi
@@ -64,6 +65,9 @@ static func icone_da_fase(indice: int, liberada: bool) -> int:
 ## e sumiria no fundo.
 func _desenha_recorde(r: Dictionary, ty: float, on: bool, fg: Color, rec: Dictionary) -> void:
 	_pincel.texto_liso(r["x2"] - 40, ty + 1, str(rec["score"]), fg, PixelFont.RIGHT)
+	if rec.get("medalha", false):
+		var mx: float = r["x2"] - 40.0 - PixelFont.width(str(rec["score"])) - 12.0
+		Sprites.draw_frame(_ci, MEDALHA, Rect2(floorf(mx), floorf(ty - 4.0), 9.0, 9.0))
 	if on:
 		_pincel.arredondado(r["x2"] - 38.0, ty - 4.0, r["x2"] - 4.0, ty + 4.0, CoresUi.COL_DARK, 1)
 	for s in 3:

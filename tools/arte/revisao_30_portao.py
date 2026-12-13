@@ -1,5 +1,6 @@
 """Revisao de arte, lote 30: o PORTAO DO TOPO (fim da fase 9 = fase8.tscn e comeco da fase 10 =
 fase_final.tscn).
+SUBSTITUIDO pelo lote 37 (revisao_37_porta_terraco.py); --salvar aqui volta o portao de ferro.
 
 Peca (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255, luz de cima/esquerda):
   portao_topo.png  768x64  16 quadros de 48x64. Portao grande da torre: moldura de pedra com arco

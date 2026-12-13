@@ -43,6 +43,8 @@ const TEIA := 33
 const VELAS := 34
 const CANDELABRO := 35
 const ESCUDO := 36
+# terraco da torre (fase 10 a ceu aberto)
+const AMEIA := 37
 
 ## Os que mexem (o relogio da peca so anda neles; os outros ficam no quadro da posicao): moinho
 ## gira; copa, arbusto, junco, plantacoes, enfeites do rei, chama, brejo e torre balancam.

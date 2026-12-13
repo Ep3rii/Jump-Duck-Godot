@@ -1,0 +1,68 @@
+"""As 2 ameias (merloes do parapeito do terraco da torre), 16x24, em mapas de letras. Luz de
+cima/esquerda; contorno 262b44 da familia da pedra da torre."""
+
+CORES = {
+    "O": "262b44",  # contorno
+    "L": "c0cbdc",  # topo e quina iluminados
+    "S": "8b9bb4",  # face da pedra
+    "D": "5a6988",  # sombra (direita e de baixo)
+    "J": "3a4466",  # rejunte
+    "g": "3e8948",  # musgo
+}
+
+INTEIRA = [
+    "OOOOOOOOOOOOOOOO",
+    "OLLLLLLLLLLLLLSO",
+    "OLSSSSSSSSSSSSDO",
+    "OLSSSSSSSSSSSSDO",
+    "OLSSSSSSSSSSSSDO",
+    "OJJJJJJJJJJJJJJO",
+    "OLSSSSSJLSSSSSDO",
+    "OLSSSSSJLSSSSSDO",
+    "OLSSSSSJLSSSSSDO",
+    "OLSSSSSJLSSSSDDO",
+    "OJJJJJJJJJJJJJJO",
+    "OLSSSSSSSSSSSSDO",
+    "OLSSSSSSSSSSSSDO",
+    "OLSSSSSSSSSSSDDO",
+    "OLSSSSSSSSSSSSDO",
+    "OJJJJJJJJJJJJJJO",
+    "OLSSSJLSSSSSSSDO",
+    "OLSSSJLSSSSSSSDO",
+    "OLSSSJLSSSSSSDDO",
+    "OLSSSJLSSSSSSSDO",
+    "OJJJJJJJJJJJJJJO",
+    "OgSSSSSSSSSSSgDO",
+    "OggSSSSSSSSSggDO",
+    "OOOOOOOOOOOOOOOO",
+]
+
+LASCADA = [
+    "OOOOOOOOOO......",
+    "OLLLLLLLLLOO....",
+    "OLSSSSSSSSSDO...",
+    "OLSSSSSSSSSSDOOO",
+    "OLSSSSSSSSSSSSDO",
+    "OJJJJJJJJJJJJJJO",
+    "OLSSSSSJLSSSSSDO",
+    "OLSSSSSJLSSSSSDO",
+    "OLSSSSSJLSSSSSDO",
+    "OLSSSSSJLSSSSDDO",
+    "OJJJJJJJJJJJJJJO",
+    "OLSSSSSSSSSSSSDO",
+    "OLSSgSSSSSSSSSDO",
+    "OLSggSSSSSSSSDDO",
+    "OLSSSSSSSSSSSSDO",
+    "OJJJJJJJJJJJJJJO",
+    "OLSSSJLSSSSSSSDO",
+    "OLSSSJLSSSSSSSDO",
+    "OLSSSJLSSSSSSDDO",
+    "OLSSSJLSSSSSSSDO",
+    "OJJJJJJJJJJJJJJO",
+    "OgSSSSSSSSSSSSDO",
+    "OggSSSSSSSSSSgDO",
+    "OOOOOOOOOOOOOOOO",
+]
+
+AMEIAS = [("inteira", INTEIRA), ("lascada", LASCADA)]
+LARGURA, ALTURA = 16, 24

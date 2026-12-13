@@ -6,6 +6,7 @@
 # parede do fundo, nao precisa de tile encostado); TETO = presa na borda de baixo de um tile.
 ESTANTE, BARRIL, PILHA_BARRIS, ARMADURA, CORRENTES, TAPECARIA = 24, 25, 26, 27, 28, 29
 CAIXOTES, RETRATO, JANELA_GRADE, TEIA, VELAS, CANDELABRO, ESCUDO = 30, 31, 32, 33, 34, 35, 36
+AMEIA = 37  # terraco da fase 10 (revisao_39_ameia.py)
 DECOR_TORRE = {
     ESTANTE: ("chao", (-16, 16, -48, 0)), BARRIL: ("chao", (-8, 8, -18, 0)),
     PILHA_BARRIS: ("chao", (-20, 20, -32, 0)), ARMADURA: ("chao", (-12, 18, -46, 0)),
@@ -13,13 +14,14 @@ DECOR_TORRE = {
     CANDELABRO: ("chao", (-9, 9, -40, 0)), TAPECARIA: ("parede", (-12, 12, 0, 56)),
     RETRATO: ("parede", (-12, 12, 0, 30)), JANELA_GRADE: ("parede", (-12, 12, 0, 32)),
     ESCUDO: ("parede", (-14, 14, 0, 28)), CORRENTES: ("teto", None), TEIA: ("teto", None),
+    AMEIA: ("chao", (-8, 8, -24, 0)),
 }
 # pecas que acendem (contam no limite de luzes por tela de luz.gd)
 DECOR_LUZ = (VELAS, CANDELABRO, JANELA_GRADE)
 # letras da previa ascii
 DECOR_LETRA = {ESTANTE: "e", BARRIL: "b", PILHA_BARRIS: "b", ARMADURA: "a", CAIXOTES: "c",
                VELAS: "v", CANDELABRO: "v", RETRATO: "r", JANELA_GRADE: "j", ESCUDO: "s",
-               TAPECARIA: "~", CORRENTES: "|", TEIA: "w"}
+               TAPECARIA: "~", CORRENTES: "|", TEIA: "w", AMEIA: "m"}
 
 
 def caixa_decor(tipo, props):

@@ -4,7 +4,8 @@ extends Node2D
 ## - detalhes no chao e no teto (DetalhesChaoAmbiente), escolhidos por posicao (sempre iguais);
 ## - bichinhos (BichosAmbiente): borboletas (fazenda), libelulas (lago), vaga-lumes (brejo) ou
 ##   poeira flutuando na luz (torre);
-## - folhas caindo das arvores.
+## - folhas caindo das arvores;
+## - o clima da fase (ClimaAmbiente, ListaFases.CLIMAS): chuvinha no brejo, folhas ao vento no alto.
 ## Desenhado com a arte 1:1 de tools/arte/revisao_12_ambiente.py, so o que esta perto da camera
 ## (DesenhoDetalhesAmbiente, DesenhoBichosAmbiente). Se a arte faltar, cai no desenho em codigo de
 ## reserva.
@@ -27,6 +28,7 @@ const PARALLAX_TORRE_POR_DENTRO := 1
 var tipo: TipoAmbiente.Tipo = TipoAmbiente.Tipo.FAZENDA
 var detalhes := DetalhesChaoAmbiente.new()
 var bichos: BichosAmbiente
+var clima: ClimaAmbiente
 var _mapa := MapaSolidoAmbiente.new()
 var _desenho_detalhes: DesenhoDetalhesAmbiente
 var _desenho_bichos: DesenhoBichosAmbiente
@@ -41,11 +43,15 @@ func _ready() -> void:
 	tipo = _tipo_da_fase()
 	_ler_chao.call_deferred()
 	bichos = BichosAmbiente.new(tipo, _quantos_bichos(), _mapa)
+	# (o Ambiente nasce antes de Game.begin_level: a fase vem do proprio no Level, o pai)
+	var fase := String(get_parent().get("level_id")) if get_parent() is Level else ""
+	clima = ClimaAmbiente.new(ListaFases.clima_da_fase(fase), Game.sala.view_size)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	bichos.atualizar(_view())
+	clima.atualizar(Game.sala.view_size)
 	_leaf_timer -= 1
 	if _leaf_timer <= 0 and tipo != TipoAmbiente.Tipo.TORRE and tipo != TipoAmbiente.Tipo.BREJO:
 		_leaf_timer = FOLHA_QUADROS
@@ -57,6 +63,7 @@ func _draw() -> void:
 	var v := _view()
 	_desenho_detalhes.desenhar(self, v.grow(DETALHE_MARGEM_VISTA), detalhes.lista, _time)
 	_desenho_bichos.desenhar(self, bichos.lista, _time, _mapa)
+	clima.desenhar(self, v)
 
 
 func _tipo_da_fase() -> TipoAmbiente.Tipo:

@@ -21,7 +21,7 @@ const GRID_SCALE := 1.0
 ## de 9x9 (cheia e vazia), a estrela pequena do menu de fases (tools/arte/itens.py);
 ## ui/icones_fases: 11 quadros de 9x9, um icone por fase e o cadeado
 ## (tools/arte/revisao_36_icones_fases.py).
-const QUADRO_DE := {"estrela_mini": 9, "ui/icones_fases": 9}
+const QUADRO_DE := {"estrela_mini": 9, "ui/icones_fases": 9, "ui/medalha": 9}
 
 ## Portoes das arenas de chefe (tools/arte/objetos.py, usados por scripts/chefes/arena_chefe.gd):
 ## tipo do portao -> peca. Tiras de PORTAO_QUADROS quadros de PORTAO_TAM px; quadro 0 = aberto

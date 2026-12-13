@@ -17,6 +17,7 @@ extends RefCounted
 ##   direita com 'espelhado' (a peca fica a esquerda da origem). Aranha desce e sobe.
 ## - Velas (16x16) e Candelabro (18x40): CHAO; chamas tremendo; acendem o escuro como a tocha.
 ## - Estandarte do rei: pende da parede; a origem e o ponto de cima (onde ele fica preso).
+## - Ameia (16x24, 2 desenhos; revisao_39_ameia.py): CHAO, parada; o parapeito do terraco.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const QUADROS := PecaDecoracao.QUADROS
@@ -29,6 +30,7 @@ const TORRE_CHAO := {
 	TipoDecoracao.CAIXOTES: ["cenario/caixotes", 2],
 	TipoDecoracao.VELAS: ["cenario/velas", 16],
 	TipoDecoracao.CANDELABRO: ["cenario/candelabro", 16],
+	TipoDecoracao.AMEIA: ["cenario/ameia", 2],
 }
 ## Pecas de parede (origem no meio da borda de cima): arte, quadros e fps (0 = parada).
 const TORRE_PAREDE := {
@@ -57,6 +59,7 @@ const CAIXA_TORRE := {
 	TipoDecoracao.CAIXOTES: Rect2(-16, -32, 32, 32),
 	TipoDecoracao.VELAS: Rect2(-8, -16, 16, 16),
 	TipoDecoracao.CANDELABRO: Rect2(-9, -40, 18, 40),
+	TipoDecoracao.AMEIA: Rect2(-8, -24, 16, 24),
 	TipoDecoracao.TAPECARIA: Rect2(-12, 0, 24, 56),
 	TipoDecoracao.RETRATO: Rect2(-12, 0, 24, 30),
 	TipoDecoracao.JANELA_GRADE: Rect2(-12, 0, 24, 32),
