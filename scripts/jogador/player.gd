@@ -153,5 +153,5 @@ func _coletar(item: Node) -> void:
 	item.collect(self)
 
 
-func _levantar_caixa(caixa: Node2D) -> void:
+func _levantar_caixa(caixa: Caixa) -> void:
 	caixa.pick_up(self)

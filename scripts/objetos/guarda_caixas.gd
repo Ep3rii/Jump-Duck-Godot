@@ -27,7 +27,7 @@ const ESPERA := 60  # quadros parada fora do alcance antes de voltar (~1 s)
 		lado = v
 		queue_redraw()
 
-var _parada: Dictionary = {}  # caixa (Node2D) -> quadros parada fora do alcance
+var _parada: Dictionary = {}  # caixa (Caixa) -> quadros parada fora do alcance
 
 
 func _ready() -> void:
@@ -39,7 +39,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	for caminho in caixas:
-		var box := get_node_or_null(caminho) as Node2D
+		var box := get_node_or_null(caminho) as Caixa
 		if box == null:
 			continue
 		if not caixa_perdida(box):
@@ -56,16 +56,16 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Parada fora do alcance (carregada ou voando nao conta).
-func caixa_perdida(box: Node2D) -> bool:
-	return box.get("state") == "idle" and not alcance.has_point(box.position)
+func caixa_perdida(box: Caixa) -> bool:
+	return box.corpo.state == "idle" and not alcance.has_point(box.position)
 
 
 ## So volta se o lugar de partida esta livre (sem solido, outra caixa ou o pato em cima).
-func _pode_voltar(box: Node2D, p: Node2D) -> bool:
-	var inicio: Vector2 = box.get("_start_pos")
+func _pode_voltar(box: Caixa, p: Node2D) -> bool:
+	var inicio := box.corpo.inicio
 	if not box.is_free_at(inicio):
 		return false
-	var r := Rect2(roundf(inicio.x) - 8.0, roundf(inicio.y) - 16.0, 16.0, 16.0)
+	var r := CorpoCaixa.retangulo_em(inicio)
 	return not r.intersects(p.get_mask())
 
 

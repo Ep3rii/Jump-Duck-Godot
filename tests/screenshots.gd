@@ -566,13 +566,13 @@ func _run() -> void:
 	Game.partida.keys = 1
 	p.position = portao9.position + Vector2(-30, 0)
 	for i in 120:
-		if portao9.estado == "abrindo":
+		if portao9.folhas.estado == "abrindo":
 			break
 		await quadros_fisica(1)
 	await quadros_fisica(20)
 	await shot("23f2_fase8_portao_abrindo")
 	for i in 200:
-		if portao9.estado == "aberto":
+		if portao9.folhas.estado == "aberto":
 			break
 		await quadros_fisica(1)
 	await quadros_fisica(15)
@@ -636,9 +636,9 @@ func _run() -> void:
 	hawk.ciclo.force_state("voo", 999)
 	var cx_f := get_tree().current_scene.get_node("Itens/Caixa1")
 	cx_f.position = hawk.position + Vector2(-10, 8)
-	cx_f.state = "thrown"
-	cx_f._acertado = null
-	cx_f.vel = Vector2(3.5, -1)
+	cx_f.corpo.state = "thrown"
+	cx_f.acerto.acertado = null
+	cx_f.corpo.vel = Vector2(3.5, -1)
 	p.position = Vector2(330 + 1328, 192)
 	await quadros_fisica(6)
 	await shot("23l1_final_caixa_atordoa")

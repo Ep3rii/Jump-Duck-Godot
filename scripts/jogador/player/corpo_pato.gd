@@ -28,7 +28,7 @@ var fall_start_y: float = -1.0
 var xscale: int = 1  # image_xscale: 1 = olhando p/ direita, -1 = esquerda
 var move: int = 0
 var knockback_dir: int = 0
-var carrying: Node2D = null  # caixa acima da cabeca
+var carrying: Caixa = null  # caixa acima da cabeca
 var climbing: bool = false
 var swim: String = "none"  # none | surface (boiando) | dive (mergulhado)
 var air: int = AIR_MAX

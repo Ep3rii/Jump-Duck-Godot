@@ -46,7 +46,7 @@ func _physics_process(_delta: float) -> void:
 	for w in get_tree().get_nodes_in_group("weight"):
 		if w.is_queued_for_deletion():
 			continue
-		if w.is_in_group("caixa") and w.state == "carried":
+		if w is Caixa and w.corpo.state == "carried":
 			continue
 		if area.intersects(w.get_mask()):
 			now = true

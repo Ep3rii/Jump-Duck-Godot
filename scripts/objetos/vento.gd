@@ -155,8 +155,8 @@ func _physics_process(_delta: float) -> void:
 	# caixas paradas no chao sao arrastadas pelo vento horizontal
 	if direcao != 2 and is_blowing():
 		var dx := forca_h() if direcao == 0 else -forca_h()
-		for box in get_tree().get_nodes_in_group("caixa"):
-			if box.state != "idle" or not get_rect().intersects(box.get_rect()):
+		for box: Caixa in get_tree().get_nodes_in_group("caixa"):
+			if box.corpo.state != "idle" or not get_rect().intersects(box.get_rect()):
 				continue
 			# nao empurra a caixa para dentro do pato
 			var moved: Rect2 = box.get_rect()

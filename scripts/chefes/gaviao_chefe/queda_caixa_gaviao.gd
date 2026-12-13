@@ -47,7 +47,7 @@ func caixa_atordoa() -> bool:
 ## "atordoou" = acertou e ele despenca atordoado (a caixa quica e cai);
 ## "quicou"   = bateu nele sem efeito (ja atordoado/caindo, ou caixa ainda nao liberada);
 ## ""         = atravessa (falas, fuga, transicao, espera: ele nao esta na luta).
-func acerto_de_caixa(caixa: Node2D) -> String:
+func acerto_de_caixa(caixa: Caixa) -> String:
 	if _corpo.hp <= 0 or _corpo.derrotado or _corpo.state in VidaGaviao.ESTADOS_SEM_GOLPE:
 		return ""
 	if not caixa_atordoa():
@@ -81,10 +81,10 @@ func passo_caindo() -> void:
 
 
 ## O lado do empurrao: para onde a caixa ia (ou, parada, para longe dela).
-func _lado_da_caixa(caixa: Node2D) -> float:
+func _lado_da_caixa(caixa: Caixa) -> float:
 	if caixa == null:
 		return 1.0
-	var vx: float = caixa.vel.x
+	var vx: float = caixa.corpo.vel.x
 	var lado := signf(vx) if vx != 0.0 else signf(_corpo.posicao.x - caixa.position.x)
 	return 1.0 if lado == 0.0 else lado
 

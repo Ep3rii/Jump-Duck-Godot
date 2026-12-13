@@ -903,7 +903,7 @@ func _test_fazenda_longa() -> void:
 	check(player().position.y == 272.0 and Game.partida.player_lives == vidas, "pulando do degrau de baixo tambem nao machuca")
 
 	print("-- fazenda: carregar a caixa por cima do murinho")
-	var c2: Node2D = node("Itens/Caixa2")
+	var c2: Caixa = node("Itens/Caixa2")
 	reset_player(Vector2(2470, 272))
 	await play(80, [KEY_RIGHT])
 	check(c2.position.x < 2528.0 and c2.position.y == 272.0, "empurrada, a caixa para no murinho (x=%.0f)" % c2.position.x)
@@ -919,7 +919,7 @@ func _test_fazenda_longa() -> void:
 	await press_key(KEY_X)
 	key_event(KEY_DOWN, false)
 	await frames(30)
-	check(player().corpo.carrying == null and c2.state == "idle" and c2.position.y == 272.0 and c2.position.x > 2560.0,
+	check(player().corpo.carrying == null and c2.corpo.state == "idle" and c2.position.y == 272.0 and c2.position.x > 2560.0,
 		"BAIXO + PEGAR pousa a caixa do outro lado (%s)" % [c2.position])
 
 	print("-- fazenda: paredao de 4 com a caixa")
@@ -935,7 +935,7 @@ func _test_fazenda_longa() -> void:
 	print("-- fazenda: arremessar a caixa na raposa do cercado")
 	_larga_caixa()
 	var fox: Node2D = node("Entidades/Raposa2")
-	var c3: Node2D = node("Itens/Caixa3")
+	var c3: Caixa = node("Itens/Caixa3")
 	fox.position = Vector2(3070, 304)  # (parada: a caixa cai em ~3070 com o pato na beira do cercado)
 	fox.start_x = 3070.0
 	c3.position = Vector2(2980, 272)
@@ -953,8 +953,8 @@ func _test_fazenda_longa() -> void:
 		"PEGAR de novo arremessa: a caixa acerta a raposa do cercado")
 
 	print("-- fazenda: flor alta e paredao de 5 com duas caixas")
-	var c4: Node2D = node("Itens/Caixa4")
-	var c5: Node2D = node("Itens/Caixa5")
+	var c4: Caixa = node("Itens/Caixa4")
+	var c5: Caixa = node("Itens/Caixa5")
 	flores = Game.partida.current_collectibles
 	reset_player(Vector2(3380, 272))
 	await double_jump_right(50)
@@ -986,7 +986,7 @@ func _test_fazenda_longa() -> void:
 	check(player().position.y > 200.0, "com uma caixa so nao sobe o paredao de 5 (y=%.0f)" % player().position.y)
 	c5.position = Vector2(3606, 256)
 	await frames(20)
-	check(c5.position.y == 256.0 and c5.state == "idle", "uma caixa fica empilhada em cima da outra (y=%.0f)" % c5.position.y)
+	check(c5.position.y == 256.0 and c5.corpo.state == "idle", "uma caixa fica empilhada em cima da outra (y=%.0f)" % c5.position.y)
 	reset_player(Vector2(3606, 240))
 	await frames(2)
 	await double_jump_right(70)
@@ -1016,7 +1016,7 @@ func _test_fase1() -> void:
 		"cair no buraco custa 1 vida e volta ao inicio")
 
 	# caixa 1: o ressalto vai ate o paredao; empurrada, ela para encostada nele; paredao so com ela
-	var c1: Node2D = node("Itens/Caixa1")
+	var c1: Caixa = node("Itens/Caixa1")
 	reset_player(Vector2(500, 288))
 	await play(150, [KEY_RIGHT])
 	await frames(30)
@@ -1038,7 +1038,7 @@ func _test_fase1() -> void:
 	reset_player(Vector2(890, 224))
 	await double_jump_right(70)
 	check(player().position.x < 912.0, "sem a caixa o muro nao se pula (x=%.0f)" % player().position.x)
-	var c2: Node2D = node("Itens/Caixa2")
+	var c2: Caixa = node("Itens/Caixa2")
 	c2.position = Vector2(896, 224)
 	reset_player(Vector2(896, 208))
 	await frames(2)
@@ -1061,7 +1061,7 @@ func _test_fase1() -> void:
 	await frames(70)
 	check(c2.position == Vector2(1040, 272), "com o pato fora do lado da guarda a caixa fica (%s)" % [c2.position])
 	c2.position = Vector2(872, 224)
-	var c1b: Node2D = node("Itens/Caixa1")
+	var c1b: Caixa = node("Itens/Caixa1")
 	c1b.position = Vector2(680, 224)  # no planalto, fora do alcance do pato embaixo
 	reset_player(Vector2(560, 288))
 	await frames(70)
@@ -1069,7 +1069,7 @@ func _test_fase1() -> void:
 
 	# raposa 2 guarda o patamar: arremessar a caixa 3
 	var fox2: Node2D = node("Entidades/Raposa2")
-	var c3: Node2D = node("Itens/Caixa3")
+	var c3: Caixa = node("Itens/Caixa3")
 	c3.position = Vector2(1060, 272)
 	reset_player(Vector2(1044, 272))
 	player().corpo.xscale = 1
@@ -1199,7 +1199,7 @@ func _test_fase2() -> void:
 		"ESPACO sai da agua para a margem (%s)" % [player().position])
 
 	# caixa boia e vira degrau para o patamar
-	var cx: Node2D = node("Itens/Caixa1")
+	var cx: Caixa = node("Itens/Caixa1")
 	reset_player(Vector2(484, 304))
 	await play(70, [KEY_RIGHT])
 	await frames(60)
@@ -1272,12 +1272,12 @@ func _test_fase3() -> void:
 	check(node("Luz").ambiente() != Color.WHITE and node("Luz").get_child(0).visible,
 		"entardecer: a cena ganha o tom da hora")
 	var boss: Node2D = node("Entidades/JacareGigante")
-	var arena: Node2D = node("Mecanicas/ArenaChefe")
+	var arena: ArenaChefe = node("Mecanicas/ArenaChefe")
 	for j in [node("Entidades/Jacare1"), node("Entidades/Jacare2")]:
 		j.set_physics_process(false)
 		j.position = Vector2(-500, 0)
 	await frames(5)
-	check(arena != null and arena.portoes_invisiveis and arena._entrada.size() == 1 and arena._saida.size() == 1,
+	check(arena != null and arena.portoes_invisiveis and arena.portoes.entrada.size() == 1 and arena.portoes.saida.size() == 1,
 		"arena do jacare com barreira invisivel na entrada e na saida")
 	check(arena.retangulo.size.x >= 384.0 and arena.retangulo.size.y >= 216.0
 		and arena.retangulo.end.y == 416.0, "arena do tamanho da tela, encostada no fundo da sala")
@@ -1289,7 +1289,7 @@ func _test_fase3() -> void:
 		"portoes e lago espelhados em volta do meio da arena")
 	check(not arena.retangulo.grow(64.0).has_point(node("Itens/Checkpoint1").position),
 		"checkpoint antes da arena, com folga da margem de deteccao (o pato reaparece fora dela)")
-	check(boss.corpo.state == "espera" and arena.estado == "aberta" and not Game.sala.camera_limit.has_area(),
+	check(boss.corpo.state == "espera" and arena.ciclo.estado == "aberta" and not Game.sala.camera_limit.has_area(),
 		"chefe espera e a arena esta aberta")
 	# o lago vai de portao a portao (sem canto seco): o corpo do chefe nunca entra num portao
 	# (senao o portao espera para sempre), mas colado no portao o pato continua ao alcance
@@ -1299,7 +1299,7 @@ func _test_fase3() -> void:
 		check((node("Terreno") as TileMapLayer).get_cell_source_id(cel) == -1, "sem canto seco no lago (celula %s vazia)" % [cel])
 	var mais_esq: float = boss.corpo.clamp_x(nado.position.x) - boss.corpo.HALF_W
 	var mais_dir: float = boss.corpo.clamp_x(nado.end.x) + boss.corpo.HALF_W
-	for g in arena._entrada + arena._saida:
+	for g in arena.portoes.entrada + arena.portoes.saida:
 		check(mais_dir <= g.get_rect().position.x or mais_esq >= g.get_rect().end.x,
 			"o corpo do chefe nunca entra no portao em x=%.0f" % g.position.x)
 	# sem barranco de terra sobre os portoes: a arena fica aberta no visual
@@ -1315,10 +1315,10 @@ func _test_fase3() -> void:
 	# entrar pela entrada fecha a arena atras do pato; a camera so mostra a lagoa
 	reset_player(Vector2(838, 304))
 	await frames(3)
-	check(arena.fechada() and Game.sala.camera_limit == arena.retangulo, "pato passou da entrada: arena fecha")
+	check(arena.ciclo.fechada() and Game.sala.camera_limit == arena.retangulo, "pato passou da entrada: arena fecha")
 	await frames(45)
-	var ent: Node2D = arena._entrada[0]
-	check(ent.fechado() and ent.is_in_group("solid") and not arena._saida[0].aberto(),
+	var ent: PortaoArena = arena.portoes.entrada[0]
+	check(ent.fechado() and ent.is_in_group("solid") and not arena.portoes.saida[0].aberto(),
 		"portao da entrada fechado e solido; saida fechada")
 	check(ent.invisivel and ent.get_rect().position.y <= arena.retangulo.position.y - 32.0,
 		"a barreira e invisivel e alta (ninguem pula por cima): %s" % [ent.get_rect()])
@@ -1489,12 +1489,12 @@ func _test_fase3() -> void:
 		"golpe deixa marca de dano (estagio %d)" % (boss.corpo.dano() if is_instance_valid(boss) else -1))
 	reset_player(node("Itens/Checkpoint1").position)
 	await frames(3)
-	check(arena.estado == "aberta" and ent.aberto() and not Game.sala.camera_limit.has_area(),
+	check(arena.ciclo.estado == "aberta" and ent.aberto() and not Game.sala.camera_limit.has_area(),
 		"pato no checkpoint: arena reabre e a camera solta")
 	check(boss.corpo.state == "espera" and boss.hp == 5 and boss.corpo.dano() == 0, "chefe volta ao inicio, inteiro")
 	reset_player(Vector2(838, 304))
 	await frames(50)
-	check(arena.estado == "luta" and boss.corpo.state != "espera", "entrar de novo recomeca a luta")
+	check(arena.ciclo.estado == "luta" and boss.corpo.state != "espera", "entrar de novo recomeca a luta")
 
 	# 5 pisoes no jacare preso no tronco derrotam e abrem a saida
 	for k in 5:
@@ -1513,7 +1513,7 @@ func _test_fase3() -> void:
 			var estagio: int = boss.corpo.dano() if is_instance_valid(boss) else -1
 			check(estagio == k + 1, "as marcas de dano se somam (estagio %d)" % estagio)
 		if k == 4:
-			check(arena.estado == "vencida" and not arena._saida[0].aberto() and Game.sala.camera_limit.has_area(),
+			check(arena.ciclo.estado == "vencida" and not arena.portoes.saida[0].aberto() and Game.sala.camera_limit.has_area(),
 				"logo depois da vitoria a camera ainda esta presa")
 			break
 		await frames(60)
@@ -1522,9 +1522,9 @@ func _test_fase3() -> void:
 		"5 pisoes derrotam o jacare gigante: ele desmaia no lugar (nao some)")
 	for i in 200:
 		await frames(1)
-		if arena.estado == "liberada":
+		if arena.ciclo.estado == "liberada":
 			break
-	check(arena.estado == "liberada" and arena._saida[0].aberto() and not arena._saida[0].is_in_group("solid")
+	check(arena.ciclo.estado == "liberada" and arena.portoes.saida[0].aberto() and not arena.portoes.saida[0].is_in_group("solid")
 		and not Game.sala.camera_limit.has_area() and not Game.partida.boss_visible,
 		"saida abre e a camera solta para mostrar a continuacao")
 	check(is_instance_valid(boss) and boss.corpo.state == "desmaiado" and boss.position.y == boss.corpo.y_boia,
@@ -1680,7 +1680,7 @@ func _test_fase4() -> void:
 	check(porta.is_open and Game.partida.keys == 0, "a chave abre a porta trancada")
 	print("-- caixa na placa")
 	var porta_placa: Node2D = node("Mecanicas/PortaPlaca")
-	var caixa: Node2D = node("Itens/Caixa1")
+	var caixa: Caixa = node("Itens/Caixa1")
 	check(not porta_placa.is_open, "porta da placa fechada")
 	caixa.position = Vector2(1480, 240)
 	await frames(40)
@@ -1731,7 +1731,7 @@ func _test_fase5() -> void:
 	check(Game.estado.current_level_name == "fase5" and Game.partida.total_collectibles == 3, "sala do trono carregada com 3 flores")
 	Game.progresso.chave_rei = false
 	var boss: Node2D = node("Entidades/Gaviao")
-	var arena: Node2D = node("Mecanicas/ArenaChefe")
+	var arena: ArenaChefe = node("Mecanicas/ArenaChefe")
 	check(boss.duelo and boss.max_hp == 5, "o duelo tem 5 golpes")
 	await _confere_chegada(Vector2(72, 240))
 	_parar_inimigos()
@@ -1816,12 +1816,12 @@ func _test_fase5() -> void:
 	cfg.load(Game.progresso.save_path)
 	check(Game.progresso.chave_rei and cfg.get_value("progress", "chave_rei", false), "o pato pega a chave dourada (fica no save)")
 	for i in 900:
-		if arena.estado == "liberada":
+		if arena.ciclo.estado == "liberada":
 			break
 		if Game.estado.dialogo_congelado:
 			Game.legendas.pular_todas()
 		await frames(1)
-	check(arena.estado == "liberada" and (not is_instance_valid(boss) or boss.is_queued_for_deletion()),
+	check(arena.ciclo.estado == "liberada" and (not is_instance_valid(boss) or boss.is_queued_for_deletion()),
 		"o Rei voou para o topo e a saida da arena abriu")
 	await concluir()
 	check(Game.estado.game_state == "complete" and Game.progresso.best.has("fase5"), "com a chave a escadaria conclui a fase 6")
@@ -2124,21 +2124,21 @@ func _test_fase6() -> void:
 	await frames(60)
 
 	print("-- caixas e degraus finos")
-	var box: Node2D = CaixaScene.instantiate()
+	var box: Caixa = CaixaScene.instantiate()
 	box.position = Vector2(568, 1106)
 	node("Itens").add_child(box)
 	await frames(60)
-	check(box.position.y == 1136.0 and box.state == "idle", "caixa solta acima do patamar fino pousa nele (y=%.0f)" % box.position.y)
+	check(box.position.y == 1136.0 and box.corpo.state == "idle", "caixa solta acima do patamar fino pousa nele (y=%.0f)" % box.position.y)
 	box.position = Vector2(568, 1180)
-	box.state = "thrown"
-	box.vel = Vector2(0, -6)
+	box.corpo.state = "thrown"
+	box.corpo.vel = Vector2(0, -6)
 	var box_min: float = box.position.y
 	for i in 90:
 		await frames(1)
 		box_min = minf(box_min, box.position.y)
-		if box.state == "idle":
+		if box.corpo.state == "idle":
 			break
-	check(box_min > 1104.0 and box_min < 1120.0 and box.position.y == 1136.0 and box.state == "idle",
+	check(box_min > 1104.0 and box_min < 1120.0 and box.position.y == 1136.0 and box.corpo.state == "idle",
 		"caixa arremessada de baixo atravessa o patamar e pousa nele na volta (menor y %.0f)" % box_min)
 	box.queue_free()
 	await frames(1)
@@ -2315,7 +2315,7 @@ func _test_fase8() -> void:
 	check(player().corpo.player_state == "alive" and not rei.visible, "o pato volta a obedecer")
 
 	print("-- chave 2 e o portao do topo (sem rota por fora)")
-	var portao: Node2D = node("Mecanicas/PortaoTopo")
+	var portao: PortaoTopo = node("Mecanicas/PortaoTopo")
 	reset_player(Vector2(152, 192))
 	await frames(3)
 	check(Game.partida.keys == 1, "chave 2 no alto, antes do portao")
@@ -2331,7 +2331,7 @@ func _test_fase8() -> void:
 	Game.partida.keys = 0
 	reset_player(portao.position + Vector2(-40, 0))
 	await hold(KEY_RIGHT, 40)
-	check(portao.estado == "fechado" and player().position.x < portao.position.x - 24.0
+	check(portao.folhas.estado == "fechado" and player().position.x < portao.position.x - 24.0
 		and Game.legendas.atual().get("texto", "").contains("TRANCADO"), "sem chave o portao nao abre (e avisa)")
 	Game.legendas.pular_todas()
 
@@ -2352,7 +2352,7 @@ func _test_fase8() -> void:
 		"a placa de saida da fase 9 fica escondida (o portao e a saida)")
 	var frente: Node2D = portao.get_node_or_null("Frente")
 	check(portao.lado_frente() == 1 and frente != null and frente.z_index == -490 and not frente.z_as_relative
-		and frente.z_index > player().get_parent().z_index and is_equal_approx(portao._muro_largura(), 32.0),
+		and frente.z_index > player().get_parent().z_index and is_equal_approx(portao.frente.muro_largura(), 32.0),
 		"o portao do topo tem a frente na frente do pato e o muro ate a borda")
 	var fundo9: Polygon2D = node("FundoPortao")
 	check(fundo9 != null and fundo9.z_index < player().get_parent().z_index
@@ -2368,7 +2368,7 @@ func _test_fase8() -> void:
 	key_event(KEY_RIGHT, true)
 	for i in 600:
 		await frames(1)
-		viu[portao.estado] = true
+		viu[portao.folhas.estado] = true
 		if i == 20:
 			key_event(KEY_RIGHT, false)
 		if Game.estado.game_state == "complete":
@@ -2407,11 +2407,11 @@ func _test_fase_final() -> void:
 	check(Game.estado.current_level_name == "fase_final" and Game.partida.total_collectibles == 3, "fase final carregada com 3 flores")
 	print("-- fase 10: o corredor e a porta grande")
 	var porta: Node2D = node("Mecanicas/PortaGrande")
-	var arena0: Node2D = node("Mecanicas/ArenaChefe")
+	var arena0: ArenaChefe = node("Mecanicas/ArenaChefe")
 	Game.progresso.chave_rei = false
-	var portao: Node2D = node("Mecanicas/PortaoTopo")
-	check(portao.modo == 1 and portao.estado == "aberto", "a fase 10 comeca no portao do topo, aberto")
-	check(portao.lado_frente() == -1 and is_equal_approx(portao._muro_largura(), 16.0)
+	var portao: PortaoTopo = node("Mecanicas/PortaoTopo")
+	check(portao.modo == 1 and portao.folhas.estado == "aberto", "a fase 10 comeca no portao do topo, aberto")
+	check(portao.lado_frente() == -1 and is_equal_approx(portao.frente.muro_largura(), 16.0)
 		and portao.get_node("Frente").z_index == -490,
 		"fase 10: a frente do portao e o lado da borda esquerda, de onde o pato sai")
 	check(arena0.retangulo.position.x == 1472.0 + 48.0 and node("Entidades/Gaviao").limite_esq == 1488.0 + 48.0,
@@ -2420,23 +2420,23 @@ func _test_fase_final() -> void:
 	park_birds()
 	print("-- fase 10: o portao fecha atras do pato (e nunca prende)")
 	for i in 30:
-		if portao.estado == "fechando":
+		if portao.folhas.estado == "fechando":
 			break
 		await frames(1)
-	check(portao.estado == "fechando", "chegou: o portao comeca a fechar atras dele (%s)" % portao.estado)
+	check(portao.folhas.estado == "fechando", "chegou: o portao comeca a fechar atras dele (%s)" % portao.folhas.estado)
 	await hold(KEY_LEFT, 30)
-	check(portao.estado in ["abrindo", "aberto"] and not portao.get_rect().intersects(player().get_mask()),
-		"voltando para as folhas o portao abre de novo (%s)" % portao.estado)
+	check(portao.folhas.estado in ["abrindo", "aberto"] and not portao.get_rect().intersects(player().get_mask()),
+		"voltando para as folhas o portao abre de novo (%s)" % portao.folhas.estado)
 	await hold(KEY_LEFT, 40)
 	check(player().position.x >= 24.0 and player().corpo.player_state == "alive",
 		"a trava do lado de fora nao deixa o pato sair da sala (x=%.0f)" % player().position.x)
 	var r0 := await andar_ate(KEY_RIGHT, func(): return player().position.x > 96.0, 120)
 	for i in 200:
-		if portao.estado == "fechado":
+		if portao.folhas.estado == "fechado":
 			break
 		await frames(1)
-	check(portao.estado == "fechado" and portao.quadro() == 8 and not portao.get_rect().intersects(player().get_mask()),
-		"longe das folhas ele fecha de vez, com o pato do lado de dentro (%s)" % portao.estado)
+	check(portao.folhas.estado == "fechado" and portao.folhas.quadro() == 8 and not portao.get_rect().intersects(player().get_mask()),
+		"longe das folhas ele fecha de vez, com o pato do lado de dentro (%s)" % portao.folhas.estado)
 	check(not porta.aberta() and Game.sala.camera_limit.has_area() and Game.sala.camera_limit.end.x <= porta.position.x + 12.5,
 		"porta grande fechada: a camera nao mostra o outro lado")
 	reset_player(porta.position + Vector2(-40, 0))
@@ -2453,10 +2453,10 @@ func _test_fase_final() -> void:
 	Input.action_release("right")
 	check(porta.estado == "abrindo" and player().corpo.player_state == "auto", "com a chave: a fechadura gira e a porta abre")
 	for i in 400:
-		if arena0.estado != "aberta":
+		if arena0.ciclo.estado != "aberta":
 			break
 		await frames(1)
-	check(porta.aberta() and arena0.estado != "aberta" and player().position.x > porta.position.x + 48.0,
+	check(porta.aberta() and arena0.ciclo.estado != "aberta" and player().position.x > porta.position.x + 48.0,
 		"o pato entra sozinho e a arena do Rei fecha")
 	var boss0: Node2D = node("Entidades/Gaviao")
 	for i in 150:
@@ -2471,11 +2471,11 @@ func _test_fase_final() -> void:
 	await frames(3)
 	var boss: Node2D = node("Entidades/Gaviao")
 	# arena isolada (arena_chefe.gd): grade da torre na entrada e na saida, no lugar das portas
-	var arena: Node2D = node("Mecanicas/ArenaChefe")
-	var entrada: Node2D = arena._entrada[0]
-	var saida: Node2D = arena._saida[0]
+	var arena: ArenaChefe = node("Mecanicas/ArenaChefe")
+	var entrada: PortaoArena = arena.portoes.entrada[0]
+	var saida: PortaoArena = arena.portoes.saida[0]
 	await frames(5)
-	check(boss.corpo.state == "espera" and arena.estado == "aberta" and entrada.aberto() and saida.aberto()
+	check(boss.corpo.state == "espera" and arena.ciclo.estado == "aberta" and entrada.aberto() and saida.aberto()
 		and arena.tipo_portao == "torre", "gaviao espera; arena aberta com a grade da torre")
 	check(boss.get_mask().size == Vector2(36, 22) and boss.sombra_largura() >= 38.0,
 		"gaviao chefe grande e gordo (quadro 48, corpo 36x22)")
@@ -2484,7 +2484,7 @@ func _test_fase_final() -> void:
 	reset_player(A(248, 160))
 	await frames(10)
 	# a camera desliza ate o enquadramento da arena enquanto a grade desce (camera.gd)
-	check(arena.fechada() and Game.sala.camera_limit.has_area(),
+	check(arena.ciclo.fechada() and Game.sala.camera_limit.has_area(),
 		"pato na arena: ela fecha e prende a camera (x=%.0f)" % Game.sala.cam_pos.x)
 	check(boss.corpo.state == "espera" and not entrada.aberto() and not saida.aberto(),
 		"a grade desce na entrada e na saida antes da luta")
@@ -2498,7 +2498,7 @@ func _test_fase_final() -> void:
 	print("-- pato fora da arena: tudo volta ao comeco")
 	reset_player(A(32, 160))
 	await frames(3)
-	check(arena.estado == "aberta" and boss.corpo.state == "espera" and boss.hp == 10
+	check(arena.ciclo.estado == "aberta" and boss.corpo.state == "espera" and boss.hp == 10
 		and not Game.sala.camera_limit.has_area() and entrada.aberto(),
 		"reaparecer fora reabre a arena e reinicia o gaviao")
 	reset_player(A(248, 160))
@@ -2506,7 +2506,7 @@ func _test_fase_final() -> void:
 		if boss.corpo.state != "espera":
 			break
 		await frames(1)
-	check(boss.corpo.state != "espera" and arena.estado == "luta", "entrando de novo a luta recomeca")
+	check(boss.corpo.state != "espera" and arena.ciclo.estado == "luta", "entrando de novo a luta recomeca")
 
 	print("-- ciclo de ataques sozinho")
 	Game.partida.debug_invincible = true
@@ -2522,7 +2522,7 @@ func _test_fase_final() -> void:
 		"mergulhos, investida e atordoado (%s)" % [seen.keys()])
 	# gaviao maior: o centro para a 26 px da parede (208 + 26 / 496 - 26), cauda e bico fora da grade
 	# (a caixa de reserva, no chao junto da grade da saida, tambem segura a investida)
-	var c3: Node2D = node("Itens/Caixa3")
+	var c3: Caixa = node("Itens/Caixa3")
 	check(absf(boss.position.x - (234.0 + OX)) < 2.0 or absf(boss.position.x - (470.0 + OX)) < 2.0
 		or (boss.position.x < c3.position.x and c3.position.x - boss.position.x <= 20.0 and c3.position.y == 160.0 + OY),
 		"a investida termina batendo numa parede ou na caixa de reserva (x=%.0f)" % boss.position.x)
@@ -2640,10 +2640,10 @@ func _test_fase_final() -> void:
 	boss.ciclo.force_state("atordoado", 999)
 	boss._hurt_until = -1
 	var hp_antes: int = boss.hp
-	var caixa: Node2D = node("Itens/Caixa1")
+	var caixa: Caixa = node("Itens/Caixa1")
 	caixa.position = A(344, 160)
-	caixa.vel = Vector2.ZERO
-	caixa.state = "idle"
+	caixa.corpo.vel = Vector2.ZERO
+	caixa.corpo.state = "idle"
 	reset_player(A(328, 160))
 	player().corpo.xscale = 1
 	await frames(2)
@@ -2652,10 +2652,10 @@ func _test_fase_final() -> void:
 	await press_key(KEY_X)
 	for i in 60:
 		await frames(1)
-		if caixa.state == "idle":
+		if caixa.corpo.state == "idle":
 			break
-	check(boss.hp == hp_antes and Game.partida.boss_hp == hp_antes and boss.corpo.state == "atordoado" and caixa.state == "idle",
-		"caixa no Rei atordoado nao tira vida: so quica e cai (hp %d, %s, caixa %s)" % [boss.hp, boss.corpo.state, caixa.state])
+	check(boss.hp == hp_antes and Game.partida.boss_hp == hp_antes and boss.corpo.state == "atordoado" and caixa.corpo.state == "idle",
+		"caixa no Rei atordoado nao tira vida: so quica e cai (hp %d, %s, caixa %s)" % [boss.hp, boss.corpo.state, caixa.corpo.state])
 	check(boss.vida.nivel_dano() == 1, "o desenho do dano so muda com o pisao (linha %d)" % boss.vida.nivel_dano())
 	await _test_caixa_atordoa(boss, caixa)
 
@@ -2711,7 +2711,7 @@ func _test_fase_final() -> void:
 	check(Game.sala.camera_limit.has_area() and not saida.aberto(),
 		"logo depois da vitoria a camera ainda nao mostra a continuacao")
 	for i in 200:
-		if arena.estado == "liberada":
+		if arena.ciclo.estado == "liberada":
 			break
 		await frames(1)
 	check(saida.aberto() and not Game.partida.boss_visible and not Game.sala.camera_limit.has_area(),
@@ -2739,10 +2739,10 @@ func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 		var n0: int = boss.corpo.atordoado_por_caixa
 		reset_player(A(300, 160))
 		caixa.position = boss.position + Vector2(-10, 8)
-		caixa.state = "thrown"
-		caixa.carrier = null
-		caixa._acertado = null  # (como num arremesso novo)
-		caixa.vel = Vector2(3.5, -1)
+		caixa.corpo.state = "thrown"
+		caixa.corpo.carrier = null
+		caixa.acerto.acertado = null  # (como num arremesso novo)
+		caixa.corpo.vel = Vector2(3.5, -1)
 		var caiu := false
 		var seguro := true
 		for i in 4:
@@ -2751,7 +2751,7 @@ func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 				caiu = true
 				seguro = seguro and not boss.harmful() and not boss.vida.pode_levar_golpe()
 		check(caiu and boss.corpo.atordoado_por_caixa == n0 + 1 and boss.hp == hp0 and Game.partida.boss_hp == hp0
-			and boss.vida.nivel_dano() == linha0 and caixa.vel.x < 0.0,
+			and boss.vida.nivel_dano() == linha0 and caixa.corpo.vel.x < 0.0,
 			"caixa no Rei no '%s': ele despenca atordoado, sem perder vida, e a caixa quica (%s)" % [st, boss.corpo.state])
 		check(seguro, "caindo ele nao machuca nem pode ser pisado ('%s')" % st)
 		var pousou: bool = await wait_boss(boss, "atordoado", 90)
@@ -2774,9 +2774,9 @@ func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 	boss.position = A(370, 98)
 	boss.ciclo.force_state("voo", 999)
 	caixa.position = boss.position + Vector2(-10, 8)
-	caixa.state = "thrown"
-	caixa._acertado = null
-	caixa.vel = Vector2(3.5, -1)
+	caixa.corpo.state = "thrown"
+	caixa.acerto.acertado = null
+	caixa.corpo.vel = Vector2(3.5, -1)
 	await wait_boss(boss, "atordoado", 90)
 	reset_player(Vector2(boss.position.x, boss.position.y - 34.0))
 	player().corpo.spdv = 2.0
@@ -2794,8 +2794,8 @@ func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 	boss.corpo.stage = 1
 	await frames(20)
 	caixa.position = A(270, 160)
-	caixa.vel = Vector2.ZERO
-	caixa.state = "idle"
+	caixa.corpo.vel = Vector2.ZERO
+	caixa.corpo.state = "idle"
 
 
 func _test_cutscene() -> void:
@@ -2845,8 +2845,8 @@ func _test_mechanics() -> void:
 	Game.room_goto(ListaFases.LABORATORIO)
 	await wait_level()
 	check(Game.estado.current_level_name == "laboratorio" and Game.partida.total_collectibles == 3, "laboratorio carregado")
-	var caixa1: Node2D = node("Itens/Caixa1")
-	var caixa2: Node2D = node("Itens/Caixa2")
+	var caixa1: Caixa = node("Itens/Caixa1")
+	var caixa2: Caixa = node("Itens/Caixa2")
 	var placa: Node2D = node("Mecanicas/Placa1")
 	var porta: Node2D = node("Mecanicas/Porta1")
 	var fox: Node2D = node("Entidades/Raposa1")
@@ -2897,7 +2897,7 @@ func _test_mechanics() -> void:
 	porta.set_active(true)
 	await frames(2)
 	await press_key(KEY_X)
-	check(player().corpo.carrying == caixa2 and caixa2.state == "carried", "X pega a caixa da frente")
+	check(player().corpo.carrying == caixa2 and caixa2.corpo.state == "carried", "X pega a caixa da frente")
 	check(not caixa2.is_in_group("solid"), "caixa carregada nao e solida")
 	await frames(2)
 	check(caixa2.position.y < player().position.y - 10.0, "caixa acima da cabeca")
@@ -2906,13 +2906,13 @@ func _test_mechanics() -> void:
 	fox.dir = -1
 	check(fox.derrota_inicio() >= 0, "raposa do laboratorio tem a animacao de derrota")
 	await press_key(KEY_X)
-	check(player().corpo.carrying == null and caixa2.state == "thrown", "X de novo arremessa")
+	check(player().corpo.carrying == null and caixa2.corpo.state == "thrown", "X de novo arremessa")
 	for i in 60:
 		await frames(1)
-		if caixa2.state == "idle":
+		if caixa2.corpo.state == "idle":
 			break
 	check(not is_instance_valid(fox) or fox.is_queued_for_deletion() or fox.derrotado, "caixa arremessada derrota a raposa")
-	check(caixa2.state == "idle" and caixa2.is_in_group("solid"), "caixa pousa e volta a ser solida")
+	check(caixa2.corpo.state == "idle" and caixa2.is_in_group("solid"), "caixa pousa e volta a ser solida")
 
 	print("-- pousar com BAIXO + X e sem espaco acima")
 	reset_player(Vector2(caixa2.position.x - 16.0, 336))
@@ -2930,7 +2930,7 @@ func _test_mechanics() -> void:
 	down_up.pressed = false
 	Input.parse_input_event(down_up)
 	await frames(5)
-	check(player().corpo.carrying == null and caixa2.state == "idle", "BAIXO + X pousa a caixa")
+	check(player().corpo.carrying == null and caixa2.corpo.state == "idle", "BAIXO + X pousa a caixa")
 	check(absf(caixa2.position.x - (player().position.x + 16.0)) < 1.0 and caixa2.position.y == 336.0,
 		"pousada logo a frente, no chao")
 	var teto := BlockScene.instantiate()
@@ -2944,7 +2944,7 @@ func _test_mechanics() -> void:
 	teto.queue_free()
 	await frames(4)
 	# (o X recusado nao fica guardado: tirar o teto nao faz o pato pegar a caixa depois)
-	check(player().corpo.carrying == null and caixa2.state == "idle", "sem espaco acima nao pega: a caixa fica no chao")
+	check(player().corpo.carrying == null and caixa2.corpo.state == "idle", "sem espaco acima nao pega: a caixa fica no chao")
 
 	print("-- cipo")
 	reset_player(Vector2(448, 336))
@@ -3021,7 +3021,7 @@ func _test_arena() -> void:
 		fox.queue_free()
 	var chefe := _chefe_falso()
 	get_tree().current_scene.add_child(chefe)
-	var arena: Node2D = preload("res://scenes/arena_chefe.tscn").instantiate()
+	var arena: ArenaChefe = preload("res://scenes/arena_chefe.tscn").instantiate()
 	arena.retangulo = Rect2(16, 144, 384, 216)
 	arena.tipo_portao = "torre"
 	arena.portoes_entrada = PackedVector2Array([Vector2(16, 336)])
@@ -3031,20 +3031,20 @@ func _test_arena() -> void:
 	reset_player(Vector2(600, 288))  # fora da arena
 	get_tree().current_scene.add_child(arena)
 	await frames(3)
-	var entrada: Node2D = arena._entrada[0]
-	var saida: Node2D = arena._saida[0]
-	check(arena.estado == "aberta" and not entrada.is_in_group("solid") and not Game.sala.camera_limit.has_area(),
+	var entrada: PortaoArena = arena.portoes.entrada[0]
+	var saida: PortaoArena = arena.portoes.saida[0]
+	check(arena.ciclo.estado == "aberta" and not entrada.is_in_group("solid") and not Game.sala.camera_limit.has_area(),
 		"arena comeca aberta, portoes nao solidos e camera livre")
 
 	reset_player(Vector2(70, 336))
 	await frames(2)
-	check(arena.estado == "fechando" and Game.sala.camera_limit == arena.retangulo and Game.sala.arena_chefe == arena,
-		"pato inteiro dentro: a arena fecha e prende a camera (%s)" % arena.estado)
+	check(arena.ciclo.estado == "fechando" and Game.sala.camera_limit == arena.retangulo and Game.sala.arena_chefe == arena,
+		"pato inteiro dentro: a arena fecha e prende a camera (%s)" % arena.ciclo.estado)
 	check(entrada.is_in_group("solid") and Solids.hits(Solids.snapshot(get_tree()), Rect2(20, 300, 4, 4)),
 		"portao fechando ja e solido")
 	check(entrada.get_rect() == Rect2(16, 288, 16, 47),
 		"caixa do portao da torre = desenho (sem a linha vazia de baixo): %s" % [entrada.get_rect()])
-	var pf: Node2D = preload("res://scripts/chefes/arena_chefe.gd").Portao.new("fazenda", Vector2(0, 100))
+	var pf := PortaoArena.new("fazenda", Vector2(0, 100))
 	check(pf.get_rect() == Rect2(0, 56, 16, 44),
 		"caixa do portao da fazenda sem os juncos do topo: %s" % [pf.get_rect()])
 	pf.free()
@@ -3066,7 +3066,7 @@ func _test_arena() -> void:
 		"camera desliza ao fechar sem mostrar mais do que mostrava (maior passo %.0f px)" % passo_max)
 	check(Game.sala.cam_pos == Vector2(16, 144), "fim do deslize: camera presa ao retangulo (%s)" % [Game.sala.cam_pos])
 	await frames(8)
-	check(arena.estado == "luta" and entrada.fechado() and saida.fechado() and chefe.comecou == 1,
+	check(arena.ciclo.estado == "luta" and entrada.fechado() and saida.fechado() and chefe.comecou == 1,
 		"portoes fechados (16 quadros) e o chefe avisado")
 	await hold(KEY_LEFT, 60)
 	check(player().position.x >= 40.0, "o portao da entrada segura o pato (x=%.0f)" % player().position.x)
@@ -3079,23 +3079,23 @@ func _test_arena() -> void:
 	print("-- arena: pato reaparece fora (checkpoint) -> tudo volta ao estado de antes")
 	reset_player(Vector2(504, 288))
 	await frames(2)
-	check(arena.estado == "aberta" and entrada.aberto() and saida.aberto() and not entrada.is_in_group("solid"),
+	check(arena.ciclo.estado == "aberta" and entrada.aberto() and saida.aberto() and not entrada.is_in_group("solid"),
 		"portoes abertos na hora")
 	check(not Game.sala.camera_limit.has_area() and chefe.reiniciou == 1, "camera solta e chefe.reiniciar_luta()")
 
 	print("-- arena: chefe derrotado -> saida abre e a camera volta suave")
 	reset_player(Vector2(70, 336))
 	await frames(45)
-	check(arena.estado == "luta" and chefe.comecou == 2, "fecha de novo ao voltar")
+	check(arena.ciclo.estado == "luta" and chefe.comecou == 2, "fecha de novo ao voltar")
 	reset_player(Vector2(360, 336))
 	await frames(5)
 	chefe.hp = 0
 	await frames(2)
-	check(arena.estado == "vencida", "chefe com hp 0: arena vencida")
+	check(arena.ciclo.estado == "vencida", "chefe com hp 0: arena vencida")
 	var xs: Array = []
 	for i in 120:
 		await frames(1)
-		if arena.estado == "liberada" or xs.size() > 0:
+		if arena.ciclo.estado == "liberada" or xs.size() > 0:
 			xs.append(Game.sala.cam_pos.x)
 		if xs.size() > 60:
 			break
@@ -3121,7 +3121,7 @@ func _test_arena() -> void:
 	print("-- arena estreita (352 px): respawn colado/acima da arena e morte depois da vitoria")
 	var chefe2 := _chefe_falso()
 	get_tree().current_scene.add_child(chefe2)
-	var arena2: Node2D = preload("res://scenes/arena_chefe.tscn").instantiate()
+	var arena2: ArenaChefe = preload("res://scenes/arena_chefe.tscn").instantiate()
 	arena2.retangulo = Rect2(32, 144, 352, 216)
 	arena2.tipo_portao = "torre"
 	arena2.portoes_entrada = PackedVector2Array([Vector2(368, 336)])
@@ -3131,26 +3131,26 @@ func _test_arena() -> void:
 	reset_player(Vector2(200, 336))
 	get_tree().current_scene.add_child(arena2)
 	await frames(45)
-	check(arena2.estado == "luta" and Game.sala.cam_pos.x == 16.0,
+	check(arena2.ciclo.estado == "luta" and Game.sala.cam_pos.x == 16.0,
 		"arena estreita fecha com a camera centrada (x=%s)" % Game.sala.cam_pos.x)
-	check(arena2._cortina.visible, "a sobra da tela vira parede (cortina) com a arena estreita fechada")
+	check(arena2.cortina.visible, "a sobra da tela vira parede (cortina) com a arena estreita fechada")
 	reset_player(Vector2(200, 120))  # checkpoint logo acima da arena: teleporte para fora
 	await frames(2)
-	check(arena2.estado == "aberta" and chefe2.reiniciou == 1 and not arena2._cortina.visible,
-		"respawn colado na arena (acima dela) reinicia a luta (%s)" % arena2.estado)
+	check(arena2.ciclo.estado == "aberta" and chefe2.reiniciou == 1 and not arena2.cortina.visible,
+		"respawn colado na arena (acima dela) reinicia a luta (%s)" % arena2.ciclo.estado)
 	reset_player(Vector2(200, 336))
 	await frames(45)
-	check(arena2.estado == "luta", "fecha de novo")
+	check(arena2.ciclo.estado == "luta", "fecha de novo")
 	chefe2.hp = 0
 	await frames(2)
-	check(arena2.estado == "vencida", "vencida")
+	check(arena2.ciclo.estado == "vencida", "vencida")
 	reset_player(Vector2(504, 288))  # morreu e reapareceu fora antes da saida abrir
 	await frames(2)
 	var tudo_aberto := true
-	for g: Node2D in arena2._entrada + arena2._saida:
+	for g: Node2D in arena2.portoes.entrada + arena2.portoes.saida:
 		tudo_aberto = tudo_aberto and g.aberto() and not g.is_in_group("solid")
-	check(arena2.estado == "liberada" and tudo_aberto and not Game.sala.camera_limit.has_area(),
-		"morte depois da vitoria: entrada e saida abrem e a camera solta (%s)" % arena2.estado)
+	check(arena2.ciclo.estado == "liberada" and tudo_aberto and not Game.sala.camera_limit.has_area(),
+		"morte depois da vitoria: entrada e saida abrem e a camera solta (%s)" % arena2.ciclo.estado)
 	arena2.queue_free()
 	chefe2.queue_free()
 	await frames(1)

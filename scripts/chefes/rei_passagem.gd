@@ -147,8 +147,8 @@ func _musica_depois(p: Player) -> void:
 
 
 func _portao_aberto() -> bool:
-	var portao := get_tree().get_first_node_in_group("portao_topo")
-	return portao != null and portao.estado != "fechado" and portao.estado != "chave"
+	var portao := get_tree().get_first_node_in_group("portao_topo") as PortaoTopo
+	return portao != null and portao.folhas.estado != "fechado" and portao.folhas.estado != "chave"
 
 
 ## O Rei fica com a cor da propria arte no escuro (luz.gd), como o chefe.

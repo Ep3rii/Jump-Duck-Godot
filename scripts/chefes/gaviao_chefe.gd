@@ -131,7 +131,7 @@ func reiniciar_luta() -> void:
 
 ## Chamado pela caixa arremessada (caixa.gd) quando ela encosta no corpo: "atordoou", "quicou"
 ## ou "" (atravessa). Ver QuedaCaixaGaviao.
-func acerto_de_caixa(caixa: Node2D) -> String:
+func acerto_de_caixa(caixa: Caixa) -> String:
 	return queda_caixa.acerto_de_caixa(caixa)
 
 

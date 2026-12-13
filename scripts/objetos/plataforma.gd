@@ -67,8 +67,8 @@ func _riders() -> Array:
 	for p: Player in get_tree().get_nodes_in_group("player"):
 		if p.corpo.player_state != "dead" and probe.intersects(p.get_mask()) and not r.intersects(p.get_mask()):
 			out.append(p)
-	for c in get_tree().get_nodes_in_group("caixa"):
-		if c.state == "idle" and probe.intersects(c.get_rect()) and not r.intersects(c.get_rect()):
+	for c: Caixa in get_tree().get_nodes_in_group("caixa"):
+		if c.corpo.state == "idle" and probe.intersects(c.get_rect()) and not r.intersects(c.get_rect()):
 			out.append(c)
 	return out
 
