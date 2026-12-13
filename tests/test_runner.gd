@@ -13,6 +13,7 @@ const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const Solids := preload("res://scripts/nucleo/solids.gd")
 const CaixaScene := preload("res://scenes/caixa.tscn")
 const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
+const Pontuacao := preload("res://scripts/nucleo/game/pontuacao.gd")
 
 const TEST_SAVE := "user://test_save.cfg"
 const TEST_SETTINGS := "user://test_settings.cfg"
@@ -21,7 +22,7 @@ const FIXTURE := "testes/fase_teste"
 ## Total de check() de uma rodada completa. Se no fim houver menos, alguma secao abortou no meio
 ## (erro de script dentro de um await, no ausente...) e o resto dela nao rodou: acusa como falha.
 ## Atualize ao criar ou remover testes.
-const ESPERADOS := 748
+const ESPERADOS := 751
 ## Vigia: se um await nunca voltar (teste travado), sai com erro depois deste tempo (s).
 const VIGIA_SEGUNDOS := 1500.0
 
@@ -209,6 +210,19 @@ func _run() -> void:
 	check(all_sfx, "todos os efeitos geram audio")
 	check(AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0,
 		"buses Music e SFX criados")
+
+	print("-- registro estruturado e pontuacao (modulos de scripts/nucleo/game)")
+	check(Registro.formatar("info", "fase_concluida", {"fase": "fase1"})
+		== "[info] fase_concluida {\"fase\":\"fase1\"}" and Registro.formatar("aviso", "x", {}) == "[aviso] x",
+		"registro: nivel, evento e campos em JSON numa linha")
+	var rapida := Pontuacao.resultado_fase("f", 30.0, 3, 3)
+	var media := Pontuacao.resultado_fase("f", 165.0, 0, 3)
+	check(rapida["score"] == 100 and media["time_points"] == 25 and media["collectible_points"] == 0
+		and Pontuacao.resultado_fase("f", 400.0, 1, 2)["score"] == 25,
+		"pontuacao: 50 pelo tempo (cai de 30 s a 300 s) + 50 pelas flores")
+	check(Pontuacao.total([rapida, media]) == 125 and Pontuacao.stars_for(90) == 3
+		and Pontuacao.stars_for(89) == 2 and Pontuacao.stars_for(59) == 1,
+		"pontuacao: total da partida e estrelas")
 
 	print("-- menu sem progresso")
 	check(not Game.has_progress(), "save novo: sem progresso")

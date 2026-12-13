@@ -1,0 +1,128 @@
+extends RefCounted
+## Progresso salvo do jogador (user://jump_duck_save.cfg): fases liberadas, recordes e flores de
+## cada fase, chave do Rei, fim visto. Le, grava, migra saves antigos e registra resultados.
+## O formato do arquivo (secao "progress") nao pode mudar: saves de jogadores dependem dele.
+
+const ArquivoCfg := preload("res://scripts/nucleo/game/arquivo_cfg.gd")
+const Pontuacao := preload("res://scripts/nucleo/game/pontuacao.gd")
+
+## Versao do save (progress/versao). 2 = depois da reforma da torre, 3 = escadas de degraus
+## finos, 4 = fazenda longa, brejo, escadas vai-e-volta e portao do topo, 5 = pulo mais baixo,
+## checkpoints invisiveis, jacare da mordida presa e torre redecorada (ver _migrar).
+const SAVE_VERSAO := 5
+## Fases cujo conteudo mudou em cada versao do save: recordes e flores antigos nao valem mais.
+## Versao 2 (reforma da torre): fase4, fase5 e fase_final reconstruidas. Versao 3: a escadaria
+## (fase6) e o vento forte (fase7) refeitas com escadas de degraus finos. Versao 4: a fazenda
+## bem mais longa, o caminho e o brejo (fase1..fase3), as escadas vai-e-volta (fase6, fase7) e o
+## portao do topo (fase8 e fase_final). Versao 5: o pulo mais baixo refez os paredoes da fazenda
+## e do caminho, a arena do jacare ganhou a mordida presa no tronco, a torre comeca no brejo e
+## ganhou decoracao, e o portao do topo e a arena final mudaram (so o brejo, fase2, ficou igual).
+const FASES_REFEITAS := {2: ["fase4", "fase5", "fase_final"], 3: ["fase6", "fase7"],
+	4: ["tutorial", "fase1", "fase2", "fase3", "fase6", "fase7", "fase8", "fase_final"],
+	5: ["tutorial", "fase1", "fase3", "fase4", "fase5", "fase6", "fase7", "fase8", "fase_final"]}
+const SECAO := "progress"
+
+## Caminho do arquivo (variavel para os testes usarem um arquivo proprio).
+var save_path: String = "user://jump_duck_save.cfg"
+var unlocked_count: int = 1  # quantas fases (na ordem de Game.levels) estao liberadas
+var best: Dictionary = {}  # id da fase -> {score, stars, time, flores, flores_total}
+## Ja terminou a aventura (viu a cutscene final): libera FASES no menu principal.
+var zerado: bool = false
+## Chave dourada do Rei (cai na Sala do Trono depois do duelo; abre a porta grande do topo).
+## Fica no save: jogando o topo pelo menu FASES ela ja esta com o pato.
+var chave_rei: bool = false
+## Concluiu a ultima fase mas ainda nao viu a cutscene final: CONTINUAR leva a ela.
+var final_concluido: bool = false
+
+
+func tem_progresso() -> bool:
+	return unlocked_count > 1 or not best.is_empty()
+
+
+## Volta ao comeco (sem gravar).
+func zerar() -> void:
+	unlocked_count = 1
+	best = {}
+	zerado = false
+	chave_rei = false
+	final_concluido = false
+
+
+## NOVO JOGO confirmado: apaga fases liberadas, recordes, flores e o "zerado".
+func apagar() -> void:
+	zerar()
+	salvar()
+
+
+## total_fases: tamanho de Game.levels; indice_trono: indice da Sala do Trono (fase5) nela,
+## usado so na migracao de saves sem versao.
+func carregar(total_fases: int, indice_trono: int) -> void:
+	zerar()
+	var cfg := ConfigFile.new()
+	if ArquivoCfg.carregar(cfg, save_path) != OK:
+		return
+	unlocked_count = clampi(int(cfg.get_value(SECAO, "unlocked", 1)), 1, total_fases)
+	zerado = bool(cfg.get_value(SECAO, "zerado", false))
+	chave_rei = bool(cfg.get_value(SECAO, "chave_rei", false))
+	final_concluido = bool(cfg.get_value(SECAO, "final_concluido", false))
+	var saved: Variant = cfg.get_value(SECAO, "best", {})
+	if saved is Dictionary:
+		best = saved
+	var versao := int(cfg.get_value(SECAO, "versao", 1))
+	if versao < SAVE_VERSAO:
+		_migrar(versao, indice_trono)
+
+
+func salvar() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value(SECAO, "versao", SAVE_VERSAO)
+	cfg.set_value(SECAO, "unlocked", unlocked_count)
+	cfg.set_value(SECAO, "best", best)
+	cfg.set_value(SECAO, "zerado", zerado)
+	cfg.set_value(SECAO, "chave_rei", chave_rei)
+	cfg.set_value(SECAO, "final_concluido", final_concluido)
+	ArquivoCfg.gravar(cfg, save_path)
+
+
+## Guarda o resultado de uma fase de Game.levels (indice >= 0) e grava. 'resultado' e a entrada
+## de Pontuacao.resultado_fase. Devolve true se foi recorde.
+func registrar_resultado(resultado: Dictionary, indice: int, total_fases: int,
+		eh_final: bool) -> bool:
+	var id: String = resultado["level_name"]
+	var score: int = resultado["score"]
+	var prev: Dictionary = best.get(id, {})
+	var recorde := prev.is_empty() or score > int(prev.get("score", 0))
+	if recorde:
+		best[id] = {"score": score, "stars": Pontuacao.stars_for(score),
+			"time": resultado["time_seconds"]}
+	# flores: o melhor de cada fase fica guardado a parte (vale para o buque da cutscene final)
+	var reg: Dictionary = best.get(id, {})
+	var flores_total: int = resultado["collectible_total"]
+	# (nunca mais flores que as da fase: a fase pode ter mudado desde o recorde)
+	reg["flores"] = mini(maxi(int(prev.get("flores", 0)), int(resultado["collectibles"])),
+		flores_total)
+	reg["flores_total"] = flores_total
+	best[id] = reg
+	if eh_final:
+		final_concluido = true
+	unlocked_count = clampi(maxi(unlocked_count, indice + 2), 1, total_fases)
+	salvar()
+	return recorde
+
+
+## Save de uma versao antiga: os recordes/flores das fases que mudaram depois dela
+## (FASES_REFEITAS) sao descartados. Save de antes da reforma da torre (sem "versao"): quem ja
+## passou da Sala do Trono fica com a chave dourada.
+func _migrar(versao: int, indice_trono: int) -> void:
+	if versao < 2 and indice_trono >= 0 and unlocked_count > indice_trono + 1:
+		chave_rei = true
+	for v: int in FASES_REFEITAS:
+		if versao < v:
+			_apagar_recordes(FASES_REFEITAS[v])
+	salvar()
+	Registro.info("save_migrado", {"de_versao": versao, "para_versao": SAVE_VERSAO})
+
+
+func _apagar_recordes(ids: Array) -> void:
+	for id: String in ids:
+		best.erase(id)

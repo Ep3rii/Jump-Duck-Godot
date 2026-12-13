@@ -1,0 +1,69 @@
+extends RefCounted
+## Regras de pontuacao: pontos de uma fase, estrelas, flores colhidas e o buque da cutscene final.
+## So contas puras (sem estado): o Game guarda o historico e o progresso.
+
+## Ate este tempo a fase vale os 50 pontos de tempo inteiros; depois perde aos poucos e
+## chega a 0 em TEMPO_CHEIO_S + TEMPO_PERDA_S.
+const TEMPO_CHEIO_S := 30.0
+const TEMPO_PERDA_S := 270.0
+const PONTOS_TEMPO := 50.0
+const PONTOS_FLORES := 50.0
+
+
+## Resultado de uma fase concluida (uma entrada de Game.level_history).
+static func resultado_fase(level_name: String, segundos: float, flores: int,
+		flores_total: int) -> Dictionary:
+	var time_points := roundi(clampf(
+		PONTOS_TEMPO * (1.0 - maxf(0.0, segundos - TEMPO_CHEIO_S) / TEMPO_PERDA_S),
+		0.0, PONTOS_TEMPO))
+	var collectible_points := floori(PONTOS_FLORES * flores / maxf(1.0, float(flores_total)))
+	return {
+		"level_name": level_name,
+		"time_seconds": segundos,
+		"collectibles": flores,
+		"collectible_total": flores_total,
+		"time_points": time_points,
+		"collectible_points": collectible_points,
+		"score": time_points + collectible_points,
+	}
+
+
+## Soma das pontuacoes das fases desta partida.
+static func total(level_history: Array) -> int:
+	var soma := 0
+	for entry: Dictionary in level_history:
+		soma += entry["score"]
+	return soma
+
+
+## Estrelas de uma pontuacao de fase (0..100).
+static func stars_for(score: int) -> int:
+	if score >= 90:
+		return 3
+	if score >= 60:
+		return 2
+	return 1
+
+
+## Flores colhidas (o melhor de cada fase) e o total das fases ja jogadas: [colhidas, total].
+static func flores_colhidas(levels: Array, best: Dictionary) -> Vector2i:
+	var out := Vector2i.ZERO
+	for lv: Dictionary in levels:
+		var reg: Dictionary = best.get(lv["id"], {})
+		var flores_total := int(reg.get("flores_total", 0))
+		out.x += mini(int(reg.get("flores", 0)), flores_total)
+		out.y += flores_total
+	return out
+
+
+## O que o pato entrega a Pata na cutscene final, pelas flores colhidas na aventura:
+## 0 = nenhuma flor, 1 = uma flor so (poucas), 2 = buque pequeno (metade ou mais),
+## 3 = buque grande (todas).
+static func buque_nivel(colhidas: int, flores_total: int) -> int:
+	if colhidas <= 0 or flores_total <= 0:
+		return 0
+	if colhidas >= flores_total:
+		return 3
+	if colhidas * 2 >= flores_total:
+		return 2
+	return 1
