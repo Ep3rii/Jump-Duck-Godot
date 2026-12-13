@@ -6,6 +6,7 @@
   3. desfaz quadradinhos 2x2 de borda nos cantos;
   4. amplia 4x (blocos de 128) -> assets/sprites/arte/tileset_grama.png (com --salvar).
 Uso: python tools/arte/tileset.py [--salvar]   (previas em tools/arte/saida/)"""
+import itertools
 import os
 import sys
 
@@ -36,64 +37,88 @@ def tile16(sheet, tx, ty):
     return t
 
 
+def _dobra_grade(t):
+    """Bloco 16x16 -> grade 32x32 com cada pixel virando 2x2."""
+    g = [[None] * 32 for _ in range(32)]
+    for y, x in itertools.product(range(16), range(16)):
+        c = t.px[y][x]
+        for dy, dx in itertools.product((0, 1), (0, 1)):
+            g[y * 2 + dy][x * 2 + dx] = c
+    return g
+
+
+def _pega(g, x, y):
+    return g[y][x] if 0 <= x < 32 and 0 <= y < 32 else None
+
+
+def _miolo_por_dentro(g, x, y):
+    """Cor do miolo vizinho se (x, y) e a metade de dentro da borda; senao None."""
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        inner = _pega(g, x + dx, y + dy)
+        behind = _pega(g, x - dx, y - dy)
+        if inner is not None and not is_border(inner) and is_border(behind):
+            return inner
+    return None
+
+
+def _afina_borda(g):
+    """Metade de dentro da borda (borda com miolo de um lado e borda do outro) vira o miolo."""
+    out = [r[:] for r in g]
+    for y, x in itertools.product(range(32), range(32)):
+        if not is_border(g[y][x]):
+            continue
+        inner = _miolo_por_dentro(g, x, y)
+        if inner is not None:
+            out[y][x] = inner
+    return out
+
+
+def _miolo_em_volta(g, bx, by):
+    """(quantos vizinhos 3x3 sao miolo, cor do ultimo deles na ordem dx, dy)."""
+    n = 0
+    col = None
+    for dx, dy in itertools.product((-1, 0, 1), (-1, 0, 1)):
+        c = _pega(g, bx + dx, by + dy)
+        if c is not None and not is_border(c):
+            n += 1
+            col = c
+    return n, col
+
+
+def _desfaz_quadradinho(g, x, y):
+    """Se o 2x2 em (x, y) e todo borda, o pixel mais de dentro vira o miolo; True se mudou."""
+    block = [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)]
+    if not all(is_border(g[by][bx]) for bx, by in block):
+        return False
+    best, best_n, best_c = None, -1, None
+    for bx, by in block:
+        n, col = _miolo_em_volta(g, bx, by)
+        if n > best_n:
+            best, best_n, best_c = (bx, by), n, col
+    if not (best and best_c is not None):
+        return False
+    g[best[1]][best[0]] = best_c
+    return True
+
+
+def _desfaz_cantos(g):
+    """Quadradinhos 2x2 de borda (cantos): ate 4 passadas, para quando nada muda."""
+    for _ in range(4):
+        mudancas = [_desfaz_quadradinho(g, x, y) for y, x in itertools.product(range(31), range(31))]
+        if not any(mudancas):
+            break
+
+
 def rebuild_tile(t):
     """Bloco original 16x16 -> grade 32 com a borda de 1 px e suave."""
-    g = [[None] * 32 for _ in range(32)]
-    for y in range(16):
-        for x in range(16):
-            c = t.px[y][x]
-            for dy in (0, 1):
-                for dx in (0, 1):
-                    g[y * 2 + dy][x * 2 + dx] = c
-
-    def get(x, y):
-        return g[y][x] if 0 <= x < 32 and 0 <= y < 32 else None
-
-    # metade de dentro da borda (borda com miolo de um lado e borda do outro) vira o miolo
-    out = [r[:] for r in g]
-    for y in range(32):
-        for x in range(32):
-            if not is_border(g[y][x]):
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                inner = get(x + dx, y + dy)
-                behind = get(x - dx, y - dy)
-                if inner is not None and not is_border(inner) and is_border(behind):
-                    out[y][x] = inner
-                    break
-    g = out
-    # quadradinhos 2x2 de borda (cantos): o pixel mais "de dentro" vira o miolo vizinho
-    for _ in range(4):
-        changed = False
-        for y in range(31):
-            for x in range(31):
-                block = [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)]
-                if not all(is_border(g[by][bx]) for bx, by in block):
-                    continue
-                best, best_n, best_c = None, -1, None
-                for bx, by in block:
-                    n = 0
-                    col = None
-                    for dx in (-1, 0, 1):
-                        for dy in (-1, 0, 1):
-                            c = get(bx + dx, by + dy)
-                            if c is not None and not is_border(c):
-                                n += 1
-                                col = c
-                    if n > best_n:
-                        best, best_n, best_c = (bx, by), n, col
-                if best and best_c is not None:
-                    g[best[1]][best[0]] = best_c
-                    changed = True
-        if not changed:
-            break
+    g = _afina_borda(_dobra_grade(t))
+    _desfaz_cantos(g)
     cv = Canvas(32, 32)
-    for y in range(32):
-        for x in range(32):
-            c = g[y][x]
-            if c is None:
-                continue
-            cv.px[y][x] = BORDA_SUAVE if is_border(c) else (c[0], c[1], c[2], 255)
+    for y, x in itertools.product(range(32), range(32)):
+        c = g[y][x]
+        if c is None:
+            continue
+        cv.px[y][x] = BORDA_SUAVE if is_border(c) else (c[0], c[1], c[2], 255)
     return cv
 
 

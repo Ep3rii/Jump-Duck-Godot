@@ -21,6 +21,7 @@ Uso: python tools/arte/revisao_20_brejo_agua.py [--salvar]
   sem argumento: previa ampliada em tools/arte/saida/revisao_20_brejo_agua.png
   --salvar: grava os dois PNGs 1:1 com PIL.
 """
+import itertools
 import math
 import os
 import sys
@@ -71,6 +72,38 @@ def topo(x, f):
 LENTILHAS = [(0, 0), (1, 0), (2, 1), (3, 0), (7, 1), (8, 0), (9, 0), (12, 0), (13, 1)]
 
 
+def _bolha_superficie(g, f):
+    """Bolha: sobe pelas linhas 9..3 (quadros 0-6), estoura em anel (7-8) e some."""
+    k = f % N
+    bx = 5
+    if k < 7:
+        by = 9 - k
+        g[by][bx] = BOLHA
+        if k > 2:
+            g[by][bx + 1] = BOLHA_ESC
+    elif k in (7, 8):
+        t = topo(bx, f)
+        for dx in (-1, 1) if k == 7 else (-2, 2):
+            g[t][(bx + dx) % Q] = BOLHA
+    elif k == 9:
+        g[topo(bx, f)][bx] = BOLHA_ESC
+
+
+def _passagem_funda(g):
+    """Passagem para a agua funda em dither ordenado (fixa: emenda nos lados e no corpo)."""
+    for x in range(Q):
+        if x % 4 == 1:
+            g[10][x] = FUNDA
+        if x % 2 == 0:
+            g[11][x] = FUNDA
+        if x % 4 != 3:
+            g[12][x] = FUNDA
+        if x % 2 == 1 or x % 4 == 0:
+            g[13][x] = FUNDA
+        g[14][x] = FUNDA if x % 8 != 6 else OLIVA
+        g[15][x] = FUNDA
+
+
 def superficie(f):
     g = grade()
     for x in range(Q):
@@ -89,47 +122,28 @@ def superficie(f):
     for x in range(Q):
         if (x + 2 * f) % 16 < 3:
             g[4][x] = NATA
-    # bolha: sobe pelas linhas 9..3 (quadros 0-6), estoura em anel (7-8) e some
-    k = f % N
-    bx = 5
-    if k < 7:
-        by = 9 - k
-        g[by][bx] = BOLHA
-        if k > 2:
-            g[by][bx + 1] = BOLHA_ESC
-    elif k in (7, 8):
-        t = topo(bx, f)
-        for dx in (-1, 1) if k == 7 else (-2, 2):
-            g[t][(bx + dx) % Q] = BOLHA
-    elif k == 9:
-        g[topo(bx, f)][bx] = BOLHA_ESC
-    # passagem para a agua funda em dither ordenado (fixa: emenda nos lados e no corpo)
-    for x in range(Q):
-        if x % 4 == 1:
-            g[10][x] = FUNDA
-        if x % 2 == 0:
-            g[11][x] = FUNDA
-        if x % 4 != 3:
-            g[12][x] = FUNDA
-        if x % 2 == 1 or x % 4 == 0:
-            g[13][x] = FUNDA
-        g[14][x] = FUNDA if x % 8 != 6 else OLIVA
-        g[15][x] = FUNDA
+    _bolha_superficie(g, f)
+    _passagem_funda(g)
     return g
+
+
+def _nuvem_lodo(g, f, y0, fase, sentido, comp):
+    """Traco 265c42 que ondula (periodo 16 em x, y e tempo)."""
+    n = comp + int(round(1.4 * math.sin(TAU * (f + fase) / 16.0)))
+    x0 = (sentido * f + fase) % Q
+    for i in range(n):
+        x = (x0 + i) % Q
+        dy = int(round(math.sin(TAU * (x + f) / 8.0 + fase)))
+        g[(y0 + dy) % Q][x] = OLIVA
+        if i % 3 == 1:
+            g[(y0 + dy + 1) % Q][x] = OLIVA
 
 
 def corpo(f):
     g = grade(FUNDA)
-    # nuvens de lodo: tracos 265c42 que ondulam (periodo 16 em x, y e tempo)
+    # nuvens de lodo
     for y0, fase, sentido, comp in ((4, 0, 1, 6), (12, 8, -1, 5)):
-        n = comp + int(round(1.4 * math.sin(TAU * (f + fase) / 16.0)))
-        x0 = (sentido * f + fase) % Q
-        for i in range(n):
-            x = (x0 + i) % Q
-            dy = int(round(math.sin(TAU * (x + f) / 8.0 + fase)))
-            g[(y0 + dy) % Q][x] = OLIVA
-            if i % 3 == 1:
-                g[(y0 + dy + 1) % Q][x] = OLIVA
+        _nuvem_lodo(g, f, y0, fase, sentido, comp)
     # uma bolha subindo 1 px por quadro na metade do laco (some na outra metade; os tiles
     # vizinhos estao em outra fase, entao sempre ha alguma subindo pelo brejo)
     if f < 8:
@@ -149,10 +163,9 @@ def corpo(f):
 def para_img(g):
     im = Image.new("RGBA", (Q, Q), (0, 0, 0, 0))
     px = im.load()
-    for y in range(Q):
-        for x in range(Q):
-            if g[y][x] is not VAZIO:
-                px[x, y] = g[y][x]
+    for y, x in itertools.product(range(Q), range(Q)):
+        if g[y][x] is not VAZIO:
+            px[x, y] = g[y][x]
     return im
 
 

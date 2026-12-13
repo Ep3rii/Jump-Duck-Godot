@@ -95,6 +95,20 @@ COMPOSE = {
 CEDILLA = ["..#..", ".##.."]  # embaixo do C
 
 
+def _pixels(rows):
+    """(x, y) de cada '#' das linhas, linha por linha."""
+    return [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "#"]
+
+
+def _poe_acento(cell, acc, w):
+    """Acento nas 3 linhas de cima da celula, centrado na letra (letras estreitas: 1 px a esquerda)."""
+    off = (w - 5) // 2 if w >= 5 else 0
+    for x, y in _pixels(ACCENTS[acc]):
+        xx = x + off if w >= 5 else x - 1
+        if 0 <= xx < w:
+            cell[y][xx] = "#"
+
+
 def glyph_bitmap(ch):
     """Devolve (linhas da celula 12 de altura, largura)."""
     base, acc, below = ch, None, None
@@ -105,23 +119,13 @@ def glyph_bitmap(ch):
     rows = G[base]
     w = max(len(r) for r in rows)
     cell = [["."] * w for _ in range(CELL_H)]
-    for y, r in enumerate(rows):
-        for x, c in enumerate(r):
-            if c == "#":
-                cell[TOP + y][x] = "#"
+    for x, y in _pixels(rows):
+        cell[TOP + y][x] = "#"
     if acc:
-        a = ACCENTS[acc]
-        off = (w - 5) // 2 if w >= 5 else 0
-        for y, r in enumerate(a):
-            for x, c in enumerate(r):
-                xx = x + off if w >= 5 else x - 1
-                if c == "#" and 0 <= xx < w:
-                    cell[y][xx] = "#"
+        _poe_acento(cell, acc, w)
     if below:
-        for y, r in enumerate(below):
-            for x, c in enumerate(r):
-                if c == "#":
-                    cell[TOP + 7 + y][x] = "#"
+        for x, y in _pixels(below):
+            cell[TOP + 7 + y][x] = "#"
     return ["".join(r) for r in cell], w
 
 
@@ -136,17 +140,20 @@ def render(text, scale=1, col=(255, 255, 255, 255), shadow=None):
     for pass_col, off in ((shadow, 1), (col, 0)):
         if pass_col is None:
             continue
-        x = 0
-        for c in text:
-            if c not in ORDER:
-                continue
-            rows, gw = glyph_bitmap(c)
-            for yy, r in enumerate(rows):
-                for xx, p in enumerate(r):
-                    if p == "#":
-                        cv.fill(cv.mask_rect((x + xx + off) * scale, (yy + off) * scale, scale, scale), pass_col)
-            x += gw + 1
+        _desenha_texto(cv, text, scale, pass_col, off)
     return cv
+
+
+def _desenha_texto(cv, text, scale, pass_col, off):
+    """Uma passada do texto (sombra ou letra) deslocada 'off' pixels da fonte."""
+    x = 0
+    for c in text:
+        if c not in ORDER:
+            continue
+        rows, gw = glyph_bitmap(c)
+        for xx, yy in _pixels(rows):
+            cv.fill(cv.mask_rect((x + xx + off) * scale, (yy + off) * scale, scale, scale), pass_col)
+        x += gw + 1
 
 
 def save_atlas():
@@ -154,10 +161,8 @@ def save_atlas():
     meta = []
     for i, ch in enumerate(ORDER):
         rows, w = glyph_bitmap(ch)
-        for y, r in enumerate(rows):
-            for x, p in enumerate(r):
-                if p == "#":
-                    atlas.px[y][i * CELL_W + x] = (255, 255, 255, 255)
+        for x, y in _pixels(rows):
+            atlas.px[y][i * CELL_W + x] = (255, 255, 255, 255)
         meta.append((ch, i, w))
     atlas.save(os.path.join(ROOT, "assets", "sprites", "arte", "fonte.png"))
     lines = ["# GERADO por tools/arte/fonte.py (nao editar a mao).", "extends RefCounted", "",

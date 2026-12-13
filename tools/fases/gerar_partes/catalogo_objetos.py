@@ -1,0 +1,41 @@
+"""Tipos de objeto das fases: cena de cada um, grupo (no pai) com o z_index e as medidas que as
+conferencias usam (quem fica em pe, folga da tocha, caixa ocupada)."""
+
+TOCHA = 16  # decoracao.gd: indice de "Tocha" no export_enum (TOCHA := 16)
+Z_ESCADAS_FRENTE = -480  # level.gd Z_ESCADAS_FRENTE (o level tambem forca, isto e para o editor)
+Z_ESCADAS_FUNDO = -790
+
+# ---------------------------------------------------------------------- cena
+CENAS = {
+    "block": "block", "porta": "porta", "placa": "placa", "escalavel": "escalavel",
+    "plataforma": "plataforma", "plataforma_cai": "plataforma_cai", "vento": "vento",
+    "caixa": "caixa", "chave": "chave", "flor": "flor", "vida": "vida", "checkpoint": "checkpoint",
+    "saida": "saida", "gaviaozinho": "gaviaozinho", "aguia": "aguia", "dica": "dica",
+    "player": "player", "decoracao": "decoracao", "arena_chefe": "arena_chefe",
+    "gaviao_chefe": "gaviao_chefe", "porta_trono": "porta_trono", "perigo": "perigo",
+    "portao_topo": "portao_topo",
+}
+# grupo de cada tipo (no pai) e z_index do grupo
+GRUPO = {
+    "decoracao": "Decoracao", "block": "Mecanicas", "porta": "Mecanicas", "placa": "Mecanicas",
+    "escalavel": "Mecanicas", "plataforma": "Mecanicas", "plataforma_cai": "Mecanicas",
+    "vento": "Mecanicas", "arena_chefe": "Mecanicas", "porta_trono": "Mecanicas",
+    "perigo": "Mecanicas", "portao_topo": "Mecanicas", "caixa": "Itens", "chave": "Itens",
+    "flor": "Itens", "vida": "Itens",
+    "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades", "aguia": "Entidades",
+    "gaviao_chefe": "Entidades", "dica": "Dicas", "player": "Jogador",
+}
+Z = {"Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidades": -600, "Dicas": -450,
+     "Jogador": -500}
+# objetos que ficam em pe no chao (conferir_apoio) e meia largura que a tocha evita na frente
+EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica")
+AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 16, "caixa": 20,
+                "dica": 24, "placa": 24, "porta": 24, "porta_trono": 48, "portao_topo": 40,
+                "decoracao": 20, "player": 16}
+# caixa aproximada (x0, x1, y0, y1) dos objetos que a decoracao nao pode cobrir
+CAIXA_OBJ = {"flor": (-8, 8, -16, 0), "vida": (-8, 8, -16, 0), "chave": (-8, 8, -16, 0),
+             "dica": (-12, 12, -24, 0), "saida": (-16, 16, -32, 0), "caixa": (-8, 8, -16, 0),
+             "gaviaozinho": (-14, 14, -16, 14), "aguia": (-16, 16, -16, 16),
+             "player": (-8, 8, -16, 0), "porta": (0, 16, -48, 0), "placa": (0, 32, -8, 0)}
+# mascara do gaviaozinho (gaviaozinho.gd): +-8 px em x em volta do corpo
+GAVIAOZINHO_MASK = 8

@@ -23,6 +23,7 @@ Estilo: o boneco de ave de revisao_02_inimigos.py (poligonos, juntas em meio-tom
 
 Uso: python tools/arte/revisao_33_gaviaozinho.py [--salvar]
      previa em tools/arte/saida/revisao_33.png e GIFs revisao_33_*.gif"""
+import itertools
 import math
 import os
 import sys
@@ -32,14 +33,18 @@ sys.path.insert(0, HERE)
 from pixelkit.canvas import Canvas  # noqa: E402
 from pixelkit.gif import save_gif  # noqa: E402
 from pixelkit.paleta import hexc  # noqa: E402
-import revisao_02_inimigos as r02  # noqa: E402
+from revisao_02_inimigos_partes.ave import ESP_GAV, ave  # noqa: E402
+from revisao_02_inimigos_partes.conferencia import confere  # noqa: E402
+from revisao_02_inimigos_partes.gaviaozinho import gav_voo  # noqa: E402
+from revisao_02_inimigos_partes.grade import salva_png  # noqa: E402
+from revisao_02_inimigos_partes.montagem import esp_grande  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")
 OUT = os.path.join(HERE, "saida")
 os.makedirs(OUT, exist_ok=True)
 
-ESP = r02._esp_grande(r02.ESP_GAV)
+ESP = esp_grande(ESP_GAV)
 # janela do gaviaozinho.png (revisao_02): 27x29 com o meio do corpo em (13, 14)
 JANELA = (27, 29)
 PIVO = (13, 14)
@@ -75,7 +80,7 @@ def preparo(i):
         bico = 1 if i < 12 else 0
         pernas = 0.5 * t
         cauda = 0.45 - 0.35 * t
-    return r02.ave(ESP, a1=a1, a2=a2, env=env, giro=giro, dx=round(dx), bico=bico, crista=crista,
+    return ave(ESP, a1=a1, a2=a2, env=env, giro=giro, dx=round(dx), bico=bico, crista=crista,
                    pernas=pernas, garra=1 if pernas > 0.3 else 0, cauda_abre=cauda,
                    cabeca_dy=0.5 * (-1 if i < 10 else 1), far_a1=a1 + 5)
 
@@ -91,7 +96,7 @@ def investida(i):
     garra = 2 if 3 <= i <= 12 else 1
     pescoco = 0.3 + 0.5 * math.sin(math.pi * i / 15.0)
     dy = round(0.8 * math.sin(2 * math.pi * f * 2))
-    return r02.ave(ESP, a1=a1, a2=a2, env=env, giro=giro, dx=-1, dy=dy, pernas=pernas, garra=garra,
+    return ave(ESP, a1=a1, a2=a2, env=env, giro=giro, dx=-1, dy=dy, pernas=pernas, garra=garra,
                    pescoco=pescoco, cauda_abre=-0.15, cauda_len=9.8, far_a1=a1 - 4)
 
 
@@ -124,7 +129,7 @@ def recuperacao(i):
         garra = 0
         cauda = 0.7 - 0.6 * t
         dx = round(-1.0 + 1.0 * t)
-    return r02.ave(ESP, a1=a1, a2=a2, env=env, giro=giro, dx=dx, pernas=pernas, garra=garra,
+    return ave(ESP, a1=a1, a2=a2, env=env, giro=giro, dx=dx, pernas=pernas, garra=garra,
                    cauda_abre=cauda, crista=1 if i < 4 else 0, far_a1=a1 + 3)
 
 
@@ -134,15 +139,14 @@ def recorta(q):
     ax, ay = ESP["piv"][0] - PIVO[0], ESP["piv"][1] - PIVO[1]
     cv = Canvas(W, H)
     fora = 0
-    for y in range(q.h):
-        for x in range(q.w):
-            if q.px[y][x] is None:
-                continue
-            nx, ny = x - ax, y - ay
-            if MARGEM <= nx < W - MARGEM and MARGEM <= ny < H - MARGEM:
-                cv.px[ny][nx] = q.px[y][x]
-            else:
-                fora += 1
+    for y, x in itertools.product(range(q.h), range(q.w)):
+        if q.px[y][x] is None:
+            continue
+        nx, ny = x - ax, y - ay
+        if MARGEM <= nx < W - MARGEM and MARGEM <= ny < H - MARGEM:
+            cv.px[ny][nx] = q.px[y][x]
+        else:
+            fora += 1
     return cv, fora
 
 
@@ -196,9 +200,8 @@ def risco_h(i):
     if 2 <= i <= 12:
         L = 1 + (i % 4)
         x0 = cab - 3 - (i % 3)
-        for k in range(L):
-            if 0 <= x0 - k < 16:
-                cv.px[y + 2][x0 - k] = V_CAUDA
+        for xk in [x0 - k for k in range(L) if 0 <= x0 - k < 16]:
+            cv.px[y + 2][xk] = V_CAUDA
     return cv
 
 
@@ -206,12 +209,11 @@ def risco_v(i):
     """O mesmo risco subindo (girado: a ponta para cima)."""
     h = risco_h(i)
     cv = Canvas(16, 16)
-    for y in range(16):
-        for x in range(16):
-            c = h.px[y][x]
-            if c is not None:
-                # (x, y) -> coluna 15-y, linha 15-x: a direita vira o alto
-                cv.px[15 - x][15 - y] = c
+    for y, x in itertools.product(range(16), range(16)):
+        c = h.px[y][x]
+        if c is not None:
+            # (x, y) -> coluna 15-y, linha 15-x: a direita vira o alto
+            cv.px[15 - x][15 - y] = c
     return cv
 
 
@@ -250,7 +252,7 @@ def previa(ataque, voo0, vento):
         y += ln[0].h + M
     big = Canvas(W * S, H * S)
     big.blit(cv, 0, 0, S)
-    r02.salva_png(big, os.path.join(OUT, "revisao_33.png"))
+    salva_png(big, os.path.join(OUT, "revisao_33.png"))
     bg = (38, 43, 68)
     for ini, rot in BLOCOS:
         save_gif(os.path.join(OUT, "revisao_33_%s.gif" % rot), ataque[ini:ini + 16], delay_cs=4, scale=6, bg=bg)
@@ -261,18 +263,18 @@ def previa(ataque, voo0, vento):
 def main():
     ataque, ruins = ataque_tira()
     vento = [risco_h(i) for i in range(16)] + [risco_v(i) for i in range(16)]
-    ok = r02.confere("ataque", ataque, BLOCOS)
-    ok &= r02.confere("vento_fino", vento, [(0, "horizontal"), (16, "vertical")])
+    ok = confere("ataque", ataque, BLOCOS)
+    ok &= confere("vento_fino", vento, [(0, "horizontal"), (16, "vertical")])
     if ruins:
         print("  ataque: desenho fora da janela 27x29 nos quadros %s <<<" % ruins)
         ok = False
     else:
         print("  ataque: tudo dentro da janela 27x29 com 1 px de margem (pivo (13,14))")
-    voo0, _ = recorta(r02.gav_voo(0, ESP))
+    voo0, _ = recorta(gav_voo(0, ESP))
     previa(ataque, voo0, vento)
     if "--salvar" in sys.argv and ok:
-        r02.salva_png(tira(ataque), os.path.join(ARTE, "gaviaozinho_ataque.png"))
-        r02.salva_png(tira(vento, 2), os.path.join(ARTE, "vento_fino.png"))
+        salva_png(tira(ataque), os.path.join(ARTE, "gaviaozinho_ataque.png"))
+        salva_png(tira(vento, 2), os.path.join(ARTE, "vento_fino.png"))
         print("salvo em assets/sprites/arte/: gaviaozinho_ataque.png, vento_fino.png")
     print("ok" if ok else "ATENCAO: bloco com quadro repetido ou desenho cortado")
     if not ok:

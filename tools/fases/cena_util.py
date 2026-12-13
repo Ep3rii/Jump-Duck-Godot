@@ -118,16 +118,17 @@ def mostra(fase, c0=None, c1=None):
     c1 = cols - 1 if c1 is None else c1
     print("%s  sala %dx%d  colunas %d..%d" % (fase, w, h, c0, c1))
     for y in range(rows):
-        linha = ""
-        for x in range(c0, c1 + 1):
-            if (x, y) in seg:
-                linha += "s"
-            elif (x, y) in cells:
-                ay = cells[(x, y)][2]
-                linha += {8: "=", 9: "/", 10: "f", 11: "t"}.get(ay, "#")
-            else:
-                linha += "."
+        linha = "".join(_simbolo(x, y, cells, seg) for x in range(c0, c1 + 1))
         print("%3d %s" % (y, linha))
+
+
+def _simbolo(x, y, cells, seg):
+    """Letra da celula: s = TerrenoSeguinte; no Terreno, a linha do atlas (= / f t, # o resto)."""
+    if (x, y) in seg:
+        return "s"
+    if (x, y) in cells:
+        return {8: "=", 9: "/", 10: "f", 11: "t"}.get(cells[(x, y)][2], "#")
+    return "."
 
 
 if __name__ == "__main__":

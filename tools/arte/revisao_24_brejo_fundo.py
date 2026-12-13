@@ -18,6 +18,7 @@ Uso: python tools/arte/revisao_24_brejo_fundo.py [--salvar]
   sem argumento: previa em tools/arte/saida/revisao_24_brejo_fundo.png (as camadas montadas
   sobre o ceu do brejo)
 """
+import itertools
 import math
 import os
 import sys
@@ -73,10 +74,9 @@ class Tela:
     def img(self):
         im = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
         px = im.load()
-        for y in range(self.h):
-            for x in range(self.w):
-                if self.p[y][x] is not None:
-                    px[x, y] = self.p[y][x]
+        for y, x in itertools.product(range(self.h), range(self.w)):
+            if self.p[y][x] is not None:
+                px[x, y] = self.p[y][x]
         return im
 
 
@@ -89,6 +89,13 @@ def arvore_seca(t, x, pe, alto, cor, semente):
         comp = 4 + (semente * (i + 3)) % 7
         t.linha(x, y, x + lado * comp, y - comp * 0.7, cor)
         t.linha(x + lado * comp, y - comp * 0.7, x + lado * (comp + 2), y - comp * 0.7 - 3, cor)
+
+
+def _tufo_copa(t, cx, cy, rr, cor_copa):
+    """Um tufo da copa: elipse cheia, um pouco achatada na vertical."""
+    for yy, xx in itertools.product(range(-int(rr), int(rr) + 1), range(-int(rr), int(rr) + 1)):
+        if xx * xx + (yy * 1.4) ** 2 <= rr * rr:
+            t.put(cx + xx, cy + yy, cor_copa)
 
 
 def mangue(t, x, pe, alto, larg, cor, cor_copa, semente):
@@ -106,10 +113,19 @@ def mangue(t, x, pe, alto, larg, cor, cor_copa, semente):
              (larg * 0.25, -1, 0.6), (0, -4, 0.45)]
     for dx, dy, r in tufos:
         rr = larg * r * (0.85 + 0.15 * ((semente + int(dx)) % 3))
-        for yy in range(-int(rr), int(rr) + 1):
-            for xx in range(-int(rr), int(rr) + 1):
-                if xx * xx + (yy * 1.4) ** 2 <= rr * rr:
-                    t.put(x + dx + xx, cy + dy + yy, cor_copa)
+        _tufo_copa(t, x + dx, cy + dy, rr, cor_copa)
+
+
+def _enche_coluna(t, x, y0, h, cor):
+    for y in range(y0, h):
+        t.put(x, y, cor)
+
+
+def _espelhos(t, x, chao_x, h, espelho):
+    """Espelhos d'agua rasos (faixas claras) no meio da terra baixa."""
+    for y0 in (chao_x + 6, chao_x + 14):
+        if math.sin(TAU * 9 * x / W + y0) > 0.55 and y0 < h - 2:
+            t.put(x, y0, espelho)
 
 
 def brejo_longe():
@@ -118,12 +134,8 @@ def brejo_longe():
     TERRA, ESPELHO, SIL, SIL_ESC = c("3a4466"), c("5a6988"), c("3a4466"), c("262b44")
     chao = [int(64 + onda(x, [(2.0, 3, 0.4), (1.2, 7, 1.9), (0.6, 13, 0.2)])) for x in range(W)]
     for x in range(W):
-        for y in range(chao[x], h):
-            t.put(x, y, TERRA)
-        # espelhos d'agua rasos (faixas claras) no meio da terra baixa
-        for y0 in (chao[x] + 6, chao[x] + 14):
-            if math.sin(TAU * 9 * x / W + y0) > 0.55 and y0 < h - 2:
-                t.put(x, y0, ESPELHO)
+        _enche_coluna(t, x, chao[x], h, TERRA)
+        _espelhos(t, x, chao[x], h, ESPELHO)
     # silhuetas: arvores mortas e mangues ao longe
     for i, xb in enumerate(range(20, W, 64)):
         xx = xb + (i * 23) % 30
@@ -139,6 +151,32 @@ def brejo_longe():
     return t.img()
 
 
+def _poca(t, chao, x0, larg, poca, poca_luz):
+    """Poca na margem com reflexo."""
+    for x in range(x0, x0 + larg):
+        y = chao[x % W] + 5
+        t.put(x, y, poca)
+        t.put(x, y + 1, poca if (x - x0) % 7 else poca_luz)
+        if x0 + 3 < x < x0 + larg - 3:
+            t.put(x, y + 2, poca)
+
+
+def _moita(t, chao, i, xb, cores):
+    """Moita de junco e taboa: hastes finas, ponta clara e algumas espigas."""
+    junco, junco_claro, espiga = cores
+    n = 4 + i % 3
+    for k in range(n):
+        x = xb + k * 2
+        alto = 9 + ((i * 5 + k * 3) % 8)
+        curva = 1 if (i + k) % 3 == 0 else 0
+        base = chao[x % W]
+        t.linha(x, base, x + curva, base - alto, junco)
+        t.put(x + curva, base - alto, junco_claro)
+        if (i + k) % 4 == 1:
+            t.put(x + curva, base - alto + 2, espiga)
+            t.put(x + curva, base - alto + 3, espiga)
+
+
 def brejo_perto():
     h = 75
     t = Tela(W, h)
@@ -146,16 +184,9 @@ def brejo_perto():
     POCA, POCA_LUZ = c("3a4466"), c("5a6988")
     chao = [int(56 + onda(x, [(3.0, 2, 1.1), (1.6, 5, 0.3), (0.8, 11, 2.2)])) for x in range(W)]
     for x in range(W):
-        for y in range(chao[x], h):
-            t.put(x, y, MARGEM)
-    # pocas na margem com reflexo
+        _enche_coluna(t, x, chao[x], h, MARGEM)
     for x0, larg in ((70, 26), (230, 34), (400, 22)):
-        for x in range(x0, x0 + larg):
-            y = chao[x % W] + 5
-            t.put(x, y, POCA)
-            t.put(x, y + 1, POCA if (x - x0) % 7 else POCA_LUZ)
-            if x0 + 3 < x < x0 + larg - 3:
-                t.put(x, y + 2, POCA)
+        _poca(t, chao, x0, larg, POCA, POCA_LUZ)
     # mangues escuros de raiz-escora
     for i, xb in enumerate((40, 170, 300, 450)):
         mangue(t, xb, chao[xb] + 2, 26 + (i * 9) % 10, 14 + i % 3 * 2, ESC, JUNCO, i)
@@ -165,17 +196,7 @@ def brejo_perto():
             t.put(xb + xx, cy + (abs(xx) // 4), JUNCO_CLARO)
     # moitas de junco e taboa
     for i, xb in enumerate(range(8, W, 22)):
-        n = 4 + i % 3
-        for k in range(n):
-            x = xb + k * 2
-            alto = 9 + ((i * 5 + k * 3) % 8)
-            curva = 1 if (i + k) % 3 == 0 else 0
-            base = chao[x % W]
-            t.linha(x, base, x + curva, base - alto, JUNCO)
-            t.put(x + curva, base - alto, JUNCO_CLARO)
-            if (i + k) % 4 == 1:
-                t.put(x + curva, base - alto + 2, ESPIGA)
-                t.put(x + curva, base - alto + 3, ESPIGA)
+        _moita(t, chao, i, xb, (JUNCO, JUNCO_CLARO, ESPIGA))
     for x in range(W):
         t.put(x, h - 1, MARGEM)
     return t.img()
@@ -188,13 +209,12 @@ def nevoa():
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = im.load()
     NEV = c("c0cbdc")
-    for y in range(h):
+    for y, x in itertools.product(range(h), range(w)):
         perfil = 1.0 - abs(y - 7.5) / 8.0
-        for x in range(w):
-            nuvem = 0.55 + 0.45 * math.sin(TAU * x / 64.0 + 0.7 * math.sin(TAU * x / 128.0))
-            dens = perfil * nuvem * 0.55
-            if BAYER[y % 4][x % 4] / 16.0 < dens:
-                px[x, y] = NEV
+        nuvem = 0.55 + 0.45 * math.sin(TAU * x / 64.0 + 0.7 * math.sin(TAU * x / 128.0))
+        dens = perfil * nuvem * 0.55
+        if BAYER[y % 4][x % 4] / 16.0 < dens:
+            px[x, y] = NEV
     return im
 
 

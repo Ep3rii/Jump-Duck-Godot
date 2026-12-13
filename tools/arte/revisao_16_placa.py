@@ -21,6 +21,7 @@ Uso: python tools/arte/revisao_16_placa.py [--salvar]
   sem argumento: previa ampliada em tools/arte/saida/revisao_16.png e GIF revisao_16_placa.gif
   --salvar: grava o PNG acima 1:1 com PIL (so se a paleta e os 16 quadros distintos passarem).
 """
+import itertools
 import math
 import os
 import sys
@@ -102,26 +103,34 @@ def balanco(f):
     return math.sin(t + 0.6 * math.sin(t))
 
 
+def _tabua_inclinada(f, s):
+    """Pixels da tabua no quadro f com a inclinacao s (dicionario (x, y) -> cor)."""
+    tabua = {}
+    for y, x in itertools.product(range(H), range(W)):
+        # cada coluna sobe ou desce (inclinacao em volta do prego); o desenho parado e
+        # lido na linha deslocada de volta
+        dy = int(math.floor(PONTA * s * (x + 0.5 - PREGO_X) / MEIA + 0.5))
+        cor = _tabua(x + 0.5, y - dy + 0.5, f)
+        if cor is not None:
+            tabua[(x, y)] = cor
+    return tabua
+
+
+def _anel_de_fora(px):
+    """Contorno de 1 px por fora da silhueta inteira (4 vizinhos), dentro do quadro."""
+    anel = set()
+    for (x, y), (dx, dy) in itertools.product(list(px), V4):
+        n = (x + dx, y + dy)
+        if n not in px and 0 <= n[0] < W and 0 <= n[1] < H:
+            anel.add(n)
+    return anel
+
+
 def quadro(f):
     s = balanco(f)
     px = dict(POSTE)
-    tabua = {}
-    for y in range(H):
-        for x in range(W):
-            # cada coluna sobe ou desce (inclinacao em volta do prego); o desenho parado e
-            # lido na linha deslocada de volta
-            dy = int(math.floor(PONTA * s * (x + 0.5 - PREGO_X) / MEIA + 0.5))
-            cor = _tabua(x + 0.5, y - dy + 0.5, f)
-            if cor is not None:
-                tabua[(x, y)] = cor
-    px.update(tabua)
-    # contorno de 1 px por fora da silhueta inteira (4 vizinhos)
-    anel = set()
-    for x, y in px:
-        for dx, dy in V4:
-            n = (x + dx, y + dy)
-            if n not in px and 0 <= n[0] < W and 0 <= n[1] < H:
-                anel.add(n)
+    px.update(_tabua_inclinada(f, s))
+    anel = _anel_de_fora(px)
     for q in anel:
         px[q] = LINHA
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))

@@ -14,19 +14,21 @@ SRC = os.path.join(os.environ.get("APPDATA", ""), "Godot", "app_userdata", "Jump
 OUT = os.path.join(HERE, "saida")
 
 
+def _paleta(quadros):
+    """As 255 cores mais comuns (com 5 bits por canal); o resto vai para a mais proxima."""
+    conta = {}
+    for c in (c for q in quadros for row in q.px for c in row):
+        k = (c[0] & 0xf8, c[1] & 0xf8, c[2] & 0xf8) if c else (0, 0, 0)
+        conta[k] = conta.get(k, 0) + 1
+    return [k for k, _ in sorted(conta.items(), key=lambda kv: -kv[1])[:256]]
+
+
 def monta(cena, delay_cs=5):
     pasta = os.path.join(SRC, cena)
     nomes = sorted(f for f in os.listdir(pasta) if f.endswith(".png"))
     quadros = [load_png(os.path.join(pasta, f)) for f in nomes]
     w, h = quadros[0].w, quadros[0].h
-    # paleta: as 255 cores mais comuns (com 5 bits por canal); o resto vai para a mais proxima
-    conta = {}
-    for q in quadros:
-        for row in q.px:
-            for c in row:
-                k = (c[0] & 0xf8, c[1] & 0xf8, c[2] & 0xf8) if c else (0, 0, 0)
-                conta[k] = conta.get(k, 0) + 1
-    pal = [k for k, _ in sorted(conta.items(), key=lambda kv: -kv[1])[:256]]
+    pal = _paleta(quadros)
     idx = {k: i for i, k in enumerate(pal)}
 
     def perto(k):

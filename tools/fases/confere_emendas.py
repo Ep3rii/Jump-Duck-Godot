@@ -16,6 +16,7 @@ Uso: python tools/fases/confere_emendas.py [--cenas DIR]   (DIR: pasta com as .t
      scenes/). Sai com 1 se alguma emenda de paisagem, chao ou porta falha.
 """
 import base64
+import itertools
 import os
 import re
 import struct
@@ -125,10 +126,9 @@ class Cena:
     def solido(self, x, y):
         """(camada, tileset, atlas) da celula solida em (x, y) ou None."""
         for nome_c in CAMADAS_SOLIDAS:
-            if nome_c in self.camadas:
-                ts, cells = self.camadas[nome_c]
-                if (x, y) in cells:
-                    return nome_c, ts, cells[(x, y)]
+            ts, cells = self.camadas.get(nome_c, (None, {}))
+            if (x, y) in cells:
+                return nome_c, ts, cells[(x, y)]
         return None
 
     def material(self, x, y):
@@ -186,13 +186,12 @@ class Cena:
     def composicao(self, colunas, lin_chao):
         """{material: fracao} no chao (topo e 2 linhas de baixo) das colunas dadas."""
         cont, tot = {}, 0
-        for x in colunas:
-            for y in range(lin_chao, min(self.rows, lin_chao + 3)):
-                m = self.material(x, y)
-                if m is None:
-                    continue
-                cont[m] = cont.get(m, 0) + 1
-                tot += 1
+        for x, y in itertools.product(colunas, range(lin_chao, min(self.rows, lin_chao + 3))):
+            m = self.material(x, y)
+            if m is None:
+                continue
+            cont[m] = cont.get(m, 0) + 1
+            tot += 1
         return dict((k, v / float(tot)) for k, v in cont.items()) if tot else {}
 
 
@@ -202,8 +201,25 @@ def fmt_comp(c):
 
 def emenda(a, b, tms):
     erros, avisos, linhas = [], [], []
+    _emenda_paisagem(a, b, tms, erros, linhas)
+    sx, sy = a.saida()
+    jx, jy = b.jogador()
+    la, lb = int(sy // T), int(jy // T)
+    _emenda_chao(a, b, la, lb, erros, linhas)
+    _emenda_porta(a, b, la, lb, erros, linhas)
+    # ---- camera (aviso)
+    _, cya = a.camera(sx, sy)
+    _, cyb = b.camera(jx, jy)
+    ga, gb = sy - cya, jy - cyb
+    linhas.append("camera: chao na tela em y %.0f (fim) -> %.0f (comeco)" % (ga, gb))
+    if abs(ga - gb) > 16:
+        avisos.append("altura do chao na tela muda %.0f px (camera_offset_y %s: %.0f, %s: %.0f)"
+                      % (gb - ga, a.nome, a.off_y, b.nome, b.off_y))
+    return erros, avisos, linhas
+
+
+def _emenda_paisagem(a, b, tms, erros, linhas):
     pa, pb = a.parallax(), b.parallax()
-    # ---- paisagem
     ts = pa["tema_seguinte"]
     alvo = pb["tema_anterior"] if pb["tema_anterior"] > 0 and pb["anterior_ate"] > 0 else pb["tema"]
     linhas.append("paisagem: %s tema_seguinte %d -> %s %s %d" % (
@@ -211,23 +227,31 @@ def emenda(a, b, tms):
     if ts != alvo:
         erros.append("tema_seguinte de %s (%d) nao e o comeco de %s (%d)" % (a.nome, ts, b.nome, alvo))
     if 0 < pb["tema"] < len(tms):
-        t = tms[pb["tema"]]
-        for k in ("cenario", "hora", "andar", "mostrar_torre", "torre_distancia"):
-            if t[k] != pb[k] and not (k == "torre_distancia" and not t["mostrar_torre"]):
-                erros.append("Parallax de %s: %s = %s, o tema %d pede %s" % (b.nome, k, pb[k], pb["tema"], t[k]))
+        _confere_tema(b.nome, pb, tms[pb["tema"]], erros)
     if alvo != pb["tema"]:
-        jx, _ = b.jogador()
-        cam0, _ = b.camera(jx, b.jogador()[1])
-        esperado = pb["anterior_ate"] - cam0
-        linhas.append("  %s comeca ao ar livre: fachada na tela em x %.0f; %s comeco_seguinte = %.0f"
-                      % (b.nome, esperado, a.nome, pa["comeco_seguinte"]))
-        if abs(pa["comeco_seguinte"] - esperado) > 0.5:
-            erros.append("%s: comeco_seguinte %.1f, devia ser %.1f (o 1o quadro de %s)"
-                         % (a.nome, pa["comeco_seguinte"], esperado, b.nome))
-    # ---- chao junto da borda
-    sx, sy = a.saida()
-    jx, jy = b.jogador()
-    la, lb = int(sy // T), int(jy // T)
+        _confere_ar_livre(a, b, pa, pb, erros, linhas)
+
+
+def _confere_tema(nome_b, pb, t, erros):
+    """O Parallax de B bate com o tema dele (a distancia da torre so conta se ela aparece)."""
+    for k in ("cenario", "hora", "andar", "mostrar_torre", "torre_distancia"):
+        if t[k] != pb[k] and not (k == "torre_distancia" and not t["mostrar_torre"]):
+            erros.append("Parallax de %s: %s = %s, o tema %d pede %s" % (nome_b, k, pb[k], pb["tema"], t[k]))
+
+
+def _confere_ar_livre(a, b, pa, pb, erros, linhas):
+    """B comeca ao ar livre: o comeco_seguinte de A e a fachada de B na tela no 1o quadro."""
+    cam0, _ = b.camera(*b.jogador())
+    esperado = pb["anterior_ate"] - cam0
+    linhas.append("  %s comeca ao ar livre: fachada na tela em x %.0f; %s comeco_seguinte = %.0f"
+                  % (b.nome, esperado, a.nome, pa["comeco_seguinte"]))
+    if abs(pa["comeco_seguinte"] - esperado) > 0.5:
+        erros.append("%s: comeco_seguinte %.1f, devia ser %.1f (o 1o quadro de %s)"
+                     % (a.nome, pa["comeco_seguinte"], esperado, b.nome))
+
+
+def _emenda_chao(a, b, la, lb, erros, linhas):
+    """Chao junto da borda: bloco de cima e mistura de materiais nas 2 colunas de cada lado."""
     ca = a.composicao([a.cols - 2, a.cols - 1], la)
     cb = b.composicao([0, 1], lb)
     ma, mb = a.material(a.cols - 1, la), b.material(0, lb)
@@ -240,21 +264,16 @@ def emenda(a, b, tms):
         if abs(ca.get(k, 0.0) - cb.get(k, 0.0)) > 0.375:
             erros.append("mistura do chao nao emenda (%s: %.0f%% -> %.0f%%)"
                          % (k, 100 * ca.get(k, 0.0), 100 * cb.get(k, 0.0)))
-    # ---- porta
+
+
+def _emenda_porta(a, b, la, lb, erros, linhas):
+    """Altura da abertura na parede da borda (fases da torre)."""
     pa_, pb_ = a.porta(a.cols - 1, la), b.porta(0, lb)
-    if pa_ is not None or pb_ is not None:
-        linhas.append("porta: %s blocos -> %s blocos" % (pa_, pb_))
-        if pa_ != pb_:
-            erros.append("porta de saida de %s (%s) e de entrada de %s (%s) diferentes" % (a.nome, pa_, b.nome, pb_))
-    # ---- camera (aviso)
-    _, cya = a.camera(sx, sy)
-    _, cyb = b.camera(jx, jy)
-    ga, gb = sy - cya, jy - cyb
-    linhas.append("camera: chao na tela em y %.0f (fim) -> %.0f (comeco)" % (ga, gb))
-    if abs(ga - gb) > 16:
-        avisos.append("altura do chao na tela muda %.0f px (camera_offset_y %s: %.0f, %s: %.0f)"
-                      % (gb - ga, a.nome, a.off_y, b.nome, b.off_y))
-    return erros, avisos, linhas
+    if pa_ is None and pb_ is None:
+        return
+    linhas.append("porta: %s blocos -> %s blocos" % (pa_, pb_))
+    if pa_ != pb_:
+        erros.append("porta de saida de %s (%s) e de entrada de %s (%s) diferentes" % (a.nome, pa_, b.nome, pb_))
 
 
 def main():

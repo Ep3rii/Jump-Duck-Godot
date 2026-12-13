@@ -19,6 +19,7 @@ Uso: python tools/arte/revisao_21_brejo_tronco.py [--salvar]
   sem argumento: previa ampliada em tools/arte/saida/revisao_21_brejo_tronco.png
   --salvar: grava assets/sprites/arte/tronco_boiando.png
 """
+import itertools
 import math
 import os
 import sys
@@ -133,42 +134,57 @@ def meio(f, musgo=False):
     return g
 
 
-def ponta_esquerda(f):
-    g = grade()
-    cx, cy, rx, ry = 5.0, 8.0, 2.6, 4.6
-    for y in range(TOPO, FUNDO + 1):
-        for x in range(3, Q):
-            dx, dy = (x - cx) / rx, (y - cy) / ry
-            d = math.sqrt(dx * dx + dy * dy)
-            if x <= cx:
-                if d > 1.12:
-                    continue
-                if d > 0.82:
-                    cor = CONT if y < W + 1 else CONT_AGUA
-                elif d > 0.55:
-                    cor = ANEL_CLARO
-                elif d > 0.28:
-                    cor = ANEL
-                else:
-                    cor = MIOLO
-                if y >= W and cor not in (CONT, CONT_AGUA):
-                    cor = AFOGADO if (x + y) % 2 else SOMBRA
-                g[y][x] = cor
-            else:
-                g[y][x] = casca(x, y)
-                if d <= 1.12 and d > 0.82 and y in (TOPO + 1, FUNDO - 1):
-                    g[y][x] = CONT if y < W else CONT_AGUA
-    nata(g, f, 6, Q - 1)
-    # marola saindo da ponta para a esquerda: dois aneis que andam e somem (fases opostas)
+# elipse do corte da ponta (centro e raios, em px do quadro)
+PONTA_CX, PONTA_CY, PONTA_RX, PONTA_RY = 5.0, 8.0, 2.6, 4.6
+
+
+def _cor_aneis(x, y, d):
+    """Cor do corte (aneis da madeira) a distancia d do centro; abaixo da agua, afogado."""
+    if d > 0.82:
+        cor = CONT if y < W + 1 else CONT_AGUA
+    elif d > 0.55:
+        cor = ANEL_CLARO
+    elif d > 0.28:
+        cor = ANEL
+    else:
+        cor = MIOLO
+    if y >= W and cor not in (CONT, CONT_AGUA):
+        cor = AFOGADO if (x + y) % 2 else SOMBRA
+    return cor
+
+
+def _cor_ponta(x, y):
+    """Cor do pixel (x, y) da ponta esquerda, ou None fora da silhueta do corte."""
+    dx, dy = (x - PONTA_CX) / PONTA_RX, (y - PONTA_CY) / PONTA_RY
+    d = math.sqrt(dx * dx + dy * dy)
+    if x <= PONTA_CX:
+        return None if d > 1.12 else _cor_aneis(x, y, d)
+    if d <= 1.12 and d > 0.82 and y in (TOPO + 1, FUNDO - 1):
+        return CONT if y < W else CONT_AGUA
+    return casca(x, y)
+
+
+def _marola_ponta(g, f):
+    """Marola saindo da ponta para a esquerda: dois aneis que andam e somem (fases opostas)."""
     for fase in (0, 8):
         k = (f + fase) % 16
         x = 2 - k // 4
         if x >= 0:
             g[W][x] = NATA
-            if k < 8 and x - 1 >= 0:
-                g[W][x - 1] = NATA
+        if x >= 0 and k < 8 and x - 1 >= 0:
+            g[W][x - 1] = NATA
         if k in (2, 3, 10, 11):
             g[W + 1][max(0, x)] = NATA
+
+
+def ponta_esquerda(f):
+    g = grade()
+    for y, x in itertools.product(range(TOPO, FUNDO + 1), range(3, Q)):
+        cor = _cor_ponta(x, y)
+        if cor is not None:
+            g[y][x] = cor
+    nata(g, f, 6, Q - 1)
+    _marola_ponta(g, f)
     return g
 
 
@@ -179,11 +195,9 @@ def espelha(g):
 def tira(quadros):
     im = Image.new("RGBA", (Q * len(quadros), Q), (0, 0, 0, 0))
     px = im.load()
-    for i, g in enumerate(quadros):
-        for y in range(Q):
-            for x in range(Q):
-                if g[y][x] is not None:
-                    px[i * Q + x, y] = g[y][x]
+    for (i, g), y, x in itertools.product(enumerate(quadros), range(Q), range(Q)):
+        if g[y][x] is not None:
+            px[i * Q + x, y] = g[y][x]
     return im
 
 

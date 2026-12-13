@@ -20,6 +20,7 @@ Regras (ver "Categoria de arte" no ROTEIRO_FASES.md):
 """
 import os
 import sys
+from itertools import product
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -77,12 +78,13 @@ class Desenho:
     def _fill(self, mask, cor, parte, so=None):
         cv = self.cv
         for x, y in mask:
-            if 0 <= x < self.w and 0 <= y < self.h:
-                if so is not None and cv.part[y][x] not in so:
-                    continue
-                cv.px[y][x] = cor
-                if parte is not None:
-                    cv.part[y][x] = parte
+            if not (0 <= x < self.w and 0 <= y < self.h):
+                continue
+            if so is not None and cv.part[y][x] not in so:
+                continue
+            cv.px[y][x] = cor
+            if parte is not None:
+                cv.part[y][x] = parte
 
     def rect(self, x, y, w, h, cor, parte=None, so=None):
         self._fill(self.cv.mask_rect(int(x), int(y), int(w), int(h)), cor, parte, so)
@@ -97,12 +99,10 @@ class Desenho:
         tmp = Canvas(self.w, self.h)
         tmp.line(x0, y0, x1, y1, (0, 0, 0, 255))
         mask = []
-        for y in range(self.h):
-            for x in range(self.w):
-                if tmp.px[y][x] is not None:
-                    for dy in range(grossura):
-                        for dx in range(grossura):
-                            mask.append((x + dx, y + dy))
+        for y, x in product(range(self.h), range(self.w)):
+            if tmp.px[y][x] is None:
+                continue
+            mask.extend((x + dx, y + dy) for dy, dx in product(range(grossura), range(grossura)))
         self._fill(mask, cor, None, so)
 
     def apaga(self, mask):
@@ -149,37 +149,36 @@ class Desenho:
         pixel (escuros = {parte: cor}). 'juntas' = pares (parte_de_cima, parte_de_baixo) que
         ganham linha entre si, na cor escura da primeira."""
         cv = self.cv
-
-        def cheio(x, y):
-            return 0 <= x < self.w and 0 <= y < self.h and cv.px[y][x] is not None
         borda = []
-        for y in range(self.h):
-            for x in range(self.w):
-                if cv.px[y][x] is None:
-                    continue
-                if not (cheio(x - 1, y) and cheio(x + 1, y) and cheio(x, y - 1) and cheio(x, y + 1)):
-                    borda.append((x, y))
-                    continue
-                p = cv.part[y][x]
-                for a, b in juntas:
-                    if p != a:
-                        continue
-                    if any(cv.part[y + dy][x + dx] == b for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                        borda.append((x, y))
-                        break
+        for y, x in product(range(self.h), range(self.w)):
+            if cv.px[y][x] is not None and self._na_borda(x, y, juntas):
+                borda.append((x, y))
         for x, y in borda:
             c = escuros.get(cv.part[y][x])
             if c is not None:
                 cv.px[y][x] = c
 
+    def _cheio(self, x, y):
+        return 0 <= x < self.w and 0 <= y < self.h and self.cv.px[y][x] is not None
+
+    def _na_borda(self, x, y, juntas):
+        """Pixel cheio que fica no anel de fora da silhueta ou encosta numa parte de 'juntas'."""
+        cheio = self._cheio
+        if not (cheio(x - 1, y) and cheio(x + 1, y) and cheio(x, y - 1) and cheio(x, y + 1)):
+            return True
+        part = self.cv.part
+        p = part[y][x]
+        vizinhos = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        return any(p == a and any(part[y + dy][x + dx] == b for dx, dy in vizinhos) for a, b in juntas)
+
     # ---------------------------------------------------------------- pecas prontas
     def flor(self, x, y):
         """Florzinha do tileset (6x6): petalas brancas, miolo laranja."""
         rows = ["..WW..", ".WWWW.", "WWOOWW", "WWOOWW", ".WWWW.", "..WW.."]
-        for j, r in enumerate(rows):
-            for i, ch in enumerate(r):
-                if ch != "." and 0 <= x + i < self.w and 0 <= y + j < self.h:
-                    self.cv.px[y + j][x + i] = P["petala"] if ch == "W" else P["miolo"]
+        celulas = [(i, j, ch) for j, r in enumerate(rows) for i, ch in enumerate(r)]
+        for i, j, ch in celulas:
+            if ch != "." and 0 <= x + i < self.w and 0 <= y + j < self.h:
+                self.cv.px[y + j][x + i] = P["petala"] if ch == "W" else P["miolo"]
 
     def salvar(self, caminho, escala=1):
         if escala == 1:
@@ -193,18 +192,19 @@ class Desenho:
 def conferir(cv):
     """Erros de estilo: pixel solto (sem vizinho nenhum) e meio-transparente. Devolve a lista."""
     probs = []
-    for y in range(cv.h):
-        for x in range(cv.w):
-            c = cv.px[y][x]
-            if c is None:
-                continue
-            if len(c) == 4 and c[3] != 255:
-                probs.append(("alfa", x, y))
-            viz = 0
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
-                    if (dx or dy) and 0 <= x + dx < cv.w and 0 <= y + dy < cv.h and cv.px[y + dy][x + dx] is not None:
-                        viz += 1
-            if viz == 0:
-                probs.append(("solto", x, y))
+    for y, x in product(range(cv.h), range(cv.w)):
+        c = cv.px[y][x]
+        if c is None:
+            continue
+        if len(c) == 4 and c[3] != 255:
+            probs.append(("alfa", x, y))
+        if _vizinhos_cheios(cv, x, y) == 0:
+            probs.append(("solto", x, y))
     return probs
+
+
+def _vizinhos_cheios(cv, x, y):
+    """Quantos dos 8 vizinhos de (x, y) tem pixel."""
+    return sum(1 for dx, dy in product((-1, 0, 1), (-1, 0, 1))
+               if (dx or dy) and 0 <= x + dx < cv.w and 0 <= y + dy < cv.h
+               and cv.px[y + dy][x + dx] is not None)

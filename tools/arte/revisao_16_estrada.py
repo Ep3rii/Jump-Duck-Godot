@@ -62,26 +62,35 @@ VARIACOES = [
 PONTILHADO = [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0]
 
 
+def _cor_faixa(x, y, v):
+    """Cor do fundo do bloco v (contorno, batido, pontilhado e terra) no pixel (x, y)."""
+    if y == 0:
+        return LINHA
+    if y in FAIXA:
+        return FAIXA[y]
+    if y == 6:
+        return LUZ if PONTILHADO[(x + v * 0) % T] else TERRA
+    return TERRA
+
+
+def _sulco(d, x0, x1, y):
+    """Sulco de roda na linha y, de x0 a x1, com a beirinha clara em cima (se for batido)."""
+    beira = 0 < y - 1 and FAIXA.get(y - 1) is not None
+    for x in range(x0, x1 + 1):
+        d[x, y] = SOMBRA
+        if beira:
+            d[x, y - 1] = CLARA  # beirinha clara em cima do sulco
+
+
 def bloco(v):
     var = VARIACOES[v]
     im = Image.new("RGBA", (T, T), (0, 0, 0, 0))
     d = im.load()
     for y in range(T):
         for x in range(T):
-            if y == 0:
-                cor = LINHA
-            elif y in FAIXA:
-                cor = FAIXA[y]
-            elif y == 6:
-                cor = LUZ if PONTILHADO[(x + v * 0) % T] else TERRA
-            else:
-                cor = TERRA
-            d[x, y] = cor
+            d[x, y] = _cor_faixa(x, y, v)
     for x0, x1, y in var["sulcos"]:
-        for x in range(x0, x1 + 1):
-            d[x, y] = SOMBRA
-            if 0 < y - 1 and FAIXA.get(y - 1) is not None:
-                d[x, y - 1] = CLARA  # beirinha clara em cima do sulco
+        _sulco(d, x0, x1, y)
     for x, y in var["pedras"]:
         # pedrinha de 2x2 (luz em cima) com sombra embaixo, sempre inteira no bloco
         assert 0 <= x < T - 1 and 1 <= y < T - 2, (x, y)

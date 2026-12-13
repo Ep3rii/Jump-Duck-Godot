@@ -19,6 +19,7 @@ Uso: python tools/arte/revisao_07_agua.py [--salvar]
   sem argumento: previa ampliada em tools/arte/saida/revisao_07.png e GIFs revisao_07_*.gif
   --salvar: grava assets/sprites/arte/agua.png e agua_corpo.png 1:1 com PIL.
 """
+import itertools
 import math
 import os
 import sys
@@ -75,8 +76,8 @@ def topo(x, f):
     return 0 if a > 0.38 else (2 if a < -0.38 else 1)
 
 
-def superficie(f):
-    g = _grade()
+def _onda(g, f):
+    """Agua abaixo do topo de cada coluna, espuma de 1-2 px e carneirinho no pico."""
     for x in range(Q):
         t = topo(x, f)
         for y in range(t, Q):
@@ -88,13 +89,19 @@ def superficie(f):
         da = math.cos(TAU * (x - f) / 16.0)
         if a > 0.8 and da > -0.45:            # carneirinho no pico (lado da luz, esquerda)
             g[t][x] = BRANCO
-    # volume: no pe do lado de tras da crista (onde o topo desce para a direita), 1 px de agua
-    # funda logo abaixo da espuma, so na coluna do degrau
+
+
+def _volume(g, f):
+    """No pe do lado de tras da crista (onde o topo desce para a direita), 1 px de agua funda
+    logo abaixo da espuma, so na coluna do degrau."""
     for x in range(Q):
         t, t2 = topo(x, f), topo((x + 1) % Q, f)
         if t2 > t and t == 0:
             y = t + 2 if g[t + 1][x] == CLARA else t + 1
             g[y + 1][x] = FUNDA
+
+
+def _marolas(g, f):
     # marola: tracos curtos 2ce8f5 na linha 5 andando para a esquerda (2 px/quadro, periodo 8)
     # que crescem e encolhem no laco (1..3 px)
     comp = 1 + int(round(1 + math.sin(TAU * f / 16.0)))
@@ -105,7 +112,15 @@ def superficie(f):
     for x in range(Q):
         if (x - f + 5) % 16 < 2:
             g[8][x] = CLARA
-    # faiscas embutidas (ponto -> cruz -> ponto), duas por tile com fase propria
+
+
+def _cruz(g, x0, y0):
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        g[y0 + dy][(x0 + dx) % Q] = BRANCO
+
+
+def _faiscas(g, f):
+    """Faiscas embutidas (ponto -> cruz -> ponto), duas por tile com fase propria."""
     for x0, y0, fase in ((4, 3, 2), (11, 6, 10)):
         k = (f - fase) % N
         if k in (0, 4):
@@ -113,8 +128,10 @@ def superficie(f):
         elif k in (1, 3):
             g[y0][x0] = BRANCO
         elif k == 2:
-            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-                g[y0 + dy][(x0 + dx) % Q] = BRANCO
+            _cruz(g, x0, y0)
+
+
+def _bolha_e_fundo(g, f):
     # bolhinha subindo 1 px a cada 2 quadros pelo corpo, balancando de lado
     by = 12 - f // 2
     bx = 7 + (1 if (f // 4) % 2 else 0)
@@ -131,6 +148,15 @@ def superficie(f):
         if x % 4 != 0:
             g[14][x] = FUNDA
         g[15][x] = FUNDA
+
+
+def superficie(f):
+    g = _grade()
+    _onda(g, f)
+    _volume(g, f)
+    _marolas(g, f)
+    _faiscas(g, f)
+    _bolha_e_fundo(g, f)
     return g
 
 
@@ -168,10 +194,9 @@ def corpo(f):
 def para_img(g):
     im = Image.new("RGBA", (Q, Q), (0, 0, 0, 0))
     px = im.load()
-    for y in range(Q):
-        for x in range(Q):
-            if g[y][x] is not VAZIO:
-                px[x, y] = g[y][x]
+    for y, x in itertools.product(range(Q), range(Q)):
+        if g[y][x] is not VAZIO:
+            px[x, y] = g[y][x]
     return im
 
 
@@ -203,6 +228,26 @@ def distintos(quadros):
     return len({tuple(tuple(r) for r in g) for g in quadros})
 
 
+def _ladrilho_3x2(g):
+    """Um quadro da tira ladrilhado 3x2 sobre o ceu, ampliado 8x."""
+    im = Image.new("RGBA", (3 * Q, 2 * Q), (139, 155, 180, 255))
+    t = para_img(g)
+    for i, j in itertools.product(range(3), range(2)):
+        im.paste(t, (i * Q, j * Q), t)
+    return im.resize((im.width * 8, im.height * 8), Image.NEAREST)
+
+
+def _gifs(p):
+    """GIFs: o lago montado (16 fps no jogo) e cada tira ladrilhada 3x2."""
+    quadros = [lago(p, f).resize((5 * Q * 6, (4 * Q + 8) * 6), Image.NEAREST) for f in range(N)]
+    quadros[0].save(os.path.join(OUT, "revisao_07_lago.gif"), save_all=True,
+                    append_images=quadros[1:], duration=62, loop=0, disposal=1)
+    for nome, qs in p.items():
+        fr = [_ladrilho_3x2(g) for g in qs]
+        fr[0].save(os.path.join(OUT, "revisao_07_%s.gif" % nome), save_all=True,
+                   append_images=fr[1:], duration=62, loop=0, disposal=1)
+
+
 def main():
     p = pecas()
     for nome, qs in p.items():
@@ -225,21 +270,7 @@ def main():
         prev.paste(m.resize((m.width * 4, m.height * 4), Image.NEAREST), (x, y))
         x += m.width * 4 + 16
     prev.save(os.path.join(OUT, "revisao_07.png"))
-    # GIFs: o lago montado (16 fps no jogo) e cada tira ladrilhada 3x2
-    quadros = [lago(p, f).resize((5 * Q * 6, (4 * Q + 8) * 6), Image.NEAREST) for f in range(N)]
-    quadros[0].save(os.path.join(OUT, "revisao_07_lago.gif"), save_all=True,
-                    append_images=quadros[1:], duration=62, loop=0, disposal=1)
-    for nome, qs in p.items():
-        fr = []
-        for g in qs:
-            im = Image.new("RGBA", (3 * Q, 2 * Q), (139, 155, 180, 255))
-            t = para_img(g)
-            for i in range(3):
-                for j in range(2):
-                    im.paste(t, (i * Q, j * Q), t)
-            fr.append(im.resize((im.width * 8, im.height * 8), Image.NEAREST))
-        fr[0].save(os.path.join(OUT, "revisao_07_%s.gif" % nome), save_all=True,
-                   append_images=fr[1:], duration=62, loop=0, disposal=1)
+    _gifs(p)
     if "--salvar" in sys.argv:
         for nome, qs in p.items():
             tira(qs).save(os.path.join(ARTE, nome + ".png"))

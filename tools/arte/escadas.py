@@ -41,17 +41,19 @@ def bloco_escada(sheet, estilo):
     for x in range(16):
         yt = degrau_topo(x)
         for y in range(yt, 16):
-            d = y - yt
-            if d < 4:
-                c = hexc(estilo["faixa"][d])
-                if x % 4 == 0 and d > 0:
-                    c = hexc(estilo["quina"])  # quina do degrau (contorno do espelho)
-            elif d == 4 and estilo["baixo"]:
-                c = hexc(estilo["baixo"])
-            else:
-                c = interior.getpixel((x, y))
-            out.putpixel((x, y), c)
+            out.putpixel((x, y), _cor_escada(interior, estilo, x, y, y - yt))
     return out
+
+
+def _cor_escada(interior, estilo, x, y, d):
+    """Cor do pixel (x, y), d px abaixo do topo do degrau: faixa, quina, baixo ou interior."""
+    if d < 4:
+        if x % 4 == 0 and d > 0:
+            return hexc(estilo["quina"])  # quina do degrau (contorno do espelho)
+        return hexc(estilo["faixa"][d])
+    if d == 4 and estilo["baixo"]:
+        return hexc(estilo["baixo"])
+    return interior.getpixel((x, y))
 
 
 def main():

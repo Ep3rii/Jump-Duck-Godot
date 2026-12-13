@@ -17,6 +17,7 @@ Uso: python tools/arte/revisao_31_mangue_copa.py [--salvar]
   no mangue de enfeite, como na beira do brejo)
   --salvar: grava assets/sprites/arte/cenario/mangue_copa.png
 """
+import itertools
 import math
 import os
 import sys
@@ -78,84 +79,93 @@ def _ruido(x, y):
     return ((h ^ (h >> 16)) & 0xFF) / 256.0
 
 
+def _pinta_ramo(g, p0, p1, p2):
+    """Uma curva de Bezier quadratica de casca, afinando da base para a ponta."""
+    for i, dx in itertools.product(range(61), range(-2, 3)):
+        t = i / 60.0
+        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
+        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
+        larg = 3.0 - 1.8 * t
+        xx, yy = int(round(x + dx * 0.5)), int(round(y))
+        if abs(dx * 0.5) <= larg * 0.5 and 0 <= xx < W and 0 <= yy < H:
+            g[yy][xx] = CASCA_LUZ if dx < 0 else CASCA
+
+
 def galhos(g):
     """Galhos que saem do topo do tronco (meio x 24..55) e somem dentro das folhas."""
     ramos = [((30, H - 1), (26, 30), (18, 24)), ((40, H - 1), (40, 28), (41, 18)),
              ((50, H - 1), (54, 30), (62, 24)), ((24, H - 1), (16, 36), (8, 31)),
              ((56, H - 1), (64, 36), (72, 31))]
     for p0, p1, p2 in ramos:
-        for i in range(61):
-            t = i / 60.0
-            x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
-            y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
-            larg = 3.0 - 1.8 * t
-            for dx in range(-2, 3):
-                xx, yy = int(round(x + dx * 0.5)), int(round(y))
-                if abs(dx * 0.5) <= larg * 0.5 and 0 <= xx < W and 0 <= yy < H:
-                    g[yy][xx] = CASCA_LUZ if dx < 0 else CASCA
+        _pinta_ramo(g, p0, p1, p2)
     # a base dos galhos e o proprio alto do tronco: uma faixa de casca na largura do miolo
-    for y in range(TOPO_TRONCO, H):
-        for x in range(MEIO - 16, MEIO + 16):
-            g[y][x] = CASCA_LUZ if x < MEIO - 12 else CASCA
-            if _ruido(x, y) < 0.18:
-                g[y][x] = M_CONT
+    for y, x in itertools.product(range(TOPO_TRONCO, H), range(MEIO - 16, MEIO + 16)):
+        g[y][x] = CASCA_LUZ if x < MEIO - 12 else CASCA
+        if _ruido(x, y) < 0.18:
+            g[y][x] = M_CONT
+
+
+def _encosta(g, x, y, so_de):
+    """O pixel vazio (x, y) tem um vizinho (4 lados) opaco que conta para o contorno?"""
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        xx, yy = x + dx, y + dy
+        if not (0 <= xx < W and 0 <= yy < H) or g[yy][xx] is None:
+            continue
+        if so_de is None or g[yy][xx] in so_de:
+            return True
+    return False
 
 
 def contorna(g, cor, so_de=None):
     """Contorno externo de 1 px (4 vizinhos) em volta dos pixels opacos (ou so dos de 'so_de')."""
     marca = []
-    for y in range(H):
-        for x in range(W):
-            if g[y][x] is not None:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                xx, yy = x + dx, y + dy
-                if 0 <= xx < W and 0 <= yy < H and g[yy][xx] is not None:
-                    if so_de is None or g[yy][xx] in so_de:
-                        marca.append((x, y))
-                        break
+    for y, x in itertools.product(range(H), range(W)):
+        if g[y][x] is None and _encosta(g, x, y, so_de):
+            marca.append((x, y))
     for x, y in marca:
         g[y][x] = cor
 
 
-def quadro(f):
-    g = grade()
-    galhos(g)
-    contorna(g, M_CONT)
-    ang = 2 * math.pi * f / N
-    dono = [[-1] * W for _ in range(H)]
-    for i, (cx, cy, rx, ry, fase) in enumerate(TUFOS):
-        # balanco de 1 px: os tufos de cima mexem mais (x), os de baixo sobem e descem 1 px
-        ox = round(math.sin(ang + fase * 2 * math.pi) * (1.4 if cy < 22 else 1.0))
-        oy = round(math.sin(ang * 2 + fase * 5) * 0.6) if cy >= 26 else 0
-        for y in range(H - 1):
-            for x in range(1, W - 1):
-                dx = (x - cx - ox) / rx
-                dy = (y - cy - oy) / ry
-                # borda recortada em folhinhas: o raio muda com o angulo
-                a = math.atan2(dy, dx)
-                borda = 1.0 + 0.10 * math.sin(a * 7 + i) + 0.06 * math.sin(a * 13 + i * 2)
-                if dx * dx + dy * dy <= borda * borda:
-                    dono[y][x] = i
-                    # luz de cima/esquerda
-                    s = -dx * 0.55 - dy * 0.8
-                    if s > 0.55:
-                        cor = F_LUZ if _ruido(x, y) < 0.35 else F_MEIO
-                    elif s > -0.15:
-                        cor = F_MEIO
-                    else:
-                        cor = F_ESC
-                    # pintinhas escuras de folhas miudas
-                    if cor is F_MEIO and _ruido(x + 3, y) < 0.10:
-                        cor = F_ESC
-                    g[y][x] = cor
-    # separa os tufos: o de cima (desenhado antes) ganha uma linha escura onde o de baixo encosta
-    for y in range(1, H):
-        for x in range(W):
-            d, d_cima = dono[y][x], dono[y - 1][x]
-            if d >= 0 and d_cima >= 0 and d != d_cima and TUFOS[d][1] > TUFOS[d_cima][1]:
-                g[y][x] = F_ESC
-    # brilhos correndo devagar pelas folhas de cima (deixa cada quadro diferente)
+def _cor_folha(x, y, dx, dy):
+    """Luz de cima/esquerda, com pintinhas escuras de folhas miudas."""
+    s = -dx * 0.55 - dy * 0.8
+    if s > 0.55:
+        cor = F_LUZ if _ruido(x, y) < 0.35 else F_MEIO
+    elif s > -0.15:
+        cor = F_MEIO
+    else:
+        cor = F_ESC
+    if cor is F_MEIO and _ruido(x + 3, y) < 0.10:
+        cor = F_ESC
+    return cor
+
+
+def _pinta_tufo(g, dono, i, ang):
+    """Tufo i com balanco de 1 px: os de cima mexem mais (x), os de baixo sobem e descem 1 px."""
+    cx, cy, rx, ry, fase = TUFOS[i]
+    ox = round(math.sin(ang + fase * 2 * math.pi) * (1.4 if cy < 22 else 1.0))
+    oy = round(math.sin(ang * 2 + fase * 5) * 0.6) if cy >= 26 else 0
+    for y, x in itertools.product(range(H - 1), range(1, W - 1)):
+        dx = (x - cx - ox) / rx
+        dy = (y - cy - oy) / ry
+        # borda recortada em folhinhas: o raio muda com o angulo
+        a = math.atan2(dy, dx)
+        borda = 1.0 + 0.10 * math.sin(a * 7 + i) + 0.06 * math.sin(a * 13 + i * 2)
+        if dx * dx + dy * dy <= borda * borda:
+            dono[y][x] = i
+            g[y][x] = _cor_folha(x, y, dx, dy)
+
+
+def _separa_tufos(g, dono):
+    """O tufo de cima (desenhado antes) ganha uma linha escura onde o de baixo encosta."""
+    for y, x in itertools.product(range(1, H), range(W)):
+        d, d_cima = dono[y][x], dono[y - 1][x]
+        if d >= 0 and d_cima >= 0 and d != d_cima and TUFOS[d][1] > TUFOS[d_cima][1]:
+            g[y][x] = F_ESC
+
+
+def _brilhos(g, dono, f):
+    """Brilhos correndo devagar pelas folhas de cima (deixa cada quadro diferente)."""
     for k in range(7):
         t = (f + k * 16 / 7.0) / N
         i = k % 4
@@ -165,6 +175,18 @@ def quadro(f):
         y = int(round(cy + math.sin(a) * ry * 0.55))
         if 0 <= x < W and 0 <= y < H and g[y][x] in (F_MEIO, F_ESC) and dono[y][x] >= 0:
             g[y][x] = F_LUZ
+
+
+def quadro(f):
+    g = grade()
+    galhos(g)
+    contorna(g, M_CONT)
+    ang = 2 * math.pi * f / N
+    dono = [[-1] * W for _ in range(H)]
+    for i in range(len(TUFOS)):
+        _pinta_tufo(g, dono, i, ang)
+    _separa_tufos(g, dono)
+    _brilhos(g, dono, f)
     # contorno da familia folha so em volta das folhas (os galhos ja tem o deles)
     contorna(g, F_CONT, so_de={F_ESC, F_MEIO, F_LUZ})
     return g
@@ -172,10 +194,9 @@ def quadro(f):
 
 def img(g):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for y in range(H):
-        for x in range(W):
-            if g[y][x] is not None:
-                im.putpixel((x, y), g[y][x])
+    for y, x in itertools.product(range(H), range(W)):
+        if g[y][x] is not None:
+            im.putpixel((x, y), g[y][x])
     return im
 
 

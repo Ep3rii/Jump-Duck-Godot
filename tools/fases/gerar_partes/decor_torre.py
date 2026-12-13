@@ -1,0 +1,32 @@
+"""Decoracao da torre: tipos, caixa ocupada de cada peca e onde ela fica presa."""
+
+# Decoracao da torre (decoracao.gd tipos 24..36, tools/arte/revisao_34_torre_decor.py): caixa
+# ocupada (x0, x1, y0, y1) em px relativa a origem e onde a peca fica presa. CHAO = origem no
+# meio da base (a base assenta no piso); PAREDE = origem no meio da borda de cima (pendurada na
+# parede do fundo, nao precisa de tile encostado); TETO = presa na borda de baixo de um tile.
+ESTANTE, BARRIL, PILHA_BARRIS, ARMADURA, CORRENTES, TAPECARIA = 24, 25, 26, 27, 28, 29
+CAIXOTES, RETRATO, JANELA_GRADE, TEIA, VELAS, CANDELABRO, ESCUDO = 30, 31, 32, 33, 34, 35, 36
+DECOR_TORRE = {
+    ESTANTE: ("chao", (-16, 16, -48, 0)), BARRIL: ("chao", (-8, 8, -18, 0)),
+    PILHA_BARRIS: ("chao", (-20, 20, -32, 0)), ARMADURA: ("chao", (-12, 18, -46, 0)),
+    CAIXOTES: ("chao", (-16, 16, -32, 0)), VELAS: ("chao", (-8, 8, -16, 0)),
+    CANDELABRO: ("chao", (-9, 9, -40, 0)), TAPECARIA: ("parede", (-12, 12, 0, 56)),
+    RETRATO: ("parede", (-12, 12, 0, 30)), JANELA_GRADE: ("parede", (-12, 12, 0, 32)),
+    ESCUDO: ("parede", (-14, 14, 0, 28)), CORRENTES: ("teto", None), TEIA: ("teto", None),
+}
+# pecas que acendem (contam no limite de luzes por tela de luz.gd)
+DECOR_LUZ = (VELAS, CANDELABRO, JANELA_GRADE)
+# letras da previa ascii
+DECOR_LETRA = {ESTANTE: "e", BARRIL: "b", PILHA_BARRIS: "b", ARMADURA: "a", CAIXOTES: "c",
+               VELAS: "v", CANDELABRO: "v", RETRATO: "r", JANELA_GRADE: "j", ESCUDO: "s",
+               TAPECARIA: "~", CORRENTES: "|", TEIA: "w"}
+
+
+def caixa_decor(tipo, props):
+    """Caixa (x0, x1, y0, y1) relativa a origem de uma decoracao da torre, ou None."""
+    if tipo == CORRENTES:
+        return (-12, 12, 0, 16 * max(3, props.get("tiles_h", 4)))
+    if tipo == TEIA:
+        return (-32, 0, 0, 32) if props.get("espelhado") else (0, 32, 0, 32)
+    d = DECOR_TORRE.get(tipo)
+    return d[1] if d else None

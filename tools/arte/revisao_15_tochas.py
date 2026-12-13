@@ -16,6 +16,7 @@ Uso: python tools/arte/revisao_15_tochas.py [--salvar]
   sem argumento: previa ampliada em tools/arte/saida/revisao_15.png e GIF revisao_15_tocha.gif
   --salvar: grava o PNG acima 1:1 com PIL (so se a paleta e os 16 quadros distintos passarem).
 """
+import itertools
 import math
 import os
 import sys
@@ -69,38 +70,34 @@ for _x in range(2, 6):
     SUPORTE[(_x, 14)] = FERRO_SOMBRA
 
 
-def chama(f):
-    """Pixels da chama (x, y) -> cor, so nas linhas 1..7 e colunas 1..6 (sobra 1 px para o
-    contorno). Fases que fecham em 16: ponta, balanco e bojo com periodos diferentes."""
-    p = TAU * f / N
-    topo = 2.2 + 1.1 * math.sin(p) + 0.6 * math.sin(2 * p + 1.1)    # ponta sobe e desce
-    balanco = 1.1 * math.sin(p + 0.6) + 0.5 * math.sin(3 * p + 0.3)  # ponta para os lados
-    base_y = 7
-    fogo = set()
-    for y in range(1, base_y + 1):
-        if y + 0.5 < topo:
-            continue
-        rel = (y + 0.5 - topo) / float(base_y + 1 - topo)
-        hw = 0.35 + 2.35 * math.sin(min(1.0, rel * 1.15) * math.pi / 2) ** 1.3
-        hw += 0.45 * math.sin(TAU * 1.4 * rel - 2 * p) * (1 - rel * 0.5)  # bojo subindo
-        meio = 4.0 + balanco * (1 - rel) ** 1.4
-        for x in range(1, 7):
-            if abs(x + 0.5 - meio) <= hw:
-                fogo.add((x, y))
-    for x in range(2, 6):                   # a chama sempre assenta na cuia
-        fogo.add((x, base_y))
-    # lingua que se solta da ponta (metade do laco), presa por 1 px enquanto sobe
+def _linha_fogo(fogo, y, topo, balanco, p, base_y):
+    """Pixels da linha y da chama: largura cresce da ponta para a base, com bojo subindo."""
+    rel = (y + 0.5 - topo) / float(base_y + 1 - topo)
+    hw = 0.35 + 2.35 * math.sin(min(1.0, rel * 1.15) * math.pi / 2) ** 1.3
+    hw += 0.45 * math.sin(TAU * 1.4 * rel - 2 * p) * (1 - rel * 0.5)  # bojo subindo
+    meio = 4.0 + balanco * (1 - rel) ** 1.4
+    for x in range(1, 7):
+        if abs(x + 0.5 - meio) <= hw:
+            fogo.add((x, y))
+
+
+def _lingua(fogo, f):
+    """Lingua que se solta da ponta (metade do laco), presa por 1 px enquanto sobe."""
     fase = (f % 8) / 8.0
-    if 0.2 < fase < 0.9 and fogo:
-        ty = min(y for _, y in fogo)
-        tx = [x for x, y in fogo if y == ty]
-        lx = int(round(sum(tx) / len(tx) + (0.5 if f >= 8 else -0.5)))
-        ly = ty - 1 - int(fase * 2)
-        if ly >= 1 and 1 <= lx <= 6:
-            fogo.add((lx, ly))
-            if ly < ty - 1:
-                fogo.add((lx, ly + 1))
-    # camadas de fora para dentro (a cuia embaixo conta como "dentro")
+    if not (0.2 < fase < 0.9 and fogo):
+        return
+    ty = min(y for _, y in fogo)
+    tx = [x for x, y in fogo if y == ty]
+    lx = int(round(sum(tx) / len(tx) + (0.5 if f >= 8 else -0.5)))
+    ly = ty - 1 - int(fase * 2)
+    if ly >= 1 and 1 <= lx <= 6:
+        fogo.add((lx, ly))
+    if ly >= 1 and 1 <= lx <= 6 and ly < ty - 1:
+        fogo.add((lx, ly + 1))
+
+
+def _camadas(fogo, base_y):
+    """Camada de cada pixel, de fora (0) para dentro (3); a cuia embaixo conta como "dentro"."""
     cuia = {(x, base_y + 1) for x in range(1, 7)}
     camada = {}
     atual = set(fogo)
@@ -112,8 +109,25 @@ def chama(f):
         atual -= borda
     for q in atual:
         camada[q] = 3
+    return camada
+
+
+def chama(f):
+    """Pixels da chama (x, y) -> cor, so nas linhas 1..7 e colunas 1..6 (sobra 1 px para o
+    contorno). Fases que fecham em 16: ponta, balanco e bojo com periodos diferentes."""
+    p = TAU * f / N
+    topo = 2.2 + 1.1 * math.sin(p) + 0.6 * math.sin(2 * p + 1.1)    # ponta sobe e desce
+    balanco = 1.1 * math.sin(p + 0.6) + 0.5 * math.sin(3 * p + 0.3)  # ponta para os lados
+    base_y = 7
+    fogo = set()
+    for y in range(1, base_y + 1):
+        if y + 0.5 >= topo:
+            _linha_fogo(fogo, y, topo, balanco, p, base_y)
+    for x in range(2, 6):                   # a chama sempre assenta na cuia
+        fogo.add((x, base_y))
+    _lingua(fogo, f)
     out = {}
-    for (x, y), k in camada.items():
+    for (x, y), k in _camadas(fogo, base_y).items():
         if k == 0:
             # borda: vermelho escuro no lado da sombra (direita) e no alto, laranja no resto
             cor = FOGO_C if (x >= 5 or y <= topo + 0.8) else FOGO
@@ -131,11 +145,10 @@ def quadro(f):
     px.update(chama(f))
     # contorno de 1 px por fora da silhueta inteira (4 vizinhos)
     anel = set()
-    for x, y in px:
-        for dx, dy in V4:
-            n = (x + dx, y + dy)
-            if n not in px and 0 <= n[0] < W and 0 <= n[1] < H:
-                anel.add(n)
+    for (x, y), (dx, dy) in itertools.product(px, V4):
+        n = (x + dx, y + dy)
+        if n not in px and 0 <= n[0] < W and 0 <= n[1] < H:
+            anel.add(n)
     for q in anel:
         px[q] = LINHA
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))

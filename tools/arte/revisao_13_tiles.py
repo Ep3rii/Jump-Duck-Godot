@@ -24,6 +24,7 @@ Uso: python tools/arte/revisao_13_tiles.py [--salvar] [--previa]
   --salvar: grava assets/sprites/arte/tileset_pedra.png
   --previa: grava uma previa ampliada (8x) em tools/arte/saida/revisao_13_tiles.png
 Sem opcoes nao grava nada."""
+import itertools
 import os
 import sys
 
@@ -77,17 +78,21 @@ def bloco_fino_sobe_dir():
         yt = degrau_topo(x)
         col = x % 4
         for d in range(4):
-            if d == 0 or d == 3 or col == 0:
-                c = CONT
-            elif col == 3:
-                c = MEIO if d == 1 else ESCURO  # ponta da direita, mais escura
-            else:
-                c = CLARO if d == 1 else MEIO
-            out.putpixel((x, yt + d), c)
-        if col == 0 and x > 0:
-            for d in range(4, 8):
-                out.putpixel((x, yt + d), CONT)  # espelho ate a laje de baixo
+            out.putpixel((x, yt + d), _cor_laje(col, d))
+        # espelho ate a laje de baixo
+        espelho = range(4, 8) if col == 0 and x > 0 else range(0)
+        for d in espelho:
+            out.putpixel((x, yt + d), CONT)
     return out
+
+
+def _cor_laje(col, d):
+    """Cor da linha d (0-3) da laje na coluna col (0-3) do degrau de 4 px."""
+    if d == 0 or d == 3 or col == 0:
+        return CONT
+    if col == 3:
+        return MEIO if d == 1 else ESCURO  # ponta da direita, mais escura
+    return CLARO if d == 1 else MEIO
 
 
 def bloco_patamar_fino():
@@ -126,6 +131,30 @@ def faixa_tapete(x, y, enfeite):
     return T_OURO if x % 4 == 1 else T_AMBAR
 
 
+def _cor_ponta_tapete(tipo, x, y, c):
+    """Ajusta a cor c do tapete nas colunas da ponta (contorno e curva da barra dourada)."""
+    # borda da ponta do tapete: contorno do tapete na coluna da ponta
+    if (tipo == "esq" and x == 3) or (tipo == "dir" and x == 12):
+        return T_CONT
+    if not ((tipo == "esq" and x == 4) or (tipo == "dir" and x == 11)):
+        return c
+    if y in (1, 2):
+        return T_OURO  # a barra dourada faz a curva na ponta
+    if y in (3, 4, 5):
+        return T_VINHO
+    return c
+
+
+def _pinta_coluna_tapete(out, tipo, x, enfeite):
+    """As 8 linhas de tapete da coluna x (nas pontas, fora do tapete, fica a pedra do piso)."""
+    if tipo == "esq" and x < 3:
+        return  # pedra do piso (bloco 5) a esquerda
+    if tipo == "dir" and x > 12:
+        return
+    for y in range(8):
+        out.putpixel((x, y), _cor_ponta_tapete(tipo, x, y, faixa_tapete(x, y, enfeite)))
+
+
 def bloco_tapete(sheet, tipo):
     """tipo: 'esq', 'meio', 'dir' ou 'liso'. As 8 linhas de cima sao o tapete; as de baixo,
     a pedra do bloco 5 (topo do piso). Nas pontas a pedra do piso aparece antes do tapete."""
@@ -133,21 +162,7 @@ def bloco_tapete(sheet, tipo):
     out = piso.copy()
     enfeite = tipo != "liso"
     for x in range(16):
-        for y in range(8):
-            if tipo == "esq" and x < 3:
-                continue  # pedra do piso (bloco 5) a esquerda
-            if tipo == "dir" and x > 12:
-                continue
-            c = faixa_tapete(x, y, enfeite)
-            # borda da ponta do tapete: contorno do tapete na coluna da ponta
-            if (tipo == "esq" and x == 3) or (tipo == "dir" and x == 12):
-                c = T_CONT
-            elif (tipo == "esq" and x == 4) or (tipo == "dir" and x == 11):
-                if y in (1, 2):
-                    c = T_OURO  # a barra dourada faz a curva na ponta
-                elif y in (3, 4, 5):
-                    c = T_VINHO
-            out.putpixel((x, y), c)
+        _pinta_coluna_tapete(out, tipo, x, enfeite)
         # o contorno de pedra (181425) do topo do piso continua por cima do tapete na linha 0
         out.putpixel((x, 0), CONT if (tipo == "esq" and x < 3) or (tipo == "dir" and x > 12)
                      else T_CONT)
@@ -169,13 +184,12 @@ def montar(sheet):
 
 def conferir(img):
     pal = set(ENDESGA32)
-    for y in range(img.height):
-        for x in range(img.width):
-            p = img.getpixel((x, y))
-            if p[3] not in (0, 255):
-                raise SystemExit("alfa parcial")
-            if p[3] == 255 and tuple(p[:3]) not in pal:
-                raise SystemExit("cor fora da Endesga 32: %02x%02x%02x" % p[:3])
+    for y, x in itertools.product(range(img.height), range(img.width)):
+        p = img.getpixel((x, y))
+        if p[3] not in (0, 255):
+            raise SystemExit("alfa parcial")
+        if p[3] == 255 and tuple(p[:3]) not in pal:
+            raise SystemExit("cor fora da Endesga 32: %02x%02x%02x" % p[:3])
 
 
 def previa(img):

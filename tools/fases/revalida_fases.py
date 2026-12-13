@@ -2,9 +2,9 @@
 com o pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d).
 
 Para cada fase:
-  1. confere com simulacao direta (revalida_pulos.alcanca) as passagens que precisam de caixa,
+  1. confere com simulacao direta (revalida_pulos_partes.alcanca) as passagens que precisam de caixa,
      cipo ou plataforma e as que NAO podem dar sem a caixa (o desafio continua);
-  2. roda a busca de revalida_pulos.Busca do inicio ate a placa de saida, so com pousos sem dano,
+  2. roda a busca de revalida_pulos_partes.busca do inicio ate a placa de saida, so com pousos sem dano,
      usando as passagens do passo 1 como ligacoes manuais, e lista o caminho.
 
 Uso: python tools/fases/revalida_fases.py [tutorial|fase1|fase2|fase3|todas]
@@ -14,7 +14,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import revalida_pulos as rp  # noqa: E402
+from revalida_pulos_partes.alcanca import alcanca  # noqa: E402
+from revalida_pulos_partes.mundo import Mundo  # noqa: E402
+from revalida_pulos_partes.relatorio import relatorio  # noqa: E402
 
 T = 16
 
@@ -29,7 +31,7 @@ def confere_passagens(m, lista, erros):
     (tem que dar) ou False (nao pode dar). Devolve as ligacoes das que deram."""
     lig = []
     for rot, (x, y), alvo, extras, espera in lista:
-        r = rp.alcanca(m, x, y, alvo, extras)
+        r = alcanca(m, x, y, alvo, extras)
         deu = r is not None and not r[0]
         como = "nao da" if r is None else ("%s%s" % ({1: "pulo simples", 2: "pulo duplo"}[r[1]],
                                                        " (MACHUCA)" if r[0] else ""))
@@ -49,7 +51,7 @@ def _lig(p1, p2, rot):
 
 # ------------------------------------------------------------------ tutorial (fazenda)
 def tutorial(erros):
-    m = rp.Mundo.da_cena("tutorial")
+    m = Mundo.da_cena("tutorial")
     print("== tutorial (fazenda)")
     lig = []
     # cipo 1: desce o penhasco (topo y 176) ate o chao (304); cipo 2: sobe ate a beirada (160)
@@ -85,7 +87,7 @@ def tutorial(erros):
 
 # ------------------------------------------------------------------ fase1 (caminho -> brejo)
 def fase1(erros):
-    m = rp.Mundo.da_cena("fase1")
+    m = Mundo.da_cena("fase1")
     print("== fase1 (caminho ate o brejo)")
     # plataforma movel (1456 -> 1568, topo 192): leva de uma ponta a outra
     lig = [_lig((1480, 192), (1592, 192), "plataforma movel")]
@@ -106,7 +108,7 @@ def fase1(erros):
 
 # ------------------------------------------------------------------ fase2 (brejo)
 def fase2(erros):
-    m = rp.Mundo.da_cena("fase2")
+    m = Mundo.da_cena("fase2")
     print("== fase2 (brejo)")
     lig = []
     # a ilha alta (colunas 51-58, topo 240) se sobe da caixa 1 boiando encostada nela (caixa.gd:
@@ -123,7 +125,7 @@ def fase2(erros):
 
 # ------------------------------------------------------------------ fase3 (arena do jacare)
 def fase3(erros):
-    m = rp.Mundo.da_cena("fase3")
+    m = Mundo.da_cena("fase3")
     print("== fase3 (arena do jacare)")
     lig = []
     # arena (agua 816..1168, de portao a portao): troncos 880-928, 960-1024 e 1056-1104 (topo
@@ -149,7 +151,7 @@ FASES = {"tutorial": tutorial, "fase1": fase1, "fase2": fase2, "fase3": fase3}
 
 def roda(fase, erros):
     m, lig = FASES[fase](erros)
-    _, b, cam = rp.relatorio(fase, lig)
+    _, b, cam = relatorio(fase, lig)
     if cam is None:
         erros.append("%s: saida nao alcancada sem dano" % fase)
         print("trechos alcancados:")

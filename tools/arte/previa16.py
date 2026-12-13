@@ -8,6 +8,7 @@ de cenario/fundos ganham o prefixo da pasta automaticamente."""
 import importlib
 import os
 import sys
+from itertools import product
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -47,6 +48,19 @@ def main():
     escala = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     m = importlib.import_module(modulo)
     p = m.pecas()
+    res = _finais(modulo, p)
+    cv, pos = _folha(res, escala)
+    big = Canvas(cv.w * escala, cv.h * escala)
+    big.blit(cv, 0, 0, escala)
+    dest = os.path.join(HERE, "saida", "previa16_%s.png" % modulo)
+    big.save(dest)
+    print(dest)
+    for nome, im, _ in pos:
+        print("  %-22s %dx%d" % (nome, im.w, im.h))
+
+
+def _finais(modulo, p):
+    """[(nome, Canvas final 16x16)] de cada peca do gerador, avisando a que nao reduz."""
     res = []
     for nome, qs in p.items():
         t = tira(qs)
@@ -58,6 +72,11 @@ def main():
             res.append((nome, final16(rel, t)))
         except AssertionError as e:
             print("AVISO", nome, "nao reduz:", e)
+    return res
+
+
+def _folha(res, escala):
+    """Folha com as pecas empilhadas sobre o fundo azul; devolve (Canvas, [(nome, img, y)])."""
     MAXW = 1400 // escala
     y = 2
     pos = []
@@ -66,22 +85,19 @@ def main():
         y += im.h + 3
     W = min(MAXW, max(im.w for _, im in res) + 4)
     cv = Canvas(W, y)
-    for yy in range(y):
-        for xx in range(W):
-            cv.px[yy][xx] = BG
+    for yy, xx in product(range(y), range(W)):
+        cv.px[yy][xx] = BG
     for nome, im, y0 in pos:
-        for yy in range(im.h):
-            for xx in range(min(im.w, W - 2)):
-                c = im.px[yy][xx]
-                if c is not None:
-                    cv.px[y0 + yy][2 + xx] = c
-    big = Canvas(cv.w * escala, cv.h * escala)
-    big.blit(cv, 0, 0, escala)
-    dest = os.path.join(HERE, "saida", "previa16_%s.png" % modulo)
-    big.save(dest)
-    print(dest)
-    for nome, im, _ in pos:
-        print("  %-22s %dx%d" % (nome, im.w, im.h))
+        _cola(cv, im, y0, W)
+    return cv, pos
+
+
+def _cola(cv, im, y0, W):
+    """Copia os pixels cheios de im para a folha na altura y0 (2 px de margem, cortando em W)."""
+    for yy, xx in product(range(im.h), range(min(im.w, W - 2))):
+        c = im.px[yy][xx]
+        if c is not None:
+            cv.px[y0 + yy][2 + xx] = c
 
 
 if __name__ == "__main__":

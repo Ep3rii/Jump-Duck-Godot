@@ -5,6 +5,7 @@ escura do proprio material, cor so para detalhe. Gravado em 1:1 (ver ROTEIRO_FAS
 Uso: python tools/arte/lote_base.py [--salvar]   (previas em tools/arte/saida/)"""
 import os
 import sys
+from itertools import product
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,11 +34,10 @@ def coracao(cheio=True):
     troca = {} if cheio else {E_VERM: hexc("3a4466"), E_VERM_S: hexc("262b44"),
                               E_VERM_L: hexc("5a6988"), E_VERM_ESC: E_VERM_ESC}
     cv = Canvas(16, 16)
-    for y in range(16):
-        for x in range(16):
-            c = cv32.px[y + 7][x + 8]
-            if c is not None:
-                cv.px[y][x] = troca.get(c, c)
+    for y, x in product(range(16), range(16)):
+        c = cv32.px[y + 7][x + 8]
+        if c is not None:
+            cv.px[y][x] = troca.get(c, c)
     return x2(cv)
 
 
@@ -51,10 +51,10 @@ E_VERM_L, E_VERM, E_VERM_S, E_VERM_ESC = hexc("f6757a"), hexc("e43b44"), hexc("a
 
 def _mapa(linhas, cores):
     cv = Canvas(len(linhas[0]), len(linhas))
-    for y, linha in enumerate(linhas):
-        for x, ch in enumerate(linha):
-            if ch != ".":
-                cv.px[y][x] = cores[ch]
+    celulas = [(x, y, ch) for y, linha in enumerate(linhas) for x, ch in enumerate(linha)]
+    for x, y, ch in celulas:
+        if ch != ".":
+            cv.px[y][x] = cores[ch]
     return cv
 
 
@@ -110,26 +110,25 @@ def bloco_piso():
               "CSSSSSSSSSSSSSSC",
               "CCCCCCCCCCCCCCCC"]
     g = [list(r) for r in linhas]
-    for y in range(1, 15):           # sombra da grama: terra logo abaixo de grama
-        for x in range(1, 15):
-            if linhas[y][x] == "T" and linhas[y - 1][x] in "ED":
-                g[y][x] = "S"
-    grama = set("EDWY")
-    for y in range(16):              # contorno que so encosta em terra vira #3e2731
-        for x in range(16):
-            if linhas[y][x] != "C":
-                continue
-            if x in (0, 15) and 0 < y < 15:  # laterais: decide pelo pixel de dentro (simetrico)
-                if linhas[y][1 if x == 0 else 14] not in grama:
-                    g[y][x] = "K"
-                continue
-            viz = [linhas[yy][xx] for yy in (y - 1, y, y + 1) for xx in (x - 1, x, x + 1)
-                   if 0 <= yy < 16 and 0 <= xx < 16 and (xx, yy) != (x, y)]
-            if not any(v in grama for v in viz) and y > 0:
-                g[y][x] = "K"
+    for y, x in product(range(1, 15), range(1, 15)):  # sombra da grama: terra logo abaixo de grama
+        if linhas[y][x] == "T" and linhas[y - 1][x] in "ED":
+            g[y][x] = "S"
+    for y, x in product(range(16), range(16)):  # contorno que so encosta em terra vira #3e2731
+        if linhas[y][x] == "C" and _contorno_so_em_terra(linhas, x, y):
+            g[y][x] = "K"
     cores = {"C": E_GRAMA_ESC, "E": E_GRAMA, "D": E_GRAMA_S, "W": E_FLOR, "Y": E_FLOR_MIOLO,
              "T": E_TERRA, "S": E_TERRA_S, "H": E_TERRA_S, "K": E_TERRA_ESC}
     return x2(_mapa(["".join(r) for r in g], cores))
+
+
+def _contorno_so_em_terra(linhas, x, y):
+    """O pixel de contorno (x, y) do bloco de piso nao encosta em grama nenhuma."""
+    grama = set("EDWY")
+    if x in (0, 15) and 0 < y < 15:  # laterais: decide pelo pixel de dentro (simetrico)
+        return linhas[y][1 if x == 0 else 14] not in grama
+    viz = [linhas[yy][xx] for yy in (y - 1, y, y + 1) for xx in (x - 1, x, x + 1)
+           if 0 <= yy < 16 and 0 <= xx < 16 and (xx, yy) != (x, y)]
+    return not any(v in grama for v in viz) and y > 0
 
 
 def _forma_coracao(n):
@@ -141,13 +140,12 @@ def _forma_coracao(n):
     cy = topo + r
     fundo = topo + h
     pts = set()
-    for y in range(32):
-        for x in range(32):
-            px, py = x + 0.5, y + 0.5
-            lobo = any((px - cx) ** 2 + (py - cy) ** 2 <= (r + 0.15) ** 2 for cx in (16 - r, 16 + r))
-            v = cy <= py <= fundo and abs(px - 16) <= (n / 2.0) * (fundo - py) / (fundo - cy)
-            if lobo or v:
-                pts.add((x, y))
+    for y, x in product(range(32), range(32)):
+        px, py = x + 0.5, y + 0.5
+        lobo = any((px - cx) ** 2 + (py - cy) ** 2 <= (r + 0.15) ** 2 for cx in (16 - r, 16 + r))
+        v = cy <= py <= fundo and abs(px - 16) <= (n / 2.0) * (fundo - py) / (fundo - cy)
+        if lobo or v:
+            pts.add((x, y))
     return pts
 
 
@@ -183,10 +181,9 @@ def _coracao32(q):
     # brilho: um bloquinho no lobo esquerdo
     bx, by = 16 - n // 2 + max(2, n // 6), 16 - n // 4 + max(0, n // 16)
     t = max(1, n // 8)
-    for j in range(t):
-        for i in range(t + 1):
-            if cv.px[by + j][bx + i] == E_VERM:
-                cv.px[by + j][bx + i] = E_VERM_L
+    for j, i in product(range(t), range(t + 1)):
+        if cv.px[by + j][bx + i] == E_VERM:
+            cv.px[by + j][bx + i] = E_VERM_L
     return cv
 
 

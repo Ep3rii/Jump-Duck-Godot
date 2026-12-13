@@ -1,0 +1,166 @@
+"""Catalogo das pecas de arte: tamanho do quadro, familia do contorno, tipo de animacao e
+(opcional) quadros por linha; e os tamanhos exatos de imagem que o jogo recorta por posicao.
+Peca nova entra aqui (o revisao_09_bichos.py injeta as suas tiras antes de conferir)."""
+# Familias: 'heroi' 262b44, 'bicho' 3e2731, 'folha' 193c3e, 'pedra' 181425; uma tupla aceita
+# qualquer uma delas (peca mista); None = nao confere contorno (fundo, textura que emenda,
+# efeito, fonte).
+H, B, F, P = "heroi", "bicho", "folha", "pedra"
+
+# nome: (largura do quadro, altura do quadro, familia, tipo[, quadros por linha])
+# quadros por linha (opcional): largura da tira / largura do quadro tem de dar exatamente isso
+# (o mesmo QUADROS do script do jogo; ex.: scripts/inimigos/jacare.gd, scripts/chefes/gaviao_chefe.gd).
+# tipo: 'anim' = laco de 16 (confere distintos); 'estatico' = quadros soltos (estados, pecas);
+#       'anim+1' = quadro 0 a parte (ex.: apagado) e o resto em blocos de 16.
+CATALOGO = {
+    # --- heroi
+    "pato_parado": (16, 16, H, "anim"), "pato_correndo": (16, 16, H, "anim"),
+    "pato_pulando": (16, 16, H, "anim"), "pato_apice": (16, 16, H, "anim"),
+    "pato_caindo": (16, 16, H, "anim"), "pato_mergulhando": (16, 16, H, "anim"),
+    "pato_coragem": (16, 16, H, "anim"), "pato_dano": (16, 16, H, "anim"),
+    "pato_morte": (16, 16, H, "anim"), "pato_olhando_cima": (16, 16, H, "anim"),
+    "pato_olhando_baixo": (16, 16, H, "anim"), "pata": (16, 16, H, "anim"),
+    # --- bichos, inimigos e chefes
+    "galinha": (16, 16, B, "anim"), "porco": (24, 16, B, "anim"), "ovelha": (24, 16, B, "anim"),
+    "vaca": (32, 24, B, "anim"), "raposa": (23, 17, B, "anim", 32),
+    # jacares: o verde-escuro 193c3e tambem vale (o plano nao manda regravar o contorno deles)
+    "jacare": (32, 14, (B, F), "anim", 48),
+    "gaviaozinho": (27, 29, B, "anim", 64), "aguia": (37, 37, B, "anim", 96),
+    "chefe_jacare": (88, 36, (B, F), "anim", 112),  # revisao_32_jacare.py: boca longa, mordida presa no tronco
+    "chefe_gaviao": (48, 48, B, "anim", 192),
+    # --- itens
+    "chave": (16, 16, B, "estatico"), "chave_dourada": (16, 16, B, "anim"),
+    "coracao": (16, 16, B, "estatico"), "coracao_grande": (32, 32, B, "anim"),
+    "estrela": (16, 16, B, "estatico"), "estrela_mini": (9, 9, B, "estatico"),
+    "brilho": (16, 16, None, "anim"),
+    "flor": (16, 16, F, "anim"), "flor_unica": (16, 16, (F, B), "anim"),
+    "buque_pequeno": (16, 16, (F, B), "anim"), "buque_grande": (16, 16, (F, B), "anim"),
+    # --- objetos
+    "caixa": (16, 16, B, "estatico"), "feno": (16, 16, B, "estatico"),
+    "placa": (16, 16, B, "estatico"), "dica": (16, 20, B, "estatico"),
+    "seta": (20, 24, B, "anim"), "ninho": (20, 8, B, "estatico"),  # seta: revisao_16_placa.py
+    "pedra_cai": (16, 16, (P, B), "anim"), "porta": (16, 16, None, "estatico"),
+    "checkpoint": (14, 28, B, "anim+1"),
+    "saida": (20, 48, None, "anim"),  # bandeira antiga: so no laboratorio e na fase de testes
+    "cerca_portao": (16, 48, B, "anim"), "cerca_portao_alta": (16, 96, B, "anim"),
+    "portao_fazenda": (16, 48, B, "anim"), "portao_torre": (16, 48, (P, B), "anim"),
+    "vento": (12, 12, None, "anim"),
+    # revisao_33_gaviaozinho.py: vento fino e suave, investida completa do gaviaozinho
+    "vento_fino": (16, 16, None, "anim", 16),
+    "gaviaozinho_ataque": (27, 29, B, "anim", 48),
+    # --- vegetacao
+    "cipo": (16, 16, F, "anim"), "junco": (16, 28, F, "anim"),
+    # --- texturas que emendam (contorno nao se aplica do mesmo jeito)
+    "agua": (16, 16, None, "anim"), "bloco": (16, 16, None, "estatico"),
+    "tileset_grama": (16, 16, None, "estatico"), "tileset_pedra": (16, 16, None, "estatico"),
+    "fonte": (528, 12, None, "estatico"),
+    # --- cenario
+    "cenario/arbusto": (48, 28, F, "anim"), "cenario/arvore_copa": (80, 112, F, "anim"),
+    "cenario/arvore_jovem_copa": (48, 67, F, "estatico"),
+    "cenario/arvore_tronco": (80, 112, B, "estatico"),
+    "cenario/arvore_jovem_tronco": (48, 67, B, "estatico"),
+    "cenario/celeiro": (152, 108, B, "estatico"), "cenario/celeiro_fundo": (104, 76, B, "estatico"),
+    "cenario/cerca": (48, 24, None, "estatico"),
+    "cenario/moinho_corpo": (80, 120, B, "estatico"), "cenario/moinho_pas": (96, 96, B, "anim"),
+    "cenario/espantalho": (24, 32, B, "anim"),
+    "cenario/plantacao_milho": (32, 32, F, "anim"), "cenario/plantacao_repolho": (32, 16, (F, B), "anim"),
+    "cenario/plantacao_cenoura": (32, 16, (F, B), "anim"),  # leira de terra (3e2731) na beirada
+    "cenario/estandarte": (16, 48, (B, P), "anim"), "cenario/tapete": (16, 8, B, "anim"),
+    "cenario/trono": (48, 48, P, "anim"), "porta_trono_grande": (64, 96, (P, B), "anim"),
+    # --- fundos (parallax: sem regra de contorno)
+    "fundo/sol": (48, 48, None, "anim"), "fundo/tocha": (16, 32, None, "anim"), "cenario/tocha_parede": (8, 16, B, "anim", 16),  # revisao_15_tochas.py
+    "cenario/estrada": (16, 16, None, "estatico"),  # revisao_16_estrada.py (topo de terra batida)
+    "fundo/bandeira": (20, 44, None, "anim"), "fundo/coluna": (28, 64, None, "estatico"),
+    "fundo/janela": (36, 56, None, "estatico"), "fundo/lua": (32, 32, None, "estatico"),
+    "fundo/parede": (64, 64, None, "estatico"), "fundo/montanhas": (512, 130, None, "estatico"),
+    "fundo/colinas_longe": (512, 90, None, "estatico"),
+    "fundo/colinas_perto": (512, 75, None, "estatico"),
+    "fundo/nuvem_grande": (96, 32, None, "estatico"), "fundo/nuvem_media": (64, 24, None, "estatico"),
+    "fundo/nuvem_pequena": (40, 16, None, "estatico"),
+    "fundo/torre_muito_longe": (12, 45, None, "estatico"),
+    "fundo/torre_longe": (18, 67, None, "estatico"), "fundo/torre_media": (28, 105, None, "estatico"),
+    "fundo/torre_perto": (36, 135, None, "estatico"),
+}
+# --- revisao de arte (tools/arte/revisao_*.py)
+for _n in ("andando", "nadando", "boiando", "escalando", "carregando_parado", "carregando_correndo",
+           "empurrando", "pousando", "pulo_duplo", "susto", "oferece_flor", "pega_flor", "entrega",
+           "comemora", "tonto"):
+    CATALOGO["pato_" + _n] = (16, 16, H, "anim")
+for _b, _t in (("galinha", (16, 16)), ("porco", (24, 16)), ("ovelha", (24, 16)), ("vaca", (32, 24))):
+    CATALOGO[_b + "_fala"] = (_t[0], _t[1], B, "anim")
+    CATALOGO[_b + "_susto"] = (_t[0], _t[1], B, "anim")
+CATALOGO.update({
+    "galinha_corre": (16, 16, B, "anim"), "balao_fala": (16, 16, B, "anim"),
+    "tontura": (12, 12, None, "anim"), "vida": (16, 16, B, "anim"),
+    "coracao_hud": (16, 16, B, "anim"), "estrela_ganha": (16, 16, B, "anim"),
+    "brilho_mini": (8, 8, None, "anim"), "fechadura_abrir": (16, 16, B, "anim"),
+    "porta_abrir": (16, 48, None, "anim"), "agua_corpo": (16, 16, None, "anim"),
+    "casal_final": (36, 16, H, "anim"), "exclamacao": (16, 16, None, "anim"),
+    "sombra_gaviao": (48, 8, None, "anim"),
+    "ui/logo": (128, 32, P, "anim"), "ui/kit_ui": (24, 24, None, "estatico"),
+    "ui/bolha_ar": (8, 8, None, "anim"), "ui/botoes_toque": (16, 16, None, "estatico"),
+    "fonte_grande": (792, 54, None, "estatico"),
+    "fundo/passaro": (8, 8, None, "anim"), "fundo/janela_vista": (24, 46, None, "estatico"),
+    "ambiente/borboleta": (8, 8, B, "anim"), "ambiente/libelula": (8, 8, B, "anim"),
+    "ambiente/decalques_chao": (8, 8, None, "estatico"), "bolhas": (8, 8, None, "estatico"),
+    "particulas": (8, 8, None, "estatico"),
+    # revisao_17_caixa.py: caixa de texto (9-slice), seta de ler a placa, seta de passar a fala
+    "ui/caixa_texto": (25, 25, None, "estatico"), "ui/fonte_pequena": (414, 10, None, "estatico"),
+    "ui/icone_ler": (9, 10, P, "anim", 16), "ui/seta_avancar": (7, 8, P, "anim", 16),
+    # revisao_30_portao.py: portao do topo (fim da fase 9 / comeco da fase 10)
+    "portao_topo": (48, 64, (P, B), "anim", 16),
+    # revisao_35_portao_frente.py: camada da frente do portao do topo (cobre o pato) e o muro
+    "portao_topo_frente": (48, 64, None, "anim", 16),
+    "portao_topo_frente_esq": (48, 64, None, "anim", 16),
+    "portao_topo_muro": (16, 64, None, "estatico"),
+})
+# tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
+TAMANHO_EXATO = {
+    # pedra: linhas 10 (degraus finos) e 11 (piso com tapete) do revisao_13_tiles.py
+    "tileset_grama": (64, 160), "tileset_pedra": (64, 192),
+}
+SUFIXO_POENTE = "_poente"
+for _p in ("caminho", "escadaria", "lago", "pantano", "poco", "topo", "torre", "trono", "vento"):
+    CATALOGO["cenario/portal_" + _p] = (64, 64, (P, B, F), "anim")
+# --- brejo (revisao_19..24_brejo_*.py)
+CATALOGO.update({
+    "tileset_brejo": (16, 16, None, "estatico"), "tileset_grama_umida": (16, 16, None, "estatico"),
+    "agua_brejo": (16, 16, None, "anim"), "agua_brejo_corpo": (16, 16, None, "anim"),
+    "tronco_boiando": (16, 16, (B, F), "anim", 16),
+    "cenario/mangue_tronco": (48, 16, None, "estatico"), "cenario/mangue_base": (48, 32, None, "anim", 16),
+    "cenario/mangue_raizes": (48, 16, None, "estatico"), "cenario/mangue_pontas": (48, 16, None, "anim", 16),
+    "cenario/mangue_copa": (80, 44, (F, B), "anim", 16),
+    "cenario/arvore_morta": (48, 64, (B, F), "anim", 16), "cenario/taboa": (16, 28, F, "anim", 16),
+    "cenario/cogumelos": (16, 10, B, "estatico", 3), "cenario/toco": (24, 16, (B, F), "estatico", 2),
+    "cenario/vitoria_regia": (32, 8, (F, B), "anim", 16), "folhas_agua": (16, 6, F, "anim", 16),
+    "ambiente/decalques_brejo": (8, 8, None, "estatico"), "ambiente/vagalume": (8, 8, None, "anim", 16),
+    "fundo/brejo_longe": (512, 90, None, "estatico"), "fundo/brejo_perto": (512, 75, None, "estatico"),
+    "fundo/nevoa": (128, 16, None, "estatico"),
+})
+TAMANHO_EXATO.update({"tileset_brejo": (64, 160), "tileset_grama_umida": (64, 160)})
+# --- torre (revisao_34_torre_decor.py)
+CATALOGO.update({
+    "cenario/estante": (32, 48, B, "estatico", 2), "cenario/barril": (16, 18, B, "estatico", 2),
+    "cenario/barris_pilha": (40, 32, B, "estatico", 1), "cenario/armadura": (30, 46, P, "anim", 16),
+    "cenario/correntes": (24, 48, P, "anim", 16), "cenario/corrente_elo": (24, 16, P, "estatico", 1),
+    "cenario/tapecaria": (24, 56, B, "anim", 16), "cenario/caixotes": (32, 32, B, "estatico", 2),
+    "cenario/retrato_rei": (24, 30, B, "estatico", 1), "cenario/janela_grade": (24, 32, P, "anim", 16),
+    "cenario/teia": (32, 32, None, "anim", 16), "cenario/velas": (16, 16, B, "anim", 16),
+    "cenario/candelabro": (18, 40, P, "anim", 16), "cenario/escudo": (28, 28, P, "estatico", 3),
+})
+
+
+def deduz_quadro(w, h, n_bloco):
+    """Peca sem catalogo: quadro quadrado pela altura se a largura for multipla dela."""
+    if w % h == 0 and w > h:
+        return (h, h, None, "anim" if w // h >= n_bloco else "estatico")
+    return (w, h, None, "estatico")
+
+
+def spec_da_peca(nome):
+    """(spec do catalogo ou None, nome da peca base); <nome>_poente herda o de <nome>."""
+    if nome in CATALOGO:
+        return CATALOGO[nome], nome
+    base = nome[:-len(SUFIXO_POENTE)]
+    if nome.endswith(SUFIXO_POENTE) and base in CATALOGO:
+        return CATALOGO[base], base
+    return None, nome

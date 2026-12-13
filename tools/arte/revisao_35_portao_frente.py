@@ -31,6 +31,7 @@ Uso: python tools/arte/revisao_35_portao_frente.py [--salvar]
   --salvar: grava os PNGs 1:1 (so se a paleta e os 16 quadros distintos passarem). Rode antes
   "python tools/arte/revisao_30_portao.py --salvar" (o fundo); a frente e copiada dele.
 """
+import itertools
 import os
 import sys
 
@@ -38,14 +39,19 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import revisao_30_portao as r30  # noqa: E402
+from revisao_30_portao_partes import conferencia as r30_conferencia  # noqa: E402
+from revisao_30_portao_partes import cores as r30_cores  # noqa: E402
+from revisao_30_portao_partes import corredor as r30_corredor  # noqa: E402
+from revisao_30_portao_partes import medidas as r30_medidas  # noqa: E402
+from revisao_30_portao_partes import quadros as r30_quadros  # noqa: E402
 
-ROOT = r30.ROOT
-ARTE = r30.ARTE
-OUT = r30.OUT
-N, W, H = r30.N, r30.W, r30.H
-VAO = r30.VAO
-SEAM = r30.SEAM
+ROOT = os.path.dirname(os.path.dirname(HERE))
+ARTE = os.path.join(ROOT, "assets", "sprites", "arte")
+OUT = os.path.join(HERE, "saida")
+os.makedirs(OUT, exist_ok=True)
+N, W, H = r30_medidas.N, r30_medidas.W, r30_medidas.H
+VAO = r30_medidas.VAO
+SEAM = r30_medidas.SEAM
 
 # Bayer 4x4 (0..15): pontilhado da sombra
 BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
@@ -62,32 +68,32 @@ def _densidade(u):
 
 def frente(f, direita=True):
     """Quadro f da camada da frente: so os pixels que cobrem o pato, copiados do fundo."""
-    fundo = r30.quadro(f)
-    corredor = r30._corredor()
-    aberto = r30._abre(f) > 0.0
+    fundo = r30_quadros.quadro(f)
+    corredor = r30_corredor.corredor()
+    aberto = r30_corredor.abre(f) > 0.0
     src = fundo.load()
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = im.load()
-    for y in range(H):
-        for x in range(W):
-            # u: colunas a partir da beira de fora do portao no lado da frente
-            u = (W - 1 - x) if direita else x
-            p = src[x, y]
-            if p[3] == 0:
-                continue
-            if u < OMBREIRA:
-                d[x, y] = p                       # ombreira (e o arco acima dela)
-                continue
-            if (x, y) not in VAO:
-                continue
-            na_metade = (x >= SEAM) if direita else (x < SEAM)
-            folha = na_metade and (not aberto or corredor.get((x, y)) != p[:4])
-            if folha:
-                d[x, y] = p                       # a folha do lado da frente
-                continue
-            if aberto and BAYER[y % 4][x % 4] < _densidade(u - OMBREIRA) * 16:
-                d[x, y] = p                       # sombra: o corredor "por cima" do pato
+    for y, x in itertools.product(range(H), range(W)):
+        p = src[x, y]
+        if p[3] and _cobre_o_pato(x, y, p, direita, aberto, corredor):
+            d[x, y] = p
     return im
+
+
+def _cobre_o_pato(x, y, p, direita, aberto, corredor):
+    """O pixel p (opaco) do fundo em (x, y) entra na camada da frente?"""
+    # u: colunas a partir da beira de fora do portao no lado da frente
+    u = (W - 1 - x) if direita else x
+    if u < OMBREIRA:
+        return True                               # ombreira (e o arco acima dela)
+    if (x, y) not in VAO:
+        return False
+    na_metade = (x >= SEAM) if direita else (x < SEAM)
+    if na_metade and (not aberto or corredor.get((x, y)) != p[:4]):
+        return True                               # a folha do lado da frente
+    # sombra: o corredor "por cima" do pato
+    return aberto and BAYER[y % 4][x % 4] < _densidade(u - OMBREIRA) * 16
 
 
 def muro():
@@ -98,24 +104,24 @@ def muro():
         for x in range(16):
             fiada = y // 7
             junta = 3 if fiada % 2 else 11
-            px[(x, y)] = r30.REJ if (y % 7 == 0 or x == junta) else r30.PEDRA
+            px[(x, y)] = r30_cores.REJ if (y % 7 == 0 or x == junta) else r30_cores.PEDRA
     for (x, y), cor in list(px.items()):
-        if cor != r30.PEDRA:
+        if cor != r30_cores.PEDRA:
             continue
         cima, esq = px.get((x, y - 1)), px.get(((x - 1) % 16, y))
         baixo, dir_ = px.get((x, y + 1)), px.get(((x + 1) % 16, y))
-        if cima == r30.REJ or esq == r30.REJ:
-            px[(x, y)] = r30.P_LUZ
-        elif baixo == r30.REJ or dir_ == r30.REJ:
-            px[(x, y)] = r30.P_SOMBRA
+        if cima == r30_cores.REJ or esq == r30_cores.REJ:
+            px[(x, y)] = r30_cores.P_LUZ
+        elif baixo == r30_cores.REJ or dir_ == r30_cores.REJ:
+            px[(x, y)] = r30_cores.P_SOMBRA
     # musgo e lascas para o muro nao ficar chapado (sem quebrar a repeticao de 16 px)
     for (x, y) in ((6, 20), (7, 20), (13, 41), (1, 55)):
-        px[(x, y)] = r30.P_SOMBRA
+        px[(x, y)] = r30_cores.P_SOMBRA
     for (x, y) in ((8, 33), (5, 47)):
-        px[(x, y)] = r30.P_BRILHO
+        px[(x, y)] = r30_cores.P_BRILHO
     for x in range(16):
-        px[(x, 0)] = r30.ESC
-        px[(x, r30.CHAO)] = r30.ESC
+        px[(x, 0)] = r30_cores.ESC
+        px[(x, r30_medidas.CHAO)] = r30_cores.ESC
     im = Image.new("RGBA", (16, H), (0, 0, 0, 0))
     for (x, y), cor in px.items():
         im.putpixel((x, y), cor)
@@ -135,7 +141,7 @@ def cena(f, pato_x, direita=True, muro_px=32, pato_q=0):
     larg = W + muro_px
     ox = 0 if direita else muro_px
     im = Image.new("RGBA", (larg, H + 4), (24, 20, 37, 255))
-    im.alpha_composite(r30.quadro(f), (ox, 0))
+    im.alpha_composite(r30_quadros.quadro(f), (ox, 0))
     pato = _pato(pato_q)
     im.alpha_composite(pato, (ox + int(pato_x) - pato.width // 2, H - pato.height))
     im.alpha_composite(frente(f, direita), (ox, 0))
@@ -145,7 +151,7 @@ def cena(f, pato_x, direita=True, muro_px=32, pato_q=0):
         im.alpha_composite(m, (x, 0))
     for x in range(larg):
         for y in range(H, H + 4):
-            im.putpixel((x, y), r30.PEDRA if y > H else r30.ESC)
+            im.putpixel((x, y), r30_cores.PEDRA if y > H else r30_cores.ESC)
     return im
 
 
@@ -193,11 +199,10 @@ def previa(fr_dir, fr_esq, m):
 def confere_copia(fr, direita):
     """Toda a frente tem de ser identica ao fundo (sem o pato, a tela nao muda)."""
     for f, q in enumerate(fr):
-        a, b = q.load(), r30.quadro(f).load()
-        for y in range(H):
-            for x in range(W):
-                if a[x, y][3] and a[x, y] != b[x, y]:
-                    return False
+        a, b = q.load(), r30_quadros.quadro(f).load()
+        if any(a[x, y][3] and a[x, y] != b[x, y]
+               for y, x in itertools.product(range(H), range(W))):
+            return False
     return True
 
 
@@ -207,13 +212,13 @@ def main():
     m = muro()
     ok = True
     for nome, fr in (("portao_topo_frente", fr_dir), ("portao_topo_frente_esq", fr_esq)):
-        im = r30.tira(fr)
-        n, idx = r30.distintos(fr)
-        bom = r30.checa_paleta(im) and n == N and confere_copia(fr, nome.endswith("frente"))
+        im = r30_conferencia.tira(fr)
+        n, idx = r30_conferencia.distintos(fr)
+        bom = r30_conferencia.checa_paleta(im) and n == N and confere_copia(fr, nome.endswith("frente"))
         ok = ok and bom
         print("%-24s %dx%d  %d distintos %s%s" % (nome, im.width, im.height, n, idx,
                                                    "" if bom else "  !! reprovada"))
-    bom = r30.checa_paleta(m)
+    bom = r30_conferencia.checa_paleta(m)
     ok = ok and bom
     print("%-24s %dx%d  estatico%s" % ("portao_topo_muro", m.width, m.height,
                                         "" if bom else "  !! reprovada"))
@@ -223,8 +228,8 @@ def main():
         if not ok:
             print("NAO gravei: corrija os avisos acima")
             return
-        for nome, im in (("portao_topo_frente", r30.tira(fr_dir)),
-                         ("portao_topo_frente_esq", r30.tira(fr_esq)),
+        for nome, im in (("portao_topo_frente", r30_conferencia.tira(fr_dir)),
+                         ("portao_topo_frente_esq", r30_conferencia.tira(fr_esq)),
                          ("portao_topo_muro", m)):
             dest = os.path.join(ARTE, nome + ".png")
             im.save(dest)

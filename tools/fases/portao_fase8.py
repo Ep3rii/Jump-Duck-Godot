@@ -36,6 +36,7 @@ mesmo portao.
 Uso: python tools/fases/portao_fase8.py        (grava scenes/fase8.tscn)
      python tools/fases/portao_fase8.py --ver  (so mostra o mapa, nao grava)
 """
+import itertools
 import os
 import sys
 
@@ -157,36 +158,47 @@ def mapa(s):
     for (x, y), v in cells.items():
         if v[2] == 11:
             g[y][x] = "t"
-    for y in range(8, 12):
-        for x in range(PORTAO_COLS[0], PORTAO_COLS[1] + 1):
-            g[y][x] = "G"
-    for y in range(8, 12):
-        for x in range(PORTAO_COLS[1] + 1, cols):
-            if g[y][x] == ".":
-                g[y][x] = "="
-    for nome, ch in [("Chave1", "k"), ("Chave2", "k"), ("Saida", "S"), ("Player", "P"),
-                     ("Checkpoint1", "C"), ("Checkpoint2", "C"), ("Checkpoint3", "C"),
-                     ("Porta1", "D")]:
-        v = cu.prop(s, nome, "position")
-        if v:
-            x, y = cu.vec(v)
-            g[int((y - 1) // 16)][int(x // 16)] = ch
-    for nome in ("Gaviao1", "Gaviao2", "GaviaoExtra1", "GaviaoExtra2", "GaviaoExtra3"):
-        v = cu.prop(s, nome, "position")
-        if v:
-            x, y = cu.vec(v)
-            g[int(y // 16)][int(x // 16)] = "v"
+    _marca_portao(g, cols)
+    _marca_nos(s, g, [("Chave1", "k"), ("Chave2", "k"), ("Saida", "S"), ("Player", "P"),
+                      ("Checkpoint1", "C"), ("Checkpoint2", "C"), ("Checkpoint3", "C"),
+                      ("Porta1", "D")], 1)
+    _marca_nos(s, g, [(nome, "v") for nome in
+                      ("Gaviao1", "Gaviao2", "GaviaoExtra1", "GaviaoExtra2", "GaviaoExtra3")], 0)
     for nome in ("Corrente1", "Corrente2"):
-        x, y = cu.vec(cu.prop(s, nome, "position"))
-        tw = int(cu.prop(s, nome, "tiles_w") or 1)
-        th = int(cu.prop(s, nome, "tiles_h") or 1)
-        for yy in range(int(y // 16) - th, int(y // 16)):
-            for xx in range(int(x // 16), int(x // 16) + tw):
-                if g[yy][xx] == ".":
-                    g[yy][xx] = "^"
+        _marca_corrente(s, g, nome)
     print("   " + "".join(str(i // 10) if i % 10 == 0 else " " for i in range(cols)))
     for y in range(rows):
         print("%2d %s" % (y, "".join(g[y])))
+
+
+def _marca_portao(g, cols):
+    """Portao (G) nas linhas 8..11 e o fundo escuro (=) no vazio atras dele ate a borda."""
+    for y, x in itertools.product(range(8, 12), range(PORTAO_COLS[0], PORTAO_COLS[1] + 1)):
+        g[y][x] = "G"
+    for y, x in itertools.product(range(8, 12), range(PORTAO_COLS[1] + 1, cols)):
+        if g[y][x] == ".":
+            g[y][x] = "="
+
+
+def _marca_nos(s, g, nomes_e_letras, sobe):
+    """Letra na celula de cada no que existe; sobe = 1 para nos com a posicao no pe (y - 1)."""
+    for nome, ch in nomes_e_letras:
+        v = cu.prop(s, nome, "position")
+        if not v:
+            continue
+        x, y = cu.vec(v)
+        g[int((y - sobe) // 16)][int(x // 16)] = ch
+
+
+def _marca_corrente(s, g, nome):
+    """Corrente para cima (^) no vazio da area dela."""
+    x, y = cu.vec(cu.prop(s, nome, "position"))
+    tw = int(cu.prop(s, nome, "tiles_w") or 1)
+    th = int(cu.prop(s, nome, "tiles_h") or 1)
+    for yy, xx in itertools.product(range(int(y // 16) - th, int(y // 16)),
+                                    range(int(x // 16), int(x // 16) + tw)):
+        if g[yy][xx] == ".":
+            g[yy][xx] = "^"
 
 
 if __name__ == "__main__":

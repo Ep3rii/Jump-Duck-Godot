@@ -5,7 +5,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import alcance_pulo as ap  # noqa: E402
+from alcance_pulo_partes.fisica import SPD_PULO  # noqa: E402
+from alcance_pulo_partes.medidas import altura_dupla, altura_simples, sobe, vao_max  # noqa: E402
 
 # (fase, ponto, queda_blocos (neg = sobe), vao_px, pulos minimos que o desenho pede)
 P = [
@@ -27,10 +28,10 @@ P = [
  ("fase_final", "plataforma -> chao (cai 1, vao ate 32)", 1, 32, 1),
  ("fase_final", "chao da arena -> meio-bloco fino (sobe 3 = 48 px)", -3, 16, 2),
 ]
-print("pulo simples %.1f px, duplo %.1f px" % (ap.altura_simples(), ap.altura_dupla(ap.SPD_PULO)[0]))
+print("pulo simples %.1f px, duplo %.1f px" % (altura_simples(), altura_dupla(SPD_PULO)[0]))
 for fase, nome, q, vao, pul in P:
-    mx = ap.vao_max(q, pul)
-    mx_s = ap.vao_max(q, 1)
+    mx = vao_max(q, pul)
+    mx_s = vao_max(q, 1)
     ok = mx >= vao
     print("%-10s %-58s pede %s: alcance %s px (simples %s) -> %s" % (fase, nome, "duplo" if pul == 2 else "simples", mx, mx_s, "OK" if ok else "FALHA"))
-print("antigo bloco 50-52 sem degrau (sobe 2 no simples):", ap.sobe(2, 1), "| antiga plataforma da fase4/5 a 32 px (sobe 2 no simples):", ap.vao_max(-2, 1))
+print("antigo bloco 50-52 sem degrau (sobe 2 no simples):", sobe(2, 1), "| antiga plataforma da fase4/5 a 32 px (sobe 2 no simples):", vao_max(-2, 1))
