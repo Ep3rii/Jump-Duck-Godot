@@ -13,7 +13,7 @@ from gerar_partes.tiles import FINO_SOBE_DIR, FINO_SOBE_ESQ, SOBE_DIR, SOBE_ESQ,
 LETRA_OBJETO = {"flor": "f", "chave": "k", "porta": "D", "caixa": "x", "gaviaozinho": "g", "aguia": "A",
                 "checkpoint": "C", "saida": "S", "player": "P", "vida": "v", "placa": "_",
                 "plataforma": "=", "plataforma_cai": "~", "escalavel": "|", "dica": "i",
-                "gaviao_chefe": "G", "porta_trono": "O", "portao_topo": "H", "vento": "w"}
+                "gaviao_chefe": "G", "porta_trono": "O", "vento": "w"}
 
 
 def _letra_do_tile(t):

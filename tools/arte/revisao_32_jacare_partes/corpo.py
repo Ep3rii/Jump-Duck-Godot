@@ -2,7 +2,8 @@
 from itertools import product
 
 from pixelkit.canvas import Canvas
-from revisao_32_jacare_partes.cores import BARRIGA, BOCA, BOCA_ESC, JV, PLACA
+from revisao_32_jacare_partes.cores import BARRIGA, JV, PLACA
+from revisao_32_jacare_partes.boca import miolo_da_boca
 from revisao_32_jacare_partes.medidas import B, H, HX, PLAT_X0, PLAT_X1, PLAT_Y, PONTA, W
 from revisao_32_jacare_partes.perfis import base_mandibula, perfil_corpo, topo_cabeca
 from revisao_32_jacare_partes.pixels import coluna, poe
@@ -117,7 +118,7 @@ def _coluna_da_cabeca(cv, p, x):
     if x < 80:
         _barriga_da_mandibula(cv, x, ini_mand, fim_mand)
     if ini_mand - fim_maxila > 1 and (p.vao_desde is None or x < p.vao_desde) and x < PONTA:
-        coluna(cv, x, fim_maxila + 1, ini_mand - 1, "boca", BOCA_ESC if x <= HX + 1 else BOCA)
+        miolo_da_boca(cv, x, fim_maxila + 1, ini_mand - 1)
 
 
 def _barriga_da_mandibula(cv, x, ini_mand, fim_mand):

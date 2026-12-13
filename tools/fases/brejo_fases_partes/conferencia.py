@@ -129,7 +129,7 @@ def _confere_fase3(s, cells, erros):
     troncos = [mec for mec in F3_MECANICAS if mec[0].startswith("TroncoArena")]
     for n, _, x, y, ex in troncos:
         x1 = x + ex["tiles_w"] * T
-        if not (816 + 32 <= x and x1 <= 1168 - 32):
+        if not (816 + 32 <= x and x1 <= 1296 - 32):  # lago da arena alargada (alarga_arena.py)
             erros.append("%s encosta no portao" % n)
         if y != 304:
             erros.append("%s fora da superficie" % n)

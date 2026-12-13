@@ -47,7 +47,9 @@ func _comeco_da_luta() -> void:
 		await comandos.frames(1)
 	verifica.check(_rei.corpo.state != "espera" and _entrada.fechado() and _saida.fechado() and _rei.hp == 10,
 		"grade fechada: a luta comeca (sem barra de vida no HUD)")
-	verifica.check(Game.sala.cam_pos.x == 160.0 + ArenaFinalTeste.OX, "grade fechada: camera ja presa na arena (x=%.0f)" % Game.sala.cam_pos.x)
+	# a arena (576 px) e mais larga que a tela: a camera fica presa dentro dela e anda com o pato
+	verifica.check(Game.sala.cam_pos.x >= _arena.retangulo.position.x and Game.sala.cam_pos.x + Game.sala.view_size.x <= _arena.retangulo.end.x,
+		"barreira fechada: camera ja presa na arena (x=%.0f)" % Game.sala.cam_pos.x)
 
 
 func _fora_da_arena_recomeca() -> void:
@@ -108,7 +110,7 @@ func _mergulho_e_investida() -> void:
 		verifica.check(not _rei.mergulho.bico_bate(snap_g, Vector2(nx, y_toca + 1.0)) and not _rei.mergulho.bico_bate(snap_g, Vector2(nx, y_toca + 6.0)),
 			"o bico do mergulho atravessa o meio-bloco (degrau fino)")
 		var fino_ok := true
-		for cx in [15, 16, 17, 26, 27, 28]:  # meio-blocos da arena: colunas 15..17 e 26..28 (de A), linha 9
+		for cx in [15, 16, 17, 28, 29, 30, 41, 42, 43]:  # meio-blocos da arena (colunas a partir de OX), linha 9
 			var cel := Vector2i(cx + int(ArenaFinalTeste.OX / 16.0), 9)
 			fino_ok = fino_ok and (mundo.node("Terreno") as TileMapLayer).get_cell_atlas_coords(cel).y == 10
 		verifica.check(fino_ok, "as plataformas da arena viraram meio-blocos (degraus finos, linha 10 do tileset)")
@@ -122,6 +124,9 @@ func _mergulho_e_investida() -> void:
 	_rei.position = ArenaFinalTeste.ponto(234, 151)
 	_rei.corpo.dir = 1
 	_rei.ciclo.force_state("carga_aviso", 1)
-	await comandos.frames(90)
+	for i in 240:  # a arena aberta e larga: a investida demora mais ate a barreira do outro lado
+		if _rei.corpo.state == "atordoado":
+			break
+		await comandos.frames(1)
 	verifica.check(Game.partida.player_lives == Game.partida.max_lives, "no ressalto a investida passa por baixo")
-	verifica.check(_rei.corpo.state == "atordoado", "e ele bate na parede do outro lado")
+	verifica.check(_rei.corpo.state == "atordoado", "e ele bate na barreira do outro lado")

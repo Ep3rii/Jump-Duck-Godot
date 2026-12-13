@@ -1,7 +1,7 @@
 """Luz, contorno e escamas do jacare (depois das partes, antes do rosto)."""
 from itertools import product
 
-from revisao_32_jacare_partes.cores import BOCA_ESC, JV, JV_ESC, JV_L, JV_S, PARTES_VERDES
+from revisao_32_jacare_partes.cores import GARGANTA, JV, JV_ESC, JV_L, JV_S, PARTES_VERDES
 from revisao_32_jacare_partes.medidas import H, W
 from revisao_32_jacare_partes.pixels import pinta_se, topo
 
@@ -33,7 +33,7 @@ def contorno(cv):
     borda = [(x, y) for y, x in product(range(H), range(W))
              if cv.px[y][x] is not None and _na_borda(cv, x, y)]
     for x, y in borda:
-        cv.px[y][x] = BOCA_ESC if cv.part[y][x] == "boca" else JV_ESC
+        cv.px[y][x] = GARGANTA if cv.part[y][x] == "boca" else JV_ESC
 
 
 def _cheio(cv, x, y):

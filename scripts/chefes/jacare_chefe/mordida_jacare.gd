@@ -11,9 +11,9 @@ extends RefCounted
 ## facil do pisao. Acabou o tempo, solta o tronco e recomeca o ciclo (SOLTOU_TIME quadros sem
 ## machucar enquanto mergulha).
 ##
-## Salto que erra (pedido 2026-12-13: mais chances de atacar): a bocarra fecha no vazio e ele
-## fica tonto (TONTO_TIME, 2 s) boiando na superficie, se debatendo como no preso, sem machucar
-## e pisavel; depois volta a nadar para os saltos que faltam.
+## TONTO (fase de vida 3, InvestidaJacare): a investida bateu num tronco; ele fica tonto
+## (TONTO_TIME) na ponta dele, se debatendo como no preso, sem machucar e pisavel; o tronco treme
+## e afunda como mordido. As duas aberturas do pisao sao o preso e o tonto (VidaJacare).
 
 const BITE_WARN_TIME := 54  # 0,9 s de aviso antes do bote (bolhas + boca abrindo)
 const BITE_TIME := 10  # bote: avanca e fecha a boca
@@ -30,7 +30,7 @@ const PRESO_ALCANCE := 27.0
 ## Depois de soltar o tronco (fim do preso), quadros sem machucar enquanto ele mergulha: o pivo
 ## esta a 27 px da ponta e a mascara (HALF_W 30) entra 3 px no tronco em que o pato pode estar.
 const SOLTOU_TIME := 20
-const TONTO_TIME := 120  # 2 s atordoado depois de um salto que errou o pato
+const TONTO_TIME := 150  # 2,5 s atordoado depois de bater num tronco
 
 ## O tronco escolhido (null = sem tronco na agua: morde a agua do lado do pato), o x final do
 ## bote (pivo com a boca na ponta do tronco), para onde ele olha no bote e se o bote pegou o pato.
@@ -113,13 +113,15 @@ func passo_preso() -> bool:
 	return true
 
 
-## O salto errou o pato: fica tonto na superficie (sem tronco).
-func atordoar() -> void:
-	tronco = null
+## Bateu no tronco (null = em nada): fica tonto na superficie, o tronco treme e afunda.
+func atordoar(batido: TroncoBoiando = null) -> void:
+	tronco = batido
 	_corpo.state = "tonto"
 	_corpo.timer = TONTO_TIME
 	_corpo.mouth = 0.0
 	_corpo.posicao.y = _corpo.surface()
+	if _tronco_valido():
+		tronco.mordido(true)
 	_tocar_som.call("stomp")
 
 

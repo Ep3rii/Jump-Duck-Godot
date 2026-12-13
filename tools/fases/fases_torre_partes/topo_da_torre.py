@@ -1,8 +1,9 @@
 """Fase 10 (fase_final): O TOPO DA TORRE (ver a docstring do fases_torre.py). Desde o pedido de
 2026-12-13 e o TERRACO a ceu aberto: sem teto, com ameias (decoracao tipo 37) ao longo do
-caminho e da arena; o pato sai pela porta de madeira do terraco (portao_topo, arte de
-revisao_37_porta_terraco.py). Nada pendurado no ar: sem estandartes nem tochas de parede (nao ha
-parede ao fundo), so na casinha da escada e no portal da porta grande."""
+caminho e da arena, numa TARDE SOMBRIA (parallax hora 6, ceu aberto). O pato chega andando pela
+porta da casinha da escada (a porta trancada do fim da fase 9). A arena do Rei e ABERTA como a do
+jacare (barreira invisivel, sem grades) e mais larga que ela. Nada pendurado no ar: sem
+estandartes nem tochas de parede (nao ha parede ao fundo), so no portal da porta grande."""
 import enfeites_torre as et
 from fases_torre_partes.comum import aberturas, pena_escondida, saida
 from gerar_partes.decor_torre import AMEIA
@@ -11,7 +12,7 @@ from gerar_partes.tiles import meio, px
 from gerar_partes.valores_godot import NP, PSA, PV2, R2, V2
 
 # ------------------------------------------------------------------- Fase 10
-PORTAO_F10 = (1, 3)  # colunas do portao do topo no comeco da fase 10
+CASINHA_ATE = 4  # ultima coluna da casinha da escada (de onde o pato sai, no comeco)
 
 LINHA_CHAO = 12  # chao (y = 192) numa sala de 14 linhas
 # A arena e a mesma da luta final de antes, deslocada (ARENA_OX, ARENA_OY): 320 px de largura entre as
@@ -22,16 +23,21 @@ LINHA_CHAO = 12  # chao (y = 192) numa sala de 14 linhas
 # baixo, BAIXO + PULO desce; o Rei despencando e as caixas pousam neles, o mergulho atravessa).
 ARENA_OX, ARENA_OY = 1328, 32
 ARENA_ANDOU = 3  # colunas que a arena andou
+# Pedido 2026-12-13: arena aberta e maior que a do jacare (512 px): 576 px (36 colunas) entre as
+# barreiras invisiveis, da coluna 95 (x 1520) a 131 (x 2096). A fase cresceu 16 colunas.
+ARENA_LARGURA = 576
+ARENA_COL0 = 92 + ARENA_ANDOU  # primeira coluna da arena (barreira da entrada)
+ARENA_COL_FIM = ARENA_COL0 + ARENA_LARGURA // 16  # coluna logo depois da barreira da saida
+COLUNAS_FASE = 144
 
 
 def _terreno(f, m):
     m.chao(1, 14, LINHA_CHAO)
-    # o portao do topo (colunas 1..3, 48x64 em cima do chao) com a parede ate o teto em cima: o
-    # pato entra pela abertura da borda e sai de dentro dele (fim da fase 9 = o mesmo portao). O
-    # muro da frente (portao_topo.gd, muro_frente padrao) cobre a coluna 0 entre a ombreira e a
-    # borda na altura do portao; em cima dele a parede de tiles fecha ate o teto.
     m.vazio(1, 0, m.cols - 2, 1)  # ceu aberto: sem teto
-    m.bloco(0, 3, PORTAO_F10[1] + 1, LINHA_CHAO - 5)  # casinha da escada, com a porta do terraco
+    # casinha da escada: parede cheia ate o chao, com a porta aberta (porta.gd, comeca aberta) na
+    # ultima coluna, por onde o pato sai andando
+    m.bloco(0, 3, CASINHA_ATE, LINHA_CHAO - 4)
+    m.bloco(0, LINHA_CHAO - 3, CASINHA_ATE - 1, LINHA_CHAO - 1)
     m.escada_sobe(15, LINHA_CHAO, 2)
     m.chao(17, 24, LINHA_CHAO - 2)
     m.escada_desce(25, LINHA_CHAO - 2, 2)
@@ -42,18 +48,16 @@ def _terreno(f, m):
     m.bloco(50, 10, 52, 11)
     m.bloco(49, 11, 49, 11)
     m.chao(61, m.cols - 2, LINHA_CHAO)
-    # a porta grande (colunas 88..91) e a parede em cima dela, que segue pela antessala ate a grade
-    m.bloco(88, 2, 91 + ARENA_ANDOU, 5)
-    # arena: grades nas colunas 95 e 114, com lintel; ressaltos finos (meio-bloco)
-    m.bloco(92 + ARENA_ANDOU, 2, 92 + ARENA_ANDOU, 8)
-    m.bloco(111 + ARENA_ANDOU, 2, 111 + ARENA_ANDOU, 8)
-    m.patamar(95 + ARENA_ANDOU, 97 + ARENA_ANDOU, 9)
-    m.patamar(106 + ARENA_ANDOU, 108 + ARENA_ANDOU, 9)
+    # a porta grande (colunas 88..91) e a parede em cima dela; a arena depois e aberta (sem grade)
+    m.bloco(88, 2, 91, 5)
+    # ressaltos finos (meio-bloco): perto da entrada, no meio e perto da saida
+    for c in (ARENA_COL0 + 3, ARENA_COL0 + 16, ARENA_COL0 + 29):
+        m.patamar(c, c + 2, 9)
     aberturas(f, LINHA_CHAO, LINHA_CHAO)
+    m.bloco(0, LINHA_CHAO - 3, 0, LINHA_CHAO - 1)  # a fase comeca dentro da casinha: sem vao na borda
 
-    # o tapete vem do fim da fase 9 pela soleira do portao (sem ponta na borda esquerda)
-    m.tapete(0, 14, LINHA_CHAO, ponta_esq=False)  # da coluna 0: o fim da fase8 tem tapete ate a borda
-    for a, b in [(27, 30), (35, 48), (53, 55), (61, 91 + ARENA_ANDOU), (112 + ARENA_ANDOU, m.cols - 2)]:
+    m.tapete(CASINHA_ATE, 14, LINHA_CHAO)  # da soleira da casinha
+    for a, b in [(27, 30), (35, 48), (53, 55), (61, ARENA_COL0 - 1), (ARENA_COL_FIM, m.cols - 2)]:
         m.tapete(a, b, LINHA_CHAO)
     m.tapete(18, 23, LINHA_CHAO - 2)
 
@@ -66,7 +70,7 @@ def _ameias(f):
 
 
 def _objetos_do_corredor(f, Y):
-    f.add("portao_topo", px(PORTAO_F10[0]) + 24, Y, nome="PortaoTopo", modo=1, direcao=1)
+    f.add("porta", px(CASINHA_ATE), Y, nome="PortaCasinha", abre_com_sinal=False)
     f.add("player", 104, Y)
     f.add("dica", meio(10), Y, texto="O TOPO DA TORRE!|A PATA ESTÁ ATRÁS DA PORTA GRANDE!")
     f.add("gaviaozinho", meio(21), 88)
@@ -84,26 +88,27 @@ def _objetos_do_corredor(f, Y):
 
 
 def _arena(f, Y):
-    # caixas: uma em cada ressalto fino (pousam nele: caixa.gd usa hits_pe) e uma de reserva no
-    # chao, junto da grade da saida (fora do meio da arena, onde o pato desvia); arremessada no
-    # Rei ela o atordoa (gaviao_chefe.gd acerto_de_caixa), quica e fica no chao para pegar de novo
-    # (nao quebra; fora do mapa volta ao lugar)
-    f.add("caixa", 264 + ARENA_OX, 112 + ARENA_OY)
-    f.add("caixa", 440 + ARENA_OX, 112 + ARENA_OY)
-    f.add("caixa", 480 + ARENA_OX, 160 + ARENA_OY)
-    f.add("flor", 456 + ARENA_OX, 112 + ARENA_OY)
-    f.add("gaviao_chefe", 352 + ARENA_OX, 66 + ARENA_OY, nome="Gaviao", limite_esq=208.0 + ARENA_OX,
-          limite_dir=496.0 + ARENA_OX, chao=float(Y), altura_voo=66.0 + ARENA_OY,
+    # caixas: nos ressaltos da ponta (pousam neles: caixa.gd usa hits_pe) e uma de reserva no
+    # chao, perto da saida (fora do meio da arena, onde o pato desvia); arremessada no Rei ela o
+    # atordoa (gaviao_chefe.gd acerto_de_caixa), quica e fica no chao para pegar de novo (nao
+    # quebra; fora do mapa volta ao lugar)
+    x0 = px(ARENA_COL0)
+    x_fim = px(ARENA_COL_FIM) - 16  # barreira da saida (dentro do retangulo, encostada na borda)
+    f.add("caixa", meio(ARENA_COL0 + 4), px(9))
+    f.add("caixa", meio(ARENA_COL0 + 30), px(9))
+    f.add("caixa", x_fim - 32, Y)
+    f.add("flor", meio(ARENA_COL0 + 17), px(9))
+    f.add("gaviao_chefe", x0 + ARENA_LARGURA // 2, 66 + ARENA_OY, nome="Gaviao", limite_esq=float(x0 + 16),
+          limite_dir=float(x_fim), chao=float(Y), altura_voo=66.0 + ARENA_OY,
           falas_inicio=PSA(["REI GAVIÃO: VOCÊ CHEGOU ATÉ AQUI?!",
                             "A PATA É MINHA! DESTA VEZ EU NÃO VOU FUGIR!"]))
-    f.add("arena_chefe", 0, 0, nome="ArenaChefe", retangulo=R2((192 + ARENA_OX, -24 + ARENA_OY, 320, 216)),
-          tipo_portao="torre", portoes_entrada=PV2([(192 + ARENA_OX, Y)]),
-          portoes_saida=PV2([(496 + ARENA_OX, Y)]), chefe=NP("../../Entidades/Gaviao"),
-          reabrir_entrada=True)
+    f.add("arena_chefe", 0, 0, nome="ArenaChefe", retangulo=R2((x0, -24 + ARENA_OY, ARENA_LARGURA, 216)),
+          tipo_portao="torre", portoes_invisiveis=True, portoes_entrada=PV2([(x0, Y)]),
+          portoes_saida=PV2([(x_fim, Y)]), chefe=NP("../../Entidades/Gaviao"), reabrir_entrada=True)
 
 
 def topo_da_torre():
-    f = Fase("fase_final", 128, 14, hora=4, andar=4, tema=11)
+    f = Fase("fase_final", COLUNAS_FASE, 14, hora=6, andar=4, tema=11, cenario=0)
     m = f.mapa
     m.moldura()
     Y = px(LINHA_CHAO)

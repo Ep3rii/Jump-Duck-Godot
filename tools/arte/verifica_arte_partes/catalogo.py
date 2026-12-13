@@ -26,6 +26,8 @@ CATALOGO = {
     "jacare": (32, 14, (B, F), "anim", 48),
     "gaviaozinho": (27, 29, B, "anim", 64), "aguia": (37, 37, B, "anim", 96),
     "chefe_jacare": (88, 36, (B, F), "anim", 112),  # revisao_32_jacare.py: boca longa, mordida presa no tronco
+    "chefe_jacare_rabada": (88, 36, (B, F), "anim", 16),  # revisao_42_jacare_rabada.py: cauda batendo na agua
+    "onda_jacare": (32, 16, None, "anim", 16),  # revisao_42_jacare_rabada.py: onda da rabada (efeito)
     "chefe_gaviao": (48, 48, B, "anim", 192),
     # --- itens
     "chave": (16, 16, B, "estatico"), "chave_dourada": (16, 16, B, "anim"),

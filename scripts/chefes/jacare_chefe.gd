@@ -8,7 +8,8 @@ extends Enemy
 ## Este no e a borda com o autoload Game e a arvore: monta os modulos de
 ## scripts/chefes/jacare_chefe/, injeta em cada um so o que ele usa e chama o ciclo por quadro.
 ## O ciclo esta em CicloJacare, o nado e o salto em NadoJacare, a mordida presa no tronco em
-## MordidaJacare, o pisao em VidaJacare, o desmaio em DesmaioJacare e a arte em DesenhoJacare e
+## MordidaJacare, a rabada e a onda em RabadaJacare, o mergulho e a investida em InvestidaJacare,
+## o pisao em VidaJacare, o desmaio em DesmaioJacare e a arte em DesenhoJacare e
 ## BolhasJacare. Quem esta de fora usa o modulo direto (j.corpo.state, j.ciclo.force_state(...),
 ## j.mordida.tronco); aqui ficam so os contratos com outros objetos: os do Enemy (get_mask,
 ## harmful, hit, defeat, sombra_largura), o de plataforma (get_rect) e os da arena
@@ -19,6 +20,8 @@ var nado: NadoJacare
 var mordida: MordidaJacare
 var vida: VidaJacare
 var desmaio: DesmaioJacare
+var rabada: RabadaJacare
+var investida: InvestidaJacare
 var ciclo: CicloJacare
 var desenho: DesenhoJacare
 var bolhas: BolhasJacare
@@ -136,9 +139,11 @@ func _montar_modulos(agua: AguaFase) -> void:
 	mordida = MordidaJacare.new(corpo, tocar_som, _emitir_particulas, _listar_troncos)
 	vida = VidaJacare.new(corpo, mordida, Game.partida, tocar_som)
 	desmaio = DesmaioJacare.new(corpo, mordida, Game.partida, tocar_som, _emitir_particulas)
-	ciclo = CicloJacare.new(corpo, nado, mordida, vida, desmaio)
+	rabada = RabadaJacare.new(corpo, tocar_som, _emitir_particulas)
+	investida = InvestidaJacare.new(corpo, mordida, tocar_som, _emitir_particulas)
+	ciclo = CicloJacare.new(corpo, nado, mordida, vida, desmaio, rabada, investida)
 	ciclo.ligar(Game.partida, tocar_som, _achar_pato)
-	desenho = DesenhoJacare.new(corpo, mordida)
+	desenho = DesenhoJacare.new(corpo, mordida, rabada)
 
 
 ## O lago em que ele comeca (o no do grupo "agua" que contem a origem); null = sem lago.

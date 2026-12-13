@@ -42,6 +42,14 @@ const LINHA_H := 36.0
 const PIVO := Vector2(44, 30)
 ## Coluna da arte em que comeca a cabeca (o que a camada Frente redesenha na frente do tronco).
 const COLUNA_CABECA := 56.0
+## Rabada (tools/arte/revisao_42_jacare_rabada.py): chefe_jacare_rabada.png, 16 quadros de 88x36
+## (mesmo pivo e as mesmas 5 linhas de dano); onda_jacare.png, 16 quadros de 32x16 em laco, com a
+## base na linha d'agua (pivo no meio da base).
+const ARTE_RABADA := "chefe_jacare_rabada"
+const QUADROS_RABADA := 16
+const ARTE_ONDA := "onda_jacare"
+const ONDA_FPS := 16.0
+const PIVO_ONDA := Vector2(16, 16)
 const Z_SALTO := -470  # absoluto: na frente do Jogador (-500) e da Agua (-480), atras das Dicas
 const Z_PRESO := -474
 
@@ -50,11 +58,13 @@ var frente: Node2D
 
 var _corpo: CorpoJacare
 var _mordida: MordidaJacare
+var _rabada: RabadaJacare
 
 
-func _init(corpo: CorpoJacare, mordida: MordidaJacare) -> void:
+func _init(corpo: CorpoJacare, mordida: MordidaJacare, rabada: RabadaJacare) -> void:
 	_corpo = corpo
 	_mordida = mordida
+	_rabada = rabada
 
 
 ## z absoluto de 'no' agora (soma dos z relativos ate o primeiro absoluto).
@@ -98,6 +108,10 @@ func quadro() -> int:
 			q = Q_SALTO + clampi(int(remap(_corpo.vy, -v0, v0, 0.0, 15.0)), 0, 15)
 		"mordida_aviso", "mordida":
 			q = Q_MORDIDA + clampi(int(_corpo.mouth * 15.0), 0, 15)
+		"investida":
+			q = Q_MORDIDA + 15  # dispara de bocarra escancarada
+		"rabada":
+			q = _rabada.quadro()  # (quadro da tira da rabada, ARTE_RABADA)
 		"preso", "tonto":  # tonto: se debate no vazio, com as estrelinhas do preso
 			q = Q_PRESO + int(a * PRESO_FPS / 60.0) % 16
 		"ferido":
@@ -116,18 +130,23 @@ func quadro() -> int:
 func desenhar_corpo(ci: CanvasItem) -> void:
 	if not Sprites.has_art(ARTE):
 		return
-	desenhar_cortado(ci, quadro(), true, _corpo.state != "salto")
+	if _corpo.state == "rabada" and Sprites.has_art(ARTE_RABADA):
+		desenhar_cortado(ci, quadro(), true, true, 0.0, -INF, ARTE_RABADA, QUADROS_RABADA)
+	else:
+		desenhar_cortado(ci, quadro(), true, _corpo.state != "salto")
+	_desenhar_onda(ci)
 
 
 ## Desenha em 'ci' o quadro q (na linha do dano acumulado) dividido na linha d'agua: as linhas
 ## de cima se 'cima', as de baixo se 'baixo'. 'col0' pula as colunas da arte antes dela e
 ## 'y_min' (y do mundo) pula as linhas acima dele (a Frente do preso so redesenha os dentes da
 ## cabeca, entre o topo do tronco e a agua).
-func desenhar_cortado(ci: CanvasItem, q: int, cima: bool, baixo: bool, col0 := 0.0, y_min := -INF) -> void:
-	var t := Sprites.art(ARTE)
+func desenhar_cortado(ci: CanvasItem, q: int, cima: bool, baixo: bool, col0 := 0.0, y_min := -INF,
+		arte := ARTE, quadros := QUADROS) -> void:
+	var t := Sprites.art(arte)
 	if t == null or _corpo.water == null:
 		return
-	var n := TiraChefe.quadros_na_tira(t, QUADRO_W, QUADROS)
+	var n := TiraChefe.quadros_na_tira(t, QUADRO_W, quadros)
 	var fw := t.get_width() / float(n)
 	var linhas := maxi(1, int(t.get_height() / LINHA_H))
 	var fh := float(t.get_height()) / linhas
@@ -150,6 +169,16 @@ func desenhar_cortado(ci: CanvasItem, q: int, cima: bool, baixo: bool, col0 := 0
 	if baixo and corte < fh:
 		TiraChefe.desenhar_quadro(ci, t, Rect2(Vector2(-pv.x + col0 * esc, -pv.y + corte * esc),
 			Vector2(w, fh - corte) * esc), Rect2(sx, sy + corte, w, fh - corte), espelha)
+
+
+## A onda da rabada (no mundo; desenhada pelo no do chefe, em coordenadas locais dele).
+func _desenhar_onda(ci: CanvasItem) -> void:
+	if not _rabada.onda_ativa or not Sprites.has_art(ARTE_ONDA):
+		return
+	var base := Vector2(_rabada.onda_x, _corpo.water.surface_y()) - _corpo.posicao_global
+	var q := int(_corpo.anim * ONDA_FPS / 60.0) % QUADROS_RABADA
+	Sprites.draw_bicho(ci, ARTE_ONDA, q, QUADROS_RABADA, PIVO_ONDA, _rabada.onda_dir < 0, Color.WHITE,
+		base.round())
 
 
 ## Pivo do quadro pela largura real da tira (centro em X, barriga em Y), em px inteiros.

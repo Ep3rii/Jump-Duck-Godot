@@ -1,12 +1,12 @@
 extends Node2D
 ## Climax do fim da fase 9 (fase8.tscn, "O POCO ALTO"): quando o pato chega no alto (pisando na
-## area 'gatilho'), a musica fica tensa (Game.audio.musica_tensa), a camera desliza ate o portao do topo
+## area 'gatilho'), a musica fica tensa (Game.audio.musica_tensa), a camera desliza ate a porta do topo
 ## (camera.gd mostrar) e o REI GAVIAO desce voando pela claraboia do teto, para no alto da sala,
 ## provoca o pato com uma fala curta (Game.legendas.legendar) e some de novo para o alto. O pato fica
 ## parado so durante a passagem (player.caminhada.conduzir); quando o Rei vai embora, a camera volta e o
 ## controle tambem. Acontece uma vez por fase carregada.
 ## A musica tensa desliga quando o pato morre ou sai do alto (e religa quando ele volta para a
-## 'zona_tensa') e quando o portao abre (portao_topo.gd); comecar a fase de novo tambem desliga
+## 'zona_tensa') e quando a porta do topo abre (porta_da_saida); comecar a fase de novo tambem desliga
 ## (game.gd begin_level). Num dano com volta ao checkpoint (que fica no alto), a musica volta ao
 ## normal e so fica tensa de novo depois de CALMA quadros com o pato de pe.
 ## So a arte e os quadros do chefe (TiraGaviao, chefe_gaviao.png) sao reaproveitados: este
@@ -18,6 +18,8 @@ const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 
 ## Area (px do mundo) em que o pato, pisando no chao, dispara a passagem.
+## A porta do topo (porta.gd, trancada): aberta, a musica tensa nao volta mais.
+@export var porta_da_saida: NodePath
 @export var gatilho := Rect2(72, 168, 152, 32)
 ## Area em que a musica tensa toca de novo depois de uma morte (o alto da sala).
 @export var zona_tensa := Rect2(0, 32, 768, 168)
@@ -167,8 +169,8 @@ func _musica_depois(p: Player) -> void:
 
 
 func _portao_aberto() -> bool:
-	var portao := get_tree().get_first_node_in_group("portao_topo") as PortaoTopo
-	return portao != null and portao.folhas.estado != "fechado" and portao.folhas.estado != "chave"
+	var porta := get_node_or_null(porta_da_saida)
+	return porta != null and bool(porta.get("is_open"))
 
 
 ## O Rei fica com a cor da propria arte no escuro (luz.gd), como o chefe.

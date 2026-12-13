@@ -35,12 +35,12 @@ func _mordida_presa_no_tronco() -> void:
 	_jacare._hurt_until = -1
 	_jacare.mordida.solta_tronco()  # (algum tronco ainda mordido pelo teste anterior volta a boiar)
 	_jacare.corpo.state = "espera"
-	mundo.reset_player(Vector2(905, 298))  # parado no tronco 1
+	mundo.reset_player(Vector2(880, 298))  # parado no tronco 1
 	await comandos.frames(30)
 	_jacare.corpo.state = "mordida_aviso"
 	_jacare.corpo.timer = 999
 	_jacare.corpo.dir = 1
-	_jacare.position = Vector2(933, _jacare.corpo.surface())  # bote na ponta esquerda do tronco 2
+	_jacare.position = Vector2(917, _jacare.corpo.surface())  # bote na ponta esquerda do tronco 2
 	var esquiva_ok := true
 	var visto := ""
 	for i in 60:
@@ -52,7 +52,7 @@ func _mordida_presa_no_tronco() -> void:
 		"esquiva para o tronco vizinho: o bote na ponta do outro tronco nao machuca (%s)" % visto)
 	# o bote acerta quem ficou no tronco
 	_jacare.corpo.state = "espera"  # (parado enquanto o pato assenta no tronco)
-	mundo.reset_player(Vector2(992, 298))
+	mundo.reset_player(Vector2(960, 298))
 	await comandos.frames(20)
 	_jacare.ciclo.force_state("mordida_aviso", 1)
 	var morde_preso := false
@@ -72,7 +72,7 @@ func _crava_e_solta_o_tronco() -> void:
 	var ponta_ok: bool = _jacare.mordida.tronco != null and absf(_jacare.position.x - _jacare.mordida.bite_x) < 0.5 		and absf(_jacare.mordida.bite_x - ((_jacare.mordida.tronco.get_rect().position.x if _jacare.corpo.dir == 1 else _jacare.mordida.tronco.get_rect().end.x)
 			- _jacare.mordida.PRESO_ALCANCE * _jacare.corpo.dir)) < 0.5
 	verifica.check(ponta_ok and _jacare.mordida.tronco.esta_mordido(), "preso crava a boca na ponta do tronco (x=%.0f)" % _jacare.position.x)
-	verifica.check(not _jacare.harmful() and _jacare.stompable, "preso (estrelinhas): nao machuca e pode ser pisado")
+	verifica.check(not _jacare.harmful() and _jacare.vida.pode_levar_golpe(), "preso (estrelinhas): nao machuca e pode ser pisado")
 	mundo.reset_player(Vector2(_jacare.position.x - 20.0 * _jacare.corpo.dir, 310))
 	await comandos.frames(20)
 	verifica.check(Game.partida.player_lives == Game.partida.max_lives, "encostar no jacare preso nao machuca")

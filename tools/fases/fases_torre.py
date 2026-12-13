@@ -14,14 +14,13 @@
   fase7      -> Fase 8  VENTO FORTE: torre vertical (~7 telas), duas torres vai-e-volta com
                 rajadas de vento (forca 0,5) nos lances e correntes de ar na chamine entre elas;
                 enfeites nos pisos e paredes fora do vento.
-  fase_final -> Fase 10 O TOPO DA TORRE, o TERRACO a ceu aberto (2026-12-13: sem teto, ameias
-                ao longo do caminho e da arena): o pato sai andando de dentro da PORTA DO
-                TERRACO (a mesma que ele abriu com a chave no fim da fase 9, portao_topo.tscn,
-                arte de revisao_37_porta_terraco.py), que fecha atras dele; caminho longo ate a
-                porta grande (so abre com a chave dourada; a camera
-                nao mostra o outro lado) e uma antessala de 3 blocos ate a grade da arena; o pato
-                entra, o Rei fala e a luta final comeca (ressaltos de meio-bloco fino, 3 caixas
-                que atordoam o Rei). Depois da vitoria, a placa leva ao final.
+  fase_final -> Fase 10 O TOPO DA TORRE, o TERRACO a ceu aberto numa tarde sombria (2026-12-13:
+                sem teto, ameias ao longo do caminho e da arena): o pato sai andando pela porta
+                da casinha da escada (a porta trancada que ele abriu com a chave no fim da fase
+                9); caminho longo ate a porta grande (so abre com a chave dourada; a camera nao
+                mostra o outro lado) e a arena ABERTA do Rei (barreira invisivel, 576 px, maior
+                que a do jacare); o pato entra, o Rei fala e a luta final comeca (ressaltos de
+                meio-bloco fino, 3 caixas que atordoam o Rei). Depois da vitoria, a placa leva ao final.
 
 Gavioezinhos (voam baixo e devagar, gaviaozinho.gd altura_voo): so patrulham sobre piso reto,
 nunca entre plataformas na diagonal (no meio de um lance ou no vao de um pulo entre lances).

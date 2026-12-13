@@ -12,13 +12,14 @@ from gerar_partes.tiles import FINO_PATAMAR, T, topo_em
 class Fase:
     def __init__(self, level_id, cols, rows, hora=3, andar=0, tema=0, tema_seguinte=0,
                  transicao=None, camera_offset_y=-50.0, tileset="pedra_solida",
-                 entrada_andando=True, tema_anterior=0, anterior_ate=None):
+                 entrada_andando=True, tema_anterior=0, anterior_ate=None, cenario=1):
         self.level_id = level_id
         self.mapa = Mapa(cols, rows)
         self.frente = Mapa(cols, rows)  # lances finos na frente do pato (EscadasFrente)
         self.fundo = Mapa(cols, rows)  # lances finos atras do pato (EscadasFundo)
         self.extras = []  # (nome, Mapa, tileset): outras camadas solidas (outro tileset)
-        self.hora, self.andar = hora, andar
+        # parallax.gd cenario: 1 = torre por dentro (padrao das fases da torre), 0 = ceu aberto
+        self.hora, self.andar, self.cenario = hora, andar, cenario
         self.tema, self.tema_seguinte, self.transicao = tema, tema_seguinte, transicao
         # parallax.gd tema_anterior / anterior_ate: a esquerda da fachada aparece o tema anterior
         self.tema_anterior, self.anterior_ate = tema_anterior, anterior_ate

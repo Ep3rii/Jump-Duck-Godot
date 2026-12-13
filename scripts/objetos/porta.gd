@@ -25,6 +25,8 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 	set(v):
 		trancada = v
 		queue_redraw()
+## Trancada: legenda quando o pato encosta sem chave (vazio = so o som de negado).
+@export var aviso_trancada := ""
 
 ## Porteira de fazenda em vez da porta de madeira: a cerca afunda no chao ao abrir (16 quadros,
 ## tools/arte/fazenda.py: cerca_portao_alta de 16x96 para portas de 6 blocos, senao cerca_portao
@@ -92,6 +94,8 @@ func _try_unlock() -> void:
 			_destranca()
 	elif touching and not _touching:
 		Game.audio.play_sfx("denied")
+		if aviso_trancada != "":
+			Game.legendas.legendar([aviso_trancada], 3.0, false)
 	_touching = touching
 
 

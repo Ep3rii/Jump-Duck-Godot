@@ -93,7 +93,7 @@ func ambiente() -> Color:
 
 ## Luzes acesas agora: [posicao, raio, cor, forca] de todo no do grupo "luz". Contrato (sem
 ## classe base comum): quem entra no grupo implementa luzes() -> Array -- parallax.gd (janelas),
-## decoracao.gd (tochas), player.gd, chave.gd, chave_rei.gd, saida.gd, portao_topo.gd,
+## decoracao.gd (tochas), player.gd, chave.gd, chave_rei.gd, saida.gd,
 ## porta_trono.gd, rei_passagem.gd e gaviao_chefe.gd.
 func coletar() -> Array:
 	var out := []

@@ -34,7 +34,7 @@ const TEMAS: Array[Dictionary] = [
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 2, "pecas": []},  # Escadaria
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Vento
 	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Poco
-	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 4, "pecas": []},  # Topo
+	{"cenario": 0, "hora": 6, "torre": false, "dist": 0, "andar": 4, "pecas": []},  # Topo (terraco, tarde sombria)
 	{"cenario": 0, "hora": 5, "torre": true, "dist": 2, "andar": 0, "pecas": ["brejo"]},  # Brejo
 	{"cenario": 0, "hora": 5, "torre": true, "dist": 3, "andar": 0, "pecas": ["brejo"]},  # Brejo fundo
 ]

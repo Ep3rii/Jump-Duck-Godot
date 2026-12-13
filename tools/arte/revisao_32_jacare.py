@@ -44,7 +44,8 @@ apagado (sem o tom de luz), mais cristas quebradas e gota de suor.
 
 1 px do arquivo = 1 px do jogo, so cores da Endesga 32, alfa 0 ou 255. Contorno do corpo em
 193c3e (CONTORNO_FOLHA), a mesma EXCECAO CONSCIENTE dos lotes 5 e 14 (o jacare comum usa o mesmo
-verde-escuro); boca a22633, estrelas 181425, gotas 124e89.
+verde-escuro); estrelas 181425, gotas 124e89. Boca aberta: garganta escura 3e2731 (262b44
+no fundo, perto da dobradica), lingua rosa f6757a/b55088 so em cima da mandibula e dentes brancos.
 
 Uso: python tools/arte/revisao_32_jacare.py [--salvar]
   previa: tools/arte/saida/revisao_32_jacare.png (linhas 0 e 4, 3x), revisao_32_preso_tronco.png

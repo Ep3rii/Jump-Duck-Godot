@@ -1,8 +1,8 @@
 """Rosto do jacare: olho (por expressao), boca fechada ou aberta com dentes, narina e lingua."""
 from itertools import product
 
-from revisao_32_jacare_partes.cores import (BOCA, BOCA_ESC, DENTE, JV_ESC, JV_S, OLHO, PUPILA, ROXO,
-                                            ROXO_L, VERDES)
+from revisao_32_jacare_partes.cores import (DENTE, JV_ESC, JV_S, LINGUA, LINGUA_ESC, OLHO, PUPILA,
+                                            ROXO, ROXO_L, VERDES)
 from revisao_32_jacare_partes.medidas import B, H, HX, PONTA, W
 from revisao_32_jacare_partes.pixels import pinta, topo
 
@@ -139,8 +139,8 @@ def lingua(cv, p):
     pts.append((x + (1 if p.lingua_dx >= 0 else 0), y0 + p.lingua))
     for (xx, yy) in pts:
         if 0 <= yy < H:
-            cv.px[yy][xx] = BOCA
+            cv.px[yy][xx] = LINGUA
     for (xx, yy), (ex, ey) in product(pts, ((1, 0), (-1, 0), (0, 1))):
         nx, ny = xx + ex, yy + ey
         if (nx, ny) not in pts and 0 <= nx < W and 0 <= ny < H and cv.px[ny][nx] is None:
-            cv.px[ny][nx] = BOCA_ESC
+            cv.px[ny][nx] = LINGUA_ESC

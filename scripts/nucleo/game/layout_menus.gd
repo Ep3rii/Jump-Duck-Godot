@@ -12,7 +12,7 @@ extends RefCounted
 
 const CENTRO_X := 160
 const RESULTADO_Y := 156  # meio da fileira de botoes da tela de fase concluida
-const RESULTADO_VAO := 10
+const RESULTADO_VAO := 8
 
 var _estado: EstadoJogo
 var _lista_fases: ListaFases
@@ -89,8 +89,9 @@ static func _pausa() -> Array:
 ## Menu principal (pedido 2026-12-13): so JOGAR (abre o mapa de fases), OPCOES e SAIR, em
 ## coluna embaixo do logo, com folga entre os botoes. Apagar o progresso fica em OPCOES.
 static func _principal(_contexto: Dictionary) -> Array:
-	return [ui_rect(104, 132, 24, "JOGAR", {"big": true}), ui_rect(136, 104, 18, "OPÇÕES"),
-		ui_rect(162, 104, 18, "SAIR")]
+	# (acima do chao da fazenda do menu, y 164, onde o pato passeia)
+	return [ui_rect(88, 132, 24, "JOGAR", {"big": true}), ui_rect(116, 104, 18, "OPÇÕES"),
+		ui_rect(140, 104, 18, "SAIR")]
 
 
 ## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug) e o
@@ -141,16 +142,15 @@ static func _fase_concluida(contexto: Dictionary) -> Array:
 	return _fileira_resultado(["MENU", "JOGAR DE NOVO"])
 
 
-## Botoes lado a lado (largura pelo texto, VAO px entre eles), centrados na grade.
+## Botoes lado a lado, todos da MESMA largura (a do maior texto) e com o mesmo vao, centrados na
+## grade: alinhados por igual (pedido 2026-12-13).
 static func _fileira_resultado(nomes: Array) -> Array:
-	var larguras: Array[int] = []
-	var total := RESULTADO_VAO * (nomes.size() - 1)
+	var largura := 0
 	for n: String in nomes:
-		larguras.append(n.length() * 6 + 16)
-		total += larguras[-1]
-	var x := CENTRO_X - total / 2
+		largura = maxi(largura, n.length() * 5 + 14)  # (3 x 79 cabem no painel de 268)
+	var passo := largura + RESULTADO_VAO
+	var primeiro := CENTRO_X - (passo * (nomes.size() - 1)) / 2
 	var out := []
 	for i in nomes.size():
-		out.append(ui_caixa(x + larguras[i] / 2, RESULTADO_Y, larguras[i], 18, nomes[i]))
-		x += larguras[i] + RESULTADO_VAO
+		out.append(ui_caixa(primeiro + i * passo, RESULTADO_Y, largura, 18, nomes[i]))
 	return out

@@ -111,9 +111,11 @@ F2_SAPO_FALAS = ["CROAC! A ÁGUA DO BREJO|É TURVA...", "CUIDADO COM OS JACARÉS
 ANIMAL = "res://scenes/animal.tscn"
 
 # ---------------------------------------------------------------- fase 4 (fase3.tscn)
+# (colunas ja na arena alargada, brejo_fases_partes/alarga_arena.py: +8 do corte na coluna 62)
 F3_TIRA_CELULAS = [(x, y) for x in (36, 37) for y in range(0, 22)] + \
-                  [(x, y) for x in (50, 51, 72, 73) for y in range(0, 16)] + \
-                  [(x, 16) for x in list(range(55, 58)) + list(range(60, 64)) + list(range(66, 69))]
+                  [(x, y) for x in (50, 51, 80, 81) for y in range(0, 16)] + \
+                  [(x, 16) for x in list(range(55, 58)) + list(range(60, 62)) + list(range(70, 72))
+                   + list(range(74, 77))]
 F3_DECOR = [
     ("ArvoreMorta1", ARVORE_MORTA, 48, {}),
     ("Taboa1", TABOA, 160, {}),
@@ -123,25 +125,29 @@ F3_DECOR = [
     ("VitoriaRegia2", VITORIA, 512, {"agua": True}),
     ("Toco1", TOCO, 776, {}),
     ("JuncoBarrancoEntrada", JUNCO, 808, {}),
-    ("VitoriaRegia3", VITORIA, 1136, {"agua": True}),
-    ("JuncoBarrancoSaida", JUNCO, 1176, {}),
-    ("Taboa3", TABOA, 1200, {}),
-    ("ArvoreMorta2", ARVORE_MORTA, 1264, {}),
-    ("Cogumelos2", COGUMELOS, 1300, {}),
-    ("Mangue1", MANGUE, 1328, {"tiles_h": 3}),
+    ("VitoriaRegia3", VITORIA, 1264, {"agua": True}),
+    ("JuncoBarrancoSaida", JUNCO, 1304, {}),
+    ("Taboa3", TABOA, 1328, {}),
+    ("ArvoreMorta2", ARVORE_MORTA, 1392, {}),
+    ("Cogumelos2", COGUMELOS, 1428, {}),
+    ("Mangue1", MANGUE, 1456, {"tiles_h": 3}),
     # nevoa baixa ate a borda: emenda com a do comeco da fase4 (fases_torre_partes.corredor_do_rei,
     # faixas em y = chao - 10 e chao - 22 a partir de x 0), que comeca na beira do brejo
-    ("NevoaSaida1", NEVOA, 1424, {"tiles_w": 11, "dy": -10}),
-    ("NevoaSaida2", NEVOA, 1456, {"tiles_w": 9, "dy": -22}),
+    ("NevoaSaida1", NEVOA, 1552, {"tiles_w": 11, "dy": -10}),
+    ("NevoaSaida2", NEVOA, 1584, {"tiles_w": 9, "dy": -22}),
 ]
 F3_MECANICAS = [
     ("RaizesMangue1", "raizes", 576, 304, {"altura_tiles": 19, "fundo_px": 48}),
-    # troncos da arena, no lugar das plataformas antigas (colunas 55-57, 60-63 e 66-68)
-    ("TroncoArena1", "tronco", 880, 304, {"tiles_w": 3}),
-    ("TroncoArena2", "tronco", 960, 304, {"tiles_w": 4, "fase": 0.35}),
-    ("TroncoArena3", "tronco", 1056, 304, {"tiles_w": 3, "fase": 0.7}),
+    # troncos da arena (pedido 2026-12-13: menores, 2 blocos), cinco num lago de 480 px, com 48 px
+    # de agua entre eles (um pulo simples); o vao da saida fica aberto
+    ("TroncoArena1", "tronco", 864, 304, {"tiles_w": 2}),
+    ("TroncoArena2", "tronco", 944, 304, {"tiles_w": 2, "fase": 0.35}),
+    ("TroncoArena3", "tronco", 1024, 304, {"tiles_w": 2, "fase": 0.7}),
+    ("TroncoArena4", "tronco", 1104, 304, {"tiles_w": 2, "fase": 0.15}),
+    ("TroncoArena5", "tronco", 1184, 304, {"tiles_w": 2, "fase": 0.55}),
 ]
-F3_FLOR3 = (992, 384)  # no fundo da arena, embaixo do tronco do meio (antes: na plataforma do meio)
+F3_FLOR3 = (1040, 384)  # no fundo da arena, embaixo do tronco do meio
+F3_JACARE = (1056, 330)  # o chefe comeca submerso no meio da arena
 F3_DICA = "DIZEM QUE UM JACARÉ|GIGANTE GUARDA O BREJO"
 # a cobra (ideias extras de 2026-12-13) no lugar da Raposa3, no chao da beira do brejo
 F1_COBRA = ("Raposa3", (1904, 256))

@@ -29,6 +29,12 @@ const HORAS: Array[Dictionary] = [
 		"nuvem": Color(0.8, 0.88, 0.84), "astro": "sol", "pos": Vector2(0.2, 0.62),
 		"astro_tinta": Color(1.0, 0.72, 0.5), "ambiente": Color(0.86, 0.95, 0.88),
 		"sobre_morros": false},
+	# Tarde sombria (topo da torre, luta final; pedido 2026-12-13): o sol da tarde ja baixo,
+	# abafado por um ceu de chumbo; tudo puxado para o cinza-arroxeado
+	{"ceu": [0x262b44, 0x3a4466, 0x5a6988, 0xc28569, 0xd77643], "tinta": Color(0.74, 0.68, 0.78),
+		"nuvem": Color(0.56, 0.56, 0.68), "astro": "sol", "pos": Vector2(0.22, 0.56),
+		"astro_tinta": Color(1.0, 0.7, 0.45), "ambiente": Color(0.84, 0.76, 0.8),
+		"sobre_morros": false},
 ]
 ## Hora da noite: a unica com lua, estrelas e passaros mais escuros.
 const HORA_NOITE := 4
@@ -36,10 +42,11 @@ const HORA_NOITE := 4
 const FAIXAS: Array[float] = [0.0, 0.24, 0.44, 0.6, 0.74]
 ## Por dentro da torre a luz vem da parede escura, nao do ceu: uma luz ambiente propria por hora.
 const AMBIENTE_TORRE: Array[Color] = [Color(0.72, 0.72, 0.86), Color(0.72, 0.72, 0.86),
-	Color(0.7, 0.68, 0.82), Color(0.66, 0.62, 0.8), Color(0.6, 0.62, 0.85), Color(0.64, 0.7, 0.74)]
+	Color(0.7, 0.68, 0.82), Color(0.66, 0.62, 0.8), Color(0.6, 0.62, 0.85), Color(0.64, 0.7, 0.74), Color(0.66, 0.6, 0.72)]
 ## Cor da luz que entra pelas janelas da torre, por hora.
 const LUZ_JANELA: Array[Color] = [Color(0.9, 0.95, 1.0), Color(0.9, 0.95, 1.0),
-	Color(1.0, 0.92, 0.8), Color(1.0, 0.78, 0.7), Color(0.7, 0.8, 1.0), Color(0.86, 0.95, 0.86)]
+	Color(1.0, 0.92, 0.8), Color(1.0, 0.78, 0.7), Color(0.7, 0.8, 1.0), Color(0.86, 0.95, 0.86),
+	Color(1.0, 0.74, 0.6)]
 
 
 ## Luz ambiente da hora: a do ceu (cenario 0) ou a da parede da torre (cenario 1).

@@ -38,7 +38,7 @@ def _no_level(fase, ids, largura, altura):
 
 def _no_parallax(fase, ids):
     par = ['[node name="Parallax" type="Node2D" parent="."]', "z_index = -990",
-           'script = ExtResource("%s")' % ids["parallax"], "cenario = 1",
+           'script = ExtResource("%s")' % ids["parallax"], "cenario = %d" % fase.cenario,
            "hora = %d" % fase.hora, "andar = %d" % fase.andar]
     if fase.tema:
         par.append("tema = %d" % fase.tema)

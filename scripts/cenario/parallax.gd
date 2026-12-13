@@ -32,7 +32,7 @@ const TransicaoTema := preload("res://scripts/cenario/parallax/transicao_tema.gd
 ## Ceu aberto (fazenda e caminho) ou parede de pedra por dentro da torre (Fases 4 a 8).
 @export_enum("Céu", "Torre por dentro") var cenario := 0
 ## Hora do dia: cores do ceu, tom das camadas e luz ambiente da fase.
-@export_enum("Manhã", "Dia", "Tarde", "Entardecer", "Noite", "Brejo") var hora := 1
+@export_enum("Manhã", "Dia", "Tarde", "Entardecer", "Noite", "Brejo", "Tarde sombria") var hora := 1
 ## Tamanho da torre ao fundo: ela cresce de fase em fase, conforme o pato chega perto.
 @export_enum("Muito longe", "Longe", "Média", "Perto") var torre_distancia := 0
 ## Por dentro da torre: em que altura a fase fica. As janelas mostram o lado de fora cada vez

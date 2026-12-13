@@ -11,9 +11,10 @@ const CENTRO_X := 160.0
 ## Logo no alto do menu principal, centrado em cima dos botoes.
 const LOGO_CENTRO := Vector2(160, 40)
 ## Painel atras dos botoes do menu principal (LayoutMenus._principal).
-const PAINEL_PRINCIPAL := Rect2(84, 80, 152, 98)
+const PAINEL_PRINCIPAL := Rect2(84, 70, 152, 86)
 ## Telas do menu (fora da fase) desenhadas sobre o mapa.
-const TELAS_NO_MAPA: Array[String] = ["main", "levels", "confirmar_novo", "credits", "controls", "settings"]
+## (so a do JOGAR: o menu principal e as outras ficam sobre a fazenda da cena do menu)
+const TELAS_NO_MAPA: Array[String] = ["levels"]
 
 var botao: BotaoUi
 var moldura: MolduraMenuUi
@@ -68,8 +69,8 @@ func desenha(state: String, now: int, inicio_estado_ms: int) -> void:
 func _desenha_tela(state: String, layout: Array, sel: int, now: int, inicio_estado_ms: int) -> int:
 	match state:
 		"main":
-			# so o logo e os botoes (num painel, para nao embolar com o desenho do mapa); o mapa
-			# com os marcos e a tela do JOGAR (TelaFasesUi)
+			# logo e botoes num painel (o cenario da fazenda fica atras: menu.gd); o mapa com os
+			# marcos e a tela do JOGAR (TelaFasesUi)
 			logo.desenha(LOGO_CENTRO.x, LOGO_CENTRO.y, now)
 			moldura.painel(PAINEL_PRINCIPAL.position.x, PAINEL_PRINCIPAL.position.y,
 				PAINEL_PRINCIPAL.end.x, PAINEL_PRINCIPAL.end.y)

@@ -16,8 +16,10 @@ func rodar() -> void:
 func _recordes_das_fases_refeitas() -> void:
 	print("-- save antigo: recordes das fases refeitas")
 	var rec := {"score": 80, "stars": 2, "time": 50.0}
-	# versao 5 refez tudo menos o brejo (fase2); a 4 ja tinha refeito o brejo
-	for caso in [[4, ["fase2"], ["fase1", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
+	# versao 6 refez o jacare (fase3), o poco (fase8) e o topo; a 5 refez tudo menos o brejo
+	# (fase2); a 4 ja tinha refeito o brejo
+	for caso in [[5, ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7"], ["fase_final"]],
+			[4, ["fase2"], ["fase1", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[3, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[1, [], ["fase1", "fase2", "fase4", "fase5", "fase_final", "fase6", "fase7"]]]:
 		var cfg := ConfigFile.new()

@@ -5,7 +5,11 @@ from pixelkit.paleta import hexc
 
 JV, JV_L, JV_S, JV_ESC = hexc("3e8948"), hexc("63c74d"), hexc("265c42"), hexc(CONTORNO_FOLHA)
 BARRIGA, PLACA = hexc("ead4aa"), hexc("e4a672")
-DENTE, BOCA, BOCA_ESC = hexc("ffffff"), hexc("e43b44"), hexc("a22633")
+DENTE = hexc("ffffff")
+# boca aberta: garganta escura (o fundo vermelho chapado "nao fazia sentido", pediu o dono),
+# lingua rosa so em cima da mandibula; o contorno do miolo usa o 3e2731 (familia bicho)
+GARGANTA, GARGANTA_FUNDA = hexc("3e2731"), hexc("262b44")
+LINGUA, LINGUA_ESC = hexc("f6757a"), hexc("b55088")
 OLHO, PUPILA = hexc("fee761"), hexc("181425")
 ROSA, ROSA_ESC = hexc("f6757a"), hexc("a22633")
 ROXO, ROXO_L = hexc("68386c"), hexc("b55088")

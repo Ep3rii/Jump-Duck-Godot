@@ -294,7 +294,7 @@ func _run() -> void:
 	await quadros_fisica(60)  # espera o deslize da camera
 	await shot("22g2_fase3_arena_fechada")
 	Game.partida.debug_invincible = true
-	p.position = Vector2(980, 290)
+	p.position = Vector2(960, 290)
 	await quadros_fisica(30)
 	await shot("22g3_fase3_pato_no_tronco")
 	var boss := get_tree().current_scene.get_node("Entidades/JacareGigante")
@@ -312,7 +312,7 @@ func _run() -> void:
 	await quadros_fisica(14)
 	await shot("22i_fase3_salto")
 	# o bote vai para a ponta do tronco em que o pato esta (aviso: bolhas e a boca abrindo)
-	p.position = Vector2(992, 290)
+	p.position = Vector2(960, 290)
 	await quadros_fisica(20)
 	# fim do aviso (BITE_WARN_TIME 54): faltando 6 quadros a boca ja esta quase escancarada
 	boss.ciclo.force_state("mordida_aviso", 56)
@@ -321,20 +321,36 @@ func _run() -> void:
 	# esquiva: o pato pulou para o tronco vizinho e o bote passa por baixo dele
 	p.corpo.player_state = "alive"
 	p.corpo.invulnerability_timer = 0
-	p.position = Vector2(905, 290)
+	p.position = Vector2(880, 290)
 	boss.corpo.state = "mordida_aviso"
 	boss.corpo.timer = 999
 	boss.corpo.dir = 1
-	boss.position = Vector2(933, boss.corpo.surface())
+	boss.position = Vector2(917, boss.corpo.surface())
 	await quadros_fisica(30)
 	await shot("22j0_fase3_esquiva_tronco_vizinho")
-	# pisao no meio da mordida (vale mesmo com ele atacando)
+	# fase 2: a rabada (cauda erguida) e a onda correndo para o pato
 	p.corpo.player_state = "alive"
 	p.corpo.invulnerability_timer = 0
-	p.position = Vector2(boss.position.x, boss.position.y - 30.0)
-	p.corpo.spdv = 3.0
-	await quadros_fisica(8)
-	await shot("22j1_fase3_pisao_na_mordida")
+	p.position = Vector2(1120, 290)
+	boss.hp = 3
+	boss.position = Vector2(1000, boss.corpo.surface())
+	boss.ciclo.force_state("rabada")
+	await quadros_fisica(12)
+	await shot("22j1_fase3_rabada_erguida")
+	await quadros_fisica(40)
+	await shot("22j2_fase3_onda")
+	boss.rabada.apagar_onda()
+	# fase 3: investida pela superficie e o tonto no tronco
+	boss.hp = 1
+	boss.corpo.dir = -1
+	boss.position = Vector2(1262, boss.corpo.surface())
+	boss.ciclo.force_state("investida", 999)
+	await quadros_fisica(6)
+	await shot("22j3_fase3_investida")
+	await quadros_fisica(40)
+	await shot("22j4_fase3_tonto_no_tronco")
+	boss.mordida.solta_tronco()
+	boss.hp = 5
 	# pulou fora: a boca crava na ponta do tronco (preso, estrelinhas): so os dentes ficam na
 	# frente da madeira e o pato parado na ponta do tronco nao e coberto pela cabeca
 	boss._hurt_until = -1
@@ -364,7 +380,7 @@ func _run() -> void:
 	await quadros_fisica(40)
 	await shot("22k2_fase3_pato_no_jacare_desmaiado")
 	# fim da fase3 (perto da placa de saida): a emenda com o comeco da fase4
-	p.position = Vector2(1400, 300)
+	p.position = Vector2(1528, 300)
 	p.corpo.spdv = 0.0
 	await quadros_fisica(60)
 	await shot("22k3_fase3_fim_brejo")
@@ -559,35 +575,29 @@ func _run() -> void:
 	p.position = Vector2(200, 192)
 	await frames(40)
 	await shot("23f_fase8_vao_final")
-	var portao9 := get_tree().current_scene.get_node("Mecanicas/PortaoTopo")
-	p.position = portao9.position + Vector2(-70, 0)
+	var porta9 := get_tree().current_scene.get_node("Mecanicas/PortaTopo")
+	p.position = porta9.position + Vector2(-70, 0)
 	await quadros_fisica(40)
-	await shot("23f1_fase8_sala_portao")
+	await shot("23f1_fase8_sala_porta")
 	Game.partida.keys = 1
-	p.position = portao9.position + Vector2(-30, 0)
+	p.position = porta9.position + Vector2(-30, 0)
+	Input.action_press("right")
 	for i in 120:
-		if portao9.folhas.estado == "abrindo":
+		if porta9.is_open:
 			break
 		await quadros_fisica(1)
-	await quadros_fisica(20)
-	await shot("23f2_fase8_portao_abrindo")
-	for i in 200:
-		if portao9.folhas.estado == "aberto":
-			break
-		await quadros_fisica(1)
-	await quadros_fisica(15)
-	await shot("23f3_fase8_pato_entrando")  # meio coberto pela ombreira e pela sombra do portao
+	Input.action_release("right")
+	await quadros_fisica(10)
+	await shot("23f2_fase8_porta_abrindo")
 
 	# Fase 10 (fase_final): corredor, porta grande e chefe
 	Game.estado.game_state = "playing"
 	Game.room_goto("fase_final")
 	await wait_ready()
 	await quadros_fisica(30)
-	await shot("23g_1_final_saindo_do_portao")  # o pato saindo de dentro do portao
-	await quadros_fisica(40)
-	await shot("23g_final_corredor")  # o pato ainda chegando: o portao do topo aberto atras
-	await quadros_fisica(100)
-	await shot("23g0_final_portao_fechado")
+	await shot("23g_1_final_saindo_da_casinha")  # o pato saindo pela porta da casinha da escada
+	await quadros_fisica(60)
+	await shot("23g_final_corredor")  # terraco a ceu aberto, tarde sombria
 	Game.progresso.chave_rei = true
 	var portao := get_tree().current_scene.get_node("Mecanicas/PortaGrande")
 	get_tree().get_first_node_in_group("player").position = portao.position + Vector2(-60, 0)

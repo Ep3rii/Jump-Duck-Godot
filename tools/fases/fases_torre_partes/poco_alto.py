@@ -10,6 +10,7 @@ from fases_torre_partes.comum import pena_escondida
 from gerar_partes.decor_torre import ARMADURA, BARRIL, ESCUDO, ESTANTE, JANELA_GRADE, RETRATO, TAPECARIA
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
+from gerar_partes.valores_godot import NP
 from gerar_partes.tochas import tochas_auto
 
 COLS, ROWS = 48, 72
@@ -17,8 +18,7 @@ A, B, C, D, ALTO = 68, 54, 40, 26, 12  # superficies dos andares (de baixo para 
 CORRENTE_H = 16  # linhas: do piso de baixo ate 2 linhas acima do piso de cima
 ESQ, DIR = 1, 44  # coluna da esquerda das correntes (3 de largura) junto as paredes
 CLARABOIA = (38, 41)  # por ali o Rei Gaviao desce (rei_passagem.gd, valores padrao)
-PORTAO = (712, 192)  # meio da soleira do portao do topo (colunas 43..45, chao do alto)
-FUNDO_COR = "0.0941, 0.0784, 0.1451, 1"  # #181425: atras do portao nao aparece o ceu de fora
+PORTA_COL = 44  # coluna da porta do topo (a passagem do alto, linhas 9..11)
 
 
 def _laje(m, linha, cols):
@@ -43,8 +43,7 @@ def _estrutura(f, m):
     m.bloco(36, 56, 36, 64)  # parede em cima da Porta1 (ninguem pula por cima)
     m.bloco(12, C - 3, 13, C - 1)  # pilar alto (so o pulo duplo sobe)
     m.bloco(19, C - 2, 21, C - 1)  # pilar baixo
-    m.bloco(43, 2, 46, 7)  # parede do portao ate o teto
-    m.bloco(46, 8, 46, 8)
+    m.bloco(43, 2, 46, 8)  # parede em cima da porta do topo, ate o teto (ninguem passa por cima)
     f.abertura(0, A)
     f.abertura(COLS - 1, ALTO)
     m.tapete(0, 5, A, ponta_esq=False)  # o tapete do topo do vento forte entra pela porta
@@ -104,12 +103,14 @@ def _alto(f):
     f.add("flor", meio(24), px(ALTO))
     f.add("flor", meio(30), px(ALTO))
     f.add("aguia", 520, 72)
-    f.add("portao_topo", PORTAO[0], PORTAO[1], nome="PortaoTopo")
-    f.add("saida", 752, px(ALTO), nome="Saida", direcao=1, invisivel=True)
-    f.add("rei_passagem", 640, -40, nome="ReiPassagem")
+    # a porta do topo (pedido 2026-12-13): a porta trancada comum, de frente na passagem, como as
+    # outras da torre; abre com a chave 2 e logo depois dela a saida leva a fase 10
+    f.add("porta", px(PORTA_COL), px(ALTO), nome="PortaTopo", trancada=True,
+          aviso_trancada="A PORTA ESTÁ TRANCADA... PRECISA DA CHAVE!")
+    f.add("saida", 744, px(ALTO), nome="Saida", direcao=1, invisivel=True)
+    f.add("rei_passagem", 640, -40, nome="ReiPassagem", porta_da_saida=NP("../../Mecanicas/PortaTopo"))
     for x in (584, 648):
         f.tocha(x, 152)
-    f.poligonos.append(("FundoPortao", -860, FUNDO_COR, [(736, 128), (768, 128), (768, 192), (736, 192)]))
 
 
 def poco_alto():
@@ -124,7 +125,7 @@ def poco_alto():
       D (26, para a esquerda): 2 pedras sobre o vao e um gaviaozinho; corrente D na esquerda;
       ALTO (12): a corrente D pousa na plataforma da esquerda, onde o Rei Gaviao desce pela
         claraboia e provoca (rei_passagem.gd, valores padrao); a Chave2, o vao com 3 pedras e o
-        PORTAO DO TOPO em primeiro plano (so abre com a chave; atras dele, a saida invisivel).
+        a PORTA DO TOPO (porta trancada: abre com a chave; logo atras dela, a saida invisivel).
     6 flores, 1 vida, 5 checkpoints."""
     f = Fase("fase8", COLS, ROWS, hora=4, andar=3, tema=10, tema_seguinte=11, transicao=300)
     _estrutura(f, f.mapa)

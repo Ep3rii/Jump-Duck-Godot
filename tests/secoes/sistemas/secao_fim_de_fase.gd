@@ -111,12 +111,10 @@ func _poco_alto() -> void:
 	mundo.reset_player(_saida_fase8.position + Vector2(-24, 0))
 	await comandos.frames(40)
 	verifica.check(par.progresso_tema == 1.0, "parado na placa a paisagem ja mudou toda (%.2f)" % par.progresso_tema)
-	# a placa da fase 9 fica escondida atras do portao: quem ilumina a saida e o portao do topo
-	var portao_luz: Node2D = mundo.node("Mecanicas/PortaoTopo")
+	# a placa da fase 9 fica escondida logo depois da porta do topo: ela nao acende
 	var luz_placa := (mundo.node("Luz").coletar() as Array).any(func(l): return l[0] == _saida_fase8.global_position + Vector2(0, -16))
-	verifica.check(_saida_fase8.invisivel and _saida_fase8.is_in_group("exit") and not _saida_fase8.is_in_group("luz") and not luz_placa
-		and portao_luz.is_in_group("luz") and not (portao_luz.luzes() as Array).is_empty(),
-		"na fase escura a placa invisivel nao acende: a luz da saida e a do portao do topo")
+	verifica.check(_saida_fase8.invisivel and _saida_fase8.is_in_group("exit") and not _saida_fase8.is_in_group("luz") and not luz_placa,
+		"na fase escura a placa invisivel nao acende")
 
 
 func _tocha_de_parede() -> void:
