@@ -132,7 +132,7 @@ func reiniciar_luta() -> void:
 
 
 # ------------------------------------------------------------------- montagem
-func _montar_modulos(agua: Node2D) -> void:
+func _montar_modulos(agua: AguaFase) -> void:
 	var tocar_som := Game.audio.play_sfx
 	corpo = CorpoJacare.new(self, agua)
 	nado = NadoJacare.new(corpo, tocar_som)
@@ -145,8 +145,8 @@ func _montar_modulos(agua: Node2D) -> void:
 
 
 ## O lago em que ele comeca (o no do grupo "agua" que contem a origem); null = sem lago.
-func _achar_agua() -> Node2D:
-	for w in get_tree().get_nodes_in_group("agua"):
+func _achar_agua() -> AguaFase:
+	for w: AguaFase in get_tree().get_nodes_in_group("agua"):
 		if w.get_rect().has_point(position + Vector2(0, -2)):
 			return w
 	return null

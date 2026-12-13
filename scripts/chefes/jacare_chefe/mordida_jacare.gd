@@ -29,7 +29,7 @@ const SOLTOU_TIME := 20
 
 ## O tronco escolhido (null = sem tronco na agua: morde a agua do lado do pato), o x final do
 ## bote (pivo com a boca na ponta do tronco), para onde ele olha no bote e se o bote pegou o pato.
-var tronco: Node2D = null
+var tronco: TroncoBoiando = null
 var bite_x: float = 0.0
 var bite_dir: int = 1
 var acertou: bool = false
@@ -37,7 +37,7 @@ var acertou: bool = false
 var _corpo: CorpoJacare
 var _tocar_som: Callable  # (nome: String) -> void
 var _emitir_particulas: Callable  # (tipo: String, pos: Vector2, qtd: int) -> void
-var _listar_troncos: Callable  # () -> Array: os nos do grupo "tronco_boiando"
+var _listar_troncos: Callable  # () -> Array: os nos do grupo "tronco_boiando" (TroncoBoiando)
 
 
 func _init(corpo: CorpoJacare, tocar_som: Callable, emitir_particulas: Callable,
@@ -117,14 +117,13 @@ func prende() -> void:
 		_corpo.posicao.y = _corpo.surface()
 		_tocar_som.call("stomp")
 		return
-	if tronco.has_method("mordido"):
-		tronco.mordido(true)
+	tronco.mordido(true)
 	_corpo.posicao.y = preso_y()
 	_tocar_som.call("stomp")
 
 
 func solta_tronco() -> void:
-	if _tronco_valido() and tronco.has_method("mordido"):
+	if _tronco_valido():
 		tronco.mordido(false)
 
 
@@ -138,20 +137,17 @@ func preso_y() -> float:
 ## Linha (y do mundo) do pe do pato em pe no tronco mordido (o topo do tronco): a camada da
 ## frente do preso so desenha dela para baixo. Sem tronco, a linha d'agua (nao desenha nada).
 func y_pe_tronco() -> float:
-	if _tronco_valido() and tronco.has_method("get_rect"):
-		var tr: Rect2 = tronco.get_rect()
-		return tr.position.y
+	if _tronco_valido():
+		return tronco.get_rect().position.y
 	return _corpo.water.surface_y() if _corpo.water != null else _corpo.posicao.y
 
 
 ## Troncos boiando neste lago.
-func troncos() -> Array:
-	var r: Rect2 = _corpo.water.get_rect()
-	var out := []
-	for t: Node2D in _listar_troncos.call():
-		if not t.has_method("get_rect"):
-			continue
-		var tr: Rect2 = t.get_rect()
+func troncos() -> Array[TroncoBoiando]:
+	var r := _corpo.water.get_rect()
+	var out: Array[TroncoBoiando] = []
+	for t: TroncoBoiando in _listar_troncos.call():
+		var tr := t.get_rect()
 		var no_lago: bool = tr.end.x > r.position.x and tr.position.x < r.end.x
 		if no_lago and absf(t.position.y - _corpo.water.surface_y()) <= 8.0:
 			out.append(t)
@@ -162,11 +158,11 @@ func _tronco_valido() -> bool:
 	return tronco != null and is_instance_valid(tronco)
 
 
-func _tronco_mais_perto(px: float) -> Node2D:
-	var melhor: Node2D = null
+func _tronco_mais_perto(px: float) -> TroncoBoiando:
+	var melhor: TroncoBoiando = null
 	var melhor_d := INF
-	for t: Node2D in troncos():
-		var tr: Rect2 = t.get_rect()
+	for t in troncos():
+		var tr := t.get_rect()
 		var d: float = 0.0 if t.pato_em_cima() else absf(clampf(px, tr.position.x, tr.end.x) - px)
 		if d < melhor_d:
 			melhor_d = d
@@ -215,7 +211,7 @@ func _fecha_boca(p: Player) -> void:
 func _pegou_o_pato(p: Player) -> bool:
 	if p == null or not is_instance_valid(p) or p.corpo.player_state != "alive":
 		return false
-	if _tronco_valido() and tronco.has_method("pato_em_cima") and tronco.pato_em_cima():
+	if _tronco_valido() and tronco.pato_em_cima():
 		return true
 	return _boca_rect().intersects(p.get_mask())
 
@@ -224,5 +220,5 @@ func _pegou_o_pato(p: Player) -> bool:
 func _boca_rect() -> Rect2:
 	var x0 := _corpo.posicao.x + CorpoJacare.CABECA_X * _corpo.dir
 	var x1 := _corpo.posicao.x + CorpoJacare.FOCINHO_X * _corpo.dir
-	var y0: float = _corpo.water.surface_y() - 16.0
+	var y0 := _corpo.water.surface_y() - 16.0
 	return Rect2(minf(x0, x1), y0, absf(x1 - x0), 22.0)

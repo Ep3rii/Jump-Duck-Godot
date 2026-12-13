@@ -1,5 +1,5 @@
 """Tileset de pedra da torre na base de estilo (tools/arte/estilo.py), com os MESMOS 36 blocos e
-indices do tileset de grama (4x9 blocos de 128): assim o auto-tile do jogo (Level._retile_grass)
+indices do tileset de grama (4x9 blocos de 128): assim o auto-tile do jogo (AutoTileGrama.retile)
 serve para os dois. Tijolos claros com fio de luz em cima, rejunte no tom de sombra, laje lisa no
 topo, borda de 1 px e luz da esquerda (lado direito e base no tom de sombra).
 Uso: python tools/arte/pedra.py [--salvar]   (previa em tools/arte/saida/pedra_cena.png)"""
@@ -217,7 +217,7 @@ def atlas(blocos, escala):
 
 # ------------------------------------------------------------------ cena de previa
 def indice(cheio, x, y, linhas):
-    """Mesma regra de Level._grass_tile_for."""
+    """Mesma regra de AutoTileGrama.tile_para."""
     def tem(cx, cy):
         return cy >= linhas or (cx, cy) in cheio
     up, dn, lf, rt = tem(x, y - 1), tem(x, y + 1), tem(x - 1, y), tem(x + 1, y)

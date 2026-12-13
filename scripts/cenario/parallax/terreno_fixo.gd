@@ -73,7 +73,7 @@ func bate(ret: Rect2) -> bool:
 	# enfeites da torre e tochas (decoracao.gd caixa_enfeite): janela e estandarte do fundo nao
 	# ficam atras de tapecaria, armadura, estante... (nada sobreposto na parede)
 	for enfeite in snap[3]:
-		if is_instance_valid(enfeite) and ret.intersects((enfeite as Node2D).call("caixa_enfeite").grow(2.0)):
+		if is_instance_valid(enfeite) and ret.intersects((enfeite as Decoracao).caixa_enfeite().grow(2.0)):
 			return true
 	return false
 
@@ -100,17 +100,15 @@ func chao_em(x: float, altura_sala: float) -> float:
 		y -= 16.0
 	var arvore: SceneTree = _arvore_da_cena.call()
 	if arvore != null:
-		for agua in arvore.get_nodes_in_group("agua"):
+		for agua: AguaFase in arvore.get_nodes_in_group("agua"):
 			topo = minf(topo, _superficie_da_agua(agua, x))
 	_chao_cache[chave] = topo
 	return topo
 
 
-## Superficie do lago na coluna x (INF fora dele ou se o no nao for um lago de tiles).
-static func _superficie_da_agua(agua: Node, x: float) -> float:
-	if not (agua is Node2D and agua.get("tiles_w") != null):
-		return INF
-	var p: Vector2 = (agua as Node2D).global_position
+## Superficie do lago na coluna x (INF fora dele).
+static func _superficie_da_agua(agua: AguaFase, x: float) -> float:
+	var p := agua.global_position
 	if x < p.x or x >= p.x + 16.0 * float(agua.tiles_w):
 		return INF
 	return p.y - 16.0 * float(agua.tiles_h) + 4.0

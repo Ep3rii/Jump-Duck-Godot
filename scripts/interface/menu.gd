@@ -50,9 +50,8 @@ func _ready() -> void:
 	_add_deco(0, Vector2(26, GROUND_Y))   # moinho
 	_add_deco(3, Vector2(292, GROUND_Y))  # arvore
 	_add_deco(4, Vector2(236, GROUND_Y))  # arbusto
-	var amb := Node2D.new()
+	var amb := Ambiente.new()
 	amb.name = "Ambiente"
-	amb.set_script(preload("res://scripts/cenario/ambiente.gd"))
 	add_child(amb)
 	var sombras := Node2D.new()
 	sombras.name = "Sombras"
@@ -81,13 +80,13 @@ func _build_ground() -> void:
 		cells[Vector2i(cx, 10)] = true
 		cells[Vector2i(cx, 11)] = true
 	for c: Vector2i in cells:
-		var idx := Level._grass_tile_for(cells, c, 12)
+		var idx := AutoTileGrama.tile_para(cells, c, 12)
 		layer.set_cell(c, 0, Vector2i(idx % 4, idx / 4))
 
 
 func _add_deco(tipo: int, pos: Vector2) -> void:
-	var d: Node2D = DecoScene.instantiate()
-	d.set("tipo", tipo)
+	var d := DecoScene.instantiate() as Decoracao
+	d.tipo = tipo
 	d.position = pos
 	d.z_index = -900
 	add_child(d)

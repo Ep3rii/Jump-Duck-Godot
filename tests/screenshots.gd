@@ -344,7 +344,7 @@ func _run() -> void:
 	boss.ciclo.force_state("preso", 999)
 	await quadros_fisica(10)
 	await shot("22k_fase3_preso_no_tronco")
-	var tr_mordido: Node2D = boss.mordida.tronco
+	var tr_mordido: TroncoBoiando = boss.mordida.tronco
 	p.corpo.swim = "none"
 	p.position = Vector2(tr_mordido.get_rect().position.x + 36.0 if boss.corpo.dir == 1 else tr_mordido.get_rect().end.x - 36.0, 296)
 	p.corpo.spdv = 0.0

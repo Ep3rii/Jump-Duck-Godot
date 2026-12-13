@@ -1114,9 +1114,8 @@ func _test_fase1() -> void:
 		"plataforma leva ate o outro lado (%s)" % [player().position])
 
 	print("-- fase 2: transicao gradual da fazenda para o brejo")
-	var amb: Node = node("Ambiente")
-	var AmbScript = load("res://scripts/cenario/ambiente.gd")
-	check(amb.tipo != AmbScript.Tipo.BREJO, "a fase 2 nao vira brejo inteira (tipo %d)" % amb.tipo)
+	var amb: Ambiente = node("Ambiente")
+	check(amb.tipo != TipoAmbiente.Tipo.BREJO, "a fase 2 nao vira brejo inteira (tipo %d)" % amb.tipo)
 	check(node("TerrenoUmido") != null and node("TerrenoSeguinte") != null
 		and (node("TerrenoSeguinte") as TileMapLayer).tile_set.resource_path.ends_with("brejo_solida.tres"),
 		"o chao vai ficando umido e termina na lama do brejo")
@@ -1125,7 +1124,7 @@ func _test_fase1() -> void:
 	await frames(3)
 	var lama: Vector2i = (node("TerrenoSeguinte") as TileMapLayer).get_used_cells()[0]
 	var sobre_lama := Vector2(lama.x * 16 + 8, lama.y * 16 - 24)
-	check(amb._tipo_em(sobre_lama) == AmbScript.Tipo.BREJO and amb._tipo_em(Vector2(200, 250)) != AmbScript.Tipo.BREJO,
+	check(amb.bichos.tipo_em(sobre_lama) == TipoAmbiente.Tipo.BREJO and amb.bichos.tipo_em(Vector2(200, 250)) != TipoAmbiente.Tipo.BREJO,
 		"bichos pelo chao: vaga-lume sobre a lama do brejo, borboleta no comeco da fase")
 
 	# saida
@@ -1141,10 +1140,9 @@ func _test_fase2() -> void:
 	print("-- fase 3 (o brejo)")
 	check(Game.estado.current_level_name == "fase2" and Game.partida.total_collectibles == 4, "fase 3 carregada com 4 flores")
 	check(Game.fases.lista[Game.fases.indice("fase2")]["name"] == "O BREJO", "a fase 3 se chama O BREJO")
-	var AmbB = load("res://scripts/cenario/ambiente.gd")
-	check(node("Ambiente").tipo == AmbB.Tipo.BREJO and node("Parallax").tema == 12,
+	check((node("Ambiente") as Ambiente).tipo == TipoAmbiente.Tipo.BREJO and node("Parallax").tema == 12,
 		"brejo inteiro: vaga-lumes, nevoa e a paisagem do brejo")
-	check(get_tree().get_nodes_in_group("agua").all(func(a): return a.estilo == "brejo"), "agua turva do brejo")
+	check(get_tree().get_nodes_in_group("agua").all(func(a: AguaFase) -> bool: return a.estilo == "brejo"), "agua turva do brejo")
 	var terreno_b: TileMapLayer = node("Terreno")
 	check(terreno_b.tile_set.resource_path.ends_with("brejo_solida.tres"), "chao de lama do brejo")
 	var raizes: Node2D = node("Mecanicas/RaizesMangue1")
@@ -1265,7 +1263,7 @@ func _test_fase3() -> void:
 	check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 4, "fase 3 carregada com 4 flores")
 	check(node("Parallax").hora == 5 and node("Parallax").torre_distancia == 3 and node("Parallax").tema == 13,
 		"fase 4: brejo fundo, torre perto")
-	check(node("Ambiente").tipo == load("res://scripts/cenario/ambiente.gd").Tipo.BREJO, "a arena do jacare e brejo (vaga-lumes, nevoa)")
+	check((node("Ambiente") as Ambiente).tipo == TipoAmbiente.Tipo.BREJO, "a arena do jacare e brejo (vaga-lumes, nevoa)")
 	check(get_tree().get_nodes_in_group("tronco_boiando").size() == 3, "tres troncos boiando na arena (no lugar das plataformas)")
 	check(not node("Parallax").mostrar_celeiro and node("Parallax").celeiro_lugar().is_empty(),
 		"pantano do jacare sem celeiro de fundo (ele boiaria atras da agua)")
@@ -1348,7 +1346,7 @@ func _test_fase3() -> void:
 		and boss.desenho.QUADROS == 112, "arte nova do jacare: quadros de 88x36 (boca longa), 7 estados de 16 e 5 linhas de dano")
 
 	print("-- troncos boiando")
-	var tronco: Node2D = node("Mecanicas/TroncoArena1")
+	var tronco: TroncoBoiando = node("Mecanicas/TroncoArena1")
 	reset_player(Vector2(904, 280))
 	await frames(30)
 	check(absf(player().position.y - (tronco.position.y - 6.0)) <= 2.0 and player().corpo.swim == "none",
@@ -1460,7 +1458,7 @@ func _test_fase3() -> void:
 	await frames(20)
 	check(Game.partida.player_lives == Game.partida.max_lives, "encostar no jacare preso nao machuca")
 	# soltou: quem esta parado na ponta do tronco mordido nao leva dano enquanto ele mergulha
-	var t_mordido: Node2D = boss.mordida.tronco
+	var t_mordido: TroncoBoiando = boss.mordida.tronco
 	var ponta_x: float = t_mordido.get_rect().position.x + 6.0 if boss.corpo.dir == 1 else t_mordido.get_rect().end.x - 6.0
 	boss.corpo.timer = 2
 	await frames(1)
@@ -1959,7 +1957,7 @@ func hop_to(tx: float, ty: float, n := 60) -> void:
 ## e o piso com tapete (linha 11 do tileset de pedra).
 func _confere_torre() -> void:
 	var tochas := get_tree().get_nodes_in_group("luz").filter(
-		func(n): return "tipo" in n and n.tipo == n.TOCHA)
+		func(n: Node) -> bool: return n is Decoracao and (n as Decoracao).tipo == TipoDecoracao.TOCHA)
 	check(tochas.size() >= 1 and (tochas[0].luzes() as Array).size() == 1,
 		"%s: tochas de parede acesas (%d)" % [Game.estado.current_level_name, tochas.size()])
 	var terreno: TileMapLayer = node("Terreno")
@@ -1972,7 +1970,7 @@ func _confere_torre() -> void:
 func _confere_decor_torre(minimo: int) -> void:
 	var Spr = load("res://scripts/nucleo/sprites.gd")
 	var decor := get_tree().current_scene.get_node("Decoracao").find_children("*", "Node2D", true, false).filter(
-		func(n): return "tipo" in n and n.tipo >= 24)
+		func(n: Node) -> bool: return n is Decoracao and (n as Decoracao).tipo >= TipoDecoracao.ESTANTE)
 	var tipos := {}
 	var acesas := 0
 	var com_arte := true
@@ -1981,10 +1979,10 @@ func _confere_decor_torre(minimo: int) -> void:
 		tipos[d.tipo] = true
 		if d.is_in_group("luz") and not (d.luzes() as Array).is_empty():
 			acesas += 1
-		if d.tipo in d.TORRE_CHAO:
-			com_arte = com_arte and Spr.has_art(d.TORRE_CHAO[d.tipo][0])
-		elif d.tipo in d.TORRE_PAREDE:
-			com_arte = com_arte and Spr.has_art(d.TORRE_PAREDE[d.tipo][0])
+		if d.tipo in TorreDecoracao.TORRE_CHAO:
+			com_arte = com_arte and Spr.has_art(TorreDecoracao.TORRE_CHAO[d.tipo][0])
+		elif d.tipo in TorreDecoracao.TORRE_PAREDE:
+			com_arte = com_arte and Spr.has_art(TorreDecoracao.TORRE_PAREDE[d.tipo][0])
 		if d.is_in_group("solid"):
 			solidas += 1
 	check(decor.size() >= minimo and tipos.size() >= 6,
@@ -2037,7 +2035,7 @@ func _test_fase6() -> void:
 		"escadas vai-e-volta numa camada so, atras do pato (-790), sem lances cruzados")
 	_confere_torre()
 	var sujos := []
-	for d: Array in node("Ambiente").get("_details"):
+	for d: Array in (node("Ambiente") as Ambiente).detalhes.lista:
 		var pd: Vector2 = d[0]
 		var cel := Vector2i(floori(pd.x / 16.0), floori((pd.y + 8.0) / 16.0))
 		if str(d[1]) in ["teia", "musgo_pendurado"]:
@@ -3581,7 +3579,7 @@ func _test_fim_de_fase() -> void:
 	var cobertos := {}
 	for c in celulas:
 		cobertos[c] = true
-	var tufos := (node("Ambiente").get("_details") as Array).filter(func(d):
+	var tufos := (node("Ambiente") as Ambiente).detalhes.lista.filter(func(d):
 		return str(d[1]) in ["tufo", "flor"] and cobertos.has(Vector2i(floori(d[0].x / 16.0), floori((d[0].y + 8.0) / 16.0))))
 	check(tufos.is_empty(), "nenhum tufo nem florzinha em cima da estrada (%d)" % tufos.size())
 
@@ -3639,7 +3637,7 @@ func _test_fim_de_fase() -> void:
 	if tocha == null:
 		tocha = Node2D.new()
 		tocha.set_script(load("res://scripts/cenario/decoracao.gd"))
-	tocha.tipo = 16
+	tocha.tipo = TipoDecoracao.TOCHA
 	tocha.position = ex.position + Vector2(-40, -40)
 	get_tree().current_scene.add_child(tocha)
 	await frames(2)

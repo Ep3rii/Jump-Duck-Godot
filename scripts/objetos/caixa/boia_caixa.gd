@@ -11,7 +11,7 @@ const FUNDO_NA_AGUA := 4.0
 var boiando: bool = false
 var _boia_t: float = 0.0
 var _corpo: CorpoCaixa
-var _listar_aguas: Callable  # () -> Array: os nos do grupo "agua" (agua.gd)
+var _listar_aguas: Callable  # () -> Array: os nos do grupo "agua" (AguaFase)
 
 
 func _init(corpo: CorpoCaixa, listar_aguas: Callable) -> void:
@@ -19,17 +19,17 @@ func _init(corpo: CorpoCaixa, listar_aguas: Callable) -> void:
 	_listar_aguas = listar_aguas
 
 
-## Agua em que a caixa esta (agua.gd: get_rect e surface_y), ou null.
-func agua_aqui() -> Node2D:
+## Agua em que a caixa esta, ou null.
+func agua_aqui() -> AguaFase:
 	var p := _corpo.posicao + Vector2(0, -FUNDO_NA_AGUA)
-	for w in _listar_aguas.call():
+	for w: AguaFase in _listar_aguas.call():
 		if w.get_rect().has_point(p):
 			return w
 	return null
 
 
 ## Um quadro parada (idle) com 'agua' (ou null). Devolve se o desenho precisa ser refeito.
-func balancar(agua: Node2D) -> bool:
+func balancar(agua: AguaFase) -> bool:
 	var boiava := boiando
 	boiando = agua != null
 	if boiando:

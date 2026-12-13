@@ -34,7 +34,7 @@ const ALCANCE := 16.0
 
 var dir := -1
 var state := "surface"  # surface | dive
-var water: Node2D = null
+var water: AguaFase = null
 var _timer := 0
 var _mouth := 0.0  # 0 fechada .. 1 aberta
 var _anim := 0.0
@@ -52,7 +52,7 @@ func _enemy_ready() -> void:
 	add_to_group("jacare")
 	effect_offset = Vector2(0, -6)
 	particula_derrota = "respingo"
-	for w in get_tree().get_nodes_in_group("agua"):
+	for w: AguaFase in get_tree().get_nodes_in_group("agua"):
 		if w.get_rect().has_point(position + Vector2(0, -2)):
 			water = w
 			break
@@ -76,7 +76,7 @@ func _enemy_ready() -> void:
 
 
 func _target_y() -> float:
-	var y: float = water.surface_y() + FLOAT_DEPTH
+	var y := water.surface_y() + FLOAT_DEPTH
 	return y + DIVE_DEPTH if state == "dive" else y
 
 
@@ -99,7 +99,7 @@ func _physics_process(_delta: float) -> void:
 	stompable = state == "surface" and absf(position.y - _target_y()) < 2.0
 
 	# vai e volta dentro da agua, virando nas bordas e em paredes
-	var r: Rect2 = water.get_rect()
+	var r := water.get_rect()
 	var nx := position.x + dir * velocidade
 	var snap := Solids.snapshot(get_tree())
 	var front := Rect2(nx + (ALCANCE if dir > 0 else -ALCANCE - 1.0), position.y - BODY_H, 1.0, BODY_H)

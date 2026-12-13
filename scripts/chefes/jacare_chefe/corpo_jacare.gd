@@ -23,8 +23,8 @@ const FOCINHO_X := 41.0
 ## certa nao leva dano por esquivar. O pisao continua valendo (o topo ainda fica acima da agua).
 const TOPO_RENTE := 4.0
 
-## Agua da arena (agua.gd) em que ele nada; null = sem lago (o chefe fica parado).
-var water: Node2D = null
+## Agua da arena em que ele nada; null = sem lago (o chefe fica parado).
+var water: AguaFase = null
 var leaps_left: int = 2
 var target_x: float = 0.0
 var vy: float = 0.0
@@ -36,7 +36,7 @@ var caindo_ferido: bool = false  # pisado no ar (salto): cai com gravidade ate a
 var carencia: int = 0  # quadros sem machucar depois de soltar o tronco (MordidaJacare.SOLTOU_TIME)
 
 
-func _init(no_do_chefe: Enemy, agua: Node2D) -> void:
+func _init(no_do_chefe: Enemy, agua: AguaFase) -> void:
 	super(no_do_chefe)
 	water = agua
 
@@ -53,7 +53,7 @@ func dano() -> int:
 
 ## x do pivo dentro do lago, com o corpo inteiro na agua (sem entrar nos portoes).
 func clamp_x(x: float) -> float:
-	var r: Rect2 = water.get_rect()
+	var r := water.get_rect()
 	return clampf(x, r.position.x + HALF_W + 4.0, r.end.x - HALF_W - 4.0)
 
 
@@ -68,7 +68,7 @@ func mascara() -> Rect2:
 	if state == "salto" or state == "preso" or water == null:
 		return r
 	# rente a superficie a mascara fica abaixo do pe de quem esta em pe nos troncos
-	var topo: float = water.surface_y() - TOPO_RENTE
+	var topo := water.surface_y() - TOPO_RENTE
 	if r.position.y < topo:
 		r = Rect2(r.position.x, topo, r.size.x, maxf(r.end.y - topo, 0.0))
 	return r

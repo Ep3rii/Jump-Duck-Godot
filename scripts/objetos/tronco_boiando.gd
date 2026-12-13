@@ -1,4 +1,5 @@
 @tool
+class_name TroncoBoiando
 extends Node2D
 ## Tronco boiando no brejo (arena do jacare e fases do brejo): plataforma solida que fica na
 ## superficie da agua, balanca 1 px devagar e afunda 1-2 px quando o pato (ou uma caixa) para em

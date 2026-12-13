@@ -44,21 +44,21 @@ func ligar(listar_grupo: Callable, tocar_som: Callable, emitir_particulas: Calla
 
 
 ## Agua em que o pe do pato esta (3 px abaixo da linha d'agua ja conta).
-func agua_aqui() -> Node2D:
+func agua_aqui() -> AguaFase:
 	var pes := _corpo.posicao + Vector2(0.0, -3.0)
-	for agua: Node2D in _listar_grupo.call(&"agua"):
+	for agua: AguaFase in _listar_grupo.call(&"agua"):
 		if agua.get_rect().has_point(pes):
 			return agua
 	return null
 
 
 ## Um quadro dentro d'agua (estado "alive").
-func passo(agua: Node2D) -> void:
+func passo(agua: AguaFase) -> void:
 	_carga.soltar()
 	_corpo.climbing = false
 	_corpo.fall_start_y = -1.0  # cair na agua nao machuca
 	_corpo.pulos = 2
-	var superficie: float = agua.surface_y()
+	var superficie := agua.surface_y()
 	if _corpo.swim == "none":
 		_cair_na_agua(superficie)
 	if _corpo.swim == "surface" and _boiar(superficie + FLOAT_DEPTH):
@@ -81,7 +81,7 @@ func boiar_machucado() -> bool:
 	var agua := agua_aqui()
 	if agua == null:
 		return false
-	var alvo: float = agua.surface_y() + FLOAT_DEPTH
+	var alvo := agua.surface_y() + FLOAT_DEPTH
 	_corpo.spdv = clampf(alvo - _corpo.posicao.y, -1.0, 1.0)
 	return true
 

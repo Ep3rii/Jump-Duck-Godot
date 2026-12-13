@@ -28,10 +28,10 @@ const CAMERA_INICIAL := 0.0
 ## cerca e junco na frente dele sao naturais.
 const GRUPOS_NA_FRENTE: Array[String] = ["item", "dica", "exit", "checkpoint", "chave"]
 const PESO_NA_FRENTE := 100.0
-const TIPOS_DECORACAO_ALTA := [0, 3, 8]
+const TIPOS_DECORACAO_ALTA := [TipoDecoracao.MOINHO, TipoDecoracao.ARVORE, TipoDecoracao.ARVORE_JOVEM]
 const PESO_DECORACAO_ALTA := 30.0
 ## Tipo "Celeiro" da decoracao.gd: fase com celeiro no plano do jogo nao ganha outro ao fundo.
-const TIPO_DECORACAO_CELEIRO := 1
+const TIPO_DECORACAO_CELEIRO := TipoDecoracao.CELEIRO
 
 ## () -> SceneTree: a arvore da cena, ou null enquanto o parallax esta fora dela.
 var _arvore_da_cena: Callable

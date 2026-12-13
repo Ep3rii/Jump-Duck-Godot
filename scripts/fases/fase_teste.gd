@@ -12,9 +12,9 @@ const LevelTiles := preload("res://scripts/nucleo/tile_data.gd")
 func _build_level() -> void:
 	# agua: o original so usa um bloco (o corpo da agua); grama: os blocos originais ficam
 	# nas mesmas posicoes do tileset de grama novo
-	fill_layer_art(tiles_agua, "agua", LevelTiles.AGUA, 0)
+	CamadaDeArte.preencher(tiles_agua, "agua", LevelTiles.AGUA, 0)
 	_agua_funda(tiles_agua, LevelTiles.AGUA)
-	fill_layer_art(tiles_grama, "tileset_grama", LevelTiles.GRAMA)
+	CamadaDeArte.preencher(tiles_grama, "tileset_grama", LevelTiles.GRAMA)
 
 
 ## Agua funda da Endesga 32 (a mesma cor do fundo do tile de agua).

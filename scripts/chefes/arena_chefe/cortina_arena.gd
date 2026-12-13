@@ -13,7 +13,7 @@ const CameraScript := preload("res://scripts/nucleo/camera.gd")
 ## Bloco de miolo (indice 13: coluna 1, linha 3 do atlas de 4x10) dos tilesets.
 const TILE_MIOLO := Vector2i(1, 3)
 const TILE := 16.0
-const TERRA_VARIANTES: Array[int] = [20, 21, 22, 23]  # GRASS_DIRT_VARIANTS do level.gd (terra com pedrinhas)
+const TERRA_VARIANTES: Array[int] = [20, 21, 22, 23]  # AutoTileGrama.GRASS_DIRT_VARIANTS (terra com pedrinhas)
 const TILESETS: Dictionary = {"torre": "tileset_pedra", "fazenda": "tileset_grama"}
 ## Cores da reserva, sem o tileset.
 const COR_CORTINA := Color("181425")
@@ -113,7 +113,7 @@ func _fileira_de_blocos(ty: int, f: Rect2, tiles: Texture2D) -> void:
 
 ## Bloco de miolo (coluna, linha no tileset de 4 colunas) da parede no bloco (tx, ty) do mundo.
 ## Na pedra o miolo 13 ja tem textura. Na terra o 13 e quase liso: alterna as variantes 20..23
-## com o mesmo hash do level.gd (GRASS_DIRT_VARIANTS), para a sobra da tela nao virar uma faixa
+## com o mesmo hash do AutoTileGrama (GRASS_DIRT_VARIANTS), para a sobra da tela nao virar uma faixa
 ## laranja chapada ao lado do chao do nivel.
 func _tile_miolo(tx: int, ty: int) -> Vector2i:
 	if _tipo_portao != "fazenda":

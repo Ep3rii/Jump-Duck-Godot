@@ -36,8 +36,8 @@ func passo() -> void:
 
 
 ## Sobe 1 px por quadro ate a linha; descendo, vai na velocidade da queda (no minimo 1 px).
-func _boiar(agua: Node2D) -> void:
-	var alvo: float = agua.surface_y() + BoiaCaixa.FUNDO_NA_AGUA
+func _boiar(agua: AguaFase) -> void:
+	var alvo := agua.surface_y() + BoiaCaixa.FUNDO_NA_AGUA
 	var y := _corpo.posicao.y
 	_corpo.posicao.y = move_toward(y, alvo, 1.0 if y > alvo else maxf(1.0, _corpo.vel.y))
 	_corpo.vel.y = 0.0
