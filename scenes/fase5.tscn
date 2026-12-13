@@ -143,7 +143,8 @@ tipo_portao = "torre"
 portoes_entrada = PackedVector2Array(1184, 240)
 portoes_saida = PackedVector2Array(1552, 240)
 chefe = NodePath("../../Entidades/Gaviao")
-espera_saida = 600
+espera_saida = 20
+vence_pela_chave_do_rei = true
 
 [node name="Itens" type="Node2D" parent="."]
 z_index = -700

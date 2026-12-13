@@ -36,30 +36,46 @@ func rodar() -> void:
 	await _laboratorio_nao_salva()
 
 
-## Pedido 2026-12-13: 0,2 s parado no pico do pulo, sem mudar a altura (30 px); um impulso
-## durante a pausa (pulo duplo) a cancela.
+## Pausa no pico (pedidos de 2026-12-13): ~0,125 s parado no alto so com o PULO segurado, sem
+## mudar a altura (30 px). Soltar o PULO (ou um impulso, como o pulo duplo) quebra a pausa.
 func _pausa_no_pico() -> void:
 	var no := Node2D.new()
 	var corpo := CorpoPato.new(no)
+	var subida := _subida_ate_cair(corpo, true)
+	verifica.check(subida.x == 30.0 and subida.y == CorpoPato.PICO_QUADROS + 1,
+		"segurando o PULO: pausa de %d quadros no pico, altura de 30 px (subiu %.1f, parado %d)"
+		% [CorpoPato.PICO_QUADROS, subida.x, subida.y])
+	verifica.check(CorpoPato.PICO_QUADROS <= 8, "a pausa tem no maximo ~0,13 s (%d quadros)" % CorpoPato.PICO_QUADROS)
+	subida = _subida_ate_cair(corpo, false)
+	verifica.check(subida.y == 1.0, "sem segurar o PULO nao ha pausa: cai logo (%d quadro parado)" % subida.y)
 	corpo.spdv = CorpoPato.SPD_PULO
+	for i in 16:
+		corpo.cair_com_pico(true)
+	corpo.cair_com_pico(false)  # soltou o PULO no meio da pausa
+	verifica.check(corpo.spdv > 0.0 and corpo.pico_restante == 0, "soltar o PULO quebra a pausa e o pato cai na hora")
+	corpo.spdv = CorpoPato.SPD_PULO
+	for i in 16:
+		corpo.cair_com_pico(true)
+	corpo.spdv = CorpoPato.SPD_PULO  # pulo duplo no meio da pausa
+	corpo.cair_com_pico(true)
+	verifica.check(corpo.spdv < 0.0 and corpo.pico_restante == 0, "o pulo duplo cancela a pausa do pico")
+	no.free()
+
+
+## Pula e conta: x = px subidos, y = quadros parados no alto ate comecar a cair.
+func _subida_ate_cair(corpo: CorpoPato, segura: bool) -> Vector2:
+	corpo.spdv = CorpoPato.SPD_PULO
+	corpo.pico_restante = 0
 	var subida := 0.0
 	var parado := 0
 	for i in 60:
 		if corpo.spdv < 0.0:
 			subida -= corpo.spdv
-		corpo.cair_com_pico()
+		corpo.cair_com_pico(segura)
 		parado += 1 if corpo.spdv == 0.0 else 0
 		if corpo.spdv > 0.0:
 			break
-	verifica.check(subida == 30.0 and parado == CorpoPato.PICO_QUADROS + 1,
-		"pausa de 0,2 s no pico, altura de 30 px (subiu %.1f, parado %d quadros)" % [subida, parado])
-	corpo.spdv = CorpoPato.SPD_PULO
-	for i in 16:
-		corpo.cair_com_pico()
-	corpo.spdv = CorpoPato.SPD_PULO  # pulo duplo no meio da pausa
-	corpo.cair_com_pico()
-	verifica.check(corpo.spdv < 0.0 and corpo.pico_restante == 0, "o pulo duplo cancela a pausa do pico")
-	no.free()
+	return Vector2(subida, parado)
 
 
 func _laboratorio_carregado() -> void:

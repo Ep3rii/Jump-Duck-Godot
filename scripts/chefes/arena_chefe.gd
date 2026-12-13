@@ -66,6 +66,9 @@ const COR_EDITOR_SAIDA := Color(0.3, 0.6, 1)
 @export var chefe: NodePath
 ## Quadros entre a derrota do chefe e a saida comecar a abrir.
 @export var espera_saida := 40
+## Sala do Trono (pedido 2026-12-13): a saida so abre quando o pato pega a chave dourada que o Rei
+## larga (chave_rei.gd chama chave_do_rei_pega), nao quando o Rei some.
+@export var vence_pela_chave_do_rei := false
 ## Abre tambem a entrada depois da vitoria (padrao: ela fica fechada).
 @export var reabrir_entrada := false
 ## Quadros da transicao suave da camera ao soltar (camera.gd).
@@ -96,6 +99,12 @@ func _physics_process(_delta: float) -> void:
 	ciclo.passo(_player())
 
 
+## A chave dourada do Rei foi pega (chave_rei.gd, pelo grupo "arena_chefe").
+func chave_do_rei_pega() -> void:
+	if vence_pela_chave_do_rei:
+		ciclo.vencer()
+
+
 ## Para usar a arena em alvos_ao_derrotar (Enemy) ou numa placa: true = chefe vencido.
 func set_active(on: bool) -> void:
 	if on:
@@ -115,6 +124,7 @@ func _montar_modulos() -> void:
 	var camera := CameraArena.new(Game.sala, self, retangulo, fechar_quadros)
 	ciclo = CicloArena.new(portoes, deteccao, camera, _chefe_da_arena, cortina, Game.audio.play_sfx)
 	ciclo.configurar(espera_saida, reabrir_entrada, soltar_quadros)
+	_chefe_da_arena.so_pelo_gatilho = vence_pela_chave_do_rei
 	# musica: a de chefe da entrada fechando ate a vitoria (ou ate o pato voltar para fora)
 	ciclo.fechou.connect(Game.audio.tocar_musica.bind("chefe"))
 	ciclo.vencida.connect(_volta_musica_da_fase)

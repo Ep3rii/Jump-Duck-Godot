@@ -27,7 +27,7 @@ var _partida: Partida
 var _sala: SalaAtual
 var _tocar_som: Callable  # (nome: String) -> void
 var _boiar_machucado: Callable  # () -> bool: na agua, boia ate a superficie
-var _remover_pato: Callable  # () -> void: fim da animacao de morte
+var _mostrar_pato: Callable  # (visivel: bool) -> void: some no fim da morte e volta no checkpoint
 
 
 func _init(corpo: CorpoPato, colisao: ColisaoPato, movimento: MovimentoPato,
@@ -40,13 +40,13 @@ func _init(corpo: CorpoPato, colisao: ColisaoPato, movimento: MovimentoPato,
 
 
 func ligar(estado: EstadoJogo, partida: Partida, sala: SalaAtual, tocar_som: Callable,
-		boiar_machucado: Callable, remover_pato: Callable) -> void:
+		boiar_machucado: Callable, mostrar_pato: Callable) -> void:
 	_estado = estado
 	_partida = partida
 	_sala = sala
 	_tocar_som = tocar_som
 	_boiar_machucado = boiar_machucado
-	_remover_pato = remover_pato
+	_mostrar_pato = mostrar_pato
 
 
 ## source_x: posicao x de quem causou o dano (para o recuo). NAN = sem recuo (queda etc.).
@@ -104,7 +104,7 @@ func passo_machucado() -> void:
 	elif c.player_state == "dead" and c.state_timer >= DEATH_TIME:
 		_estado.game_state = "gameover"
 		_estado.ui_selection = 0
-		_remover_pato.call()
+		_mostrar_pato.call(false)  # fica na fase, escondido: TENTAR DE NOVO o traz de volta
 
 
 ## Pisar (caindo, com o pe acima da linha de pisao) atinge o inimigo; encostar de outro jeito machuca.
@@ -128,6 +128,20 @@ func conferir_fora_do_mapa() -> void:
 	if pos.y > _sala.room_height + FORA_DO_MAPA_BAIXO or pos.x < -FORA_DO_MAPA_LADO \
 			or pos.x > _sala.room_width + FORA_DO_MAPA_LADO:
 		reaparecer(true)
+
+
+## Fim de jogo -> TENTAR DE NOVO (pedido 2026-12-13): vidas cheias e o pato vivo e visivel no
+## ultimo checkpoint (ou no inicio), piscando, sem recarregar a fase (relogio e flores continuam).
+func voltar_do_fim_de_jogo() -> void:
+	_partida.player_lives = _partida.max_lives
+	_estado.abrir("playing")
+	_estado.atualizar_pausa()
+	_corpo.player_state = "alive"
+	_corpo.state_timer = 0
+	_corpo.invulnerability_timer = INVULN_TIME
+	reaparecer(false)
+	_arte.voltar_ao_parado()
+	_mostrar_pato.call(true)
 
 
 ## Volta ao ultimo checkpoint (ou ao inicio). Com perde_vida, custa 1 vida (perigos, sair do mapa).

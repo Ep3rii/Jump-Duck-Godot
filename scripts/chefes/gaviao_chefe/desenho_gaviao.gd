@@ -41,6 +41,8 @@ func quadro() -> int:
 		"transicao":
 			return _bloco_ou(TiraGaviao.B_FURIA, TiraGaviao.B_GRITO) + int(a / 1.5) % 16
 		"fala":
+			if _corpo.duelo:
+				return _quadro_voo()  # pairando no alto, batendo as asas enquanto fala
 			return _bloco_ou(TiraGaviao.B_FALA, TiraGaviao.B_VOO) + int(a / 2.0) % 16
 		"fuga":
 			return _quadro_fuga()

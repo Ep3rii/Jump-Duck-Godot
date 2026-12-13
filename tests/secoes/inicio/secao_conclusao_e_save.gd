@@ -72,18 +72,31 @@ func _jogar_de_novo() -> void:
 	await mundo.wait_level()
 
 
+## Pedido 2026-12-13: sem vidas, TENTAR DE NOVO volta ao ultimo checkpoint com vidas cheias,
+## sem recarregar a fase (o relogio e as flores pegas continuam).
 func _morte_e_fim_de_jogo() -> void:
-	print("-- morte e fim de jogo (D3)")
+	print("-- morte e fim de jogo: volta ao checkpoint")
+	var fase_antes := arvore.current_scene
+	var ponto := mundo.player().position + Vector2(-24, 0)
+	Game.partida.checkpoint_pos = ponto
+	Game.partida.has_checkpoint = true
+	Game.partida.current_collectibles = 1
 	Game.partida.player_lives = 1
 	mundo.player().corpo.invulnerability_timer = 0
 	mundo.player().dano.tomar_dano()
 	await comandos.frames(DEATH_FRAMES)
 	verifica.check(Game.estado.game_state == "gameover", "sem vidas -> FIM DE JOGO")
 	verifica.check(arvore.paused, "fim de jogo pausa a fase")
+	var tempo := Game.partida.level_elapsed_seconds
 	Game.acoes_menu.executar("TENTAR DE NOVO")
-	await mundo.wait_level()
-	verifica.check(Game.estado.current_level_name == ArquivosTeste.FIXTURE, "TENTAR NOVAMENTE fica na mesma fase")
-	verifica.check(Game.partida.player_lives == Game.partida.max_lives and Game.estado.game_state == "playing", "com vidas cheias")
+	await comandos.frames(3)
+	verifica.check(arvore.current_scene == fase_antes and Game.estado.current_level_name == ArquivosTeste.FIXTURE,
+		"TENTAR DE NOVO fica na mesma fase, sem recarregar")
+	verifica.check(Game.partida.player_lives == Game.partida.max_lives and Game.estado.game_state == "playing"
+		and mundo.player().corpo.player_state == "alive" and mundo.player().visible, "com vidas cheias e o pato de volta")
+	verifica.check(mundo.player().position == ponto, "reaparece no ultimo checkpoint (%s)" % mundo.player().position)
+	verifica.check(Game.partida.current_collectibles == 1 and Game.partida.level_elapsed_seconds >= tempo,
+		"as flores pegas e o relogio continuam")
 
 
 func _teclas_de_debug() -> void:

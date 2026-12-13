@@ -42,7 +42,9 @@ func collect(_player: Node) -> void:
 	Game.progresso.chave_rei = true
 	Game.progresso.salvar()
 	Game.audio.play_sfx("key")
-	Game.legendas.legendar(["O PATO PEGOU A CHAVE DOURADA DO REI!"], 2.6, false)
+	Game.legendas.legendar(["O PATO PEGOU A CHAVE DOURADA DO REI!",
+		"A PASSAGEM SE ABRIU: SIGA EM FRENTE!"], 2.6, false)
+	get_tree().call_group("arena_chefe", "chave_do_rei_pega")
 	queue_free()
 
 

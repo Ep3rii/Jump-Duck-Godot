@@ -56,7 +56,9 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
   **checkpoint** ou ao início da fase. Os checkpoints são **invisíveis** (sem bandeira, som ou
   aviso; no editor aparece um retângulo verde) e cada um só é pego **uma vez**: voltar até um
   checkpoint anterior não o reativa, vale sempre o último pego. Recomeçar a fase zera tudo.
-- Sem corações: FIM DE JOGO, e TENTAR DE NOVO recomeça **a mesma fase** com vidas cheias.
+- Sem corações: FIM DE JOGO, e TENTAR DE NOVO devolve as vidas cheias e o pato reaparece no **último
+  checkpoint** (ou no começo, sem checkpoint), sem recarregar a fase: o relógio e as flores pegas
+  continuam. RECOMEÇAR (na pausa) volta a fase do zero.
 - Recorde e estrelas de cada fase, as fases liberadas, se o jogo já foi zerado e a chave
   dourada do Rei ficam em `user://jump_duck_save.cfg`. Menu principal: JOGAR (instalação nova,
   começa pela cutscene inicial) ou CONTINUAR, NOVO JOGO (apaga o progresso, com confirmação),

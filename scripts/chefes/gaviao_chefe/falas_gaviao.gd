@@ -3,8 +3,9 @@ extends RefCounted
 ## Falas do Rei Gaviao e a coreografia do duelo da Sala do Trono (Fase 6).
 ##
 ## Antes da luta ele fala (legendas automaticas, FilaLegendas.legendar) e so ataca depois. No
-## duelo (pedido 2026-12-13: cada fala so depois da animacao) ele primeiro ENTRA voando do alto,
-## pousa no lugar e grita; so entao fala. Com DUELO_HP golpes ele nao cai: sobe ate o centro da
+## duelo (pedidos de 2026-12-13: cada fala so depois da animacao) ele primeiro ENTRA voando do
+## alto, para pairando no alto da sala (CorpoGaviao.ponto_da_fala) e grita; so entao fala,
+## batendo as asas ate as falas acabarem (gaviao_chefe.gd anima mesmo com a fase congelada). Com DUELO_HP golpes ele nao cai: sobe ate o centro da
 ## sala, SO ENTAO desafia o pato (falas_fim), deixa cair a chave dourada (chave_rei.tscn) e voa
 ## para o topo da torre.
 
@@ -57,13 +58,14 @@ func comecar_entrada() -> bool:
 	return true
 
 
-## Desce ate o lugar dele e grita. Devolve true quando acaba a pose (hora das falas).
+## Desce ate o ponto da fala e grita. Devolve true quando acaba a pose (hora das falas).
 func passo_entrada(p: Node2D) -> bool:
 	_corpo.olhar_para(p)
 	if _pousou:
 		return _corpo.timer <= 0
-	_corpo.posicao = _corpo.posicao.move_toward(_corpo.pos_inicial, VEL_ENTRADA)
-	if _corpo.posicao != _corpo.pos_inicial:
+	var alvo := _corpo.ponto_da_fala()
+	_corpo.posicao = _corpo.posicao.move_toward(alvo, VEL_ENTRADA)
+	if _corpo.posicao != alvo:
 		return false
 	_pousou = true
 	_corpo.timer = POSE_ENTRADA
@@ -72,7 +74,7 @@ func passo_entrada(p: Node2D) -> bool:
 	return false
 
 
-## Pousado, gritando (o desenho troca o voo pelo grito).
+## Parado no alto, gritando (o desenho troca o voo pelo grito).
 func fazendo_pose() -> bool:
 	return _corpo.state == "entrada" and _pousou
 

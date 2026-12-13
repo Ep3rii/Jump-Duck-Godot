@@ -99,7 +99,7 @@ func _cair_ou_pousar() -> void:
 		return
 	if _corpo.spdv >= 0.0 and _corpo.fall_start_y < 0.0:
 		_corpo.fall_start_y = _corpo.posicao.y
-	_corpo.cair_com_pico()
+	_corpo.cair_com_pico(_entrada.pulo_segurado)
 
 
 ## No chao depois de uma queda: dano se foi alta, poeira e "land" se passou de 10 px.

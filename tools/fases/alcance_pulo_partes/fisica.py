@@ -10,7 +10,7 @@ MAX_FALL = 6.0          # player/corpo_pato.gd QUEDA_MAX
 BUFFER = 6              # quadros do buffer de pulo
 QUIQUE = 0.8            # quique do pisao = spd_pulo * 0.8 (player/dano_pato.gd QUIQUE_DO_PISAO)
 QUEDA_DANO = 96         # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
-PICO_QUADROS = 12       # player/corpo_pato.gd PICO_QUADROS (pausa no pico, pedido 2026-12-13)
+PICO_QUADROS = 8        # player/corpo_pato.gd PICO_QUADROS (pausa no pico com PULO segurado)
 PICO_ANDAR = 0.5        # player/corpo_pato.gd PICO_ANDAR (anda a metade na pausa)
 
 
@@ -76,7 +76,7 @@ class Pato:
         self.y += self.spdv
 
     def _cair_com_pico(self):
-        """CorpoPato.cair_com_pico: parado PICO_QUADROS no ar quando para de subir."""
+        """CorpoPato.cair_com_pico com o PULO segurado (o maior alcance): parado PICO_QUADROS."""
         if self.pico > 0 and self.spdv == 0.0:
             self.pico -= 1
             return

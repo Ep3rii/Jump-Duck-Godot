@@ -12,6 +12,7 @@ var ao_jogar_fase: Callable  # (indice: int, pelo_menu: bool) : fase da lista
 var ao_jogar_sala: Callable  # (sala: String) : partida nova numa sala fora da lista
 var ao_ir_ao_menu: Callable  # () : menu principal
 var ao_recomecar_fase: Callable  # () : a fase atual de novo
+var ao_tentar_de_novo: Callable  # () : fim de jogo -> volta ao ultimo checkpoint com vidas cheias
 var ao_proxima_fase: Callable  # () : fase seguinte da lista
 var ao_ver_final: Callable  # () : cutscene final
 var ao_sair: Callable  # () : fecha o jogo
@@ -45,7 +46,7 @@ func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
 		"MENU": _ir_ao_menu,
 		# Fim de jogo recomeca a fase com vidas cheias (decisao D3).
 		"RECOMEÇAR": _recomecar_fase, "JOGAR DE NOVO": _recomecar_fase,
-		"TENTAR DE NOVO": _recomecar_fase, "PRÓXIMA FASE": _proxima_fase,
+		"TENTAR DE NOVO": _tentar_de_novo, "PRÓXIMA FASE": _proxima_fase,
 		"VER O FINAL": _ver_final,
 	}
 	_voltas = {
@@ -138,6 +139,10 @@ func _ir_ao_menu() -> void:
 
 func _recomecar_fase() -> void:
 	ao_recomecar_fase.call()
+
+
+func _tentar_de_novo() -> void:
+	ao_tentar_de_novo.call()
 
 
 func _proxima_fase() -> void:

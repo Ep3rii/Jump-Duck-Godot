@@ -222,10 +222,10 @@ Sala do Trono, fase6/fase7 = A Escadaria/Vento Forte, fase8 = O Poço Alto, fina
 
 ## Pulo, falas, jacaré, Rei e o poço alto (13/12/2026)
 
-- **Pulo:** a altura continua 30 px (simples) e 60 px (duplo); no pico o pato fica **0,2 s
-  parado no ar** (`CorpoPato.PICO_QUADROS`), andando a metade nesse tempo (`PICO_ANDAR`): o pulo
-  correndo ganha ~12 px. Qualquer impulso na pausa (pulo duplo, quique, corrente) a cancela.
-  `tools/fases/alcance_pulo.py` acompanha.
+- **Pulo:** a altura continua 30 px (simples) e 60 px (duplo); no pico o pato fica **~0,125 s
+  parado no ar** (8 quadros, `CorpoPato.PICO_QUADROS`) **só com o PULO segurado**: soltar o PULO
+  quebra a pausa e ele cai na hora. Na pausa anda a metade (`PICO_ANDAR`). Qualquer impulso
+  (pulo duplo, quique, corrente) também a cancela. `tools/fases/alcance_pulo.py` acompanha.
 - **Cutscenes:** sem a dica "ENTER: PULAR"; só o **ESPAÇO** (a tecla de pular) avança, fala a
   fala (o relógio vai ao começo da próxima legenda; os sons do trecho saltado não tocam).
 - **Jacaré gigante:** todo salto que erra o pato o deixa **tonto 2 s** na superfície (sem

@@ -17,6 +17,8 @@ const HURT_TIME := 40
 const DUELO_HP := 5
 ## Estados em que encostar nele nao machuca (fora da luta, falas, fuga, caido ou na transicao).
 const ESTADOS_SEM_DANO: Array[String] = ["espera", "entrada", "fala", "fuga", "caindo", "atordoado", "transicao"]
+## Estados em que ele segue animado com a fase congelada pela caixa de texto (bate as asas).
+const ESTADOS_ANIMADOS_NA_FALA: Array[String] = ["fala", "fuga"]
 
 ## Paredes e chao da arena (px). A investida termina batendo numa das paredes.
 @export var limite_esq := 208.0
@@ -54,11 +56,16 @@ func _enemy_ready() -> void:
 	effect_offset = Vector2(0, -6)
 	particula_derrota = "pena"
 	particulas_qtd = 48
+	# a caixa de texto congela a arvore; ele continua batendo as asas (_anima_na_fala)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_montar_modulos()
 	position = corpo.posicao_de_espera()
 
 
 func _physics_process(_delta: float) -> void:
+	if get_tree().paused:
+		_anima_na_fala()
+		return
 	if Game.estado.game_state != "playing":
 		return
 	# pisao vale atordoado e nos ataques (1 por ataque), nunca pairando no alto (pode_levar_golpe)
@@ -69,6 +76,15 @@ func _physics_process(_delta: float) -> void:
 
 func _draw() -> void:
 	desenho.desenhar(self, is_hurt())
+
+
+## Fase congelada: so as falas (Game.estado.dialogo_congelado) mantem as asas batendo; a pausa
+## do menu congela tudo, como os outros inimigos.
+func _anima_na_fala() -> void:
+	if not Game.estado.dialogo_congelado or not corpo.state in ESTADOS_ANIMADOS_NA_FALA:
+		return
+	corpo.anim += 1.0
+	queue_redraw()
 
 
 func sombra_largura() -> float:

@@ -60,7 +60,7 @@ def _objetos(f, Y):
     f.add("arena_chefe", 0, 0, nome="ArenaChefe", retangulo=R2((arena_x, 32, 384, 224)),
           tipo_portao="torre", portoes_entrada=PV2([(arena_x, Y)]),
           portoes_saida=PV2([(px(97), Y)]), chefe=NP("../../Entidades/Gaviao"),
-          espera_saida=600)
+          espera_saida=20, vence_pela_chave_do_rei=True)  # a saida abre quando o pato pega a chave
 
 
 def sala_do_trono():

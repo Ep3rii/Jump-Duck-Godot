@@ -78,3 +78,11 @@ static func _tamanho_que_cabe(resolution_index: int) -> Vector2i:
 	var screen := DisplayServer.screen_get_size()
 	var display_scale := minf(1.0, minf(float(screen.x) / tamanho.x, float(screen.y) / tamanho.y))
 	return Vector2i(floori(tamanho.x * display_scale), floori(tamanho.y * display_scale))
+
+
+## Camada de CanvasLayer nova (menus, toque, fade) pendurada em 'pai'.
+static func nova_camada(pai: Node, camada: int) -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.layer = camada
+	pai.add_child(layer)
+	return layer

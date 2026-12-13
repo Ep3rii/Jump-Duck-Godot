@@ -77,13 +77,29 @@ func _falas_antes_do_duelo() -> void:
 		viu_entrada = viu_entrada or _rei.corpo.state == "entrada"
 		falou_antes_de_pousar = falou_antes_de_pousar or not Game.legendas.fila.is_empty()
 		await comandos.frames(1)
-	verifica.check(viu_entrada and not falou_antes_de_pousar and _rei.position == _rei.corpo.pos_inicial,
-		"o Rei entra voando e pousa antes de falar (%s)" % _rei.position)
+	verifica.check(viu_entrada and not falou_antes_de_pousar and _rei.position == _rei.corpo.ponto_da_fala(),
+		"o Rei entra voando e para no alto antes de falar (%s)" % _rei.position)
 	var fala: String = Game.legendas.atual().get("texto", "")
 	verifica.check(_rei.corpo.state == "fala" and not _rei.harmful() and fala.begins_with("REI GAVIÃO"),
 		"o Rei fala antes do duelo, na caixa de texto (%s)" % fala)
+	await _bate_asas_na_fala()
 	await _dialogo(_rei)
 	verifica.check(await espera_chefe.falas_ate(func(): return _rei.corpo.state == "voo", 900), "depois das falas o duelo comeca")
+
+
+## Com a fala na tela a fase congela, mas o Rei continua batendo as asas no alto (o quadro
+## da tira muda) ate as falas acabarem.
+func _bate_asas_na_fala() -> void:
+	for i in 30:
+		if Game.estado.dialogo_congelado:
+			break
+		await comandos.frames(1)
+	var q0: int = _rei.desenho.quadro()
+	var pos0: Vector2 = _rei.position
+	for i in 20:
+		await arvore.process_frame
+	verifica.check(Game.estado.dialogo_congelado and _rei.desenho.quadro() != q0 and _rei.position == pos0,
+		"na fala congelada o Rei segue batendo as asas no alto (quadro %d -> %d)" % [q0, _rei.desenho.quadro()])
 
 
 func _so_mergulhos() -> void:
@@ -151,6 +167,12 @@ func _fuga_e_chave_dourada() -> void:
 		if (chave != null and chave.no_chao()) or Game.progresso.chave_rei:
 			break  # (o pato pode estar bem embaixo e pegar a chave assim que ela pousa)
 	verifica.check((chave != null and chave.no_chao()) or Game.progresso.chave_rei, "ele deixa cair a chave dourada")
+	for i in 60:  # a chave no chao e o Rei ja longe: a saida espera o pato pegar a chave
+		if Game.estado.dialogo_congelado:
+			Game.legendas.pular_todas()
+		await comandos.frames(1)
+	verifica.check(Game.progresso.chave_rei or _arena.ciclo.estado == "luta",
+		"sem pegar a chave a saida nao abre sozinha (%s)" % _arena.ciclo.estado)
 	if is_instance_valid(chave):
 		mundo.reset_player(chave.position)
 	await comandos.frames(3)
@@ -160,14 +182,17 @@ func _fuga_e_chave_dourada() -> void:
 
 
 func _arena_liberada() -> void:
-	for i in 900:
+	var siga := false
+	for i in 150:
+		siga = siga or Game.legendas.fila.any(func(l): return String(l.get("texto", "")).contains("SIGA EM FRENTE"))
 		if _arena.ciclo.estado == "liberada":
 			break
 		if Game.estado.dialogo_congelado:
 			Game.legendas.pular_todas()
 		await comandos.frames(1)
 	verifica.check(_arena.ciclo.estado == "liberada" and (not is_instance_valid(_rei) or _rei.is_queued_for_deletion()),
-		"o Rei voou para o topo e a saida da arena abriu")
+		"pegou a chave: a saida da arena abre logo")
+	verifica.check(siga, "e um aviso manda seguir em frente")
 	await mundo.concluir()
 	verifica.check(Game.estado.game_state == "complete" and Game.progresso.best.has("fase5"), "com a chave a escadaria conclui a fase 6")
 	Game.acoes_menu.executar("PRÓXIMA FASE")

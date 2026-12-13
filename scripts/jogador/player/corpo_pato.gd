@@ -16,10 +16,11 @@ const SPD_PULO := -3.75
 const SPD_ANDANDO := 2.0
 const GRAVIDADE := 0.25
 const QUEDA_MAX := 6.0
-## Pausa no pico do pulo (pedido 2026-12-13): 12 quadros (0,2 s) parado no ar antes de cair. Nao
-## muda a altura. Na pausa o pato anda a metade (PICO_ANDAR): com a velocidade cheia o pulo
-## correndo ganharia ~24 px e passaria das pedras que caem (vaos de 2 com pedras de 3 blocos).
-const PICO_QUADROS := 12
+## Pausa no pico do pulo (pedidos de 2026-12-13): 8 quadros (~0,125 s; a 60 quadros por segundo
+## nao da 0,125 exato) parado no ar, so com o PULO segurado: soltar quebra a pausa e o pato cai
+## na hora. Nao muda a altura. Na pausa o pato anda a metade (PICO_ANDAR): com a velocidade cheia
+## o pulo correndo passaria das pedras que caem.
+const PICO_QUADROS := 8
 const PICO_ANDAR := 0.5
 
 var spdh: float = 0.0
@@ -63,15 +64,16 @@ func cair_um_quadro() -> void:
 	spdv = minf(spdv + GRAVIDADE, QUEDA_MAX)
 
 
-## Gravidade do pato no controle: ao parar de subir, fica PICO_QUADROS parado no ar. Qualquer
-## impulso nesse meio tempo (pulo duplo, quique, corrente de ar) muda spdv e cancela a pausa.
-func cair_com_pico() -> void:
-	if pico_restante > 0 and spdv == 0.0:
+## Gravidade do pato no controle: ao parar de subir com o PULO segurado, fica PICO_QUADROS
+## parado no ar. Soltar o PULO ou um impulso nesse meio tempo (pulo duplo, quique, corrente de
+## ar, que mudam spdv) quebra a pausa.
+func cair_com_pico(segurando_pulo: bool) -> void:
+	if pico_restante > 0 and spdv == 0.0 and segurando_pulo:
 		pico_restante -= 1
 		return
 	pico_restante = 0
 	var subia := spdv < 0.0
 	cair_um_quadro()
-	if subia and spdv >= 0.0:
+	if segurando_pulo and subia and spdv >= 0.0:
 		spdv = 0.0
 		pico_restante = PICO_QUADROS

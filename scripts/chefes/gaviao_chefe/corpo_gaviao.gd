@@ -57,6 +57,11 @@ func posicao_de_espera() -> Vector2:
 	return pos_inicial
 
 
+## Duelo: onde ele para no alto para as falas de antes da luta (batendo as asas).
+func ponto_da_fala() -> Vector2:
+	return Vector2(pos_inicial.x, altura_voo)
+
+
 ## Golpes levados (0..9).
 func golpes() -> int:
 	return clampi(max_hp - hp, 0, max_hp)

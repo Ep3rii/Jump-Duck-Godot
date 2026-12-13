@@ -66,10 +66,10 @@ func _ready() -> void:
 	TelaJanela.limitar_tamanho_minimo()
 	TelaJanela.configurar_raiz(get_tree().root, TelaJanela.TELA)
 	ui = InterfaceJogo.new()
-	_nova_camada(CAMADA_UI).add_child(ui)  # menus na grade de 320x180, centrada
+	TelaJanela.nova_camada(self, CAMADA_UI).add_child(ui)  # menus na grade de 320x180, centrada
 	toque = ControlesToque.new()
-	_nova_camada(CAMADA_TOQUE).add_child(toque)
-	_nova_camada(CAMADA_FADE).add_child(_fade)
+	TelaJanela.nova_camada(self, CAMADA_TOQUE).add_child(toque)
+	TelaJanela.nova_camada(self, CAMADA_FADE).add_child(_fade)
 	add_child(audio)
 	config.aplicar()
 	# Sintetiza todos os sons agora (e nao no primeiro play_sfx, no meio do jogo).
@@ -127,7 +127,6 @@ func _physics_process(delta: float) -> void:
 	_navegacao.passo(NavegacaoMenu.entrada_do_quadro(mouse))
 
 
-# ---------------------------------------------------------------- fluxo de fases
 ## Troca de cena com fade. Pausa tudo enquanto a tela esta escura.
 func room_goto(room_name: String) -> void:
 	if estado.transitioning:
@@ -158,10 +157,8 @@ func start_new_game() -> void:
 	room_goto(INTRO_SCENE)
 
 
-## Comeca uma partida a partir da fase 'index' (selecao de fases / continuar).
-## 'pelo_menu': entrada vinda do menu principal (JOGAR, CONTINUAR, FASES). Entrar na fase 1
-## (a fazenda, indice 0) pelo menu sempre passa pela cutscene inicial, que termina chamando
-## play_level(0) sem a flag. Recomecar (restart_level) nunca passa por aqui.
+## Partida a partir da fase 'index'. Vinda do menu ('pelo_menu': JOGAR, CONTINUAR, FASES), a
+## fazenda (indice 0) passa pela cutscene inicial, que depois chama play_level(0) sem a flag.
 func play_level(index: int, pelo_menu := false) -> void:
 	if index < 0 or index >= fases.lista.size():
 		return
@@ -181,7 +178,16 @@ func continue_game() -> void:
 	play_level(clampi(progresso.unlocked_count - 1, 0, fases.lista.size() - 1), true)
 
 
-## Recomeca a fase atual (fim de jogo, pausa, "jogar novamente", F3).
+## Fim de jogo -> TENTAR DE NOVO: o pato volta ao ultimo checkpoint (DanoPato); sem pato, recomeca.
+func continuar_do_checkpoint() -> void:
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if p != null and estado.in_level:
+		p.dano.voltar_do_fim_de_jogo()
+	else:
+		restart_level()
+
+
+## Recomeca a fase atual (pausa, "jogar novamente", F3).
 ## Vidas cheias se tinham acabado; um resultado ja registrado desta fase e descartado.
 func restart_level() -> void:
 	if estado.current_level_name.is_empty():
@@ -271,6 +277,7 @@ func _ligar_fluxo_dos_menus() -> void:
 	acoes_menu.ao_jogar_sala = jogar_sala
 	acoes_menu.ao_ir_ao_menu = go_to_menu
 	acoes_menu.ao_recomecar_fase = restart_level
+	acoes_menu.ao_tentar_de_novo = continuar_do_checkpoint
 	acoes_menu.ao_proxima_fase = go_to_next_level
 	acoes_menu.ao_ver_final = play_ending
 	acoes_menu.ao_sair = func() -> void: get_tree().quit()
@@ -279,13 +286,6 @@ func _ligar_fluxo_dos_menus() -> void:
 func _pausar_arvore(pausada: bool) -> void:
 	if is_inside_tree():
 		get_tree().paused = pausada
-
-
-func _nova_camada(camada: int) -> CanvasLayer:
-	var layer := CanvasLayer.new()
-	layer.layer = camada
-	add_child(layer)
-	return layer
 
 
 func _abrir_pausa() -> void:

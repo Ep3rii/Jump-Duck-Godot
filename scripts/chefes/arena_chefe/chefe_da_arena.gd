@@ -8,6 +8,8 @@ extends RefCounted
 var _chefe: Node = null
 var _tem_chefe: bool = false
 var _derrotado: bool = false
+## A vitoria so vem de fora (vencer(), ex.: a chave do Rei pega), nunca do chefe sumir ou do hp.
+var so_pelo_gatilho: bool = false
 ## So a identidade da arena: e o argumento de comecar_luta(arena).
 var _arena: Node
 
@@ -38,8 +40,8 @@ func avisar_reinicio() -> void:
 
 
 func derrotado() -> bool:
-	if _derrotado:
-		return true
+	if _derrotado or so_pelo_gatilho:
+		return _derrotado
 	if not _tem_chefe:
 		return false
 	if _chefe == null or not is_instance_valid(_chefe) or _chefe.is_queued_for_deletion():
