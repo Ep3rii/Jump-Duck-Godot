@@ -77,8 +77,8 @@ func disponivel() -> bool:
 
 
 func ativo() -> bool:
-	return usando_toque and disponivel() and Game.in_level and not Game.transitioning \
-		and Game.game_state == "playing"
+	return usando_toque and disponivel() and Game.estado.in_level and not Game.estado.transitioning \
+		and Game.estado.game_state == "playing"
 
 
 func _notification(what: int) -> void:
@@ -100,7 +100,7 @@ func _input(event: InputEvent) -> void:
 	usando_toque = true
 	var ev := make_input_local(event)
 	var idx: int = ev.index
-	if Game.game_state == "cutscene":
+	if Game.estado.game_state == "cutscene":
 		# cutscene: tocar em qualquer lugar pula
 		if ev is InputEventScreenTouch and ev.pressed:
 			_apertar("confirm")

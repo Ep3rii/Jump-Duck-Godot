@@ -1,6 +1,6 @@
 extends Level
 ## Fase de testes (1680x640): o tutorial original convertido do GameMaker. Os testes
-## automaticos (tests/test_runner.gd) dependem deste layout; nao esta em Game.levels.
+## automaticos (tests/test_runner.gd) dependem deste layout; nao esta em Game.fases.lista.
 ## Os tiles (so decoracao) vem de tile_data.gd, convertido da sala do GameMaker.
 
 const LevelTiles := preload("res://scripts/nucleo/tile_data.gd")

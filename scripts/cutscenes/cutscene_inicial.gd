@@ -92,16 +92,16 @@ var _sfx := {}
 
 func _enter_tree() -> void:
 	Game.leave_level()
-	Game.room = "cutscene_inicial"
-	Game.room_width = Game.TELA.x
-	Game.room_height = Game.TELA.y
-	Game.cam_pos = Vector2.ZERO
-	Game.view_size = Vector2(Game.TELA)
+	Game.sala.room = "cutscene_inicial"
+	Game.sala.room_width = TelaJanela.TELA.x
+	Game.sala.room_height = TelaJanela.TELA.y
+	Game.sala.cam_pos = Vector2.ZERO
+	Game.sala.view_size = Vector2(TelaJanela.TELA)
 
 
 func _ready() -> void:
-	if Game.game_state != "cutscene":
-		Game.game_state = "cutscene"
+	if Game.estado.game_state != "cutscene":
+		Game.estado.game_state = "cutscene"
 	var cam := Camera2D.new()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(cam)
@@ -280,7 +280,7 @@ func _process(delta: float) -> void:
 func _som(em: float, nome: String) -> void:
 	if t >= em and not _sfx.has(em):
 		_sfx[em] = true
-		Game.play_sfx(nome)
+		Game.audio.play_sfx(nome)
 
 
 func _finish() -> void:
@@ -324,9 +324,9 @@ func _draw_cenario() -> void:
 	var tiles := Sprites.art("tileset_grama")
 	if tiles == null:
 		return
-	for x in range(0, Game.TELA.x + 16, 16):
+	for x in range(0, TelaJanela.TELA.x + 16, 16):
 		draw_texture_rect_region(tiles, Rect2(x, FLOOR_Y, 16, 16), Rect2(16, 16, 16, 16))
-		for y in range(int(FLOOR_Y) + 16, Game.TELA.y + 16, 16):
+		for y in range(int(FLOOR_Y) + 16, TelaJanela.TELA.y + 16, 16):
 			draw_texture_rect_region(tiles, Rect2(x, y, 16, 16), Rect2(16, 48, 16, 16))
 
 
@@ -480,17 +480,17 @@ func _draw_overlay() -> void:
 			var fala := tx.size() > 3  # fala do Rei Gaviao: amarelo
 			var cor := Color("#feae34") if fala else CaixaTexto.COR_TEXTO
 			# legenda na caixa de texto do jogo, letra a letra (passa sozinha, pelo tempo)
-			letras = CaixaTexto.desenha_legenda(_overlay, Vector2(Game.TELA.x * 0.5, 40.0), tx[2],
+			letras = CaixaTexto.desenha_legenda(_overlay, Vector2(TelaJanela.TELA.x * 0.5, 40.0), tx[2],
 				t - tx[0], CaixaTexto.MADEIRA, cor, a)
 	if letras > _letras_legenda and letras / CaixaTexto.BLIP_A_CADA != _letras_legenda / CaixaTexto.BLIP_A_CADA:
-		Game.tocar_blip()
+		Game.audio.tocar_blip()
 	_letras_legenda = letras
 	if t > 1.0:
 		var dica := "ENTER: PULAR"
-		var x := Game.TELA.x - 4.0
+		var x := TelaJanela.TELA.x - 4.0
 		var w := PixelFont.width(dica)
-		_overlay.draw_rect(Rect2(floorf(x - w - 3.0), Game.TELA.y - 12.0, w + 7.0, 12.0), Color("#181425"))
-		PixelFont.draw_plain(_overlay, x, Game.TELA.y - 6.0, dica, Color.WHITE, PixelFont.RIGHT)
+		_overlay.draw_rect(Rect2(floorf(x - w - 3.0), TelaJanela.TELA.y - 12.0, w + 7.0, 12.0), Color("#181425"))
+		PixelFont.draw_plain(_overlay, x, TelaJanela.TELA.y - 6.0, dica, Color.WHITE, PixelFont.RIGHT)
 
 
 ## Texto centralizado numa faixa escura (le contra o ceu), desbotando em quadriculado.

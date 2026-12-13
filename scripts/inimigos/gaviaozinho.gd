@@ -168,7 +168,7 @@ func stomp_line_y() -> float:
 
 
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 	_anim += 1.0
 	_cooldown -= 1
@@ -299,7 +299,7 @@ func _patrulha(p: Node2D) -> void:
 		state = "preparo"
 		_timer = 0
 		dir = 1 if p.position.x >= position.x else -1
-		Game.play_sfx("screech")
+		Game.audio.play_sfx("screech")
 
 
 ## Parede logo a frente na altura do corpo. So conta se ele ja nao esta dentro de uma (posto
@@ -344,7 +344,7 @@ func _comeca_investida(p: Node2D) -> void:
 		_alvo_y = _sy  # parede logo ali: nem desce (e mede de novo, agora reto)
 		_span = _mede_investida(snap)
 	_dur = maxi(16, ceili(_span / INVESTIDA_VEL))
-	Game.play_sfx("swoop")
+	Game.audio.play_sfx("swoop")
 
 
 ## Altura da investida a nx px do comeco (a mesma conta na medida e no movimento).

@@ -1,8 +1,8 @@
 extends Node2D
 ## Climax do fim da fase 9 (fase8.tscn, "O POCO ALTO"): quando o pato chega no alto (pisando na
-## area 'gatilho'), a musica fica tensa (Game.musica_tensa), a camera desliza ate o portao do topo
+## area 'gatilho'), a musica fica tensa (Game.audio.musica_tensa), a camera desliza ate o portao do topo
 ## (camera.gd mostrar) e o REI GAVIAO desce voando pela claraboia do teto, para no alto da sala,
-## provoca o pato com uma fala curta (Game.legendar) e some de novo para o alto. O pato fica
+## provoca o pato com uma fala curta (Game.legendas.legendar) e some de novo para o alto. O pato fica
 ## parado so durante a passagem (player.conduzir); quando o Rei vai embora, a camera volta e o
 ## controle tambem. Acontece uma vez por fase carregada.
 ## A musica tensa desliga quando o pato morre ou sai do alto (e religa quando ele volta para a
@@ -57,7 +57,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 	_anim += 1.0
 	var p: Node2D = get_tree().get_first_node_in_group("player")
@@ -76,12 +76,12 @@ func _physics_process(_delta: float) -> void:
 				position = entrada.lerp(parada, e) + Vector2(roundf(sin(k * TAU) * 5.0), 0.0)
 				_dir = -1 if p.position.x < position.x else 1
 			if _t == ATRASO:
-				Game.play_sfx("swoop")
+				Game.audio.play_sfx("swoop")
 			if k >= 1.0:
 				estado = "fala"
 				_t = 0
-				Game.play_sfx("screech")
-				var seg := Game.legendar(Array(falas), 2.8, true)
+				Game.audio.play_sfx("screech")
+				var seg := Game.legendas.legendar(Array(falas), 2.8, true)
 				_espera_fala = int(ceil(seg * 60.0)) + DEPOIS_DA_FALA
 		"fala":
 			# com a fala esperando o jogador a fase congela; o contador so anda depois dela
@@ -90,7 +90,7 @@ func _physics_process(_delta: float) -> void:
 			if _espera_fala <= 0:
 				estado = "indo"
 				_t = 0
-				Game.play_sfx("swoop")
+				Game.audio.play_sfx("swoop")
 				_soltar(p)
 		"indo":
 			_t += 1
@@ -114,7 +114,7 @@ func _comeca(p: Node2D) -> void:
 	estado = "chegando"
 	_t = 0
 	position = entrada
-	Game.musica_tensa(true)
+	Game.audio.musica_tensa(true)
 	var cam := get_viewport().get_camera_2d()
 	if cam != null and cam.has_method("mostrar"):
 		cam.mostrar(ponto_camera, CAMERA_IDA)
@@ -134,7 +134,7 @@ func _soltar(p: Node2D) -> void:
 ## fica tensa de novo (ate o portao abrir).
 func _musica_depois(p: Node2D) -> void:
 	var st: String = p.player_state
-	var quer := Game.musica_tensa_ligada
+	var quer := Game.audio.musica_tensa_ligada
 	if st == "dead" or st == "hurt":
 		quer = false
 		_calma = CALMA
@@ -144,8 +144,8 @@ func _musica_depois(p: Node2D) -> void:
 			quer = false
 		else:
 			quer = zona_tensa.has_point(p.position) and not _portao_aberto()
-	if quer != Game.musica_tensa_ligada:
-		Game.musica_tensa(quer)
+	if quer != Game.audio.musica_tensa_ligada:
+		Game.audio.musica_tensa(quer)
 
 
 func _portao_aberto() -> bool:

@@ -198,8 +198,8 @@ func comecar_luta(_arena: Node = null) -> void:
 	state = "nadando"
 	leaps_left = 2
 	_pick_leap_target(_player())
-	Game.set_boss(DISPLAY_NAME, hp, max_hp)  # so os valores: o HUD nao desenha mais barra
-	Game.play_sfx("splash")
+	Game.partida.set_boss(DISPLAY_NAME, hp, max_hp)  # so os valores: o HUD nao desenha mais barra
+	Game.audio.play_sfx("splash")
 
 
 ## Chamado pela arena quando o pato reaparece fora dela (checkpoint): tudo como no inicio.
@@ -222,7 +222,7 @@ func reiniciar_luta() -> void:
 	_carencia = 0
 	_caindo_ferido = false
 	leaps_left = 2
-	Game.clear_boss()
+	Game.partida.clear_boss()
 	queue_redraw()
 
 
@@ -291,7 +291,7 @@ func _ferir(estava: String) -> void:
 	_mouth = 0.0
 	_caindo_ferido = estava == "salto" and position.y < _surface()
 	_vy = maxf(_vy, 1.0) if _caindo_ferido else 0.0
-	Game.boss_hp = hp
+	Game.partida.boss_hp = hp
 
 
 ## Derrotado: nao some (nem chama o enemy.defeat(), que tiraria o no da arvore). Desmaia no
@@ -314,10 +314,10 @@ func defeat() -> void:
 	if _pisca != null and _pisca.is_valid():
 		_pisca.kill()
 	modulate.a = 1.0
-	Game.boss_hp = 0
-	Game.clear_boss()
-	Game.play_sfx("stomp")
-	Game.play_sfx("complete")
+	Game.partida.boss_hp = 0
+	Game.partida.clear_boss()
+	Game.audio.play_sfx("stomp")
+	Game.audio.play_sfx("complete")
 	for path in alvos_ao_derrotar:
 		var alvo := get_node_or_null(path)
 		if alvo != null and alvo.has_method("set_active"):
@@ -381,7 +381,7 @@ func _clamp_x(x: float) -> float:
 
 
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing" or water == null:
+	if Game.estado.game_state != "playing" or water == null:
 		return
 	_anim += 1.0
 	var p := _player()
@@ -402,7 +402,7 @@ func _physics_process(_delta: float) -> void:
 				position.y = minf(position.y + _vy, _y_boia)
 				if position.y >= _y_boia:
 					_vy = 0.0
-					Game.play_sfx("splash")
+					Game.audio.play_sfx("splash")
 					Particulas.emit(get_tree(), "respingo", Vector2(position.x, water.surface_y()), 10)
 			else:
 				position.y = move_toward(position.y, _y_boia, 0.5)
@@ -435,7 +435,7 @@ func _physics_process(_delta: float) -> void:
 			_vy += LEAP_GRAVITY
 			position.y += _vy
 			if _vy > 0.0 and position.y >= _surface():
-				Game.play_sfx("splash")
+				Game.audio.play_sfx("splash")
 				leaps_left -= 1
 				state = "nadando"
 				if leaps_left > 0:
@@ -451,7 +451,7 @@ func _physics_process(_delta: float) -> void:
 				state = "mordida"
 				_timer = BITE_TIME
 				_mouth = 1.0
-				Game.play_sfx("bite")
+				Game.audio.play_sfx("bite")
 		"mordida":
 			if _acertou:
 				# pegou o pato: segura a boca fechada e depois mergulha
@@ -478,7 +478,7 @@ func _physics_process(_delta: float) -> void:
 				if position.y >= _surface():
 					_caindo_ferido = false
 					_vy = 0.0
-					Game.play_sfx("splash")
+					Game.audio.play_sfx("splash")
 			else:
 				position.y = move_toward(position.y, _surface() + DEEP, 1.0)
 			if _timer <= 0 and not _caindo_ferido:
@@ -539,7 +539,7 @@ func _prende() -> void:
 		position.y = _preso_y()
 	else:
 		position.y = _surface()
-	Game.play_sfx("stomp")
+	Game.audio.play_sfx("stomp")
 
 
 func _solta_tronco() -> void:
@@ -631,7 +631,7 @@ func _start_leap(p: Node2D) -> void:
 	_vy0 = -_vy
 	state = "salto"
 	_mouth = 1.0
-	Game.play_sfx("splash")
+	Game.audio.play_sfx("splash")
 
 
 # ---------------------------------------------------------------- desenho

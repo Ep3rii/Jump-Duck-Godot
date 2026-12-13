@@ -1,8 +1,18 @@
+class_name TelaJanela
 extends RefCounted
 ## Janela do jogo: escala inteira da tela de 384x216, modo (tela cheia, sem borda, janela) e
 ## tamanho. O tamanho novo da janela fica pendente e e aplicado no proximo quadro de fisica
 ## (aplicar_redimensionamento, chamado pelo Game), depois da troca de modo.
 
+## Tela do jogo: 384x216 pixels do jogo (o mundo visivel), ampliada por um fator INTEIRO
+## (Window.CONTENT_SCALE_STRETCH_INTEGER): 3x com faixas pretas em 1280x720, 5x em 1920x1080,
+## 6x com faixas em 2560x1440, 10x em 4K. Assim cada pixel da arte tem sempre o mesmo numero
+## de pixels da tela (nada de contorno de 3 e 4 px, nem a arte tremendo com a camera), e o HUD
+## tem o mesmo pixel do mundo.
+const TELA := Vector2i(384, 216)
+## Os menus foram desenhados numa grade de 320x180: ficam centrados na tela de 384x216.
+const UI_DESIGN := Vector2(320, 180)
+const UI_OFS := (Vector2(TELA) - UI_DESIGN) / 2.0
 ## Tamanhos de janela da opcao TAMANHO (indice = resolution_index).
 const TAMANHOS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
 const TAMANHO_MINIMO := Vector2i(960, 540)
@@ -11,7 +21,7 @@ var pending_resize := false
 var pending_window_size := Vector2i(1920, 1080)
 
 
-## Tela de 'tela' pixels ampliada so por fatores inteiros (ver Game.TELA).
+## Tela de 'tela' pixels ampliada so por fatores inteiros (ver TELA).
 static func configurar_raiz(root: Window, tela: Vector2i) -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP

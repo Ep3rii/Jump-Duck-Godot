@@ -1,7 +1,7 @@
 extends RefCounted
 ## Caixa de texto do jogo: moldura em pixel art (madeira na fazenda/brejo, pedra na torre), fonte
 ## pequena (pixel_font.gd draw_peq), texto letra a letra e o "blip" das letras.
-## Usada pelas falas e legendas (ui.gd, Game.legendar), pelos baloes das placas (dica.gd) e dos
+## Usada pelas falas e legendas (ui.gd, Game.legendas.legendar), pelos baloes das placas (dica.gd) e dos
 ## bichos (animal.gd). A cutscene pode usar desenha_legenda() (ver abaixo).
 ## Uso: const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
 ##

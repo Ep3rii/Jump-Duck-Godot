@@ -1,25 +1,25 @@
 extends Camera2D
 ## obj_camera: segue o jogador com suavizacao (lerp 0.8 em X, 0.1 em Y), limitado a sala.
-## A altura do enquadramento vem de Level.camera_offset_y (Game.camera_offset_y).
-## Limite temporario: Game.camera_limit (Rect2 em pixels do mundo; a arena do chefe,
+## A altura do enquadramento vem de Level.camera_offset_y (Game.sala.camera_offset_y).
+## Limite temporario: Game.sala.camera_limit (Rect2 em pixels do mundo; a arena do chefe,
 ## arena_chefe.gd, poe ali o retangulo dela) prende a camera nesse retangulo, em X e em Y: a
 ## posicao seguida e presa todo quadro (nao so o alvo). Quando o limite liga, a camera nao pula:
-## desliza ate o enquadramento preso em Game.camera_fechar_quadros quadros (ou FECHAR_QUADROS),
+## desliza ate o enquadramento preso em Game.sala.camera_fechar_quadros quadros (ou FECHAR_QUADROS),
 ## em pixels inteiros, e a parte de fora do retangulo que aparece so diminui (nunca mostra mais
 ## do que ja mostrava); depois disso nada fora dele aparece. Se o retangulo for menor que a
 ## view, ela centraliza em X e encosta embaixo em Y (a arena cobre o que sobrar). Quando o
 ## limite volta a ficar vazio, a camera tambem nao pula:
-## faz uma transicao suave (Game.camera_soltar_quadros quadros, ou SOLTAR_QUADROS) do ultimo
+## faz uma transicao suave (Game.sala.camera_soltar_quadros quadros, ou SOLTAR_QUADROS) do ultimo
 ## enquadramento preso ate voltar a seguir o pato normalmente.
 ## Entrada da fase: com player.camera_x_fixa (nao NAN) a camera usa esse X no lugar do pato.
 ## Mostrar um ponto (mostrar / soltar_mostrar, ex.: o portao do topo no fim da fase 9,
 ## rei_passagem.gd): a camera desliza (smoothstep) ate centrar o ponto (preso na sala e no
 ## limite), fica ali e, ao soltar, volta deslizando ate seguir o pato. O seguir normal continua
 ## por baixo; so a exibicao e misturada. Sem soltar, volta sozinha depois de MOSTRAR_MAX quadros.
-## A posicao do canto superior esquerdo da view vai para Game.cam_pos e o tamanho da area
-## mostrada para Game.view_size (paralaxe).
+## A posicao do canto superior esquerdo da view vai para Game.sala.cam_pos e o tamanho da area
+## mostrada para Game.sala.view_size (paralaxe).
 ##
-## A tela do jogo ja tem 384x216 pixels (Game.TELA: 20% a mais que os 320x180 do original) e
+## A tela do jogo ja tem 384x216 pixels (TelaJanela.TELA: 20% a mais que os 320x180 do original) e
 ## e ampliada so por fatores inteiros, entao a camera nao afasta (ZOOM 1): cada pixel do jogo
 ## vira sempre um quadrado inteiro de pixels da tela em qualquer resolucao (3x em 720p, 5x em
 ## 1080p, 6x em 1440p). A posicao fica em pixels inteiros para a arte nao tremer.
@@ -60,7 +60,7 @@ static func view_size() -> Vector2:
 func _ready() -> void:
 	anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	zoom = Vector2(ZOOM, ZOOM)
-	Game.view_size = view_size()
+	Game.sala.view_size = view_size()
 	make_current()
 	_update_camera()
 
@@ -146,10 +146,10 @@ func _alvo_livre(player: Node2D, view: Vector2) -> Vector2:
 		px = fixa
 	var t := Vector2(
 		(px + OFF_X) - view.x / 2.0,
-		(player.position.y + Game.camera_offset_y + Game.camera_olhar) - view.y / 2.0)
-	t.x = _fit(t.x, 0.0, Game.room_width, view.x)
+		(player.position.y + Game.sala.camera_offset_y + Game.sala.camera_olhar) - view.y / 2.0)
+	t.x = _fit(t.x, 0.0, Game.sala.room_width, view.x)
 	# sala mais baixa que a view: encosta embaixo (o que sobra aparece acima do teto)
-	t.y = _fit(t.y, 0.0, Game.room_height, view.y, true)
+	t.y = _fit(t.y, 0.0, Game.sala.room_height, view.y, true)
 	return t
 
 
@@ -158,7 +158,7 @@ func _update_camera() -> void:
 	if player == null or player.is_queued_for_deletion():
 		return
 	var view := view_size()
-	var lim: Rect2 = Game.camera_limit
+	var lim: Rect2 = Game.sala.camera_limit
 	var com_limite := lim.has_area()
 
 	if _tinha_limite and not com_limite:
@@ -166,14 +166,14 @@ func _update_camera() -> void:
 		# deslize de fechar ainda estava no meio, parte dali e nao do seguir preso: sem pulo)
 		_soltar_de = _ultimo_mostra
 		_soltar_t = 0
-		_soltar_n = Game.camera_soltar_quadros if Game.camera_soltar_quadros > 0 else SOLTAR_QUADROS
-		Game.camera_soltar_quadros = 0
+		_soltar_n = Game.sala.camera_soltar_quadros if Game.sala.camera_soltar_quadros > 0 else SOLTAR_QUADROS
+		Game.sala.camera_soltar_quadros = 0
 		_fechar_n = 0
 	elif com_limite and not _tinha_limite:
 		# o limite acabou de ligar: em vez de pular, desliza a partir do que a tela mostra agora
 		_soltar_n = 0
-		_fechar_n = Game.camera_fechar_quadros if Game.camera_fechar_quadros > 0 else FECHAR_QUADROS
-		Game.camera_fechar_quadros = 0
+		_fechar_n = Game.sala.camera_fechar_quadros if Game.sala.camera_fechar_quadros > 0 else FECHAR_QUADROS
+		Game.sala.camera_fechar_quadros = 0
 		_fechar_t = 0
 		_fechar_off = position - preso(position, lim, view) if _snapped else Vector2.ZERO
 		if _fechar_off == Vector2.ZERO:
@@ -214,11 +214,11 @@ func _update_camera() -> void:
 	if w > 0.0:
 		# o ponto mostrado, centrado e preso na sala (e no limite, se houver)
 		var alvo := _mostra_ponto - view * 0.5
-		alvo.x = _fit(alvo.x, 0.0, Game.room_width, view.x)
-		alvo.y = _fit(alvo.y, 0.0, Game.room_height, view.y, true)
+		alvo.x = _fit(alvo.x, 0.0, Game.sala.room_width, view.x)
+		alvo.y = _fit(alvo.y, 0.0, Game.sala.room_height, view.y, true)
 		if com_limite:
 			alvo = preso(alvo, lim, view)
 		mostra = mostra.lerp(alvo, w)
 	_ultimo_mostra = mostra
 	position = Vector2(floorf(mostra.x), floorf(mostra.y))
-	Game.cam_pos = position
+	Game.sala.cam_pos = position

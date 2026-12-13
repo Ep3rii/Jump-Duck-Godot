@@ -5,7 +5,7 @@ extends RefCounted
 ##     sib-la, la-do#-re-mib) e voltando sem emenda;
 ##   - melodia (quadrada fina, 25%) em notas longas com vibrato: re, do#, mib, re, fa, mi, do#;
 ##   - bumbo de "coracao" (tum-tum) no 1 e no "e" do 2, caixa de ruido no 2 e no 4.
-## Uso: Game.musica_tensa(true) (game.gd toca num AudioStreamPlayer proprio, em laco).
+## Uso: Game.audio.musica_tensa(true) (game.gd toca num AudioStreamPlayer proprio, em laco).
 
 const RATE := 22050
 const BPM := 128.0

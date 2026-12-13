@@ -1,9 +1,8 @@
+class_name EsperaTecla
 extends RefCounted
 ## CONTROLES: espera a tecla nova de uma acao. A tecla apertada vira a escolhida; ESC, ENTER,
 ## botao do controle, clique ou toque cancelam. Nos quadros logo depois, o menu ignora a tecla
 ## (senao a tecla nova tambem valia como comando do menu).
-
-const MapaTeclas := preload("res://scripts/nucleo/game/mapa_teclas.gd")
 
 ## Resultado de processar_evento: o evento nao e desta espera / foi engolido / foi tratado (o
 ## Game marca o evento como tratado no viewport).
@@ -35,6 +34,14 @@ func esperando() -> bool:
 ## Esperando a tecla nova ou ela acabou de chegar: o menu nao reage neste quadro.
 func bloqueando_menu(quadro: int) -> bool:
 	return esperando() or quadro <= _ignorar_ate_quadro
+
+
+## Quadro de fisica do Game: o voltar (ESC, ou o do Android: toque.gd aperta a acao pause, sem
+## evento) cancela a espera. Devolve true se o menu nao deve reagir neste quadro.
+func prende_o_menu(quadro: int, apertou_voltar: bool) -> bool:
+	if esperando() and apertou_voltar:
+		cancelar(quadro)
+	return bloqueando_menu(quadro)
 
 
 ## Desiste de esperar a tecla nova (bipe de negado); o menu ignora os quadros seguintes.

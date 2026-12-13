@@ -134,7 +134,7 @@ func _balanco() -> int:
 
 func _physics_process(_delta: float) -> void:
 	last_delta = Vector2.ZERO
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	var riders := _riders()
 	var alvo := afunda_px if not riders.is_empty() else 0

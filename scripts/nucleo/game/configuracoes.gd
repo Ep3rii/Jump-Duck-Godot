@@ -1,11 +1,8 @@
+class_name Configuracoes
 extends RefCounted
 ## Configuracoes do jogador (user://jump_duck_settings.cfg): modo e tamanho da tela, volumes da
 ## musica e dos sons e as teclas escolhidas. Le, grava, aplica e ajusta pelas linhas de OPCOES.
 ## O formato do arquivo (secoes "audio", "display", "teclas") nao pode mudar.
-
-const ArquivoCfg := preload("res://scripts/nucleo/game/arquivo_cfg.gd")
-const MapaTeclas := preload("res://scripts/nucleo/game/mapa_teclas.gd")
-const TelaJanela := preload("res://scripts/nucleo/game/tela_janela.gd")
 
 ## Linhas de OPCOES ajustaveis com esquerda/direita: TELA, TAMANHO, MUSICA, SONS (nessa ordem).
 const SETTINGS_ADJUST_ROWS := 4
@@ -69,6 +66,18 @@ func salvar() -> void:
 func aplicar() -> void:
 	_aplicar_volumes.call(music_volume, sfx_volume)
 	screen_mode = _tela.aplicar(screen_mode, resolution_index)
+
+
+## CONTROLES: troca a tecla (trocando de lugar com quem ja a tinha) e grava na hora.
+func definir_tecla(action: String, col: int, key: int) -> void:
+	_teclas.definir(action, col, key)
+	salvar()
+
+
+## Botao PADRAO de CONTROLES: teclas de fabrica, gravadas na hora.
+func restaurar_teclas_padrao() -> void:
+	_teclas.teclas_padrao()
+	salvar()
 
 
 ## Esquerda (dir = -1) ou direita (dir = 1) numa linha ajustavel de OPCOES; grava na hora.

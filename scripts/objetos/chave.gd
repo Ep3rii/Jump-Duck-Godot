@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Chave (fase4 e fase8.tscn): item que vai para o "bolso" do pato (Game.keys, mostrado no HUD).
+## Chave (fase4 e fase8.tscn): item que vai para o "bolso" do pato (Game.partida.keys, mostrado no HUD).
 ## Encostar numa porta trancada (porta.gd com "trancada") gasta 1 chave e abre a porta.
 ## Origem = ponto no chao embaixo da chave. Arte: assets/sprites/arte/chave.png (16 quadros de
 ## 16x16, tools/arte/revisao_03_itens.py): a chave de prata girando, com o cintilar nos quadros
@@ -39,8 +39,8 @@ func collect(_player: Node) -> void:
 	get_parent().add_child(fx)
 	queue_free()
 	Particulas.emit(get_tree(), "brilho", position + Vector2(0, -8), 10)
-	Game.keys += 1
-	Game.play_sfx("key")
+	Game.partida.keys += 1
+	Game.audio.play_sfx("key")
 
 
 func _process(delta: float) -> void:

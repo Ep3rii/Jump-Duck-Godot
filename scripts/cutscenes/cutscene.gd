@@ -49,7 +49,7 @@ const CEU_FAIXAS := [
 ]
 ## Alto da torre pre-pintado (fundo/topo_torre_poente.png): canto de cima/esquerda no mundo.
 const TORRE_ORIGEM := Vector2(-32, FLOOR_Y - 32.0)
-## A tela tem 384x216 (Game.TELA) e a cena foi montada em 320x180: a camera mostra a cena
+## A tela tem 384x216 (TelaJanela.TELA) e a cena foi montada em 320x180: a camera mostra a cena
 ## centrada na horizontal e encostada embaixo; ceu, montanhas e torre cobrem a tela toda.
 const CAM_POS := Vector2(-32, -36)
 const ESQ := -32.0  # borda esquerda da tela, no mundo
@@ -64,7 +64,7 @@ var _duck_luz := ""  # arte do pato com versao do poente (desenhada no _draw), o
 var _overlay: Node2D
 var _sfx_heart := false
 var _sfx_love := false
-## O que o pato traz para a Pata (Game.buque_nivel, pelas flores colhidas): 0 nada, 1 uma flor,
+## O que o pato traz para a Pata (Pontuacao.buque_nivel, pelas flores colhidas): 0 nada, 1 uma flor,
 ## 2 buque pequeno, 3 buque grande.
 var buque := 0
 const BUQUE_ARTE := ["", "flor_unica", "buque_pequeno", "buque_grande"]
@@ -75,18 +75,18 @@ const BUQUE_PIVO := Vector2(8, 15)
 
 func _enter_tree() -> void:
 	Game.leave_level()
-	Game.room = "cutscene_final"
-	Game.room_width = 320
-	Game.room_height = 180
-	Game.cam_pos = CAM_POS
-	Game.view_size = Vector2(Game.TELA)
+	Game.sala.room = "cutscene_final"
+	Game.sala.room_width = 320
+	Game.sala.room_height = 180
+	Game.sala.cam_pos = CAM_POS
+	Game.sala.view_size = Vector2(TelaJanela.TELA)
 
 
 func _ready() -> void:
-	if Game.game_state != "cutscene":
-		Game.game_state = "cutscene"
-	var fl := Game.flores_colhidas()
-	buque = Game.buque_nivel(fl.x, fl.y)
+	if Game.estado.game_state != "cutscene":
+		Game.estado.game_state = "cutscene"
+	var fl := Game.progresso.flores_colhidas()
+	buque = Pontuacao.buque_nivel(fl.x, fl.y)
 	var cam := Camera2D.new()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	cam.position = CAM_POS
@@ -230,10 +230,10 @@ func _process(delta: float) -> void:
 	_duck.visible = not casal_visivel() and _duck_luz == ""
 	if t >= 4.5 and not _sfx_heart:
 		_sfx_heart = true
-		Game.play_sfx("life")
+		Game.audio.play_sfx("life")
 	if t >= 7.0 and not _sfx_love:
 		_sfx_love = true
-		Game.play_sfx("flower")
+		Game.audio.play_sfx("flower")
 	var skip := t > 0.5 and (Input.is_action_just_pressed("confirm")
 		or Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("jump"))
 	if t >= DURATION or skip:
@@ -320,7 +320,7 @@ func _draw_sky(d: int) -> void:
 			Rect2(d, 0, 1, tex.get_height()))
 		return
 	var faixas: Array = CEU_FAIXAS[d]
-	var alto := float(Game.TELA.y) / faixas.size()
+	var alto := float(TelaJanela.TELA.y) / faixas.size()
 	for i in faixas.size():
 		draw_rect(Rect2(ESQ, CAM_POS.y + i * alto, DIR - ESQ, ceilf(alto)), Color(faixas[i]))
 
@@ -440,7 +440,7 @@ func _draw_overlay() -> void:
 		letras = CaixaTexto.desenha_legenda(_overlay, Vector2(160, 160), "JUNTOS, ENFIM.", t - 11.0,
 			CaixaTexto.MADEIRA, CaixaTexto.COR_TEXTO, a)
 	if letras > _letras_legenda and letras / CaixaTexto.BLIP_A_CADA != _letras_legenda / CaixaTexto.BLIP_A_CADA:
-		Game.tocar_blip()
+		Game.audio.tocar_blip()
 	_letras_legenda = letras
 	if t > 18.5:
 		_fading_text(Vector2(160, 92), "FIM", Color(1, 0.86, 0.3), _phase(18.5, 19.5), 3.0)

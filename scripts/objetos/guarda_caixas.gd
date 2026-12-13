@@ -35,7 +35,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	for caminho in caixas:
@@ -52,7 +52,7 @@ func _physics_process(_delta: float) -> void:
 			Particulas.emit(get_tree(), "poeira", box.position + Vector2(0, -8), 8)
 			box.reset_to_start()
 			Particulas.emit(get_tree(), "poeira", box.position + Vector2(0, -8), 8)
-			Game.play_sfx("pickup")
+			Game.audio.play_sfx("pickup")
 
 
 ## Parada fora do alcance (carregada ou voando nao conta).

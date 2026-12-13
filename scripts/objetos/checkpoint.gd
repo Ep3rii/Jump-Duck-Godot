@@ -4,7 +4,7 @@ extends Node2D
 ## mapa leva o pato de volta para este ponto (em vez do inicio da fase). Nada aparece no jogo:
 ## sem bandeira, sem animacao, sem som e sem aviso.
 ## Cada checkpoint so e pego UMA vez por tentativa: depois de pego, passar de novo por ele
-## (inclusive voltando) nao muda nada. O ponto de volta (Game.checkpoint_pos) e sempre o do
+## (inclusive voltando) nao muda nada. O ponto de volta (Game.partida.checkpoint_pos) e sempre o do
 ## ULTIMO checkpoint pego. Tudo zera ao recomecar a fase (a cena e recarregada e
 ## Game.begin_level limpa has_checkpoint).
 ## A origem e o ponto do chao onde o pato reaparece (o pe dele fica exatamente aqui).
@@ -28,7 +28,7 @@ func activate() -> bool:
 	if pego:
 		return false
 	pego = true
-	Game.set_checkpoint(position)
+	Game.partida.set_checkpoint(position)
 	return true
 
 

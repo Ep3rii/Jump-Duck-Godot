@@ -140,7 +140,7 @@ func release(dir: int, gentle: bool) -> bool:
 	carrier = null
 	z_as_relative = true
 	z_index = 0
-	Game.play_sfx("throw")
+	Game.audio.play_sfx("throw")
 	return true
 
 
@@ -170,7 +170,7 @@ func _land() -> void:
 
 # ---------------------------------------------------------------- fisica
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	match state:
 		"carried":
@@ -182,7 +182,7 @@ func _physics_process(_delta: float) -> void:
 			_fly()
 		_:
 			_fall()
-	if position.y > Game.room_height + 64:
+	if position.y > Game.sala.room_height + 64:
 		position = _start_pos
 		vel = Vector2.ZERO
 		_land()
@@ -253,7 +253,7 @@ func _fly() -> void:
 			if reacao == "":
 				continue
 			if reacao == "quicou":
-				Game.play_sfx("thud")
+				Game.audio.play_sfx("thud")
 		else:
 			enemy.hit(1)
 		_acertado = enemy
@@ -284,7 +284,7 @@ func _fly() -> void:
 			vel = Vector2.ZERO
 			_land()
 			Particulas.emit(get_tree(), "pouso", position, 6)
-			Game.play_sfx("thud")
+			Game.audio.play_sfx("thud")
 			return
 	position.y += vel.y
 

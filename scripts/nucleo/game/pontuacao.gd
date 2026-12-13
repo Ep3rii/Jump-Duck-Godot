@@ -1,3 +1,4 @@
+class_name Pontuacao
 extends RefCounted
 ## Regras de pontuacao: pontos de uma fase, estrelas, flores colhidas e o buque da cutscene final.
 ## So contas puras (sem estado): o Game guarda o historico e o progresso.
@@ -10,7 +11,7 @@ const PONTOS_TEMPO := 50.0
 const PONTOS_FLORES := 50.0
 
 
-## Resultado de uma fase concluida (uma entrada de Game.level_history).
+## Resultado de uma fase concluida (uma entrada de Game.partida.level_history).
 static func resultado_fase(level_name: String, segundos: float, flores: int,
 		flores_total: int) -> Dictionary:
 	var time_points := roundi(clampf(

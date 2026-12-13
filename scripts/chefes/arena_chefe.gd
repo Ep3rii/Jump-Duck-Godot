@@ -5,7 +5,7 @@ extends Node2D
 ## Coloque o no em qualquer lugar da fase (a posicao do no nao importa: TODAS as coordenadas
 ## abaixo sao em pixels do MUNDO) e configure:
 ## - retangulo: a area da arena. Quando o pato entra INTEIRO nele (e ja passou dos portoes), a
-##   arena fecha: a camera fica presa ao retangulo (Game.camera_limit, camera.gd) e nunca mostra
+##   arena fecha: a camera fica presa ao retangulo (Game.sala.camera_limit, camera.gd) e nunca mostra
 ##   nada fora dele, nem o que havia antes. Use um retangulo de pelo menos 384x216 (a tela);
 ##   se for menor, a sobra da tela vira parede em pixel art (o bloco de miolo do tileset de
 ##   pedra da torre ou de terra da fazenda, ver _desenha_cortina) enquanto a arena esta fechada.
@@ -329,7 +329,7 @@ func _rastreia(p: Node2D) -> void:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 	for g: Portao in _portoes():
 		g.passo()
@@ -365,7 +365,7 @@ func _physics_process(_delta: float) -> void:
 				if reabrir_entrada:
 					for g: Portao in _entrada:
 						g.abrir()
-				Game.play_sfx("door")
+				Game.audio.play_sfx("door")
 			elif _timer < 0 and _saida.all(func(g): return g.aberto()):
 				_liberar(soltar_quadros)
 		"liberada":
@@ -393,12 +393,12 @@ func fechar() -> void:
 	if estado != "aberta":
 		return
 	estado = "fechando"
-	Game.camera_fechar_quadros = maxi(1, fechar_quadros)
-	Game.camera_limit = retangulo
-	Game.arena_chefe = self
+	Game.sala.camera_fechar_quadros = maxi(1, fechar_quadros)
+	Game.sala.camera_limit = retangulo
+	Game.sala.arena_chefe = self
 	for g: Portao in _portoes():
 		g.fechar()
-	Game.play_sfx("door")
+	Game.audio.play_sfx("door")
 	fechou.emit()
 
 
@@ -424,10 +424,10 @@ func reiniciar() -> void:
 	for g: Portao in _portoes():
 		g.abrir(true)
 	estado = "aberta"
-	Game.camera_soltar_quadros = 1  # corte seco: o pato acabou de reaparecer no checkpoint
-	Game.camera_limit = Rect2()
-	if Game.arena_chefe == self:
-		Game.arena_chefe = null
+	Game.sala.camera_soltar_quadros = 1  # corte seco: o pato acabou de reaparecer no checkpoint
+	Game.sala.camera_limit = Rect2()
+	if Game.sala.arena_chefe == self:
+		Game.sala.arena_chefe = null
 	if _chefe != null and is_instance_valid(_chefe) and _chefe.has_method("reiniciar_luta"):
 		_chefe.reiniciar_luta()
 	_atualiza_cortina()
@@ -440,10 +440,10 @@ func fechada() -> bool:
 
 func _liberar(quadros: int) -> void:
 	estado = "liberada"
-	Game.camera_soltar_quadros = quadros
-	Game.camera_limit = Rect2()
-	if Game.arena_chefe == self:
-		Game.arena_chefe = null
+	Game.sala.camera_soltar_quadros = quadros
+	Game.sala.camera_limit = Rect2()
+	if Game.sala.arena_chefe == self:
+		Game.sala.arena_chefe = null
 	_atualiza_cortina()
 	liberada.emit()
 
@@ -453,7 +453,7 @@ func _liberar(quadros: int) -> void:
 func _atualiza_cortina() -> void:
 	if _cortina == null:
 		return
-	var vis := fechada() and (retangulo.size.x < Game.view_size.x or retangulo.size.y < Game.view_size.y)
+	var vis := fechada() and (retangulo.size.x < Game.sala.view_size.x or retangulo.size.y < Game.sala.view_size.y)
 	_cortina.visible = vis
 	if vis:
 		_cortina.queue_redraw()
@@ -465,8 +465,8 @@ func _atualiza_cortina() -> void:
 ## tijolos escuros da torre ou terra escura com pedrinhas na fazenda, presos ao mundo, com uma
 ## linha de luz de 1 px na borda da arena.
 func _desenha_cortina() -> void:
-	var tela := Rect2(Game.cam_pos, Game.view_size)
-	var v := Rect2(CameraScript.preso(Game.cam_pos, retangulo, Game.view_size), Game.view_size)
+	var tela := Rect2(Game.sala.cam_pos, Game.sala.view_size)
+	var v := Rect2(CameraScript.preso(Game.sala.cam_pos, retangulo, Game.sala.view_size), Game.sala.view_size)
 	var r := Rect2(retangulo.position.round(), retangulo.size.round())
 	var faixas: Array[Rect2] = []
 	if v.position.x < r.position.x:

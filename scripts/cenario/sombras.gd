@@ -47,7 +47,7 @@ func chao_abaixo(x: float, y: float, exclude: Array) -> float:
 
 func _draw() -> void:
 	_snap = Solids.snapshot(get_tree())
-	var cam := Rect2(Game.cam_pos - Vector2(48, 48), Game.view_size + Vector2(96, 96))
+	var cam := Rect2(Game.sala.cam_pos - Vector2(48, 48), Game.sala.view_size + Vector2(96, 96))
 	for node in get_tree().get_nodes_in_group("sombra_cenario"):
 		var faixa: Rect2 = node.sombra_chao()
 		if faixa.size.x > 0.0 and cam.intersects(Rect2(faixa.position.x, faixa.position.y - 4.0, faixa.size.x, 8.0)):

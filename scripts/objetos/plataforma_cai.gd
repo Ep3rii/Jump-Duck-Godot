@@ -76,7 +76,7 @@ func _blocked() -> bool:
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	_anim += 1.0
 	match state:
@@ -84,7 +84,7 @@ func _physics_process(_delta: float) -> void:
 			if _stepped_on():
 				state = "tremendo"
 				_timer = tempo_tremendo
-				Game.play_sfx("crack")
+				Game.audio.play_sfx("crack")
 		"tremendo":
 			_timer -= 1
 			if _timer <= 0:
@@ -94,7 +94,7 @@ func _physics_process(_delta: float) -> void:
 				_fall_v = 0.0
 				remove_from_group("solid")
 				Particulas.emit(get_tree(), "pedrinha", get_rect().get_center(), 6)
-				Game.play_sfx("fall")
+				Game.audio.play_sfx("fall")
 		"caindo":
 			_timer -= 1
 			_fall_v = minf(_fall_v + 0.3, 6.0)
@@ -115,7 +115,7 @@ func _physics_process(_delta: float) -> void:
 ## Area desenhada (a pedra, mais o tremor e a queda) cruza a tela com MARGEM_TELA de folga?
 func _na_tela() -> bool:
 	var r := get_rect().grow_individual(1.0, 0.0, 1.0, maxf(_fall_y, 0.0))
-	return r.intersects(Rect2(Game.cam_pos, Game.view_size).grow(MARGEM_TELA))
+	return r.intersects(Rect2(Game.sala.cam_pos, Game.sala.view_size).grow(MARGEM_TELA))
 
 
 func _draw() -> void:

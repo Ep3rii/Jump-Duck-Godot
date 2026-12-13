@@ -2,9 +2,9 @@
 extends Node2D
 ## Porta grande do topo da torre (fase_final.tscn): arte assets/sprites/arte/porta_trono_grande.png
 ## (16 quadros de 64x96; 0 = fechada e trancada, 1..3 a fechadura solta, 4..15 abrindo).
-## Fechada, e solida e a camera nao passa dela (Game.camera_limit = o corredor ate a porta):
+## Fechada, e solida e a camera nao passa dela (Game.sala.camera_limit = o corredor ate a porta):
 ## o que ha do outro lado so aparece quando ela abre. Abre quando o pato chega nela com a
-## chave dourada do Rei (Game.chave_rei, ganha na Sala do Trono): a fechadura gira, as folhas
+## chave dourada do Rei (Game.progresso.chave_rei, ganha na Sala do Trono): a fechadura gira, as folhas
 ## abrem, a camera e solta e o pato entra sozinho (player.conduzir) ate 'entrar_ate' px depois
 ## da porta, onde a arena do chefe final fecha. Sem a chave, uma legenda avisa.
 ## Origem = centro de baixo (a soleira, no chao).
@@ -67,7 +67,7 @@ func abrir(na_hora := false) -> void:
 		return
 	estado = "aberta" if na_hora else "abrindo"
 	_t = 0
-	Game.play_sfx("unlock")
+	Game.audio.play_sfx("unlock")
 	if na_hora:
 		_soltar_camera()
 
@@ -75,17 +75,17 @@ func abrir(na_hora := false) -> void:
 func _soltar_camera() -> void:
 	if _camera_presa:
 		_camera_presa = false
-		Game.camera_soltar_quadros = 50
-		Game.camera_limit = Rect2()
+		Game.sala.camera_soltar_quadros = 50
+		Game.sala.camera_limit = Rect2()
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
-	if estado == "fechada" and esconde_o_outro_lado and not _camera_presa and Game.camera_limit == Rect2():
+	if estado == "fechada" and esconde_o_outro_lado and not _camera_presa and Game.sala.camera_limit == Rect2():
 		# corredor ate a porta (a fase mede o resto); begin_level ja zerou o limite antes
 		_camera_presa = true
-		Game.camera_limit = Rect2(0, 0, position.x + LARGURA_SOLIDA * 0.5, Game.room_height)
+		Game.sala.camera_limit = Rect2(0, 0, position.x + LARGURA_SOLIDA * 0.5, Game.sala.room_height)
 	var p: Node2D = get_tree().get_first_node_in_group("player")
 	match estado:
 		"fechada":
@@ -95,19 +95,19 @@ func _physics_process(_delta: float) -> void:
 				and p.position.x > position.x - LARGURA_SOLIDA * 0.5 - ALCANCE
 			if not perto:
 				return
-			if Game.chave_rei:
+			if Game.progresso.chave_rei:
 				abrir()
 				p.conduzir(p.position.x, ABRIR_QUADROS + 30)  # para o pato enquanto a porta abre
 			elif Engine.get_physics_frames() > _aviso_ate:
 				_aviso_ate = Engine.get_physics_frames() + 240
-				Game.play_sfx("denied")
-				Game.legendar(["A PORTA ESTÁ TRANCADA... FALTA A CHAVE DOURADA DO REI!"], 3.0, false)
+				Game.audio.play_sfx("denied")
+				Game.legendas.legendar(["A PORTA ESTÁ TRANCADA... FALTA A CHAVE DOURADA DO REI!"], 3.0, false)
 		"abrindo":
 			_t += 1
 			if _t == 12:
-				Game.play_sfx("key")
+				Game.audio.play_sfx("key")
 			if _t == 40:
-				Game.play_sfx("door")
+				Game.audio.play_sfx("door")
 			if _t >= ABRIR_QUADROS:
 				estado = "aberta"
 				_soltar_camera()

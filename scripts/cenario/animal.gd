@@ -117,7 +117,7 @@ func _process(delta: float) -> void:
 		target = 1.0
 	else:
 		var p := get_tree().get_first_node_in_group("player")
-		perto = p != null and Game.game_state == "playing" \
+		perto = p != null and Game.estado.game_state == "playing" \
 			and absf(p.position.x - position.x) < alcance and absf(p.position.y - position.y) < 32.0
 		# vira para o pato quando ele chega perto (longe, volta a olhar para onde estava posto)
 		if p != null and absf(p.position.x - position.x) < VIRA_DIST and absf(p.position.y - position.y) < 48.0:
@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 		elif Input.is_action_just_pressed("up") and not falas.is_empty():
 			fala_atual = (fala_atual + 1) % falas.size()
 			_letras = 0.0  # a frase nova e escrita letra a letra (dica.gd _escreve)
-			Game.play_sfx("select")
+			Game.audio.play_sfx("select")
 		aberta = perto and fala_atual >= 0
 		if aberta:
 			target = 1.0

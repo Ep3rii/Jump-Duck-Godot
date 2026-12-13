@@ -1,3 +1,4 @@
+class_name ArquivoCfg
 extends RefCounted
 ## Leitura e gravacao seguras de ConfigFile (save do progresso e configuracoes).
 ## Grava num .tmp e so depois troca pelo arquivo final, guardando o antigo em .bak: um jogo

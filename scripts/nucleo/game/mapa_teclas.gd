@@ -1,3 +1,4 @@
+class_name MapaTeclas
 extends RefCounted
 ## Mapa de teclas e do controle (gamepad): registra as acoes no InputMap, guarda as teclas que o
 ## jogador escolheu em CONTROLES (2 por acao) e as le/grava na secao "teclas" das configuracoes.

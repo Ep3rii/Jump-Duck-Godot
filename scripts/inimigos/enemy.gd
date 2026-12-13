@@ -110,7 +110,7 @@ func hit(damage: int = 1) -> void:
 		defeat()
 		return
 	_hurt_until = Engine.get_physics_frames() + hurt_frames
-	Game.play_sfx("stomp")
+	Game.audio.play_sfx("stomp")
 	_piscar()
 
 
@@ -137,7 +137,7 @@ func derrota_inicio() -> int:
 
 func defeat() -> void:
 	hp = 0
-	Game.play_sfx("stomp")
+	Game.audio.play_sfx("stomp")
 	for path in alvos_ao_derrotar:
 		var target := get_node_or_null(path)
 		if target != null and target.has_method("set_active"):

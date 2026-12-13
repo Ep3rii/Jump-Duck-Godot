@@ -52,7 +52,7 @@ func _blocked_ahead() -> bool:
 
 
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 
 	if _blocked_ahead():

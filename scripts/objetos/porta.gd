@@ -82,15 +82,15 @@ func _try_unlock() -> void:
 		_touching = false
 		return
 	var touching: bool = p.get_mask().grow_individual(1, 0, 1, 0).intersects(get_rect())
-	if touching and Game.keys > 0:
-		Game.keys -= 1
-		Game.play_sfx("unlock")
+	if touching and Game.partida.keys > 0:
+		Game.partida.keys -= 1
+		Game.audio.play_sfx("unlock")
 		if Sprites.has_art(FECHADURA_ARTE):
 			_tranca_q = 0.0  # o cadeado gira e estala; a porta destranca no estalo
 		else:
 			_destranca()
 	elif touching and not _touching:
-		Game.play_sfx("denied")
+		Game.audio.play_sfx("denied")
 	_touching = touching
 
 
@@ -108,7 +108,7 @@ func _apply(open: bool, silent := false) -> void:
 	else:
 		add_to_group("solid")
 	if not silent and not Engine.is_editor_hint():
-		Game.play_sfx("door")
+		Game.audio.play_sfx("door")
 	queue_redraw()
 
 
@@ -122,7 +122,7 @@ func _blocked() -> bool:
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	if _tranca_q >= 0.0:
 		var antes := _tranca_q

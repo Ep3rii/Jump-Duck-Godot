@@ -91,7 +91,7 @@ func hit(damage: int = 1) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 	_anim += 1.0
 	_cooldown -= 1
@@ -105,7 +105,7 @@ func _physics_process(_delta: float) -> void:
 			if _cooldown <= 0 and _sees(p):
 				state = "aviso"
 				_timer = WARN_TIME
-				Game.play_sfx("screech")
+				Game.audio.play_sfx("screech")
 		"aviso":
 			_timer -= 1
 			if p != null:
@@ -150,7 +150,7 @@ func _start_dive(p: Node2D) -> void:
 	_travel = 0.0
 	_max_travel = d.length() + 40.0
 	state = "mergulho"
-	Game.play_sfx("swoop")
+	Game.audio.play_sfx("swoop")
 
 
 func _dive_step() -> void:
@@ -162,7 +162,7 @@ func _dive_step() -> void:
 		return
 	position = next
 	_travel += DIVE_SPEED
-	if _travel >= _max_travel or position.y > Game.room_height:
+	if _travel >= _max_travel or position.y > Game.sala.room_height:
 		state = "subindo"
 
 
@@ -177,7 +177,7 @@ func _caixa(p: Vector2) -> Rect2:
 func _prende(snap: Array) -> void:
 	state = "presa"
 	_timer = STUCK_TIME
-	Game.play_sfx("thud")
+	Game.audio.play_sfx("thud")
 	var so_y := Solids.hits(snap, _caixa(position + Vector2(0.0, _vel.y)))
 	var so_x := Solids.hits(snap, _caixa(position + Vector2(_vel.x, 0.0)))
 	_presa_chao = _vel.y > 0.0 and (so_y or not so_x)

@@ -15,7 +15,7 @@ const WALK_MAX := 244.0
 const WALK_SPEED := 0.6  # px por frame (passeando)
 const GRAVITY := 0.25
 const HOP_SPEED := -3.0
-## A tela tem 384x216 (Game.TELA) e a sala do menu 320x180: a camera mostra a sala centrada na
+## A tela tem 384x216 (TelaJanela.TELA) e a sala do menu 320x180: a camera mostra a sala centrada na
 ## horizontal e encostada embaixo (o que sobra vira ceu em cima), como as fases mais baixas que
 ## a tela. Os menus (ui.gd) ficam centrados por cima.
 const CAM_POS := Vector2(-32, -36)
@@ -32,12 +32,12 @@ var _last_state := ""
 
 func _enter_tree() -> void:
 	Game.leave_level()
-	Game.room = "menu"
-	Game.room_width = 320
-	Game.room_height = 180
-	Game.cam_pos = CAM_POS
-	Game.view_size = Vector2(Game.TELA)
-	Game.camera_offset_y = -50.0
+	Game.sala.room = "menu"
+	Game.sala.room_width = 320
+	Game.sala.room_height = 180
+	Game.sala.cam_pos = CAM_POS
+	Game.sala.view_size = Vector2(TelaJanela.TELA)
+	Game.sala.camera_offset_y = -50.0
 
 
 func _ready() -> void:
@@ -97,8 +97,8 @@ func _add_deco(tipo: int, pos: Vector2) -> void:
 func _process(delta: float) -> void:
 	var f := delta * 60.0
 	# pulinho quando a selecao muda (so no menu principal, e nao ao entrar na tela)
-	var sel: int = Game.ui_selection
-	var state: String = Game.game_state
+	var sel: int = Game.estado.ui_selection
+	var state: String = Game.estado.game_state
 	if state == "main" and _last_state == "main" and sel != _last_sel and _y >= 0.0:
 		_vy = HOP_SPEED
 	_last_sel = sel

@@ -1,27 +1,29 @@
+class_name TeclasDepuracao
 extends RefCounted
 ## Teclas de depuracao F1..F4 (o Game so chama em build de debug, dentro de uma fase):
 ## F1 invencivel, F2 +1 vida, F3 recomeca a fase, F4 conclui a fase agora.
-## Recebe o Game por injecao (_init).
+## Recebe por injecao a partida e os passos do fluxo que usa.
 
-var _jogo: Node
-
-
-func _init(jogo: Node) -> void:
-	_jogo = jogo
+var _partida: Partida
+var _ao_recomecar_fase: Callable  # () -> void
+var _ao_concluir_fase: Callable  # () -> void
 
 
-func apertou(code: Key) -> void:
+func _init(partida: Partida, ao_recomecar_fase: Callable, ao_concluir_fase: Callable) -> void:
+	_partida = partida
+	_ao_recomecar_fase = ao_recomecar_fase
+	_ao_concluir_fase = ao_concluir_fase
+
+
+## jogando: o jogo esta no estado "playing" (F4 so conclui a fase jogando).
+func apertou(code: Key, jogando: bool) -> void:
 	match code:
 		KEY_F1:
-			_jogo.debug_invincible = not _jogo.debug_invincible
+			_partida.debug_invincible = not _partida.debug_invincible
 		KEY_F2:
-			_jogo.player_lives = mini(_jogo.max_lives, _jogo.player_lives + 1)
+			_partida.player_lives = mini(_partida.max_lives, _partida.player_lives + 1)
 		KEY_F3:
-			_jogo.restart_level()
+			_ao_recomecar_fase.call()
 		KEY_F4:
-			_concluir_fase()
-
-
-func _concluir_fase() -> void:
-	if _jogo.game_state == "playing":
-		_jogo.finish_level()
+			if jogando:
+				_ao_concluir_fase.call()

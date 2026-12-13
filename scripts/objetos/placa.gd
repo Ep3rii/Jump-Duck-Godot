@@ -39,7 +39,7 @@ func get_trigger() -> Rect2:
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	var now := false
 	var area := get_trigger()
@@ -54,7 +54,7 @@ func _physics_process(_delta: float) -> void:
 	if now != pressed:
 		pressed = now
 		queue_redraw()
-		Game.play_sfx("plate")
+		Game.audio.play_sfx("plate")
 		changed.emit(pressed)
 		for path in alvos:
 			var target := get_node_or_null(path)

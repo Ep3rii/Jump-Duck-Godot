@@ -7,7 +7,7 @@ extends Node2D
 ## 8 fechado e destrancado, 9-15 as folhas abrindo para dentro.
 ##
 ## modo SAIDA (fase 9): fechado ele e solido e nao ha rota por fora (a fase fecha a parede ate o
-## teto em cima dele). O pato chega na frente com uma chave (Game.keys): ele para (player.conduzir),
+## teto em cima dele). O pato chega na frente com uma chave (Game.partida.keys): ele para (player.conduzir),
 ## a chave sai do bolso, sobe acima da cabeca e voa girando ate a fechadura (desenhada aqui); o
 ## portao destranca, abre, a musica tensa volta ao normal e o pato atravessa andando sozinho ate o
 ## meio do vao. Ali o portao conta como a saida da fase (grupo "exit", como a placa de saida.gd):
@@ -208,7 +208,7 @@ func sentido() -> int:
 func get_mask() -> Rect2:
 	var x := roundf(global_position.x)
 	var y := roundf(global_position.y)
-	var longe := float(Game.room_width) + 128.0
+	var longe := float(Game.sala.room_width) + 128.0
 	if sentido() > 0:
 		return Rect2(x - 4.0, y - ALTURA, longe, ALTURA + 8.0)
 	return Rect2(x + 4.0 - longe, y - ALTURA, longe, ALTURA + 8.0)
@@ -225,14 +225,14 @@ func abrir(na_hora := false) -> void:
 	if na_hora:
 		estado = "aberto"
 		_t = 0
-		Game.musica_tensa(false)
+		Game.audio.musica_tensa(false)
 	else:
 		_comeca_destrancar()
 
 
 # --------------------------------------------------------------------- passo
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	var p: Node2D = get_tree().get_first_node_in_group("player")
 	match estado:
@@ -251,16 +251,16 @@ func _physics_process(_delta: float) -> void:
 			var q := quadro()
 			if q != antes:
 				if q == 5:
-					Game.play_sfx("key")  # a chave gira: estalo
+					Game.audio.play_sfx("key")  # a chave gira: estalo
 				elif q == 6:
-					Game.play_sfx("crack")  # o ferrolho corre
+					Game.audio.play_sfx("crack")  # o ferrolho corre
 				elif q == Q_FECHADO:
 					Particulas.emit(get_tree(), "brilho", global_position + Vector2(0, -44), 14)
 			if _t >= (Q_FECHADO - Q_DESTRANCA + 1) * PASSO_DESTRANCA:
 				estado = "abrindo"
 				_t = 0
-				Game.play_sfx("door")
-				Game.musica_tensa(false)  # o portao vencido: alivio
+				Game.audio.play_sfx("door")
+				Game.audio.musica_tensa(false)  # o portao vencido: alivio
 		"abrindo":
 			_t += 1
 			if _t >= (QUADROS - Q_ABRE) * PASSO_ABRE:
@@ -279,7 +279,7 @@ func _physics_process(_delta: float) -> void:
 			if _t >= (QUADROS - 1 - Q_FECHADO) * PASSO_ABRE + PASSO_ABRE:
 				estado = "fechado"
 				_t = 0
-				Game.play_sfx("thud")
+				Game.audio.play_sfx("thud")
 
 
 ## Fechado (fase 9): com chave o pato para e a chave voa ate a fechadura; sem chave, aviso.
@@ -291,9 +291,9 @@ func _espera_a_chave(p: Node2D) -> void:
 	var perto: bool = absf(p.position.y - position.y) < 4.0 and dx >= 0.0 and dx <= ALCANCE
 	if not perto:
 		return
-	if Game.keys > 0:
-		Game.keys -= 1
-		Game.play_sfx("pickup")
+	if Game.partida.keys > 0:
+		Game.partida.keys -= 1
+		Game.audio.play_sfx("pickup")
 		estado = "chave"
 		_t = 0
 		_chave_de = p.global_position + Vector2(0, -22)
@@ -304,14 +304,14 @@ func _espera_a_chave(p: Node2D) -> void:
 		p.conduzir(p.position.x, total)
 	elif Engine.get_physics_frames() > _aviso_ate:
 		_aviso_ate = Engine.get_physics_frames() + 240
-		Game.play_sfx("denied")
-		Game.legendar([AVISO], 2.6, false)
+		Game.audio.play_sfx("denied")
+		Game.legendas.legendar([AVISO], 2.6, false)
 
 
 func _comeca_destrancar() -> void:
 	estado = "destrancando"
 	_t = 0
-	Game.play_sfx("unlock")
+	Game.audio.play_sfx("unlock")
 
 
 ## Aberto (fase 9): o pato anda sozinho ate o meio do vao; ali a saida (get_mask) o leva embora.
@@ -330,7 +330,7 @@ func _espera_passar(p: Node2D) -> void:
 	if alem > LARGURA * 0.5 + 10.0 and not _pato_no_vao(p):
 		estado = "fechando"
 		_t = 0
-		Game.play_sfx("door")
+		Game.audio.play_sfx("door")
 
 
 ## Fechando (fase 10) e o pato encostou: as folhas voltam a abrir do quadro em que estavam.
@@ -339,7 +339,7 @@ func _reabre() -> void:
 	estado = "abrindo"
 	_t = maxi(q - Q_ABRE, 0) * PASSO_ABRE
 	if q < QUADROS - 2:
-		Game.play_sfx("door")  # so se ja tinha fechado um pouco (nao repete o som no vai e vem)
+		Game.audio.play_sfx("door")  # so se ja tinha fechado um pouco (nao repete o som no vai e vem)
 
 
 # ------------------------------------------------------------------- desenho
@@ -417,7 +417,7 @@ func _muro_largura() -> float:
 
 func _largura_sala() -> float:
 	if not Engine.is_editor_hint():
-		return float(Game.room_width)
+		return float(Game.sala.room_width)
 	var n: Node = get_parent()
 	while n != null:
 		if "room_size" in n:

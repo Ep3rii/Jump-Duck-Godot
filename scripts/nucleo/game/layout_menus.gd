@@ -1,15 +1,36 @@
+class_name LayoutMenus
 extends RefCounted
 ## Layout dos botoes de cada menu, na grade de 320x180. E o mesmo usado pela navegacao (mouse e
 ## teclado) e pelo desenho (ui.gd), para nunca desalinhar. As acoes dos botoes sao escolhidas
 ## pelo texto (label), nao pela posicao.
 ##
-## contexto (montado pelo Game): {"levels": Array, "liberadas": int, "tem_progresso": bool,
+## Modulo do autoload Game (Game.layout_menus): atual() monta o menu da tela de agora com o
+## estado, as fases e o progresso injetados; montar() e a regra pura, por estado e contexto:
+## {"levels": Array, "liberadas": int, "tem_progresso": bool,
 ## "zerado": bool, "proxima_fase": String, "na_fase_final": bool, "laboratorio": String,
 ## "debug": bool}
 
-const MapaTeclas := preload("res://scripts/nucleo/game/mapa_teclas.gd")
-
 const CENTRO_X := 160
+
+var _estado: EstadoJogo
+var _lista_fases: ListaFases
+var _progresso: ProgressoSalvo
+
+
+func _init(estado: EstadoJogo, fases: ListaFases, progresso: ProgressoSalvo) -> void:
+	_estado = estado
+	_lista_fases = fases
+	_progresso = progresso
+
+
+## Layout unico usado pela navegacao (mouse/teclado) e pelo desenho (ui.gd).
+func atual() -> Array:
+	var nome_da_fase := _estado.current_level_name
+	return montar(_estado.game_state, {"levels": _lista_fases.lista,
+		"liberadas": _progresso.unlocked_count, "tem_progresso": _progresso.tem_progresso(),
+		"zerado": _progresso.zerado, "proxima_fase": _lista_fases.proxima(nome_da_fase),
+		"na_fase_final": nome_da_fase == ListaFases.FASE_FINAL,
+		"laboratorio": ListaFases.LABORATORIO, "debug": OS.is_debug_build()})
 
 
 static func ui_rect(cy: int, w: int, h: int, label: String, extra: Dictionary = {}) -> Dictionary:

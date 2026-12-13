@@ -23,10 +23,10 @@ func get_mask() -> Rect2:
 
 
 func collect(_player: Node) -> void:
-	if Game.player_lives >= Game.max_lives:
+	if Game.partida.player_lives >= Game.partida.max_lives:
 		return
-	Game.player_lives += 1
-	Game.play_sfx("life")
+	Game.partida.player_lives += 1
+	Game.audio.play_sfx("life")
 	var fx := EfeitoScene.instantiate()
 	fx.position = position + Vector2(0, -10)
 	get_parent().add_child(fx)

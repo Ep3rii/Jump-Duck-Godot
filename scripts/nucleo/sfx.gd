@@ -1,7 +1,7 @@
 extends RefCounted
 ## Efeitos sonoros sintetizados em codigo (estilo 8-bit). Servem de placeholder ate existirem
 ## arquivos de som de verdade: para trocar, basta fazer get_stream() carregar um .wav/.ogg.
-## Uso: Game.play_sfx("jump")
+## Uso: Game.audio.play_sfx("jump")
 
 const RATE := 22050
 

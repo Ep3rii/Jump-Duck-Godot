@@ -5,8 +5,9 @@ extends RefCounted
 
 const Solids := preload("res://scripts/nucleo/solids.gd")
 
-## No do parallax: da acesso a arvore da cena (o terreno so existe depois que a fase carrega).
-var _dono: Node
+## () -> SceneTree: a arvore da cena, ou null enquanto o parallax esta fora dela (o terreno so
+## existe depois que a fase carrega).
+var _arvore_da_cena: Callable
 ## [solidos parados, tiles, placas de pressao, enfeites da torre] ([] = ainda nao lido).
 var _solidos: Array = []
 ## Coluna x do mundo -> topo do chao firme (INF = buraco).
@@ -18,15 +19,18 @@ var _validos_quadro := -1
 var _validos_de: Array = []
 
 
-func _init(dono: Node) -> void:
-	_dono = dono
+func _init(arvore_da_cena: Callable) -> void:
+	_arvore_da_cena = arvore_da_cena
 
 
 ## Solidos parados da fase (tiles, blocos, portas), as placas de pressao e os enfeites da torre
 ## (grupo enfeite_torre, decoracao.gd). Caixas e plataformas moveis ficam de fora: mudam de lugar.
 func solidos_fixos() -> Array:
-	if (_solidos.is_empty() or _solidos[1].is_empty()) and _dono.is_inside_tree():
-		_solidos = _ler_solidos(_dono.get_tree())
+	if not _solidos.is_empty() and not _solidos[1].is_empty():
+		return _solidos
+	var arvore: SceneTree = _arvore_da_cena.call()
+	if arvore != null:
+		_solidos = _ler_solidos(arvore)
 	return _solidos
 
 
@@ -94,8 +98,9 @@ func chao_em(x: float, altura_sala: float) -> float:
 	while y > 0.0 and bate(Rect2(x, y, 1.0, 1.0)):
 		topo = floorf(y / 16.0) * 16.0
 		y -= 16.0
-	if _dono.is_inside_tree():
-		for agua in _dono.get_tree().get_nodes_in_group("agua"):
+	var arvore: SceneTree = _arvore_da_cena.call()
+	if arvore != null:
+		for agua in arvore.get_nodes_in_group("agua"):
 			topo = minf(topo, _superficie_da_agua(agua, x))
 	_chao_cache[chave] = topo
 	return topo

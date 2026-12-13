@@ -63,57 +63,57 @@ func _tecla(key: Key, apertada: bool) -> void:
 func wait_ready() -> void:
 	for i in 300:
 		await frames(1)
-		if not Game.transitioning and (Game.in_level or Game.room == "menu"):
+		if not Game.estado.transitioning and (Game.estado.in_level or Game.sala.room == "menu"):
 			return
 
 
 func _run() -> void:
-	Game.save_path = SHOT_SAVE
-	Game.settings_path = SHOT_SETTINGS
+	Game.progresso.save_path = SHOT_SAVE
+	Game.config.settings_path = SHOT_SETTINGS
 	# o jogo ja leu as configuracoes do jogador ao abrir (teclas trocadas, por exemplo):
 	# os testes sempre usam as teclas de fabrica
-	Game.teclas_padrao()
+	Game.mapa_teclas.teclas_padrao()
 	# as falas que esperam o jogador congelariam as capturas dos chefes: passam sozinhas (a
 	# captura 07g mostra uma fala esperando a tecla)
-	Game.falas_automaticas = true
-	Game.load_progress()
+	Game.legendas.falas_automaticas = true
+	Game.progresso.carregar()
 	Game.go_to_menu()
 	await wait_ready()
 	await frames(20)  # fim do fade
 	await frames(10)
 	await shot("01_menu_novo")
 
-	Game.best = {"tutorial": {"score": 87, "stars": 2, "time": 64.0}}
-	Game.unlocked_count = 2
+	Game.progresso.best = {"tutorial": {"score": 87, "stars": 2, "time": 64.0}}
+	Game.progresso.unlocked_count = 2
 	await shot("02_menu_com_progresso")
-	Game.game_state = "confirmar_novo"
-	Game.ui_selection = 0
+	Game.estado.game_state = "confirmar_novo"
+	Game.estado.ui_selection = 0
 	await shot("02b_confirmar_novo_jogo")
-	Game.game_state = "main"
-	Game.zerado = true
+	Game.estado.game_state = "main"
+	Game.progresso.zerado = true
 	await shot("02c_menu_depois_de_zerar")
-	Game.game_state = "levels"
+	Game.estado.game_state = "levels"
 	await shot("03_fases")
-	Game.game_state = "credits"
+	Game.estado.game_state = "credits"
 	await shot("04_creditos")
-	Game.pause_origin = "main"
-	Game.game_state = "settings"
-	Game.ui_selection = 2
+	Game.estado.pause_origin = "main"
+	Game.estado.game_state = "settings"
+	Game.estado.ui_selection = 2
 	await shot("05_configuracoes")
-	Game.game_state = "controls"
-	Game.ui_selection = 0
+	Game.estado.game_state = "controls"
+	Game.estado.ui_selection = 0
 	await shot("06_controles")
-	Game.ui_selection = 4
-	Game.tecla_coluna = 1
-	Game.tecla_esperando = "jump"
+	Game.estado.ui_selection = 4
+	Game.espera_tecla.tecla_coluna = 1
+	Game.espera_tecla.tecla_esperando = "jump"
 	await shot("06b_controles_esperando_tecla")
-	Game.tecla_esperando = ""
+	Game.espera_tecla.tecla_esperando = ""
 
-	Game.game_state = "main"
+	Game.estado.game_state = "main"
 	Game.start_new_game()
 	for i in 300:
 		await frames(1)
-		if not Game.transitioning and Game.room == "cutscene_inicial":
+		if not Game.estado.transitioning and Game.sala.room == "cutscene_inicial":
 			break
 	await frames(10)
 	var intro := get_tree().current_scene
@@ -157,12 +157,12 @@ func _run() -> void:
 	p.position = Vector2(200, 304)
 	await quadros_fisica(30)
 	# caixa de texto nova: fala com nome, esperando a tecla (setinha piscando no canto)
-	Game.falas_automaticas = false
-	Game.legendar(["PATO: A PATA SUMIU! PRECISO ACHAR A TORRE DO REI GAVIÃO."])
+	Game.legendas.falas_automaticas = false
+	Game.legendas.legendar(["PATO: A PATA SUMIU! PRECISO ACHAR A TORRE DO REI GAVIÃO."])
 	await frames(90)
 	await shot("07g_caixa_texto_fala")
-	Game.pular_legendas()
-	Game.falas_automaticas = true
+	Game.legendas.pular_todas()
+	Game.legendas.falas_automaticas = true
 	await frames(5)
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.set_physics_process(false)
@@ -188,28 +188,28 @@ func _run() -> void:
 	await shot("11i_tutorial_carregando_caixa")
 	p.carrying = null
 	cx.drop()
-	Game.ui_selection = 1
-	Game.game_state = "pause"
+	Game.estado.ui_selection = 1
+	Game.estado.game_state = "pause"
 	await shot("13_pausa")
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	await frames(2)
 	# fim de fase: a placa com seta, a paisagem ja mudando e o pato saindo sozinho
 	var saida_t := get_tree().current_scene.get_node("Itens/Saida")
 	p.position = saida_t.position + Vector2(-60, 0)
 	await quadros_fisica(60)
 	await shot("12b_tutorial_paisagem_mudando")
-	Game.current_collectibles = 2
+	Game.partida.current_collectibles = 2
 	p.position = saida_t.position + Vector2(2, 0)
 	await quadros_fisica(50)
 	await shot("12c_tutorial_pato_saindo")
 	for i in 400:
 		await frames(1)
-		if Game.game_state == "complete":
+		if Game.estado.game_state == "complete":
 			break
 	await frames(5)
 	await shot("14_fase_concluida")
 
-	Game._run_menu_action("PRÓXIMA FASE")
+	Game.acoes_menu.executar("PRÓXIMA FASE")
 	await wait_ready()
 	await quadros_fisica(25)
 	await shot("15_fase1_chegada_andando")
@@ -223,12 +223,12 @@ func _run() -> void:
 		p.position = spot[0]
 		await frames(45)
 		await shot(spot[1])
-	Game.game_state = "gameover"
-	Game.ui_selection = 0
+	Game.estado.game_state = "gameover"
+	Game.estado.ui_selection = 0
 	await shot("22_fim_de_jogo")
 
 	# Fase 3 (fase2.tscn): o brejo
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase2")
 	await wait_ready()
 	await frames(30)
@@ -271,7 +271,7 @@ func _run() -> void:
 		await shot(spot[1])
 
 	# Fase 3: arena do jacare gigante
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase3")
 	await wait_ready()
 	await frames(30)
@@ -285,12 +285,12 @@ func _run() -> void:
 	p.position = Vector2(838, 304)  # entra: a arena fecha e a tela inteira e a arena
 	await quadros_fisica(60)  # espera o deslize da camera
 	await shot("22g2_fase3_arena_fechada")
-	Game.debug_invincible = true
+	Game.partida.debug_invincible = true
 	p.position = Vector2(980, 290)
 	await quadros_fisica(30)
 	await shot("22g3_fase3_pato_no_tronco")
 	var boss := get_tree().current_scene.get_node("Entidades/JacareGigante")
-	Game.debug_invincible = true
+	Game.partida.debug_invincible = true
 	p.position = Vector2(1072, 256)
 	await quadros_fisica(60)
 	boss.position.x = 1010.0
@@ -362,7 +362,7 @@ func _run() -> void:
 	await shot("22k3_fase3_fim_brejo")
 
 	# Fase 5 (fase4): o corredor do rei
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase4")
 	await wait_ready()
 	await quadros_fisica(25)
@@ -379,7 +379,7 @@ func _run() -> void:
 	gv.dir = 1
 	gv._cooldown = 0
 	gv.state = "voo"
-	Game.debug_invincible = true
+	Game.partida.debug_invincible = true
 	p.position = Vector2(gv.start_x + 44.0, 192)
 	gv._avistar = 24.0
 	await quadros_fisica(2)
@@ -396,7 +396,7 @@ func _run() -> void:
 		await quadros_fisica(1)
 	await quadros_fisica(10)
 	await shot("22l4_fase4_gaviaozinho_recuperacao")
-	Game.debug_invincible = false
+	Game.partida.debug_invincible = false
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.set_physics_process(false)
 		e.position = Vector2(-500, -500)
@@ -413,7 +413,7 @@ func _run() -> void:
 	await shot("22q_fase4_placa_tapete_tochas")
 
 	# Fase 6 (fase5): a sala do trono e o duelo
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase5")
 	await wait_ready()
 	await frames(70)
@@ -424,7 +424,7 @@ func _run() -> void:
 	await _wait_state(rei, "fala")
 	await quadros_fisica(60)
 	await shot("22s_fase5_rei_fala")
-	Game.pular_legendas()  # a fala que espera o jogador nao fica aberta por cima do duelo
+	Game.legendas.pular_todas()  # a fala que espera o jogador nao fica aberta por cima do duelo
 	rei.force_state("atordoado", 999)
 	await quadros_fisica(10)
 	await shot("22t_fase5_rei_tonto")
@@ -452,7 +452,7 @@ func _run() -> void:
 	await shot("22w1_fase5_placa_no_alto")
 
 	# Fase 7 (fase6): a escadaria de escadas vai-e-volta
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase6")
 	await wait_ready()
 	await quadros_fisica(25)
@@ -488,7 +488,7 @@ func _run() -> void:
 	await shot("23a1_fase6_topo_tapete")
 
 	# Fase 8 (fase7): vento forte nas escadas
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase7")
 	await wait_ready()
 	await quadros_fisica(110)
@@ -517,7 +517,7 @@ func _run() -> void:
 	await quadros_fisica(40)
 	await shot("23c5_fase7_topo_decorado")
 
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase8")
 	await wait_ready()
 	await frames(30)
@@ -555,7 +555,7 @@ func _run() -> void:
 	p.position = portao9.position + Vector2(-70, 0)
 	await quadros_fisica(40)
 	await shot("23f1_fase8_sala_portao")
-	Game.keys = 1
+	Game.partida.keys = 1
 	p.position = portao9.position + Vector2(-30, 0)
 	for i in 120:
 		if portao9.estado == "abrindo":
@@ -571,7 +571,7 @@ func _run() -> void:
 	await shot("23f3_fase8_pato_entrando")  # meio coberto pela ombreira e pela sombra do portao
 
 	# Fase 10 (fase_final): corredor, porta grande e chefe
-	Game.game_state = "playing"
+	Game.estado.game_state = "playing"
 	Game.room_goto("fase_final")
 	await wait_ready()
 	await quadros_fisica(30)
@@ -580,7 +580,7 @@ func _run() -> void:
 	await shot("23g_final_corredor")  # o pato ainda chegando: o portao do topo aberto atras
 	await quadros_fisica(100)
 	await shot("23g0_final_portao_fechado")
-	Game.chave_rei = true
+	Game.progresso.chave_rei = true
 	var portao := get_tree().current_scene.get_node("Mecanicas/PortaGrande")
 	get_tree().get_first_node_in_group("player").position = portao.position + Vector2(-60, 0)
 	await frames(60)
@@ -647,13 +647,13 @@ func _run() -> void:
 	p.spdv = 2.0
 	await quadros_fisica(30)
 	await shot("23m_final_etapa2")
-	Game.debug_invincible = false
+	Game.partida.debug_invincible = false
 
 	# Cutscene final
 	Game.play_ending()
 	for i in 300:
 		await frames(1)
-		if not Game.transitioning and Game.room == "cutscene_final":
+		if not Game.estado.transitioning and Game.sala.room == "cutscene_final":
 			break
 	await frames(20)
 	var cs := get_tree().current_scene
@@ -664,15 +664,15 @@ func _run() -> void:
 	cs.t = cs.DURATION - 0.05
 	for i in 300:
 		await frames(1)
-		if not Game.transitioning and Game.room == "menu":
+		if not Game.estado.transitioning and Game.sala.room == "menu":
 			break
 	await frames(20)
 	await shot("23s_creditos_fim")
-	Game.credits_after_ending = false
+	Game.estado.credits_after_ending = false
 
 	# Laboratorio de mecanicas (Fase 4)
-	Game.game_state = "playing"
-	Game.room_goto(Game.LAB_LEVEL)
+	Game.estado.game_state = "playing"
+	Game.room_goto(ListaFases.LABORATORIO)
 	await wait_ready()
 	await frames(20)
 	await shot("23_lab_caixa_placa_porta")
@@ -690,13 +690,13 @@ func _run() -> void:
 	p.position = Vector2(470, 288)
 	await frames(60)
 	await shot("25_lab_cipo_plataforma_agua")
-	Game.game_state = "main"
+	Game.estado.game_state = "main"
 	Game.go_to_menu()
 	await wait_ready()
 	await frames(20)  # fim do fade
-	Game.game_state = "levels"
+	Game.estado.game_state = "levels"
 	await shot("26_fases")
-	Game.game_state = "controls"
+	Game.estado.game_state = "controls"
 	await shot("27_controles")
 
 	for f in [SHOT_SAVE, SHOT_SETTINGS]:

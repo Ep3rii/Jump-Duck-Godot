@@ -1,8 +1,8 @@
 extends Control
 ## Menus e HUD, desenhados em codigo (equivale ao Draw_64 do obj_game_manager). A tela tem
-## 384x216 pixels do jogo (Game.TELA): o HUD usa os cantos dela e os menus continuam numa grade
-## de 320x180, centrada (Game.UI_OFS), sempre em pixels inteiros. A fonte e a de pixel_font.gd (assets/sprites/arte/fonte.png).
-## O layout dos botoes vem de Game.ui_layout(); aqui so se desenha.
+## 384x216 pixels do jogo (TelaJanela.TELA): o HUD usa os cantos dela e os menus continuam numa grade
+## de 320x180, centrada (TelaJanela.UI_OFS), sempre em pixels inteiros. A fonte e a de pixel_font.gd (assets/sprites/arte/fonte.png).
+## O layout dos botoes vem de Game.layout_menus.atual(); aqui so se desenha.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
@@ -99,7 +99,7 @@ func _ready() -> void:
 	_escurecer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_escurecer.draw.connect(func() -> void:
 		if _escuro > 0.0:
-			_escurecer.draw_rect(Rect2(Vector2.ZERO, Vector2(Game.TELA)), Color(COL_ESCURO, _escuro)))
+			_escurecer.draw_rect(Rect2(Vector2.ZERO, Vector2(TelaJanela.TELA)), Color(COL_ESCURO, _escuro)))
 	add_child(_escurecer)
 
 
@@ -349,25 +349,25 @@ func _volume_bar(x: float, ty: float, level: int, on: bool) -> void:
 
 # --------------------------------------------------------------------- Draw_64
 func _draw() -> void:
-	var tela := Vector2(Game.TELA)
-	var state: String = Game.game_state
+	var tela := Vector2(TelaJanela.TELA)
+	var state: String = Game.estado.game_state
 	var now := Time.get_ticks_msec()
 	if state != _estado_antes:
 		_estado_antes = state
 		_estado_ms = now
 
 	# ---------- HUD (nos cantos da tela inteira) ----------
-	if Game.in_level and (state == "playing" or state == "pause"
-			or (state in ["settings", "controls", "credits"] and Game.pause_origin == "pause")):
+	if Game.estado.in_level and (state == "playing" or state == "pause"
+			or (state in ["settings", "controls", "credits"] and Game.estado.pause_origin == "pause")):
 		_draw_hud(int(tela.x), int(tela.y))
-	if Game.in_level and state == "playing":
+	if Game.estado.in_level and state == "playing":
 		_draw_legenda(tela)
 
 	# ---------- Menus ----------
 	var dim := ESCURO_PAUSA
 	if state == "playing" or state == "cutscene" or state == "main":
 		dim = 0.0
-	elif state in ["settings", "controls", "levels", "credits"] and not Game.in_level:
+	elif state in ["settings", "controls", "levels", "credits"] and not Game.estado.in_level:
 		dim = ESCURO_LEVE
 	if dim != _escuro:
 		_escuro = dim
@@ -376,7 +376,7 @@ func _draw() -> void:
 		return
 
 	# os menus usam a grade de 320x180, centrada na tela
-	draw_set_transform(Game.UI_OFS)
+	draw_set_transform(TelaJanela.UI_OFS)
 	_draw_menus(state, now)
 	draw_set_transform(Vector2.ZERO)
 
@@ -385,8 +385,8 @@ func _draw_menus(state: String, now: int) -> void:
 	var w := 320
 	var cx := w * 0.5
 
-	var layout: Array = Game.ui_layout()
-	var sel: int = Game.ui_selection
+	var layout: Array = Game.layout_menus.atual()
+	var sel: int = Game.estado.ui_selection
 	var generic_from := 0  # a partir de qual botao o laco generico do fim desenha
 
 	match state:
@@ -406,11 +406,11 @@ func _draw_menus(state: String, now: int) -> void:
 					_text_plain(r["x1"] + 10, ty + 1, r["label"] + " (TESTE)",
 						COL_YELLOW_DARK if on else COL_HINT, LEFT)
 					continue
-				var unlocked: bool = Game.is_level_unlocked(r["level"])
+				var unlocked: bool = Game.progresso.fase_liberada(r["level"])
 				_button(r, on, now)
 				var fg := COL_YELLOW_DARK if on else (Color.WHITE if unlocked else COL_DIM)
 				_text_plain(r["x1"] + 10, ty + 1, "%d. %s" % [i + 1, r["label"]], fg, LEFT)
-				var rec: Dictionary = Game.best.get(Game.levels[r["level"]]["id"], {})
+				var rec: Dictionary = Game.progresso.best.get(Game.fases.lista[r["level"]]["id"], {})
 				if not rec.is_empty():
 					_text_plain(r["x2"] - 40, ty + 1, str(rec["score"]), fg, RIGHT)
 					# estrelas pequenas (9x9, estrela_mini) de 11 em 11 px (2 px de folga): cabem
@@ -441,16 +441,16 @@ func _draw_menus(state: String, now: int) -> void:
 			_text(cx, 98, "EUZÉBIO P. DA SILVA FILHO", Color.WHITE, CENTER)
 			_text(cx, 116, "MÚSICA: GRASSLANDS", Color.WHITE, CENTER)
 			_text(cx, 128, "MOTOR: GODOT", Color.WHITE, CENTER)
-			if Game.credits_after_ending:
+			if Game.estado.credits_after_ending:
 				_text(cx, 143, "FIM! OBRIGADO POR JOGAR!", COL_HI, CENTER)
 
 		"controls":
 			_panel(30, 6, 290, 176)
 			_title_banner(10, "CONTROLES")
 			_draw_teclas(layout, sel, now)
-			generic_from = Game.TECLAS_ACOES.size()
+			generic_from = MapaTeclas.TECLAS_ACOES.size()
 			var dica := "ENTER TROCA   < > COLUNA   ESC VOLTA"
-			if not Game.tecla_esperando.is_empty():
+			if not Game.espera_tecla.tecla_esperando.is_empty():
 				dica = "APERTE A NOVA TECLA   ESC CANCELA"
 			_text_plain(cx, 165, dica, COL_HINT, CENTER)
 
@@ -458,8 +458,8 @@ func _draw_menus(state: String, now: int) -> void:
 			_panel(30, 6, 290, 176)
 			_title_banner(10, "OPÇÕES")
 			_draw_settings_rows(layout, sel, now)
-			generic_from = Game.SETTINGS_ADJUST_ROWS
-			if sel == 1 and Game.screen_mode == "fullscreen":
+			generic_from = Configuracoes.SETTINGS_ADJUST_ROWS
+			if sel == 1 and Game.config.screen_mode == "fullscreen":
 				_text_plain(cx, 165, "O TAMANHO SÓ MUDA NO MODO JANELA", Color.WHITE, CENTER)
 			else:
 				_text_plain(cx, 165, "ESQUERDA E DIREITA MUDAM   ESC VOLTA", COL_HINT, CENTER)
@@ -489,7 +489,7 @@ func _draw_menus(state: String, now: int) -> void:
 				Sprites.draw_frame(self, "pato_tonto", Rect2(cx - 8.0, 58.0, 16.0, 16.0),
 					int(now / 1000.0 * 16.0) % 16)
 			_text(cx, 82, "NÃO FOI DESSA VEZ...", Color.WHITE, CENTER, 1.0)
-			_text(cx, 98, "FLORES: %d DE %d" % [Game.current_collectibles, Game.total_collectibles],
+			_text(cx, 98, "FLORES: %d DE %d" % [Game.partida.current_collectibles, Game.partida.total_collectibles],
 				COL_YELLOW, CENTER)
 
 	for i in range(generic_from, layout.size()):
@@ -500,7 +500,7 @@ func _draw_hud(w: int, h: int) -> void:
 	# HUD limpo (pedido do dono): sem caixas nem tempo na tela; so os coracoes (vida) no canto
 	# esquerdo e as flores coletadas no direito. O contorno escuro da arte e a sombra do texto
 	# bastam para ler contra o cenario.
-	if Game.debug_invincible:
+	if Game.partida.debug_invincible:
 		_text(4, h - 8, "TESTE: INVENCÍVEL", COL_YELLOW, LEFT)
 
 	# Sem barra de vida nem nome do chefe no HUD: o dano acumulado aparece so no proprio chefe.
@@ -508,8 +508,8 @@ func _draw_hud(w: int, h: int) -> void:
 	_atualiza_coracoes()
 	var now := Time.get_ticks_msec()
 	var hud_ok := _coracao_hud_ok()
-	for heart in Game.max_lives:
-		var cheio := heart < Game.player_lives
+	for heart in Game.partida.max_lives:
+		var cheio := heart < Game.partida.player_lives
 		var dst := Rect2(4 + heart * 17, 3, 16, 16)
 		if hud_ok:
 			# ganhar/perder tocam uma vez quando a vida muda; a ultima vida pulsa em laco
@@ -522,7 +522,7 @@ func _draw_hud(w: int, h: int) -> void:
 					linha = a[0]
 				else:
 					_coracao_anim.erase(heart)
-			if linha < 0 and cheio and Game.player_lives == 1:
+			if linha < 0 and cheio and Game.partida.player_lives == 1:
 				linha = 2
 				q = int(now / 1000.0 * CORACAO_FPS) % 16
 			if linha >= 0:
@@ -532,27 +532,27 @@ func _draw_hud(w: int, h: int) -> void:
 		Sprites.draw_frame(self, "coracao", dst, 0 if cheio else 1)
 
 	# flores: a flor do jogo (parada no 1o quadro) e "coletadas/total"
-	var txt := "%d/%d" % [Game.current_collectibles, Game.total_collectibles]
+	var txt := "%d/%d" % [Game.partida.current_collectibles, Game.partida.total_collectibles]
 	var tw := PixelFont.width(txt)
 	var tx := float(w) - 5.0 - tw
 	Sprites.draw_frame(self, "flor", Rect2(floorf(tx - 17.0), 3, 16, 16), 0)
-	_text(tx, 11, txt, COL_YELLOW if Game.current_collectibles >= Game.total_collectibles else Color.WHITE, LEFT)
+	_text(tx, 11, txt, COL_YELLOW if Game.partida.current_collectibles >= Game.partida.total_collectibles else Color.WHITE, LEFT)
 
 	var row_y := 21.0  # proxima linha livre embaixo dos coracoes
-	if Game.chave_rei and Game.current_level_name == Game.FINAL_LEVEL and Sprites.has_art("chave_dourada"):
+	if Game.progresso.chave_rei and Game.estado.current_level_name == ListaFases.FASE_FINAL and Sprites.has_art("chave_dourada"):
 		# a chave dourada do Rei, guardada desde a Sala do Trono
 		Sprites.draw_frame(self, "chave_dourada", Rect2(4, row_y - 1.0, 16, 16), (now / 60) % 16)
 		row_y += 15.0
-	if Game.keys > 0:
+	if Game.partida.keys > 0:
 		# chaves no bolso: uma chave desenhada por unidade (cabem 4)
-		for i in mini(Game.keys, 4):
+		for i in mini(Game.partida.keys, 4):
 			Chave.draw_key(self, Vector2(10 + i * 13, row_y + 5.5))
 		row_y += 13.0
 
-	if Game.show_air:
+	if Game.partida.show_air:
 		# folego: 5 bolhas que somem conforme o ar acaba (piscam no fim)
-		var left := ceili(Game.air_ratio * 5.0 - 0.001)
-		var blink := Game.air_ratio < 0.25 and (Time.get_ticks_msec() / 150) % 2 == 0
+		var left := ceili(Game.partida.air_ratio * 5.0 - 0.001)
+		var blink := Game.partida.air_ratio < 0.25 and (Time.get_ticks_msec() / 150) % 2 == 0
 		if left < _ar_antes:
 			for i in range(left, _ar_antes):
 				_ar_estouro[i] = now  # gastou: a bolha estoura
@@ -579,7 +579,7 @@ func _coracao_hud_ok() -> bool:
 
 ## Compara a vida com a do quadro anterior e dispara ganhar/perder nos coracoes que mudaram.
 func _atualiza_coracoes() -> void:
-	var v: int = Game.player_lives
+	var v: int = Game.partida.player_lives
 	var now := Time.get_ticks_msec()
 	if _vidas_antes < 0:
 		_vidas_antes = v
@@ -592,15 +592,15 @@ func _atualiza_coracoes() -> void:
 	_vidas_antes = v
 
 
-## Legenda/fala da vez (Game.legendar) numa caixa de texto no alto da tela (caixa_texto.gd):
+## Legenda/fala da vez (Game.legendas.legendar) numa caixa de texto no alto da tela (caixa_texto.gd):
 ## moldura de madeira ou de pedra conforme a fase, aba com o nome de quem fala, texto letra a
 ## letra e, quando a fala inteira ja apareceu e espera o jogador, a setinha para baixo piscando.
 func _draw_legenda(tela: Vector2) -> void:
-	var l: Dictionary = Game.legenda_atual()
+	var l: Dictionary = Game.legendas.atual()
 	if l.is_empty():
 		return
 	var tema := CaixaTexto.tema_da_cena(get_tree())
-	var linhas := CaixaTexto.quebra(String(l.get("corpo", l["texto"])), Game.LEGENDA_LARGURA)
+	var linhas := CaixaTexto.quebra(String(l.get("corpo", l["texto"])), FilaLegendas.LEGENDA_LARGURA)
 	var fala: bool = l["fala"]
 	var nome: String = l.get("nome", "")
 	var tam := CaixaTexto.tamanho_caixa(linhas, LEGENDA_LARG_MIN if fala else 0.0)
@@ -631,10 +631,10 @@ func _draw_legenda(tela: Vector2) -> void:
 			Time.get_ticks_msec() / 1000.0)
 
 
-## CONTROLES: uma linha por acao com as 2 teclas dela (Game.teclas); a coluna escolhida fica
+## CONTROLES: uma linha por acao com as 2 teclas dela (Game.mapa_teclas.teclas); a coluna escolhida fica
 ## destacada e, esperando a tecla nova, pisca "...".
 func _draw_teclas(layout: Array, sel: int, now: int) -> void:
-	for i in Game.TECLAS_ACOES.size():
+	for i in MapaTeclas.TECLAS_ACOES.size():
 		var r: Dictionary = layout[i]
 		var on := sel == i
 		var ty: float = (r["y1"] + r["y2"]) / 2.0
@@ -644,8 +644,8 @@ func _draw_teclas(layout: Array, sel: int, now: int) -> void:
 		for c in 2:
 			var bx1 := 149.0 + c * 65.0
 			var bx2 := bx1 + 61.0
-			var escolhida := on and Game.tecla_coluna == c
-			var esperando := escolhida and Game.tecla_esperando == acao
+			var escolhida := on and Game.espera_tecla.tecla_coluna == c
+			var esperando := escolhida and Game.espera_tecla.tecla_esperando == acao
 			if _kit():
 				_nine("campo_sel" if escolhida else "campo", bx1, r["y1"] + 2,
 					bx2 - bx1 + 1.0, r["y2"] - r["y1"] - 3.0)
@@ -653,7 +653,7 @@ func _draw_teclas(layout: Array, sel: int, now: int) -> void:
 				_fill(bx1, r["y1"] + 2, bx2, r["y2"] - 2, COL_DARK)
 				if escolhida:
 					_outline(bx1, r["y1"] + 2, bx2, r["y2"] - 2, Color.WHITE)
-			var nome: String = Game.nome_tecla(Game.teclas[acao][c])
+			var nome: String = MapaTeclas.nome_tecla(Game.mapa_teclas.teclas[acao][c])
 			if esperando:
 				nome = "..." if (now / 250) % 2 == 0 else ""
 			var cor := COL_YELLOW if escolhida else COL_HINT
@@ -663,23 +663,23 @@ func _draw_teclas(layout: Array, sel: int, now: int) -> void:
 ## Linhas ajustaveis das configuracoes: TELA, JANELA (texto) e MUSICA, EFEITOS (barras).
 func _draw_settings_rows(layout: Array, sel: int, now: int) -> void:
 	var mode_text := "JANELA"
-	if Game.screen_mode == "fullscreen":
+	if Game.config.screen_mode == "fullscreen":
 		mode_text = "TELA CHEIA"
-	if Game.screen_mode == "borderless":
+	if Game.config.screen_mode == "borderless":
 		mode_text = "SEM BORDAS"
 	var resolution_text := "1920X1080"
-	if Game.resolution_index == 0:
+	if Game.config.resolution_index == 0:
 		resolution_text = "1280X720"
-	if Game.resolution_index == 1:
+	if Game.config.resolution_index == 1:
 		resolution_text = "1600X900"
 	var values := [mode_text, resolution_text]
-	var volumes := [Game.music_volume, Game.sfx_volume]
-	for i in Game.SETTINGS_ADJUST_ROWS:
+	var volumes := [Game.config.music_volume, Game.config.sfx_volume]
+	for i in Configuracoes.SETTINGS_ADJUST_ROWS:
 		var r: Dictionary = layout[i]
 		var on := sel == i
 		var ty := _button_text_y(r)
 		var fg := COL_YELLOW_DARK if on else Color.WHITE
-		if i == 1 and Game.screen_mode == "fullscreen":
+		if i == 1 and Game.config.screen_mode == "fullscreen":
 			fg = COL_YELLOW_DARK if on else COL_DIM
 		_button(r, on, now)
 		_text_plain(r["x1"] + 10, ty, r["label"], fg, LEFT)
@@ -697,19 +697,19 @@ func _draw_settings_rows(layout: Array, sel: int, now: int) -> void:
 func _draw_result(now: int) -> void:
 	var cx := 160.0
 	var result := {}
-	if Game.level_history.size() > 0:
-		result = Game.level_history[Game.level_history.size() - 1]
+	if Game.partida.level_history.size() > 0:
+		result = Game.partida.level_history[Game.partida.level_history.size() - 1]
 	if result.is_empty():
 		return
 	# sem "NOVO RECORDE!" o resto sobe 6 px: nao sobra vao embaixo do titulo e os pontos
 	# ficam com folga acima dos botoes (que comecam em y = 120)
 	var oy := 0.0
-	if Game.last_result_is_record:
+	if Game.partida.last_result_is_record:
 		var blink := (now / 300) % 2 == 0
 		_text(cx, 45, "NOVO RECORDE!", COL_YELLOW if blink else Color.WHITE, CENTER)
 	else:
 		oy = -6.0
-	var stars := Game.stars_for(result["score"])
+	var stars := Pontuacao.stars_for(result["score"])
 	var ganha := Sprites.has_art(ESTRELA_GANHA)
 	for s in 3:
 		# 1:1 (16x16), de 24 em 24 px, centradas em cx, em pixels inteiros (sem pulo por seno):
@@ -728,16 +728,16 @@ func _draw_result(now: int) -> void:
 		var q := int(now / 1000.0 * 16.0) % 16
 		var py := floorf(66.0 + oy - 8.0)
 		Sprites.draw_frame(self, "pato_comemora", Rect2(cx - 64.0, py, 16.0, 16.0), q)
-		draw_set_transform(Game.UI_OFS + Vector2(cx + 64.0, 0.0), 0.0, Vector2(-1, 1))
+		draw_set_transform(TelaJanela.UI_OFS + Vector2(cx + 64.0, 0.0), 0.0, Vector2(-1, 1))
 		Sprites.draw_frame(self, "pato_comemora", Rect2(0.0, py, 16.0, 16.0), q)
-		draw_set_transform(Game.UI_OFS)
+		draw_set_transform(TelaJanela.UI_OFS)
 	_text(cx, 86 + oy, "TEMPO: %.1f S   +%d" % [result["time_seconds"], result["time_points"]],
 		Color.WHITE, CENTER)
 	_text(cx, 97 + oy, "FLORES: %d DE %d   +%d" % [result["collectibles"],
 		result["collectible_total"], result["collectible_points"]], Color.WHITE, CENTER)
 	# Pontos da fase (0..100); com mais de uma fase jogada, mostra tambem o total do jogo.
-	if Game.level_history.size() > 1:
-		_text(cx, 108 + oy, "PONTOS: %d DE 100   TOTAL: %d" % [result["score"], Game.total_score],
+	if Game.partida.level_history.size() > 1:
+		_text(cx, 108 + oy, "PONTOS: %d DE 100   TOTAL: %d" % [result["score"], Game.partida.total_score],
 			COL_YELLOW, CENTER)
 	else:
 		_text(cx, 108 + oy, "PONTOS: %d DE 100" % result["score"], COL_YELLOW, CENTER)

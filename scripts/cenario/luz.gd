@@ -93,7 +93,7 @@ func ambiente() -> Color:
 ## Luzes acesas agora: [posicao, raio, cor, forca] de todo no do grupo "luz".
 func coletar() -> Array:
 	var out := []
-	var vista := Rect2(Game.cam_pos, Game.view_size)
+	var vista := Rect2(Game.sala.cam_pos, Game.sala.view_size)
 	for node in get_tree().get_nodes_in_group("luz"):
 		if node.is_queued_for_deletion() or not node.has_method("luzes"):
 			continue
@@ -130,8 +130,8 @@ func _update() -> void:
 	pos.resize(MAX_LUZES)
 	cor.resize(MAX_LUZES)
 	_mat.set_shader_parameter("ambiente", Vector3(amb.r, amb.g, amb.b))
-	_mat.set_shader_parameter("cam", Game.cam_pos)
-	_mat.set_shader_parameter("vista", Game.view_size)
+	_mat.set_shader_parameter("cam", Game.sala.cam_pos)
+	_mat.set_shader_parameter("vista", Game.sala.view_size)
 	_mat.set_shader_parameter("n", n)
 	_mat.set_shader_parameter("dither", DITHER)
 	_mat.set_shader_parameter("luz_pos", pos)

@@ -75,7 +75,7 @@ func _riders() -> Array:
 
 func _physics_process(_delta: float) -> void:
 	last_delta = Vector2.ZERO
-	if Engine.is_editor_hint() or Game.game_state != "playing" or not ativa:
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing" or not ativa:
 		return
 	if _wait > 0:
 		_wait -= 1

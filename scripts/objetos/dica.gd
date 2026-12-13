@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 		_letras = 1e9
 	else:
 		var p := get_tree().get_first_node_in_group("player")
-		perto = p != null and Game.game_state == "playing" \
+		perto = p != null and Game.estado.game_state == "playing" \
 			and absf(p.position.x - position.x) < alcance \
 			and absf(p.position.y - position.y) < ALTURA_LER
 		if not perto:
@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 		elif Input.is_action_just_pressed("up"):
 			aberta = not aberta
 			_letras = 0.0
-			Game.play_sfx("select")
+			Game.audio.play_sfx("select")
 		if aberta:
 			target = 1.0
 	var before := _show
@@ -139,7 +139,7 @@ func _escreve(delta: float) -> void:
 	_letras = minf(float(total), _letras + delta * CaixaTexto.LETRAS_POR_SEG)
 	for k in range(antes, int(_letras)):
 		if k % CaixaTexto.BLIP_A_CADA == 0 and not CaixaTexto.eh_espaco(linhas, k):
-			Game.tocar_blip()
+			Game.audio.tocar_blip()
 			break
 
 

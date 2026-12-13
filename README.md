@@ -95,7 +95,7 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
 
 ## Fases
 
-Ordem e nomes de `Game.levels` (`scripts/game.gd`). O número do arquivo não é o da posição:
+Ordem e nomes de `Game.fases.lista` (`scripts/nucleo/game/lista_fases.gd`). O número do arquivo não é o da posição:
 desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 
 | # | Fase (cena) | Conteúdo |
@@ -254,7 +254,7 @@ godot --path . res://tests/screenshots.tscn
    (`fase1.tscn`) é inteira uma transição: `mescla_fim.py` tipo `brejo` passa o chão de grama
    para grama úmida e lama do brejo; as cenas das fases 2 a 4 são montadas por
    `tools/fases/brejo_fases.py` (que chama o `mescla_fim.py` no fim).
-3. Acrescente a fase em `Game.levels` (`scripts/game.gd`), na ordem em que deve ser jogada,
+3. Acrescente a fase em `Game.fases.lista` (`scripts/nucleo/game/lista_fases.gd`), na ordem em que deve ser jogada,
    com o nome que aparece nas telas. A seleção de fases, o CONTINUAR e o botão PRÓXIMA FASE
    saem dessa lista.
 4. Chão: nós `Block` **ou** um `TileMapLayer` no grupo `solid_tiles` cujo TileSet tenha a

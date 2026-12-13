@@ -85,7 +85,7 @@ func get_mask() -> Rect2:
 
 
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing" or water == null:
+	if Game.estado.game_state != "playing" or water == null:
 		return
 	_timer -= 1
 	_anim += 1.0
@@ -115,7 +115,7 @@ func _physics_process(_delta: float) -> void:
 	var before := _mouth
 	_mouth = move_toward(_mouth, 1.0 if near else 0.0, 0.15)
 	if near and before < 0.5 and _mouth >= 0.5:
-		Game.play_sfx("bite")
+		Game.audio.play_sfx("bite")
 	queue_redraw()
 	if _acima != null:
 		_acima.queue_redraw()

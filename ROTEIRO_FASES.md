@@ -4,7 +4,7 @@ Montado a partir das ideias e respostas da conversa de 25/11/2026. Complementa o
 [PLANO.md](PLANO.md) (Fase 6).
 
 **Estrutura (desde a reforma da torre, 28/11/2026):** cutscene inicial → 10 fases jogáveis
-(A Fazenda … O Topo da Torre, nomes de `Game.levels` em `scripts/game.gd`) → cutscene final no
+(A Fazenda … O Topo da Torre, nomes de `Game.fases.lista` em `scripts/game.gd`) → cutscene final no
 topo da torre. As seções abaixo de "Como cada coisa nova funciona" guardam as decisões na
 ordem em que foram tomadas; quando falam em "Fase 4", "Fase Final" etc. usam a numeração
 antiga, que é a do nome do arquivo (Fase 4 = `fase4.tscn`, Fase Final = `fase_final.tscn`). A
@@ -425,7 +425,7 @@ do pato é desenhado por cima da borda do terreno).
   teclas) ficam em OPÇÕES.
 - **Botões e painéis:** arredondados, com sombra; o selecionado fica amarelo com uma florzinha
   pulando ao lado. Vale para pausa, fase concluída, fim de jogo, fases e opções.
-- **Nomes das fases** na lista (`Game.levels`, desde a reforma da torre): A FAZENDA
+- **Nomes das fases** na lista (`Game.fases.lista`, desde a reforma da torre): A FAZENDA
   (tutorial), O CAMINHO, O BREJO, O JACARÉ GIGANTE, O CORREDOR DO REI, A SALA DO TRONO,
   A ESCADARIA, VENTO FORTE, O POÇO ALTO, O TOPO DA TORRE.
 - **Textos reescritos:** mais curtos e diretos, em tom amigável (dicas das placas, controles,

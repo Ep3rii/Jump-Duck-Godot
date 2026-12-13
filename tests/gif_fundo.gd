@@ -27,7 +27,7 @@ func frames(n: int) -> void:
 func wait_ready() -> void:
 	for i in 300:
 		await frames(1)
-		if not Game.transitioning and Game.in_level:
+		if not Game.estado.transitioning and Game.estado.in_level:
 			return
 
 
@@ -40,10 +40,10 @@ func key(code: int, down: bool) -> void:
 
 
 func _run() -> void:
-	Game.save_path = "user://gif_save.cfg"
-	Game.settings_path = "user://gif_settings.cfg"
+	Game.progresso.save_path = "user://gif_save.cfg"
+	Game.config.settings_path = "user://gif_settings.cfg"
 	for cena: Array in CENAS:
-		Game.game_state = "playing"
+		Game.estado.game_state = "playing"
 		Game.room_goto(cena[0])
 		await wait_ready()
 		await frames(40)

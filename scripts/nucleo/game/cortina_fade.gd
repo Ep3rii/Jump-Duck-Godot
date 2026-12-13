@@ -1,3 +1,4 @@
+class_name CortinaFade
 extends ColorRect
 ## Cortina preta do fade entre cenas (acima de tudo). O alfa vira cortina de blocos 2x2 em
 ## dither (PixelFx), na cor mais escura da paleta, para o fade continuar pixelado.

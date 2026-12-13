@@ -1,3 +1,4 @@
+class_name AudioJogo
 extends Node
 ## Som do jogo: barramentos Music/SFX e seus volumes, musica de fundo em laco, a troca suave
 ## para a musica tensa, o rodizio de tocadores de efeitos e o blip da caixa de texto.

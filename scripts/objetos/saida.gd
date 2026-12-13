@@ -22,7 +22,7 @@ const ALTURA := 96.0
 	set(v):
 		direcao = v
 		queue_redraw()
-## Sala do Trono: a saida so leva adiante com a chave dourada do Rei (Game.chave_rei) na mao.
+## Sala do Trono: a saida so leva adiante com a chave dourada do Rei (Game.progresso.chave_rei) na mao.
 @export var exige_chave_rei := false
 ## Placa escondida: a saida continua valendo (grupo "exit", mesma area e mesmo fim de fase), so
 ## nao aparece nem acende luz. Para quando outra peca ja mostra a saida (o portao do topo da
@@ -59,7 +59,7 @@ func sentido() -> int:
 		return 1
 	if direcao == 2:
 		return -1
-	var largura := float(Game.room_width) if not Engine.is_editor_hint() else 0.0
+	var largura := float(Game.sala.room_width) if not Engine.is_editor_hint() else 0.0
 	if largura > 0.0 and global_position.x < largura * 0.5:
 		return -1
 	return 1
@@ -70,7 +70,7 @@ func sentido() -> int:
 func get_mask() -> Rect2:
 	var x := roundf(global_position.x)
 	var y := roundf(global_position.y)
-	var longe := float(Game.room_width) + 128.0
+	var longe := float(Game.sala.room_width) + 128.0
 	if sentido() > 0:
 		return Rect2(x, y - ALTURA, longe, ALTURA + 8.0)
 	return Rect2(x - longe, y - ALTURA, longe, ALTURA + 8.0)
@@ -78,10 +78,10 @@ func get_mask() -> Rect2:
 
 ## Pode passar? (Sem a chave dourada, quando ela e exigida, uma legenda avisa.)
 func liberada() -> bool:
-	if exige_chave_rei and not Game.chave_rei:
+	if exige_chave_rei and not Game.progresso.chave_rei:
 		if Engine.get_physics_frames() > _aviso_ate:
 			_aviso_ate = Engine.get_physics_frames() + 240
-			Game.legendar(["PRIMEIRO PEGUE A CHAVE DOURADA DO REI!"], 2.6, false)
+			Game.legendas.legendar(["PRIMEIRO PEGUE A CHAVE DOURADA DO REI!"], 2.6, false)
 		return false
 	return true
 

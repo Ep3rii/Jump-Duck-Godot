@@ -33,8 +33,8 @@ const PESO_DECORACAO_ALTA := 30.0
 ## Tipo "Celeiro" da decoracao.gd: fase com celeiro no plano do jogo nao ganha outro ao fundo.
 const TIPO_DECORACAO_CELEIRO := 1
 
-## No do parallax: da acesso a arvore da cena.
-var _dono: Node
+## () -> SceneTree: a arvore da cena, ou null enquanto o parallax esta fora dela.
+var _arvore_da_cena: Callable
 var _terreno: TerrenoFixo
 ## [x da camera com o celeiro no meio da tela, y do pe no mundo]; [] = sem celeiro nesta fase;
 ## null = ainda nao escolhido (espera o terreno da fase existir).
@@ -48,8 +48,8 @@ var _tam := Vector2.ZERO
 var _na_frente: Array = []
 
 
-func _init(dono: Node, terreno: TerrenoFixo) -> void:
-	_dono = dono
+func _init(arvore_da_cena: Callable, terreno: TerrenoFixo) -> void:
+	_arvore_da_cena = arvore_da_cena
 	_terreno = terreno
 
 
@@ -107,9 +107,10 @@ func escolher(permitido: bool, tela_largura: float, sala: Vector2, camera_fixa: 
 ## "arena_chefe", retangulo no mundo): com a arena fechada a camera fica presa ali.
 func faixas_proibidas(tela_largura: float) -> Array:
 	var faixas := []
-	if not _dono.is_inside_tree():
+	var arvore: SceneTree = _arvore_da_cena.call()
+	if arvore == null:
 		return faixas
-	for arena in _dono.get_tree().get_nodes_in_group("arena_chefe"):
+	for arena in arvore.get_nodes_in_group("arena_chefe"):
 		var r: Variant = arena.get("retangulo")
 		if r is Rect2:
 			var ret: Rect2 = r
@@ -124,8 +125,8 @@ func _procurar(tela_largura: float, sala: Vector2, camera_fixa: float) -> Varian
 	var snap := _terreno.solidos_fixos()
 	if snap.is_empty() or ((snap[0] as Array).is_empty() and (snap[1] as Array).is_empty()):
 		return null
-	var arvore := _dono.get_tree()
-	if _ha_celeiro_no_plano(arvore):
+	var arvore: SceneTree = _arvore_da_cena.call()
+	if arvore == null or _ha_celeiro_no_plano(arvore):
 		return []
 	_tam = Sprites.art_size(arte())
 	_tela_largura = tela_largura

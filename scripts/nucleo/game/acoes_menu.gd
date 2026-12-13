@@ -1,34 +1,59 @@
+class_name AcoesMenu
 extends RefCounted
 ## O que cada botao dos menus faz (pelo texto do botao) e o ESC / VOLTAR de cada tela.
-## Recebe o Game por injecao (_init): troca game_state/ui_selection e chama o fluxo de fases dele.
+## Modulo do autoload Game (Game.acoes_menu). Recebe por injecao so o que usa: o estado do jogo,
+## o som, o progresso, as configuracoes, a espera de tecla, o layout dos menus e, como Callables
+## publicas (ligadas pelo Game antes do primeiro quadro), os passos do fluxo entre menus e fases.
 
-var _jogo: Node
+# --- fluxo do Game (Callables sem retorno) ----------------------------------
+var ao_novo_jogo: Callable  # () : cutscene inicial e tutorial
+var ao_continuar_jogo: Callable  # () : fase liberada mais adiante (ou a cutscene final)
+var ao_jogar_fase: Callable  # (indice: int, pelo_menu: bool) : fase da lista
+var ao_jogar_sala: Callable  # (sala: String) : partida nova numa sala fora da lista
+var ao_ir_ao_menu: Callable  # () : menu principal
+var ao_recomecar_fase: Callable  # () : a fase atual de novo
+var ao_proxima_fase: Callable  # () : fase seguinte da lista
+var ao_ver_final: Callable  # () : cutscene final
+var ao_sair: Callable  # () : fecha o jogo
+
+var _estado: EstadoJogo
+var _audio: AudioJogo
+var _progresso: ProgressoSalvo
+var _config: Configuracoes
+var _espera: EsperaTecla
+var _layout: LayoutMenus
 ## texto do botao -> Callable sem argumentos
 var _acoes: Dictionary = {}
 ## game_state -> Callable sem argumentos (o que ESC / VOLTAR faz nessa tela)
 var _voltas: Dictionary = {}
 
 
-func _init(jogo: Node) -> void:
-	_jogo = jogo
+func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
+		config: Configuracoes, espera: EsperaTecla, layout: LayoutMenus) -> void:
+	_estado = estado
+	_audio = audio
+	_progresso = progresso
+	_config = config
+	_espera = espera
+	_layout = layout
 	_acoes = {
-		"CONTINUAR": _continuar, "JOGAR": _do_jogo("start_new_game"), "NOVO JOGO": _pedir_novo_jogo,
+		"CONTINUAR": _continuar, "JOGAR": _novo_jogo, "NOVO JOGO": _pedir_novo_jogo,
 		"SIM": _confirmar_novo_jogo, "NÃO": voltar, "FASES": _abrir.bind("levels"),
 		"CRÉDITOS": _abrir.bind("credits"), "OPÇÕES": _abrir_opcoes,
-		"CONFIGURAÇÕES": _abrir_opcoes, "CONTROLES": _abrir_controles, "PADRÃO": _teclas_padrao,
-		"SAIR": _sair, "VOLTAR": voltar, "MENU": _do_jogo("go_to_menu"),
+		"CONFIGURAÇÕES": _abrir_opcoes, "CONTROLES": _abrir_controles,
+		"PADRÃO": _config.restaurar_teclas_padrao, "SAIR": _sair, "VOLTAR": voltar,
+		"MENU": _ir_ao_menu,
 		# Fim de jogo recomeca a fase com vidas cheias (decisao D3).
-		"RECOMEÇAR": _do_jogo("restart_level"), "JOGAR DE NOVO": _do_jogo("restart_level"),
-		"TENTAR DE NOVO": _do_jogo("restart_level"),
-		"PRÓXIMA FASE": _do_jogo("go_to_next_level"), "VER O FINAL": _do_jogo("play_ending"),
+		"RECOMEÇAR": _recomecar_fase, "JOGAR DE NOVO": _recomecar_fase,
+		"TENTAR DE NOVO": _recomecar_fase, "PRÓXIMA FASE": _proxima_fase,
+		"VER O FINAL": _ver_final,
 	}
 	_voltas = {
 		"pause": _mudar.bind("playing"), "settings": _voltar_das_opcoes,
 		"controls": _voltar_para.bind("settings", "CONTROLES"),
 		"levels": _voltar_para.bind("main", "FASES"),
 		"confirmar_novo": _voltar_para.bind("main", "NOVO JOGO"),
-		"credits": _voltar_dos_creditos, "gameover": _do_jogo("go_to_menu"),
-		"complete": _do_jogo("go_to_menu"),
+		"credits": _voltar_dos_creditos, "gameover": _ir_ao_menu, "complete": _ir_ao_menu,
 	}
 
 
@@ -41,7 +66,7 @@ func executar(label: String) -> void:
 
 ## ESC / VOLTAR: sobe um nivel nos menus. Devolve true se tratou.
 func voltar() -> bool:
-	var volta: Callable = _voltas.get(_jogo.game_state, Callable())
+	var volta: Callable = _voltas.get(_estado.game_state, Callable())
 	if not volta.is_valid():
 		return false
 	volta.call()
@@ -52,49 +77,47 @@ func voltar() -> bool:
 ## jogar fase (FASES) ou a acao pelo texto.
 func escolher(botao: Dictionary) -> void:
 	if botao.has("tecla"):
-		_jogo.play_sfx("confirm")
-		_jogo.tecla_esperando = botao["tecla"]
+		_audio.play_sfx("confirm")
+		_espera.tecla_esperando = botao["tecla"]
 		return
 	if botao.has("room"):
-		_jogo.play_sfx("confirm")
-		_jogo.jogar_sala(botao["room"])
+		_audio.play_sfx("confirm")
+		ao_jogar_sala.call(botao["room"])
 		return
 	if botao.has("level"):
 		_escolher_fase(botao["level"])
 		return
-	_jogo.play_sfx("confirm")
+	_audio.play_sfx("confirm")
 	executar(botao["label"])
 
 
-## Seleciona o botao com este texto no menu atual (ui_layout); 0 se ele nao estiver la.
+## Seleciona o botao com este texto no menu atual; 0 se ele nao estiver la.
 func selecionar_label(label: String) -> void:
-	_jogo.ui_selection = 0
-	var layout: Array = _jogo.ui_layout()
+	_estado.ui_selection = 0
+	var layout := _layout.atual()
 	for i in layout.size():
 		if layout[i]["label"] == label:
-			_jogo.ui_selection = i
+			_estado.ui_selection = i
 			return
 
 
-## Metodo do Game como Callable (o Game e injetado como Node: o nome e checado na hora).
-func _do_jogo(metodo: String) -> Callable:
-	assert(_jogo.has_method(metodo), "Game sem o metodo %s (esperado na fachada game.gd)" % metodo)
-	return Callable(_jogo, metodo)
-
-
 func _escolher_fase(indice: int) -> void:
-	if not _jogo.is_level_unlocked(indice):
-		_jogo.play_sfx("denied")
+	if not _progresso.fase_liberada(indice):
+		_audio.play_sfx("denied")
 		return
-	_jogo.play_sfx("confirm")
-	_jogo.play_level(indice, true)
+	_audio.play_sfx("confirm")
+	ao_jogar_fase.call(indice, true)
 
 
 func _continuar() -> void:
-	if _jogo.game_state == "pause":
-		_jogo.game_state = "playing"
+	if _estado.game_state == "pause":
+		_estado.game_state = "playing"
 		return
-	_jogo.continue_game()
+	ao_continuar_jogo.call()
+
+
+func _novo_jogo() -> void:
+	ao_novo_jogo.call()
 
 
 ## NAO ja selecionado: apagar tudo pede um aperto a mais.
@@ -103,61 +126,69 @@ func _pedir_novo_jogo() -> void:
 
 
 func _confirmar_novo_jogo() -> void:
-	if _jogo.game_state != "confirmar_novo":
+	if _estado.game_state != "confirmar_novo":
 		return
-	_jogo.apagar_progresso()
-	_jogo.start_new_game()
+	_progresso.apagar()
+	ao_novo_jogo.call()
+
+
+func _ir_ao_menu() -> void:
+	ao_ir_ao_menu.call()
+
+
+func _recomecar_fase() -> void:
+	ao_recomecar_fase.call()
+
+
+func _proxima_fase() -> void:
+	ao_proxima_fase.call()
+
+
+func _ver_final() -> void:
+	ao_ver_final.call()
+
+
+func _sair() -> void:
+	ao_sair.call()
 
 
 func _abrir(estado: String) -> void:
-	_jogo.ui_selection = 0
-	_jogo.game_state = estado
+	_estado.abrir(estado)
 
 
 ## Lembra de onde OPCOES foi aberta (pausa ou menu principal) para o VOLTAR.
 func _abrir_opcoes() -> void:
-	_jogo.pause_origin = "pause" if _jogo.game_state == "pause" else "main"
+	_estado.pause_origin = "pause" if _estado.game_state == "pause" else "main"
 	_abrir("settings")
 
 
 func _abrir_controles() -> void:
-	_jogo.ui_selection = 0
-	_jogo.tecla_coluna = 0
-	_jogo.game_state = "controls"
-
-
-func _teclas_padrao() -> void:
-	_jogo.teclas_padrao()
-	_jogo.save_settings()
-
-
-func _sair() -> void:
-	_jogo.get_tree().quit()
+	_espera.tecla_coluna = 0
+	_abrir("controls")
 
 
 func _mudar(estado: String) -> void:
-	_jogo.game_state = estado
+	_estado.game_state = estado
 
 
 func _voltar_para(estado: String, label: String) -> void:
-	_jogo.game_state = estado
+	_estado.game_state = estado
 	selecionar_label(label)
 
 
 func _voltar_das_opcoes() -> void:
-	if _jogo.pause_origin == "pause":
-		_jogo.game_state = "pause"
-		_jogo.ui_selection = 2  # volta em cima de OPCOES da pausa
+	if _estado.pause_origin == "pause":
+		_estado.game_state = "pause"
+		_estado.ui_selection = 2  # volta em cima de OPCOES da pausa
 		return
 	# a posicao de OPCOES muda com o progresso (JOGAR/CONTINUAR)
 	_voltar_para("main", "OPÇÕES")
 
 
 func _voltar_dos_creditos() -> void:
-	if not _jogo.credits_after_ending:  # veio de OPCOES
+	if not _estado.credits_after_ending:  # veio de OPCOES
 		_voltar_para("settings", "CRÉDITOS")
 		return
 	# veio do fim da cutscene: volta ao menu principal
-	_jogo.credits_after_ending = false
-	_jogo.game_state = "main"
-	_jogo.ui_selection = 0
+	_estado.credits_after_ending = false
+	_estado.abrir("main")

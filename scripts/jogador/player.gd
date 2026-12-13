@@ -31,7 +31,7 @@ const ART_ANIMS := {
 	"look_down": ["res://assets/sprites/arte/pato_olhando_baixo.png", 16, 16.0, false],
 }
 ## Olhar: quadros segurando CIMA/BAIXO parado no chao antes de a camera deslizar, e quantos px
-## ela mostra a mais acima/abaixo (camera.gd soma Game.camera_olhar ao enquadramento).
+## ela mostra a mais acima/abaixo (camera.gd soma Game.sala.camera_olhar ao enquadramento).
 const OLHAR_ESPERA := 24
 const OLHAR_PX := 64.0
 ## Mergulhado: pato deitado, pes batendo (laco de 1 s). Fica fora de ART_ANIMS porque o menu e a
@@ -151,7 +151,7 @@ func _ready() -> void:
 	add_to_group("luz")  # luz.gd: o pato nunca some no escuro
 	start_x = position.x
 	start_y = position.y
-	invulnerability_timer = Game.invulnerability_remaining
+	invulnerability_timer = Game.partida.invulnerability_remaining
 	var lista := anims()
 	if ResourceLoader.exists(DIVE_ANIM[0]):
 		lista["dive"] = DIVE_ANIM
@@ -333,14 +333,14 @@ func _move_y() -> void:
 # --------------------------------------------------------------------- dano
 ## source_x: posicao x de quem causou o dano (para o recuo). NAN = sem recuo (queda etc.).
 func take_damage(source_x: float = NAN) -> void:
-	if Game.game_state != "playing" or player_state != "alive" or invulnerability_timer > 0:
+	if Game.estado.game_state != "playing" or player_state != "alive" or invulnerability_timer > 0:
 		return
-	if Game.debug_invincible:
+	if Game.partida.debug_invincible:
 		return
 
-	Game.player_lives = maxi(0, Game.player_lives - 1)
+	Game.partida.player_lives = maxi(0, Game.partida.player_lives - 1)
 	state_timer = 0
-	player_state = "dead" if Game.player_lives == 0 else "hurt"
+	player_state = "dead" if Game.partida.player_lives == 0 else "hurt"
 	knockback_dir = 0
 	if not is_nan(source_x):
 		knockback_dir = 1 if position.x >= source_x else -1
@@ -352,10 +352,10 @@ func take_damage(source_x: float = NAN) -> void:
 	_art.visible = true
 	if player_state == "hurt":
 		invulnerability_timer = INVULN_TIME
-		Game.invulnerability_remaining = INVULN_TIME
-		Game.play_sfx("hurt")
+		Game.partida.invulnerability_remaining = INVULN_TIME
+		Game.audio.play_sfx("hurt")
 	else:
-		Game.play_sfx("death")
+		Game.audio.play_sfx("death")
 	_set_anim("dead" if player_state == "dead" else "hurt")
 	_art.play(_anim)  # dano e morte nao tem laco: recomeca mesmo se ja tinha parado
 	_art.frame = 0  # image_index = 0
@@ -369,14 +369,14 @@ func _set_anim(anim_name: String) -> void:
 
 # --------------------------------------------------------------------- Step
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 
 	_solids = Solids.snapshot(get_tree())
 
 	if invulnerability_timer > 0:
 		invulnerability_timer -= 1
-		Game.invulnerability_remaining = invulnerability_timer
+		Game.partida.invulnerability_remaining = invulnerability_timer
 	if _fino_ignora > 0:
 		_fino_ignora -= 1
 
@@ -384,7 +384,7 @@ func _physics_process(_delta: float) -> void:
 		# saiu da entrada andando por fora (testes reposicionam o pato): solta camera e relogio
 		camera_x_fixa = NAN
 		if player_state != "saindo":
-			Game.saindo = false
+			Game.partida.saindo = false
 	if player_state == "saindo":
 		_step_saindo()
 		return
@@ -404,8 +404,8 @@ func _physics_process(_delta: float) -> void:
 
 	if swim != "dive":
 		air = mini(AIR_MAX, air + 4)  # respira na superficie / fora d'agua
-	Game.air_ratio = float(air) / AIR_MAX
-	Game.show_air = swim == "dive" or air < AIR_MAX
+	Game.partida.air_ratio = float(air) / AIR_MAX
+	Game.partida.show_air = swim == "dive" or air < AIR_MAX
 
 	_check_out_of_bounds()
 	_collisions()
@@ -462,7 +462,7 @@ func _step_alive() -> void:
 	# Buffer de pulo: aperta um pouco antes de pousar e o pulo sai ao tocar o chao.
 	# O aperto que despausou/confirmou o menu nesse mesmo frame nao conta (B1).
 	var jump_pressed := Input.is_action_just_pressed("jump") \
-		and Engine.get_physics_frames() != Game.resume_frame
+		and Engine.get_physics_frames() != Game.estado.resume_frame
 	# BAIXO + PULO em cima de um degrau fino: desce atraves dele em vez de pular
 	if jump_pressed and Input.is_action_pressed("down") and not _fino_sob_os_pes().is_empty():
 		_fino_ignora = FINO_DESCE
@@ -474,7 +474,7 @@ func _step_alive() -> void:
 		spdv = spd_pulo
 		pulos -= 1
 		jump_buffer = 0
-		Game.play_sfx("jump")
+		Game.audio.play_sfx("jump")
 		_pousando = false
 		if pulos == 1:
 			Particulas.emit(get_tree(), "poeira", position, 3)
@@ -496,7 +496,7 @@ func _step_alive() -> void:
 
 
 func _jump_pressed() -> bool:
-	return Input.is_action_just_pressed("jump") and Engine.get_physics_frames() != Game.resume_frame
+	return Input.is_action_just_pressed("jump") and Engine.get_physics_frames() != Game.estado.resume_frame
 
 
 # ------------------------------------------------------------ caixas (D1/D2)
@@ -538,17 +538,17 @@ func _handle_grab() -> void:
 		if carrying.release(xscale, Input.is_action_pressed("down")):
 			carrying = null
 		else:
-			Game.play_sfx("denied")
+			Game.audio.play_sfx("denied")
 		return
 	var box := _box_in_reach()
 	if box == null:
 		return
 	if not box.is_free_at(position + box.CARRY_OFFSET):
-		Game.play_sfx("denied")  # sem espaco acima da cabeca
+		Game.audio.play_sfx("denied")  # sem espaco acima da cabeca
 		return
 	box.pick_up(self)
 	carrying = box
-	Game.play_sfx("pickup")
+	Game.audio.play_sfx("pickup")
 
 
 func _drop_carried() -> void:
@@ -580,7 +580,7 @@ func _step_swim(water: Node2D) -> void:
 	if swim == "none":  # acabou de cair na agua
 		swim = "dive" if down else "surface"
 		spdv = minf(spdv, 1.5)
-		Game.play_sfx("splash")
+		Game.audio.play_sfx("splash")
 		Particulas.emit(get_tree(), "respingo", Vector2(position.x, water.surface_y()), 10)
 
 	if swim == "surface":
@@ -592,14 +592,14 @@ func _step_swim(water: Node2D) -> void:
 			swim = "none"
 			spdv = spd_pulo
 			pulos = 1
-			Game.play_sfx("jump")
+			Game.audio.play_sfx("jump")
 			_move_y()
 			if move != 0:
 				_virar(move)
 			return
 		if down:
 			swim = "dive"
-			Game.play_sfx("dive")
+			Game.audio.play_sfx("dive")
 		else:
 			spdv = clampf(surf - position.y, -1.5, 1.5)
 			_move_y()
@@ -674,7 +674,7 @@ func _step_climb() -> bool:
 		climbing = false
 		spdv = spd_pulo
 		pulos = 1
-		Game.play_sfx("jump")
+		Game.audio.play_sfx("jump")
 		_move_y()
 		return true
 	spdv = (int(down) - int(up)) * CLIMB_SPEED
@@ -710,8 +710,8 @@ func _step_hurt_or_dead() -> void:
 		_set_anim("idle")
 		_art.frame = 0
 	elif player_state == "dead" and state_timer >= DEATH_TIME:
-		Game.game_state = "gameover"
-		Game.ui_selection = 0
+		Game.estado.game_state = "gameover"
+		Game.estado.ui_selection = 0
 		queue_free()
 
 
@@ -729,7 +729,7 @@ func _perto_de_falante() -> bool:
 func _check_out_of_bounds() -> void:
 	if player_state == "dead":
 		return  # a animacao de morte pode terminar fora da tela; o gameover vem pelo state_timer
-	if position.y > Game.room_height + 96 or position.x < -64 or position.x > Game.room_width + 64:
+	if position.y > Game.sala.room_height + 96 or position.x < -64 or position.x > Game.sala.room_width + 64:
 		respawn(true)
 
 
@@ -738,7 +738,7 @@ func _update_sprite() -> void:
 	if player_state != "alive":
 		olhar_dir = 0
 		olhar_quadros = 0
-		Game.camera_olhar = 0.0
+		Game.sala.camera_olhar = 0.0
 		_art.scale = Vector2.ONE * Sprites.ART_SCALE
 		_art.visible = true
 		_art.speed_scale = 1.0
@@ -802,7 +802,7 @@ func _update_sprite() -> void:
 			next_anim = "land"
 	olhar_quadros = olhar_quadros + 1 if olhar != 0 and olhar == olhar_dir else (1 if olhar != 0 else 0)
 	olhar_dir = olhar
-	Game.camera_olhar = OLHAR_PX * olhar if olhar_quadros >= OLHAR_ESPERA else 0.0
+	Game.sala.camera_olhar = OLHAR_PX * olhar if olhar_quadros >= OLHAR_ESPERA else 0.0
 
 	_set_anim(next_anim)
 	if climbing and spdv == 0.0:
@@ -824,7 +824,7 @@ func _collisions() -> void:
 	var tree := get_tree()
 
 	for item in tree.get_nodes_in_group("item"):
-		if Game.game_state != "playing":
+		if Game.estado.game_state != "playing":
 			return
 		if not item.is_queued_for_deletion() and m.intersects(item.get_mask()):
 			item.collect(self)
@@ -835,7 +835,7 @@ func _collisions() -> void:
 			cp.activate()
 
 	for enemy in tree.get_nodes_in_group("enemy"):
-		if Game.game_state != "playing" or player_state == "dead":
+		if Game.estado.game_state != "playing" or player_state == "dead":
 			return
 		if not enemy.is_queued_for_deletion() and m.intersects(enemy.get_mask()):
 			_on_enemy(enemy)
@@ -847,7 +847,7 @@ func _collisions() -> void:
 				return
 
 	for ex in tree.get_nodes_in_group("exit"):
-		if Game.game_state == "playing" and m.intersects(ex.get_mask()):
+		if Game.estado.game_state == "playing" and m.intersects(ex.get_mask()):
 			if ex.has_method("liberada") and not ex.liberada():
 				continue
 			# Machucado, morrendo ou andando sozinho (entrada da fase, porta grande) nao
@@ -881,7 +881,7 @@ func entrar_andando(lado: int) -> void:
 	_chegada_x = position.x
 	camera_x_fixa = position.x
 	var vw: float = preload("res://scripts/nucleo/camera.gd").view_size().x
-	var cam := clampf(position.x + 2.0 - vw * 0.5, 0.0, maxf(0.0, float(Game.room_width) - vw))
+	var cam := clampf(position.x + 2.0 - vw * 0.5, 0.0, maxf(0.0, float(Game.sala.room_width) - vw))
 	var x0 := cam - SAIDA_FORA if lado < 0 else cam + vw + SAIDA_FORA
 	if (lado < 0 and x0 >= position.x) or (lado > 0 and x0 <= position.x):
 		camera_x_fixa = NAN
@@ -903,7 +903,7 @@ func ponto_inicial() -> Vector2:
 
 
 func _step_chegando() -> void:
-	Game.saindo = true  # relogio parado (Game.begin_level zera a flag depois do _ready da fase)
+	Game.partida.saindo = true  # relogio parado (Game.begin_level zera a flag depois do _ready da fase)
 	_art.material = null
 	_art.modulate.a = 1.0
 	_art.visible = true
@@ -916,7 +916,7 @@ func _step_chegando() -> void:
 		position.x = _chegada_x
 		player_state = "alive"
 		camera_x_fixa = NAN
-		Game.saindo = false
+		Game.partida.saindo = false
 		_set_anim("idle")
 		return
 	position.x += signf(dx) * SAIDA_VEL
@@ -938,7 +938,7 @@ func conduzir(x: float, espera := 0) -> void:
 	_auto_espera = espera
 	spdh = 0.0
 	climbing = false
-	Game.camera_olhar = 0.0
+	Game.sala.camera_olhar = 0.0
 	if carrying != null:
 		_drop_carried()
 
@@ -979,8 +979,8 @@ func _comeca_saida(placa: Node2D) -> void:
 	_saida_fora = 0
 	player_state = "saindo"
 	state_timer = 0
-	Game.saindo = true
-	Game.camera_olhar = 0.0
+	Game.partida.saindo = true
+	Game.sala.camera_olhar = 0.0
 	climbing = false
 	spdh = 0.0
 	if carrying != null:
@@ -999,7 +999,7 @@ func _step_saindo() -> void:
 	_art.scale = Vector2.ONE * Sprites.ART_SCALE
 	_art.visible = true
 	state_timer += 1
-	var dentro := position.x > 0.0 and position.x < float(Game.room_width)
+	var dentro := position.x > 0.0 and position.x < float(Game.sala.room_width)
 	if dentro:
 		if not _place_meeting(position.x, position.y + 1.0):
 			spdv = minf(spdv + gravidade, max_fall_speed)
@@ -1021,8 +1021,8 @@ func _step_saindo() -> void:
 	else:
 		position.x += _saida_dir * SAIDA_VEL
 	_set_anim(_anim_andando() if spdv == 0.0 else "fall")
-	var cam: Vector2 = Game.cam_pos
-	var vw: float = Game.view_size.x
+	var cam: Vector2 = Game.sala.cam_pos
+	var vw: float = Game.sala.view_size.x
 	var fora := position.x > cam.x + vw + SAIDA_FORA if _saida_dir > 0 else position.x < cam.x - SAIDA_FORA
 	if fora:
 		_saida_fora += 1
@@ -1044,7 +1044,7 @@ func _on_enemy(enemy) -> void:
 
 ## Volta ao ultimo checkpoint (ou ao inicio). Com lose_life, custa 1 vida (perigos, sair do mapa).
 func respawn(lose_life: bool) -> void:
-	var at: Vector2 = Game.checkpoint_pos if Game.has_checkpoint else Vector2(start_x, start_y)
+	var at: Vector2 = Game.partida.checkpoint_pos if Game.partida.has_checkpoint else Vector2(start_x, start_y)
 	if carrying != null and is_instance_valid(carrying):
 		carrying.reset_to_start()
 	carrying = null

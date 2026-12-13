@@ -1,9 +1,8 @@
 extends Node2D
-## Fundo das fases em camadas (parallax), com a arte de assets/sprites/arte/fundo/ (gerada por
-## tools/arte/fundos.py). Desenha relativo ao canto superior esquerdo da camera (Game.cam_pos).
-## Este no so le o autoload e a arvore e repassa a cada modulo de scripts/cenario/parallax/:
-## ceu aberto (ceu_aberto.gd e as camadas dele), torre por dentro (torre_por_dentro.gd), celeiro
-## de fundo (celeiro_fundo.gd) e a transicao entre temas (transicao_tema.gd).
+## Fundo das fases em camadas (parallax), arte de assets/sprites/arte/fundo/ (tools/arte/fundos.py),
+## desenhado relativo ao canto superior esquerdo da camera (Game.sala.cam_pos). Este no le o
+## autoload e a arvore e repassa a cada modulo de scripts/cenario/parallax/: ceu aberto, torre por
+## dentro, celeiro de fundo (celeiro_fundo.gd) e a transicao entre temas (transicao_tema.gd).
 ##
 ## 'hora' muda as cores do ceu, o tom das camadas e a luz da fase (ver luz.gd e horas_ceu.gd).
 ##
@@ -107,9 +106,9 @@ var _ceu_aberto := CeuAberto.new()
 
 
 func _init() -> void:
-	_terreno = TerrenoFixo.new(self)
+	_terreno = TerrenoFixo.new(_arvore_se_pronta)
 	_enfeites = EnfeitesTorre.new(_terreno)
-	_celeiro = CeleiroFundo.new(self, _terreno)
+	_celeiro = CeleiroFundo.new(_arvore_se_pronta, _terreno)
 
 
 func _ready() -> void:
@@ -144,7 +143,7 @@ func _process(delta: float) -> void:
 func fracao_anterior() -> float:
 	if _anterior == null:
 		return 0.0
-	return clampf((anterior_ate - Game.cam_pos.x) / maxf(1.0, Game.view_size.x), 0.0, 1.0)
+	return clampf((anterior_ate - Game.sala.cam_pos.x) / maxf(1.0, Game.sala.view_size.x), 0.0, 1.0)
 
 
 ## Distancia do meio da tela ate a placa de saida -> 0..1 (regras em transicao_tema.gd).
@@ -153,8 +152,8 @@ func _progresso_da_transicao() -> float:
 	if ex == null:
 		return 0.0
 	var tela: Vector2 = CameraJogo.view_size()
-	var sala := Vector2(Game.room_width, Game.room_height)
-	var ajuste := Vector2(0.0, Game.camera_offset_y)
+	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
+	var ajuste := Vector2(0.0, Game.sala.camera_offset_y)
 	var alvo := TransicaoTema.meio_da_tela_em(ex.global_position + ajuste, tela, sala)
 	if not _transicao.tem_alcance():
 		var p = get_tree().get_first_node_in_group("player")  # (sem tipo: metodo do player.gd)
@@ -164,7 +163,7 @@ func _progresso_da_transicao() -> float:
 		# meio da tela no comeco (a camera centra o pato, presa nos limites da sala)
 		var d0 := TransicaoTema.meio_da_tela_em(ini + ajuste, tela, sala).distance_to(alvo)
 		_transicao.medir_alcance(transicao, d0)
-	var meio: Vector2 = Game.cam_pos + Game.view_size * 0.5
+	var meio: Vector2 = Game.sala.cam_pos + Game.sala.view_size * 0.5
 	return _transicao.progresso(meio.distance_to(alvo))
 
 
@@ -210,8 +209,8 @@ func luzes() -> Array:
 
 
 func _vista_do_quadro() -> Vista:
-	var sala := Vector2(Game.room_width, Game.room_height)
-	return Vista.new(self, floorf(Game.cam_pos.x), floorf(Game.cam_pos.y), Game.view_size, sala,
+	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
+	return Vista.new(self, floorf(Game.sala.cam_pos.x), floorf(Game.sala.cam_pos.y), Game.sala.view_size, sala,
 		_time_ms)
 
 
@@ -276,15 +275,15 @@ func celeiro_lugar() -> Array:
 	if not mostrar_celeiro:
 		return []
 	if not _celeiro.escolhido():
-		var permitido := cenario == 0 and is_inside_tree() and Game.room != "menu"
-		_celeiro.escolher(permitido, Game.view_size.x, Vector2(Game.room_width, Game.room_height),
+		var permitido := cenario == 0 and is_inside_tree() and Game.sala.room != "menu"
+		_celeiro.escolher(permitido, Game.sala.view_size.x, Vector2(Game.sala.room_width, Game.sala.room_height),
 			celeiro_camera_x)
 	return _celeiro.lugar()
 
 
 ## Faixas [de, ate] do X da camera presa numa arena de chefe (o celeiro nunca aparece nelas).
 func celeiro_faixas_proibidas() -> Array:
-	return _celeiro.faixas_proibidas(Game.view_size.x)
+	return _celeiro.faixas_proibidas(Game.sala.view_size.x)
 
 
 static func _celeiro_na_arena(c: float, alcance: float, faixas: Array) -> bool:
@@ -293,4 +292,9 @@ static func _celeiro_na_arena(c: float, alcance: float, faixas: Array) -> bool:
 
 ## Y da base de uma camada (vista_parallax.gd base_da_camada), com a altura da sala atual.
 func _layer_base(vy: float, vh: float, fator_y: float, acima: float) -> float:
-	return Vista.base_da_camada_em(vy, vh, float(Game.room_height), fator_y, acima)
+	return Vista.base_da_camada_em(vy, vh, float(Game.sala.room_height), fator_y, acima)
+
+
+## Arvore da cena para o terreno e o celeiro (null fora dela: a fase ainda nao carregou).
+func _arvore_se_pronta() -> SceneTree:
+	return get_tree() if is_inside_tree() else null

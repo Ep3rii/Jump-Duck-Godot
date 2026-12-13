@@ -1,15 +1,13 @@
-extends "res://scripts/nucleo/game/fachada_modulos.gd"
-## Autoload "Game" (o obj_game_manager do GameMaker). O estado global fica em estado_jogo.gd;
-## progresso salvo, configuracoes, teclas, som, legendas e menus ficam nos modulos de
-## scripts/nucleo/game/, expostos com os nomes antigos por fachada_modulos.gd. Aqui: ciclo de
-## vida (_ready, entrada, quadro de fisica) e o fluxo entre menus, cutscenes e fases (o desenho
-## dos menus e do HUD fica em ui.gd).
+extends Node
+## Autoload "Game" (o obj_game_manager do GameMaker). Cria os modulos de scripts/nucleo/game/,
+## injeta em cada um so o que ele usa e os expoe como propriedades tipadas: fases, UI e testes
+## usam o modulo direto (Game.estado.game_state, Game.partida.player_lives, Game.audio.play_sfx).
+## Aqui ficam so o ciclo de vida (_ready, entrada, quadro de fisica) e o fluxo entre menus,
+## cutscenes e fases (o desenho dos menus e do HUD fica em ui.gd).
 
 const UIScript := preload("res://scripts/interface/ui.gd")
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const ToqueScript := preload("res://scripts/interface/toque.gd")
-const CortinaFade := preload("res://scripts/nucleo/game/cortina_fade.gd")
-const TeclasDepuracao := preload("res://scripts/nucleo/game/teclas_depuracao.gd")
 
 const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
@@ -20,26 +18,59 @@ const CAMADA_UI := 10
 const CAMADA_TOQUE := 15
 const CAMADA_FADE := 20
 
+## Onde o jogo esta (menu, fase, pausa...), a selecao dos menus e a pausa da arvore.
+var estado: EstadoJogo
+## Vidas, flores, relogio, pontos, checkpoint, chaves, folego e chefe da partida.
+var partida := Partida.new()
+## Tamanho da sala atual e a vista da camera.
+var sala := SalaAtual.new()
+var fases := ListaFases.new()
+var audio := AudioJogo.new()
+var progresso: ProgressoSalvo
+var mapa_teclas := MapaTeclas.new()
+var config: Configuracoes
+## CONTROLES esperando a tecla nova.
+var espera_tecla: EsperaTecla
+var legendas: FilaLegendas
+var layout_menus: LayoutMenus
+var acoes_menu: AcoesMenu
+var toque: Node2D = null  # controles de toque na tela (toque.gd)
+
+var _tela := TelaJanela.new()
+var _navegacao: NavegacaoMenu
 var _fade := CortinaFade.new()
-var _depuracao := TeclasDepuracao.new(self)
+var _depuracao: TeclasDepuracao
+
+
+func _init() -> void:
+	estado = EstadoJogo.new(_pausar_arvore, Callable(Engine, "get_physics_frames"))
+	progresso = ProgressoSalvo.new(fases)
+	config = Configuracoes.new(mapa_teclas, _tela, audio.aplicar_volumes, audio.play_sfx)
+	espera_tecla = EsperaTecla.new(config.definir_tecla, audio.play_sfx)
+	legendas = FilaLegendas.new(audio.tocar_blip, audio.play_sfx, estado)
+	layout_menus = LayoutMenus.new(estado, fases, progresso)
+	acoes_menu = AcoesMenu.new(estado, audio, progresso, config, espera_tecla, layout_menus)
+	_ligar_fluxo_dos_menus()
+	_navegacao = NavegacaoMenu.new(estado, acoes_menu, layout_menus, config, espera_tecla, audio)
+	_depuracao = TeclasDepuracao.new(partida, restart_level, finish_level)
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Particulas e ambiente contam quadros de desenho: 60 por segundo em qualquer monitor.
 	Engine.max_fps = 60
-	_teclas.registrar_acoes()
+	mapa_teclas.registrar_acoes()
 	AudioJogo.criar_barramentos()
-	_load_settings()
-	load_progress()
+	config.carregar(OS.has_feature("editor"))
+	progresso.carregar()
 	TelaJanela.limitar_tamanho_minimo()
-	TelaJanela.configurar_raiz(get_tree().root, TELA)
+	TelaJanela.configurar_raiz(get_tree().root, TelaJanela.TELA)
 	_nova_camada(CAMADA_UI).add_child(UIScript.new())  # menus na grade de 320x180, centrada
 	toque = ToqueScript.new()
 	_nova_camada(CAMADA_TOQUE).add_child(toque)
 	_nova_camada(CAMADA_FADE).add_child(_fade)
-	add_child(_audio)
-	apply_settings()
+	add_child(audio)
+	config.aplicar()
 	# Sintetiza todos os sons agora (e nao no primeiro play_sfx, no meio do jogo).
 	Sfx.aquecer()
 
@@ -48,7 +79,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_APPLICATION_PAUSED:
 		return
-	if not in_level or game_state != "playing" or transitioning or saindo:
+	if not estado.in_level or estado.game_state != "playing" or estado.transitioning \
+			or partida.saindo:
 		return
 	_abrir_pausa()
 	if toque != null:
@@ -56,65 +88,71 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	var resultado := _espera.processar_evento(event, Engine.get_physics_frames())
+	var resultado := espera_tecla.processar_evento(event, Engine.get_physics_frames())
 	if resultado == EsperaTecla.Resultado.TRATADO:
 		get_viewport().set_input_as_handled()
 	if resultado != EsperaTecla.Resultado.IGNORADO:
 		return
-	if not OS.is_debug_build() or not in_level or transitioning:
+	if not OS.is_debug_build() or not estado.in_level or estado.transitioning:
 		return
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo:
-		_depuracao.apertou(key.physical_keycode)
+		_depuracao.apertou(key.physical_keycode, estado.game_state == "playing")
 
 
 func _physics_process(delta: float) -> void:
 	_tela.aplicar_redimensionamento()
-	_passo_legendas(delta)
-	if transitioning or _menu_esperando_tecla():
-		return
-	if in_level and level_started and game_state == "playing" and not saindo \
-			and not dialogo_congelado:
-		level_elapsed_seconds += delta
 	var esc := Input.is_action_just_pressed("pause")
-	if in_level and game_state == "playing" and esc:
+	legendas.passo_do_quadro(delta, get_tree().paused, not esc \
+		and (Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("jump")))
+	if estado.transitioning:
+		return
+	# CONTROLES esperando a tecla nova (ou ela acabou de chegar): o menu nao reage a ela
+	if espera_tecla.prende_o_menu(Engine.get_physics_frames(), esc):
+		_navegacao.lembrar_mouse(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+		return
+	if estado.in_level and estado.level_started and estado.game_state == "playing" \
+			and not partida.saindo and not estado.dialogo_congelado:
+		partida.level_elapsed_seconds += delta
+	if estado.in_level and estado.game_state == "playing" and esc:
 		_abrir_pausa()
 		return
 	# START do controle e pause e confirm ao mesmo tempo: nos menus ele confirma; na pausa despausa
-	if esc and (not Input.is_action_just_pressed("confirm") or game_state == "pause") \
-			and _handle_back():
+	if esc and (not Input.is_action_just_pressed("confirm") or estado.game_state == "pause") \
+			and acoes_menu.voltar():
 		return
-	_navegacao.passo(_entrada_do_menu())
+	# o mouse vem em pixels da tela do jogo (384x216); os botoes estao na grade de 320x180
+	var mouse := get_viewport().get_mouse_position() - TelaJanela.UI_OFS
+	_navegacao.passo(NavegacaoMenu.entrada_do_quadro(mouse))
 
 
 # ---------------------------------------------------------------- fluxo de fases
 ## Troca de cena com fade. Pausa tudo enquanto a tela esta escura.
 func room_goto(room_name: String) -> void:
-	if transitioning:
+	if estado.transitioning:
 		return
-	transitioning = true
-	in_level = false
-	level_started = false
-	_update_pause()
+	estado.transitioning = true
+	estado.in_level = false
+	estado.level_started = false
+	estado.atualizar_pausa()
 	await _fade.escurecer(FADE_TIME)
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % room_name)
 	await get_tree().scene_changed
-	transitioning = false
-	_update_pause()
+	estado.transitioning = false
+	estado.atualizar_pausa()
 	_fade.clarear(FADE_TIME)
 
 
 ## Partida nova direto numa sala fora da lista de fases (o laboratorio, pelo menu FASES).
 func jogar_sala(room_name: String) -> void:
-	_reset_run()
-	game_state = "playing"
+	partida.reiniciar()
+	estado.game_state = "playing"
 	room_goto(room_name)
 
 
 func start_new_game() -> void:
-	_reset_run()
-	game_state = "cutscene"
-	ui_selection = 0
+	partida.reiniciar()
+	estado.abrir("cutscene")
 	room_goto(INTRO_SCENE)
 
 
@@ -128,37 +166,35 @@ func finish_intro() -> void:
 ## (a fazenda, indice 0) pelo menu sempre passa pela cutscene inicial, que termina chamando
 ## finish_intro -> play_level(0) sem a flag. Recomecar (restart_level) nunca passa por aqui.
 func play_level(index: int, pelo_menu := false) -> void:
-	if index < 0 or index >= levels.size():
+	if index < 0 or index >= fases.lista.size():
 		return
 	if pelo_menu and index == 0:
 		start_new_game()
 		return
-	jogar_sala(levels[index]["id"])
+	jogar_sala(fases.lista[index]["id"])
 
 
 ## Continua da fase liberada mais adiante. Se a ultima fase ja foi concluida mas a cutscene
 ## final nao foi vista (saiu pelo MENU), vai direto para ela.
 func continue_game() -> void:
-	if final_concluido and not zerado:
-		_reset_run()
+	if progresso.final_concluido and not progresso.zerado:
+		partida.reiniciar()
 		play_ending()
 		return
-	play_level(clampi(unlocked_count - 1, 0, levels.size() - 1), true)
+	play_level(clampi(progresso.unlocked_count - 1, 0, fases.lista.size() - 1), true)
 
 
 ## Recomeca a fase atual (fim de jogo, pausa, "jogar novamente", F3).
 ## Vidas cheias se tinham acabado; um resultado ja registrado desta fase e descartado.
 func restart_level() -> void:
-	if current_level_name.is_empty():
+	if estado.current_level_name.is_empty():
 		return
-	if level_history.size() > 0 and level_history[-1]["level_name"] == current_level_name:
-		level_history.pop_back()
-		total_score = Pontuacao.total(level_history)
-	_ir_para_fase(current_level_name)
+	partida.descartar_resultado_de(estado.current_level_name)
+	_ir_para_fase(estado.current_level_name)
 
 
 func go_to_next_level() -> void:
-	var next := next_level_id()
+	var next := fases.proxima(estado.current_level_name)
 	if next.is_empty():
 		go_to_menu()
 		return
@@ -167,64 +203,81 @@ func go_to_next_level() -> void:
 
 ## Cutscene final (o pato encontra a Pata no topo da torre).
 func play_ending() -> void:
-	game_state = "cutscene"
-	ui_selection = 0
+	estado.abrir("cutscene")
 	room_goto(ENDING_SCENE)
 
 
 ## Fim da cutscene (ou pulou): creditos com "FIM" sobre o menu.
 func finish_ending() -> void:
-	if not zerado:
-		zerado = true
-		save_progress()
-	credits_after_ending = true
-	game_state = "credits"
-	ui_selection = 0
+	if not progresso.zerado:
+		progresso.zerado = true
+		progresso.salvar()
+	estado.credits_after_ending = true
+	estado.abrir("credits")
 	room_goto("menu")
 
 
 func go_to_menu() -> void:
-	game_state = "main"
-	ui_selection = 0
+	estado.abrir("main")
 	room_goto("menu")
 
 
-## Chamado pela cena de menu (menu.gd).
+## Chamado pelas cenas fora de fase (menu.gd, cutscenes).
 func leave_level() -> void:
-	in_level = false
-	level_started = false
-	musica_tensa(false, true)
-	_update_pause()
+	estado.in_level = false
+	estado.level_started = false
+	audio.musica_tensa(false, true)
+	estado.atualizar_pausa()
 
 
 ## Chamado por level.gd quando a fase esta pronta (todos os filhos ja rodaram _ready).
 func begin_level(level: Level) -> void:
-	in_level = true
-	current_level_name = level.level_id
-	_zerar_estado_da_fase()
-	_legendas.limpar()
-	musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
-	total_collectibles = maxi(1, _flores_da_fase(level))
-	level_started = true
+	estado.in_level = true
+	estado.current_level_name = level.level_id
+	estado.dialogo_congelado = false
+	partida.zerar_fase()
+	sala.zerar_camera()
+	legendas.limpar()
+	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
+	var flores := get_tree().get_nodes_in_group("flor").filter(level.is_ancestor_of)
+	partida.total_collectibles = maxi(1, flores.size())
+	estado.level_started = true
 	# Rodar a cena da fase direto pelo editor (F6) cai aqui com o estado "main".
-	if game_state == "main":
-		game_state = "playing"
-	_update_pause()
+	if estado.game_state == "main":
+		estado.game_state = "playing"
+	estado.atualizar_pausa()
 
 
 func finish_level() -> void:
-	if not level_started or player_lives <= 0:
+	if not estado.level_started or partida.player_lives <= 0:
 		return
-	var resultado := Pontuacao.resultado_fase(current_level_name, level_elapsed_seconds,
-		current_collectibles, total_collectibles)
-	level_history.append(resultado)
-	total_score = Pontuacao.total(level_history)
-	_registrar_progresso(resultado)
-	level_started = false
-	ui_selection = 0
-	game_state = "complete"
-	play_sfx("complete")
-	Registro.info("fase_concluida", {"fase": current_level_name, "pontos": resultado["score"]})
+	var resultado := Pontuacao.resultado_fase(estado.current_level_name,
+		partida.level_elapsed_seconds, partida.current_collectibles, partida.total_collectibles)
+	partida.guardar_resultado(resultado)
+	partida.last_result_is_record = progresso.registrar_resultado(resultado)
+	estado.level_started = false
+	estado.abrir("complete")
+	audio.play_sfx("complete")
+	Registro.info("fase_concluida", {"fase": estado.current_level_name,
+		"pontos": resultado["score"]})
+
+
+## Os passos do fluxo que os botoes dos menus disparam.
+func _ligar_fluxo_dos_menus() -> void:
+	acoes_menu.ao_novo_jogo = start_new_game
+	acoes_menu.ao_continuar_jogo = continue_game
+	acoes_menu.ao_jogar_fase = play_level
+	acoes_menu.ao_jogar_sala = jogar_sala
+	acoes_menu.ao_ir_ao_menu = go_to_menu
+	acoes_menu.ao_recomecar_fase = restart_level
+	acoes_menu.ao_proxima_fase = go_to_next_level
+	acoes_menu.ao_ver_final = play_ending
+	acoes_menu.ao_sair = func() -> void: get_tree().quit()
+
+
+func _pausar_arvore(pausada: bool) -> void:
+	if is_inside_tree():
+		get_tree().paused = pausada
 
 
 func _nova_camada(camada: int) -> CanvasLayer:
@@ -235,66 +288,12 @@ func _nova_camada(camada: int) -> CanvasLayer:
 
 
 func _abrir_pausa() -> void:
-	pause_origin = "playing"
-	ui_selection = 0
-	game_state = "pause"
-
-
-## Relogio das legendas: corre nos menus, nas cutscenes e jogando; para na pausa e no fade
-## (fala congelada com a pausa aberta em CONFIGURACOES/CONTROLES: o relogio tambem para).
-func _passo_legendas(delta: float) -> void:
-	var menu_da_pausa := in_level and dialogo_congelado and game_state != "playing"
-	if game_state == "pause" or menu_da_pausa or (get_tree().paused and not dialogo_congelado):
-		return
-	var l := _legendas.passo(delta, in_level)
-	_atualizar_dialogo()
-	if l.is_empty() or not l["espera"]:
-		return
-	# (START do controle e pausa e confirm ao mesmo tempo: ai so pausa)
-	if not transitioning and game_state in ["playing", "cutscene"] \
-			and not Input.is_action_just_pressed("pause") \
-			and (Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("jump")):
-		avancar_legenda()
-
-
-## CONTROLES esperando a tecla nova (ou a tecla acabou de chegar): o menu nao reage a ela.
-## O voltar do Android (toque.gd aperta a acao pause, sem evento) cancela a espera.
-func _menu_esperando_tecla() -> bool:
-	var quadro := Engine.get_physics_frames()
-	if _espera.esperando() and Input.is_action_just_pressed("pause"):
-		_espera.cancelar(quadro)
-	if not _espera.bloqueando_menu(quadro):
-		return false
-	_navegacao.lembrar_mouse(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
-	return true
-
-
-## Teclas e mouse deste quadro para a navegacao. O mouse vem em pixels da tela do jogo
-## (384x216); os botoes estao na grade de 320x180.
-func _entrada_do_menu() -> Dictionary:
-	return {
-		"mouse": get_viewport().get_mouse_position() - UI_OFS,
-		"mouse_down": Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
-		"confirm": Input.is_action_just_pressed("confirm"),
-		"left": Input.is_action_just_pressed("left"),
-		"right": Input.is_action_just_pressed("right"),
-		"up": Input.is_action_just_pressed("up"),
-		"down": Input.is_action_just_pressed("down"),
-	}
+	estado.pause_origin = "playing"
+	estado.abrir("pause")
 
 
 ## Recomecar ou seguir para a proxima: vidas cheias se tinham acabado.
 func _ir_para_fase(id: String) -> void:
-	if player_lives <= 0:
-		player_lives = max_lives
-	invulnerability_remaining = 0
-	game_state = "playing"
+	partida.voltar_a_jogar()
+	estado.game_state = "playing"
 	room_goto(id)
-
-
-func _flores_da_fase(level: Level) -> int:
-	var flores := 0
-	for flor in get_tree().get_nodes_in_group("flor"):
-		if level.is_ancestor_of(flor):
-			flores += 1
-	return flores

@@ -2,14 +2,14 @@ class_name Level
 extends Node2D
 ## Base de toda fase. Cada fase e uma cena cujo no raiz usa este script (ou um que herda dele).
 ## Ela avisa o Game quando entra (tamanho da sala) e quando fica pronta (begin_level).
-## A ordem das fases e o nome mostrado nas telas ficam em Game.levels.
+## A ordem das fases e o nome mostrado nas telas ficam em Game.fases.lista.
 ##
 ## Para uma fase nova: duplique uma cena de fase, ajuste os @export abaixo e, se precisar
 ## montar algo em codigo (tiles gerados etc.), sobrescreva _build_level().
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
-## Identificador da fase = id em Game.levels (padrao: nome do arquivo da cena; fases em
+## Identificador da fase = id em Game.fases.lista (padrao: nome do arquivo da cena; fases em
 ## subpastas de scenes/ precisam do caminho, ex. "testes/fase_teste").
 @export var level_id := ""
 ## Tamanho da sala em pixels (limite da camera e da rede de seguranca do jogador).
@@ -35,10 +35,10 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 func _enter_tree() -> void:
 	if level_id.is_empty():
 		level_id = scene_file_path.get_file().get_basename()
-	Game.room = level_id
-	Game.room_width = room_size.x
-	Game.room_height = room_size.y
-	Game.camera_offset_y = camera_offset_y
+	Game.sala.room = level_id
+	Game.sala.room_width = room_size.x
+	Game.sala.room_height = room_size.y
+	Game.sala.camera_offset_y = camera_offset_y
 
 
 func _ready() -> void:

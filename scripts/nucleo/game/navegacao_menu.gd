@@ -1,28 +1,47 @@
+class_name NavegacaoMenu
 extends RefCounted
 ## Navegacao nos menus com teclado, controle e mouse, a cada quadro de fisica: move a selecao,
 ## ajusta as linhas de OPCOES, troca a coluna em CONTROLES e confirma o botao escolhido.
-## Recebe o Game, as acoes dos menus e as configuracoes por injecao; as teclas apertadas chegam em 'entrada'.
-
-const AcoesMenu := preload("res://scripts/nucleo/game/acoes_menu.gd")
-const MapaTeclas := preload("res://scripts/nucleo/game/mapa_teclas.gd")
-const Configuracoes := preload("res://scripts/nucleo/game/configuracoes.gd")
+## Modulo do autoload Game. Recebe por injecao so o que usa (estado do jogo, acoes e layout dos
+## menus, configuracoes, espera de tecla e som); as teclas apertadas chegam em 'entrada'.
 
 ## Em CONTROLES as caixas das 2 teclas comecam em x 149 e 214: clicar antes daqui e a 1a coluna.
 const X_SEGUNDA_COLUNA := 212.0
 
-var _jogo: Node
+var _estado: EstadoJogo
 var _acoes: AcoesMenu
+var _layout: LayoutMenus
 var _config: Configuracoes
+var _espera: EsperaTecla
+var _audio: AudioJogo
 var _ultimo_mouse := Vector2(-1, -1)
 var _mouse_antes := false
 var _estado_antes := ""
 var _selecao_antes := -1
 
 
-func _init(jogo: Node, acoes: AcoesMenu, config: Configuracoes) -> void:
-	_jogo = jogo
+func _init(estado: EstadoJogo, acoes: AcoesMenu, layout: LayoutMenus, config: Configuracoes,
+		espera: EsperaTecla, audio: AudioJogo) -> void:
+	_estado = estado
 	_acoes = acoes
+	_layout = layout
 	_config = config
+	_espera = espera
+	_audio = audio
+
+
+## Teclas e mouse deste quadro, no formato de passo(). mouse: em pixels da grade dos menus
+## (320x180; a tela do jogo e 384x216, ver TelaJanela.UI_OFS).
+static func entrada_do_quadro(mouse: Vector2) -> Dictionary:
+	return {
+		"mouse": mouse,
+		"mouse_down": Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
+		"confirm": Input.is_action_just_pressed("confirm"),
+		"left": Input.is_action_just_pressed("left"),
+		"right": Input.is_action_just_pressed("right"),
+		"up": Input.is_action_just_pressed("up"),
+		"down": Input.is_action_just_pressed("down"),
+	}
 
 
 ## Guarda o botao do mouse sem navegar (quadros em que o menu ignora as teclas).
@@ -41,7 +60,7 @@ func passo(entrada: Dictionary) -> void:
 	_mouse_antes = mouse_down
 	# pedido: o que este quadro pede (esquerda/direita e o botao acionado, -1 = nenhum)
 	var pedido := {"left": entrada["left"], "right": entrada["right"], "action": -1}
-	var layout: Array = _jogo.ui_layout()
+	var layout := _layout.atual()
 	if not layout.is_empty():
 		_mover_com_setas(layout.size(), entrada["up"], entrada["down"])
 		for i in layout.size():
@@ -50,7 +69,7 @@ func passo(entrada: Dictionary) -> void:
 			_confirmar(pedido)
 	_bipe_se_a_selecao_mudou(layout.size())
 	_trocar_coluna(pedido)
-	if _ajustando() and _jogo.ui_selection < Configuracoes.SETTINGS_ADJUST_ROWS:
+	if _ajustando() and _estado.ui_selection < Configuracoes.SETTINGS_ADJUST_ROWS:
 		_ajustar(pedido)
 	var action: int = pedido["action"]
 	if action >= 0:
@@ -58,16 +77,16 @@ func passo(entrada: Dictionary) -> void:
 
 
 func _ajustando() -> bool:
-	return _jogo.game_state == "settings"
+	return _estado.game_state == "settings"
 
 
 func _mover_com_setas(rows: int, up: bool, down: bool) -> void:
-	var selecao: int = _jogo.ui_selection
+	var selecao: int = _estado.ui_selection
 	if up:
 		selecao = (selecao + rows - 1) % rows
 	if down:
 		selecao = (selecao + 1) % rows
-	_jogo.ui_selection = clampi(selecao, 0, rows - 1)
+	_estado.ui_selection = clampi(selecao, 0, rows - 1)
 
 
 ## Mouse sobre o botao i: passar por cima seleciona; clicar aciona. Nas linhas de ajuste de
@@ -79,12 +98,12 @@ func _mouse_no_botao(i: int, r: Dictionary, mouse: Vector2, mouse_moved: bool, c
 	if not dentro:
 		return
 	if mouse_moved or clique:
-		_jogo.ui_selection = i
+		_estado.ui_selection = i
 	if not clique:
 		return
 	pedido["action"] = i
 	if r.has("tecla"):
-		_jogo.tecla_coluna = 0 if mouse.x < X_SEGUNDA_COLUNA else 1
+		_espera.tecla_coluna = 0 if mouse.x < X_SEGUNDA_COLUNA else 1
 	if _ajustando() and i < Configuracoes.SETTINGS_ADJUST_ROWS:
 		var esquerda: bool = mouse.x < (r["x1"] + r["x2"]) / 2.0
 		pedido["left"] = pedido["left"] or esquerda
@@ -94,18 +113,18 @@ func _mouse_no_botao(i: int, r: Dictionary, mouse: Vector2, mouse_moved: bool, c
 
 ## Confirmar numa linha de ajuste de OPCOES aumenta; nas outras aciona o botao selecionado.
 func _confirmar(pedido: Dictionary) -> void:
-	if _ajustando() and _jogo.ui_selection < Configuracoes.SETTINGS_ADJUST_ROWS:
+	if _ajustando() and _estado.ui_selection < Configuracoes.SETTINGS_ADJUST_ROWS:
 		pedido["right"] = true
 		return
-	pedido["action"] = _jogo.ui_selection
+	pedido["action"] = _estado.ui_selection
 
 
 ## Bipe ao mudar a selecao (nao ao trocar de tela).
 func _bipe_se_a_selecao_mudou(rows: int) -> void:
-	var estado: String = _jogo.game_state
-	var selecao: int = _jogo.ui_selection
+	var estado: String = _estado.game_state
+	var selecao: int = _estado.ui_selection
 	if estado == _estado_antes and selecao != _selecao_antes and rows > 0:
-		_jogo.play_sfx("select")
+		_audio.play_sfx("select")
 	_estado_antes = estado
 	_selecao_antes = selecao
 
@@ -113,16 +132,16 @@ func _bipe_se_a_selecao_mudou(rows: int) -> void:
 ## CONTROLES: esquerda/direita escolhe a coluna da tecla (1a ou 2a).
 func _trocar_coluna(pedido: Dictionary) -> void:
 	var lados: bool = pedido["left"] or pedido["right"]
-	if _jogo.game_state != "controls" or not lados:
+	if _estado.game_state != "controls" or not lados:
 		return
-	if _jogo.ui_selection >= MapaTeclas.TECLAS_ACOES.size():
+	if _estado.ui_selection >= MapaTeclas.TECLAS_ACOES.size():
 		return
 	var coluna := 1 if pedido["right"] else 0
-	if _jogo.tecla_coluna != coluna:
-		_jogo.tecla_coluna = coluna
-		_jogo.play_sfx("select")
+	if _espera.tecla_coluna != coluna:
+		_espera.tecla_coluna = coluna
+		_audio.play_sfx("select")
 
 
 func _ajustar(pedido: Dictionary) -> void:
 	if pedido["left"] or pedido["right"]:
-		_config.ajustar(_jogo.ui_selection, 1 if pedido["right"] else -1)
+		_config.ajustar(_estado.ui_selection, 1 if pedido["right"] else -1)

@@ -40,5 +40,5 @@ func collect(_player: Node) -> void:
 	fx.position = Vector2(position.x, position.y - 6.0)
 	get_parent().add_child(fx)
 	queue_free()
-	Game.play_sfx("flower")
-	Game.collect_flower()
+	Game.audio.play_sfx("flower")
+	Game.partida.collect_flower()

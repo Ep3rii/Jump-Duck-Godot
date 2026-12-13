@@ -288,7 +288,7 @@ func _process(delta: float) -> void:
 
 
 func _view() -> Rect2:
-	return Rect2(Game.cam_pos, Game.view_size)
+	return Rect2(Game.sala.cam_pos, Game.sala.view_size)
 
 
 ## Ponto dentro de terra/pedra solida?

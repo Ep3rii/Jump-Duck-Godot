@@ -132,7 +132,7 @@ static func total(tree: SceneTree, r: Rect2) -> Vector2:
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or Game.game_state != "playing":
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
 	var was := is_blowing()
 	_t += 1
@@ -140,7 +140,7 @@ func _physics_process(_delta: float) -> void:
 	var p := get_tree().get_first_node_in_group("player")
 	if rajada and is_blowing() and not was:
 		if p != null and get_rect().grow(96.0).has_point(p.position):
-			Game.play_sfx("wind")
+			Game.audio.play_sfx("wind")
 	if direcao != 2:
 		# empurrao no pato: sobe aos poucos ate forca com ele dentro e soprando; senao cai aos
 		# poucos (e zera de vez se ele esta longe)

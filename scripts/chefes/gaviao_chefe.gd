@@ -97,7 +97,7 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 ## fica atordoado no chao (1 golpe por vez); com DUELO_HP golpes ele nao cai: desafia o pato
 ## (falas_fim), deixa cair a chave dourada (chave_rei.tscn) e voa para o topo da torre.
 @export var duelo := false
-## Falas antes da luta (legendas automaticas, Game.legendar): ele so ataca depois delas.
+## Falas antes da luta (legendas automaticas, Game.legendas.legendar): ele so ataca depois delas.
 @export var falas_inicio := PackedStringArray()
 ## Falas do fim do duelo (so no duelo), enquanto paira antes de fugir.
 @export var falas_fim := PackedStringArray()
@@ -236,7 +236,7 @@ func hit(damage: int = 1) -> void:
 	super(damage)
 	if hp <= 0:
 		return
-	Game.boss_hp = hp
+	Game.partida.boss_hp = hp
 	# penas voando a cada golpe (o dano fica no desenho: nivel_dano)
 	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 6 + golpes())
 	if estava != "atordoado":
@@ -269,7 +269,7 @@ func _recuar(estava: String) -> void:
 	state = "subida"
 	_vel = Vector2.ZERO
 	hits_in_stun = 0
-	Game.play_sfx("screech")
+	Game.audio.play_sfx("screech")
 
 
 # ---------------------------------------------------------------- caixa arremessada
@@ -309,8 +309,8 @@ func _derrubar(lado: float) -> void:
 	dir = -int(lado)  # a cabeca vira para o lado de onde a caixa veio
 	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 6 + golpes())
 	Particulas.emit(get_tree(), "brilho", position + Vector2(-lado * 12.0, -10.0), 5)
-	Game.play_sfx("crack")
-	Game.play_sfx("screech")
+	Game.audio.play_sfx("crack")
+	Game.audio.play_sfx("screech")
 
 
 ## Corpo para a queda (base em centro + 8, como no mergulho).
@@ -371,16 +371,16 @@ func _pousar_caido() -> void:
 		Vector2(-dir * 1.0, 0.0))
 	if golpes() > 0:
 		Particulas.emit(get_tree(), "pena", position + Vector2(0, -10), 2 + floori(golpes() / 2.0))
-	Game.play_sfx("thud")
+	Game.audio.play_sfx("thud")
 
 
 func defeat() -> void:
 	if duelo:
 		_fugir()
 		return
-	Game.boss_hp = 0
-	Game.clear_boss()
-	Game.play_sfx("complete")
+	Game.partida.boss_hp = 0
+	Game.partida.clear_boss()
+	Game.audio.play_sfx("complete")
 	_defeat_sem_poof(_soltar_derrota())
 
 
@@ -452,7 +452,7 @@ class Derrota extends Node2D:
 		_y = position.y
 
 	func _physics_process(_delta: float) -> void:
-		if Game.game_state != "playing":
+		if Game.estado.game_state != "playing":
 			return
 		_t += 1.0
 		if _no_chao < 0.0:
@@ -502,7 +502,7 @@ func comecar_luta(_arena: Node = null) -> void:
 		return
 	if not falas_inicio.is_empty():
 		state = "fala"
-		_timer = roundi(Game.legendar(Array(falas_inicio), FALA_SEG) * 60.0)
+		_timer = roundi(Game.legendas.legendar(Array(falas_inicio), FALA_SEG) * 60.0)
 		return
 	_start_fight()
 
@@ -524,7 +524,7 @@ func reiniciar_luta() -> void:
 	if _coracao_no_chao():
 		_coracao.queue_free()
 	_coracao = null
-	Game.clear_boss()
+	Game.partida.clear_boss()
 	queue_redraw()
 
 
@@ -534,7 +534,7 @@ func _tem_arena() -> bool:
 
 # ------------------------------------------------------------------- logica
 func _physics_process(_delta: float) -> void:
-	if Game.game_state != "playing":
+	if Game.estado.game_state != "playing":
 		return
 	_anim += 1.0
 	# pisao vale atordoado e nos ataques (1 por ataque), nunca pairando no alto (pode_levar_golpe)
@@ -569,7 +569,7 @@ func _physics_process(_delta: float) -> void:
 					_timer = _warn_time()
 					_golpe_no_ataque = false  # ataque novo: aceita 1 golpe de novo
 					_caixa_pronta = true  # e a caixa volta a atordoar
-					Game.play_sfx("screech")
+					Game.audio.play_sfx("screech")
 				else:
 					state = "preparar"
 					var side := -1.0 if (p != null and p.position.x > (limite_esq + limite_dir) * 0.5) else 1.0
@@ -598,12 +598,12 @@ func _physics_process(_delta: float) -> void:
 				_golpe_no_ataque = false  # ataque novo: aceita 1 golpe de novo
 				_caixa_pronta = true  # e a caixa volta a atordoar
 				dir = 1 if position.x < (limite_esq + limite_dir) * 0.5 else -1
-				Game.play_sfx("screech")
+				Game.audio.play_sfx("screech")
 		"carga_aviso":
 			if _timer <= 0:
 				state = "investida"
 				_vel = Vector2(dir * _charge_speed(), 0)
-				Game.play_sfx("swoop")
+				Game.audio.play_sfx("swoop")
 		"investida":
 			_charge_step()
 		"caindo":
@@ -627,8 +627,8 @@ func _start_fight() -> void:
 	_caixa_pronta = true
 	_timer = _hover_time()
 	dives_left = _dives()
-	Game.set_boss(DISPLAY_NAME, hp, max_hp)  # so os valores: o HUD nao desenha barra de chefe
-	Game.play_sfx("screech")
+	Game.partida.set_boss(DISPLAY_NAME, hp, max_hp)  # so os valores: o HUD nao desenha barra de chefe
+	Game.audio.play_sfx("screech")
 
 
 func _start_dive(p: Node2D) -> void:
@@ -639,7 +639,7 @@ func _start_dive(p: Node2D) -> void:
 	_vel = d.normalized() * _dive_speed()
 	_merg_t = 0.0
 	state = "mergulho"
-	Game.play_sfx("swoop")
+	Game.audio.play_sfx("swoop")
 
 
 func _dive_step() -> void:
@@ -662,7 +662,7 @@ func _dive_step() -> void:
 			return
 		dives_left -= 1
 		state = "subida"
-		Game.play_sfx("thud")
+		Game.audio.play_sfx("thud")
 		return
 	position = next
 	_merg_t += 1.0
@@ -692,7 +692,7 @@ func _ficar_tonto_duelo(no_piso := true) -> void:
 	_timer = DUELO_TONTO
 	hits_in_stun = 0
 	Particulas.emit(get_tree(), "pouso", Vector2(position.x, position.y + 7.0), 6)
-	Game.play_sfx("thud")
+	Game.audio.play_sfx("thud")
 
 
 ## A pose de mergulho desce abaixo da caixa de colisao (o bico vai ate ~centro + 9 na arte
@@ -745,8 +745,8 @@ func _charge_step() -> void:
 			Vector2(-dir * 1.0, 0.0))
 		if golpes() > 0:  # ferido, a pancada arranca mais penas
 			Particulas.emit(get_tree(), "pena", position + Vector2(0, -10), 2 + floori(golpes() / 2.0))
-		Game.play_sfx("thud")
-		Game.play_sfx("crack")
+		Game.audio.play_sfx("thud")
+		Game.audio.play_sfx("crack")
 		return
 	position = next
 
@@ -754,12 +754,12 @@ func _charge_step() -> void:
 ## Duelo vencido: ele sobe, desafia o pato, deixa cair a chave dourada e voa para o topo.
 func _fugir() -> void:
 	hp = 0
-	Game.boss_hp = 0
-	Game.clear_boss()
-	Game.play_sfx("screech")
+	Game.partida.boss_hp = 0
+	Game.partida.clear_boss()
+	Game.audio.play_sfx("screech")
 	Particulas.emit(get_tree(), "pena", position + Vector2(0, -8), 14)
 	state = "fuga"
-	_timer = roundi(Game.legendar(Array(falas_fim), FALA_SEG) * 60.0)
+	_timer = roundi(Game.legendas.legendar(Array(falas_fim), FALA_SEG) * 60.0)
 	_hurt_until = -1
 
 
@@ -777,11 +777,11 @@ func _fuga_step() -> void:
 		chave.position = position + Vector2(0, 12)
 		chave.chao = chao
 		get_parent().add_child(chave)
-		Game.play_sfx("swoop")
+		Game.audio.play_sfx("swoop")
 	# voa para o alto (rumo ao topo da torre) e some
 	dir = 1
 	position += Vector2(1.2, -3.5)
-	if position.y < -80.0 or position.y < Game.cam_pos.y - 80.0:
+	if position.y < -80.0 or position.y < Game.sala.cam_pos.y - 80.0:
 		queue_free()
 
 
@@ -796,7 +796,7 @@ func _start_transition() -> void:
 	state = "transicao"
 	_timer = TRANSITION_TIME
 	hits_in_stun = 0
-	Game.play_sfx("screech")
+	Game.audio.play_sfx("screech")
 	# deixa cair um coracao no meio da arena (um so: se o de antes ainda esta la, nao solta outro)
 	if _coracao_no_chao():
 		return
