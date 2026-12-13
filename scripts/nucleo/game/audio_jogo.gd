@@ -1,13 +1,18 @@
 class_name AudioJogo
 extends Node
-## Som do jogo: barramentos Music/SFX e seus volumes, musica de fundo em laco, a troca suave
-## para a musica tensa, o rodizio de tocadores de efeitos e o blip da caixa de texto.
+## Som do jogo: barramentos Music/SFX e seus volumes, a musica de fundo em laco (uma por fase e
+## situacao, trocada com fade: tocar_musica), a troca suave para a musica tensa, o rodizio de
+## tocadores de efeitos e o blip da caixa de texto.
 ## Filho do Game (roda tambem com a arvore pausada, como ele).
 
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 
-const MUSICA_FUNDO := "res://assets/audio/MP3_SND_Grasslands.mp3"
+## Trilhas sintetizadas (tools/audio/musica.py): menu, fazenda, caminho, brejo, torre, poco,
+## chefe, inicial e final.
+const MUSICAS_DIR := "res://assets/audio/musica/%s.wav"
+const MUSICA_INICIAL := "menu"
+const MUSICA_FADE_S := 0.5  # segundos para sair a trilha velha (e outro tanto para entrar a nova)
 const MUSICA_VOLUME := 0.6
 const MUSICA_TROCA_S := 0.8  # segundos da troca entre as duas musicas
 ## Efeitos que podem tocar ao mesmo tempo (cada play_sfx usa o proximo tocador da roda).
@@ -18,11 +23,15 @@ const PITCH_VOZ_GRAVE := 0.75
 ## Musica tensa (scripts/nucleo/musica_tensa.gd, sintetizada): toca no lugar da normal no climax
 ## do fim da fase 9 (rei_passagem.gd liga; o portao do topo, morrer e comecar uma fase desligam).
 var musica_tensa_ligada := false
+## Trilha pedida por ultimo (tocar_musica); "" antes da primeira.
+var musica_atual := ""
 
 var _music: AudioStreamPlayer
 var _music_tensa: AudioStreamPlayer
 var _musica_mix := 0.0  # 0 = so a normal, 1 = so a tensa
 var _musica_tween: Tween
+var _fade := 1.0  # 0..1: volume da trilha normal durante a troca (tocar_musica)
+var _fade_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
 var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (BlipLetras)
@@ -30,12 +39,8 @@ var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (BlipLetras)
 
 func _ready() -> void:
 	_music = _novo_tocador("Music")
-	var stream: AudioStream = load(MUSICA_FUNDO)
-	if stream is AudioStreamMP3:
-		(stream as AudioStreamMP3).loop = true
-	_music.stream = stream
 	_music.volume_db = linear_to_db(MUSICA_VOLUME)
-	_music.play()
+	tocar_musica(MUSICA_INICIAL)
 	for i in TOCADORES_SFX:
 		_sfx_players.append(_novo_tocador("SFX"))
 	_blip = _novo_tocador("SFX")
@@ -66,6 +71,28 @@ func play_sfx(sfx_name: String) -> void:
 	_sfx_next = (_sfx_next + 1) % _sfx_players.size()
 	p.stream = Sfx.get_stream(sfx_name)
 	p.play()
+
+
+static func caminho_da_musica(nome: String) -> String:
+	return MUSICAS_DIR % nome
+
+
+## Troca a trilha de fundo por 'nome': a velha some em MUSICA_FADE_S e a nova entra do comeco no
+## mesmo tempo. Pedir a que ja toca nao faz nada (ela continua de onde estava).
+func tocar_musica(nome: String) -> void:
+	if nome == musica_atual:
+		return
+	var stream := _carregar_musica(nome)
+	if stream == null:
+		return
+	musica_atual = nome
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	if _music.playing:
+		_fade_tween.tween_method(_aplica_fade, _fade, 0.0, MUSICA_FADE_S)
+	_fade_tween.tween_callback(_comeca_trilha.bind(stream))
+	_fade_tween.tween_method(_aplica_fade, 0.0, 1.0, MUSICA_FADE_S)
 
 
 ## Blip curto de uma letra da caixa de texto (grave = voz do Rei).
@@ -102,6 +129,29 @@ func musica_tensa(ligar: bool, na_hora := false) -> void:
 	_musica_tween.tween_method(_aplica_mix_musica, _musica_mix, alvo, MUSICA_TROCA_S)
 
 
+## A trilha em laco do comeco ao fim (o WAV ja emenda: tools/audio/musica_partes/render.py).
+func _carregar_musica(nome: String) -> AudioStreamWAV:
+	var caminho := caminho_da_musica(nome)
+	var stream := load(caminho) as AudioStreamWAV if ResourceLoader.exists(caminho) else null
+	if stream == null:
+		push_warning("musica nao encontrada: %s (esperado um WAV gerado por tools/audio/musica.py)" % caminho)
+		return null
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	return stream
+
+
+func _comeca_trilha(stream: AudioStreamWAV) -> void:
+	_music.stream = stream
+	_music.play()
+
+
+func _aplica_fade(valor: float) -> void:
+	_fade = valor
+	_aplica_mix_musica(_musica_mix)
+
+
 func _novo_tocador(bus_name: String) -> AudioStreamPlayer:
 	var tocador := AudioStreamPlayer.new()
 	tocador.bus = bus_name
@@ -112,7 +162,7 @@ func _novo_tocador(bus_name: String) -> AudioStreamPlayer:
 func _aplica_mix_musica(mix: float) -> void:
 	_musica_mix = clampf(mix, 0.0, 1.0)
 	if _music != null:
-		_music.volume_db = linear_to_db(maxf(VOLUME_MINIMO_LINEAR, MUSICA_VOLUME * (1.0 - _musica_mix)))
+		_music.volume_db = linear_to_db(maxf(VOLUME_MINIMO_LINEAR, MUSICA_VOLUME * _fade * (1.0 - _musica_mix)))
 	if _music_tensa == null:
 		return
 	_music_tensa.volume_db = linear_to_db(maxf(VOLUME_MINIMO_LINEAR, MUSICA_VOLUME * _musica_mix))

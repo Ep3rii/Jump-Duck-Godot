@@ -32,6 +32,7 @@ func _jogo_novo_abre_a_cutscene() -> void:
 		await arvore.process_frame
 	var intro: Node2D = arvore.current_scene
 	verifica.check(Game.estado.game_state == "cutscene" and not Game.estado.in_level and intro.relogio.t > 0.0, "jogo novo abre a cutscene inicial")
+	verifica.check(Game.audio.musica_atual == "inicial", "a cutscene inicial tem musica propria (%s)" % Game.audio.musica_atual)
 	verifica.check(RoteiroInicial.DURATION >= 34.0, "cutscene inicial com ritmo calmo (~35 s)")
 	verifica.check(CenarioFazendaCutscene.CERCA_N >= 3 and CenarioFazendaCutscene.CERCA_X + CenarioFazendaCutscene.CERCA_N * 16.0 <= 300.0,
 		"cerca da intro inteira (um mourao a cada 16 px) e antes da arvore")

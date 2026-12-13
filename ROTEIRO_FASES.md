@@ -571,13 +571,13 @@ proprietária, só servem pacotes com licença que permita uso comercial. Confir
   foram afastados; a moldura fora da sala não aparece mais com a câmera afastada.
 
 ### Assets que faltam
-- **Música:** só existe uma (Grasslands), tocando no jogo inteiro. Faltam: menu, fazenda, lago,
-  torre, luta contra chefe (jacaré e gavião) e a música do final/créditos.
+- **Música:** ✅ feita em 13/12/2026 (`tools/audio/musica.py`, uma trilha por ambiente e
+  situação; ver o PLANO.md). Pode ser trocada por música composta à mão: basta gravar um WAV com o
+  mesmo nome em `assets/audio/musica/`.
 - **Efeitos sonoros:** os atuais são sintetizados em código (provisórios). O ideal é ter sons
   gravados ou compostos para pulo, flor, pisão, dano, água, vento, gavião, portas etc.
 - **Som ambiente:** pássaros e vento na fazenda, água no lago, eco e goteiras na torre.
-- **Interface:** ícone de cada fase na seleção de fases (o logo do título e as molduras dos
-  menus já existem: `ui/logo.png` e `ui/kit_ui.png`, do `revisao_10_ui.py`).
+- **Interface:** ✅ ícone de cada fase na seleção de fases (`revisao_36_icones_fases.py`).
 
 ### Ideias para mais conteúdo (para decidir)
 - **Pena dourada secreta** em cada fase (em áreas escondidas, atrás de paredes falsas), liberando

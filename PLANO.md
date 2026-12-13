@@ -166,8 +166,10 @@ Roteiro completo em [ROTEIRO_FASES.md](ROTEIRO_FASES.md): Tutorial (fazenda/moin
 ## Pendências
 
 - **Ajuste geral de dificuldade e de pontuação** das 10 fases (tempo-alvo, flores, estrelas).
-- **Música:** só existe uma (`assets/audio/MP3_SND_Grasslands.mp3`), tocando no jogo inteiro;
-  faltam as de menu, fazenda, lago, torre, chefes e final/créditos.
+- **Música:** ✅ 13/12/2026 — nove trilhas chiptune originais (`tools/audio/musica.py` →
+  `assets/audio/musica/`): menu, fazenda, caminho, brejo, torre, poço, chefe, cutscene inicial e
+  final/créditos, trocadas com fade (`Game.audio.tocar_musica`). A antiga
+  `MP3_SND_Grasslands.mp3` não toca mais.
 - **Efeitos sonoros** ainda sintetizados em código (provisórios) e **som ambiente** inexistente.
 - **Cuidados de manutenção:** os `tools/arte/revisao_*.py` gravam sem a proteção do
   `gerados.json` (fazer commit antes de rodá-los); subir `version/code` em `export_presets.cfg`

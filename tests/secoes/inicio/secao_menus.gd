@@ -29,6 +29,13 @@ func _menu_com_progresso() -> void:
 	Game.go_to_menu()
 	await mundo.wait_room("menu")
 	verifica.check(not Game.estado.in_level and not arvore.paused, "menu: fora da fase e sem pausa")
+	verifica.check(Game.audio.musica_atual == "menu", "o menu toca a musica do menu (%s)" % Game.audio.musica_atual)
+	var sem_musica: Array = []
+	for f: Dictionary in ListaFases.new().lista:
+		var nome := ListaFases.musica_da_fase(f["id"])
+		if nome.is_empty() or not ResourceLoader.exists(AudioJogo.caminho_da_musica(nome)):
+			sem_musica.append(f["id"])
+	verifica.check(sem_musica.is_empty(), "cada fase tem a sua musica gravada (sem: %s)" % [sem_musica])
 	var labels := Game.layout_menus.atual().map(func(r): return r["label"])
 	verifica.check(labels == ["CONTINUAR", "NOVO JOGO", "OPÇÕES", "SAIR"],
 		"com progresso: CONTINUAR e NOVO JOGO, sem FASES antes de zerar (%s)" % [labels])

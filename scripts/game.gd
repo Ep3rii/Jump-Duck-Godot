@@ -153,19 +153,15 @@ func jogar_sala(room_name: String) -> void:
 
 func start_new_game() -> void:
 	partida.reiniciar()
+	audio.tocar_musica("inicial")
 	estado.abrir("cutscene")
 	room_goto(INTRO_SCENE)
-
-
-## Fim da cutscene inicial (ou pulou): comeca o tutorial.
-func finish_intro() -> void:
-	play_level(0)
 
 
 ## Comeca uma partida a partir da fase 'index' (selecao de fases / continuar).
 ## 'pelo_menu': entrada vinda do menu principal (JOGAR, CONTINUAR, FASES). Entrar na fase 1
 ## (a fazenda, indice 0) pelo menu sempre passa pela cutscene inicial, que termina chamando
-## finish_intro -> play_level(0) sem a flag. Recomecar (restart_level) nunca passa por aqui.
+## play_level(0) sem a flag. Recomecar (restart_level) nunca passa por aqui.
 func play_level(index: int, pelo_menu := false) -> void:
 	if index < 0 or index >= fases.lista.size():
 		return
@@ -204,6 +200,7 @@ func go_to_next_level() -> void:
 
 ## Cutscene final (o pato encontra a Pata no topo da torre).
 func play_ending() -> void:
+	audio.tocar_musica("final")  # segue nos creditos depois dela
 	estado.abrir("cutscene")
 	room_goto(ENDING_SCENE)
 
@@ -219,6 +216,7 @@ func finish_ending() -> void:
 
 
 func go_to_menu() -> void:
+	audio.tocar_musica("menu")
 	estado.abrir("main")
 	room_goto("menu")
 
@@ -240,6 +238,7 @@ func begin_level(level: Level) -> void:
 	sala.zerar_camera()
 	legendas.limpar()
 	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
+	audio.tocar_musica(ListaFases.musica_da_fase(level.level_id))
 	var flores := get_tree().get_nodes_in_group("flor").filter(level.is_ancestor_of)
 	partida.total_collectibles = maxi(1, flores.size())
 	estado.level_started = true

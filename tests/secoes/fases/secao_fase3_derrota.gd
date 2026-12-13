@@ -111,10 +111,12 @@ func _checkpoint_reinicia() -> void:
 	await comandos.frames(3)
 	verifica.check(_arena.ciclo.estado == "aberta" and _portao_entrada.aberto() and not Game.sala.camera_limit.has_area(),
 		"pato no checkpoint: arena reabre e a camera solta")
+	verifica.check(Game.audio.musica_atual == "brejo", "fora da arena volta a musica do brejo (%s)" % Game.audio.musica_atual)
 	verifica.check(_jacare.corpo.state == "espera" and _jacare.hp == 5 and _jacare.corpo.dano() == 0, "chefe volta ao inicio, inteiro")
 	mundo.reset_player(Vector2(838, 304))
 	await comandos.frames(50)
 	verifica.check(_arena.ciclo.estado == "luta" and _jacare.corpo.state != "espera", "entrar de novo recomeca a luta")
+	verifica.check(Game.audio.musica_atual == "chefe", "na luta toca a musica de chefe (%s)" % Game.audio.musica_atual)
 
 
 func _cinco_pisoes() -> void:
@@ -149,6 +151,7 @@ func _cinco_pisoes() -> void:
 	verifica.check(_arena.ciclo.estado == "liberada" and _arena.portoes.saida[0].aberto() and not _arena.portoes.saida[0].is_in_group("solid")
 		and not Game.sala.camera_limit.has_area() and not Game.partida.boss_visible,
 		"saida abre e a camera solta para mostrar a continuacao")
+	verifica.check(Game.audio.musica_atual == "brejo", "vencido o chefe volta a musica da fase (%s)" % Game.audio.musica_atual)
 	verifica.check(is_instance_valid(_jacare) and _jacare.corpo.state == "desmaiado" and _jacare.position.y == _jacare.corpo.y_boia,
 		"o jacare desmaiado continua boiando no lugar depois de a saida abrir")
 

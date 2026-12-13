@@ -3,7 +3,7 @@ extends Node2D
 ## entre os bichos e ele da uma flor para ela. Uma sombra cruza o ceu e assusta os bichos; o
 ## Rei Gaviao mergulha, agarra a Pata (a flor cai), provoca o pato e voa para a torre. O pato
 ## guarda a flor, toma coragem e parte para salva-la. Abre o jogo novo (Game.start_new_game) e
-## termina no tutorial (Game.finish_intro). ESPACO avanca para a proxima fala.
+## termina no tutorial (Game.play_level(0), sem passar de novo pela cutscene). ESPACO avanca para a proxima fala.
 ##
 ## Este no e a borda com o autoload Game: monta os modulos de scripts/cutscenes/cutscene_inicial/
 ## (o roteiro em RoteiroInicial; cenario, bichos, sombra, pato, Pata, flor, Rei Gaviao e o susto)
@@ -66,7 +66,7 @@ func encerrar() -> void:
 	if _done:
 		return
 	_done = true
-	Game.finish_intro()
+	Game.play_level(0)
 
 
 func _draw() -> void:

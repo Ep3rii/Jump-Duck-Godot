@@ -28,6 +28,7 @@ func _cutscene_e_creditos() -> void:
 	var scene: Node2D = arvore.current_scene
 	verifica.check(Game.estado.game_state == "cutscene" and not arvore.paused and not Game.estado.in_level,
 		"cutscene rodando (sem HUD nem pausa)")
+	verifica.check(Game.audio.musica_atual == "final", "a cutscene final tem musica propria (%s)" % Game.audio.musica_atual)
 	var x0: float = scene.pato.x()
 	await comandos.frames(30)
 	verifica.check(scene.relogio.t > 0.3 and scene.pato.x() > x0, "o pato entra andando")

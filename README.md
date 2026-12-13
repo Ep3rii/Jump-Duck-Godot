@@ -163,6 +163,29 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
   `revisao_35_portao_frente.py` (frente do portão do topo e o muro; rode depois do
   `revisao_30_portao.py`, porque a frente é copiada do fundo).
 
+## Música (`tools/audio/`)
+
+Nove trilhas chiptune originais, sintetizadas em Python puro e gravadas em laço sem emenda
+(`assets/audio/musica/<nome>.wav`, 22050 Hz, mono):
+
+| Trilha | Onde toca |
+|---|---|
+| `menu` | menu principal |
+| `fazenda` | A Fazenda (tutorial) |
+| `caminho` | O Caminho |
+| `brejo` | O Brejo e O Jacaré Gigante (fora da luta) |
+| `torre` | Corredor do Rei, Sala do Trono, Escadaria, Vento Forte |
+| `poco` | O Poço Alto e O Topo da Torre (fora da luta) |
+| `chefe` | lutas (a arena troca ao fechar e volta ao vencer ou ao reiniciar) |
+| `inicial` | cutscene inicial |
+| `final` | cutscene final e os créditos depois dela |
+
+A música de cada fase está em `ListaFases.MUSICAS`; a troca (com fade) é
+`Game.audio.tocar_musica(nome)`. A música tensa do clímax da fase 9 continua sintetizada no jogo
+(`scripts/nucleo/musica_tensa.gd`). As partituras ficam em `tools/audio/musica_partes/trilhas_*.py`;
+`python tools/audio/musica.py [nome ...] --salvar` regrava. Para usar uma música composta à mão,
+grave um WAV com o mesmo nome por cima.
+
 ## Gerador de fases (`tools/fases/`)
 
 - `gerar.py` monta as cenas das fases da torre feitas por código. **Exige o nome da

@@ -8,6 +8,13 @@ const LABORATORIO := "laboratorio"
 ## Ultima fase do jogo: a tela de fase concluida dela leva a cutscene final.
 const FASE_FINAL := "fase_final"
 
+## Musica de cada fase (assets/audio/musica/<nome>.wav, tools/audio/musica.py): uma por
+## ambiente (pedido 2026-12-13). Fora da lista (laboratorio, fase de testes): a da fazenda.
+const MUSICAS := {"tutorial": "fazenda", "fase1": "caminho", "fase2": "brejo", "fase3": "brejo",
+	"fase4": "torre", "fase5": "torre", "fase6": "torre", "fase7": "torre", "fase8": "poco",
+	"fase_final": "poco"}
+const MUSICA_FORA_DA_LISTA := "fazenda"
+
 ## "id" = caminho da cena a partir de res://scenes/ (sem .tscn); "name" = nome nas telas.
 ## (E "var" so para os testes trocarem pela fase de testes.)
 ## Para adicionar uma fase: crie a cena (ver README) e acrescente uma linha aqui.
@@ -23,6 +30,10 @@ var lista: Array = [
 	{"id": "fase8", "name": "O POÇO ALTO"},
 	{"id": "fase_final", "name": "O TOPO DA TORRE"},
 ]
+
+
+static func musica_da_fase(id: String) -> String:
+	return MUSICAS.get(id, MUSICA_FORA_DA_LISTA)
 
 
 ## Indice da fase na lista (-1 = fora dela: laboratorio, fase de testes).

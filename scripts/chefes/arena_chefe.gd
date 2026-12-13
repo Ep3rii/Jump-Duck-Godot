@@ -115,6 +115,14 @@ func _montar_modulos() -> void:
 	var camera := CameraArena.new(Game.sala, self, retangulo, fechar_quadros)
 	ciclo = CicloArena.new(portoes, deteccao, camera, _chefe_da_arena, cortina, Game.audio.play_sfx)
 	ciclo.configurar(espera_saida, reabrir_entrada, soltar_quadros)
+	# musica: a de chefe da entrada fechando ate a vitoria (ou ate o pato voltar para fora)
+	ciclo.fechou.connect(Game.audio.tocar_musica.bind("chefe"))
+	ciclo.vencida.connect(_volta_musica_da_fase)
+	ciclo.reiniciada.connect(_volta_musica_da_fase)
+
+
+func _volta_musica_da_fase() -> void:
+	Game.audio.tocar_musica(ListaFases.musica_da_fase(Game.estado.current_level_name))
 
 
 func _ligar_chefe() -> void:
