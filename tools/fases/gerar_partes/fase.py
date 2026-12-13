@@ -16,6 +16,7 @@ class Fase:
         self.level_id = level_id
         self.mapa = Mapa(cols, rows)
         self.frente = Mapa(cols, rows)  # lances finos na frente do pato (EscadasFrente)
+        self.falsa = Mapa(cols, rows)  # ParedeFalsa (sem colisao): o esconderijo da pena dourada
         self.fundo = Mapa(cols, rows)  # lances finos atras do pato (EscadasFundo)
         self.extras = []  # (nome, Mapa, tileset): outras camadas solidas (outro tileset)
         self.hora, self.andar = hora, andar

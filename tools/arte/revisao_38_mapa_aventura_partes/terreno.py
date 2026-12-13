@@ -1,5 +1,6 @@
 """Chao do mapa: faixa de terra da fazenda ate a torre, campos plantados, estrada e riacho."""
 import math
+from itertools import product
 
 from pixelkit.canvas import Canvas
 from pixelkit.contorno import contorna
@@ -49,12 +50,15 @@ def _cor_da_grama(x: int, y: int, topo: int):
 
 def pinta_campos(camada: Canvas) -> None:
     """Leiras listradas com cerca de tinta clara (desenho de mapa)."""
-    for x0, y0, largura, altura, leira, sulco in CAMPOS:
-        for y in range(y0, y0 + altura):
-            for x in range(x0, x0 + largura):
-                borda = x in (x0, x0 + largura - 1) or y in (y0, y0 + altura - 1)
-                cor = COR["tinta_clara"] if borda else COR[leira if (y - y0) % 2 else sulco]
-                camada.set(x + (y0 + altura - y) // 3, y, cor)
+    for campo in CAMPOS:
+        _pinta_campo(camada, *campo)
+
+
+def _pinta_campo(camada: Canvas, x0: int, y0: int, largura: int, altura: int, leira: str, sulco: str) -> None:
+    for y, x in product(range(y0, y0 + altura), range(x0, x0 + largura)):
+        borda = x in (x0, x0 + largura - 1) or y in (y0, y0 + altura - 1)
+        cor = COR["tinta_clara"] if borda else COR[leira if (y - y0) % 2 else sulco]
+        camada.set(x + (y0 + altura - y) // 3, y, cor)
 
 
 def pinta_estrada(camada: Canvas) -> None:
@@ -74,14 +78,13 @@ def pinta_riacho(camada: Canvas) -> None:
         agua.line(xa, ya + 1, xb, yb + 1, COR["agua"])
         agua.line(xa + 1, ya, xb + 1, yb, COR["agua_brilho"])
     grama = (COR["grama"], COR["grama_escura"])
-    for y in range(camada.h):
-        for x in range(camada.w):
-            if agua.px[y][x] is not None and camada.get(x, y) in grama:
-                camada.set(x, y, agua.px[y][x])
+    for y, x in product(range(camada.h), range(camada.w)):
+        if agua.px[y][x] is not None and camada.get(x, y) in grama:
+            camada.set(x, y, agua.px[y][x])
 
 
 def _disco(camada: Canvas, cx: float, cy: float, raio: float, cor) -> None:
-    for y in range(int(cy - raio) - 1, int(cy + raio) + 2):
-        for x in range(int(cx - raio) - 1, int(cx + raio) + 2):
-            if math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= raio:
-                camada.set(x, y, cor)
+    linhas = range(int(cy - raio) - 1, int(cy + raio) + 2)
+    for y, x in product(linhas, range(int(cx - raio) - 1, int(cx + raio) + 2)):
+        if math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= raio:
+            camada.set(x, y, cor)

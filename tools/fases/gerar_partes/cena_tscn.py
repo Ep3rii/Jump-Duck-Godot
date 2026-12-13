@@ -21,6 +21,8 @@ def _ext_resources(fase):
     for ts in sorted({e[2] for e in fase.extras}):
         add_ext("TileSet", "res://assets/tilesets/%s.tres" % ts, "ts_" + ts)
     add_ext("Script", "res://scripts/nucleo/camera.gd", "camera")
+    if fase.falsa.cells:
+        add_ext("Script", "res://scripts/objetos/parede_falsa.gd", "parede_falsa")
     for t in sorted({o[0] for o in fase.objs} | {"block"}):
         add_ext("PackedScene", "res://scenes/%s.tscn" % CENAS[t], t)
     return ext, ids
@@ -87,6 +89,11 @@ def _camadas(fase, ids):
         out += _camada_tiles(nome, -800, m, ids["ts_" + ts])
     for nome, m, z in fase.camadas_finas():
         out += _camada_tiles(nome, z, m, ids["tileset"])
+    if fase.falsa.cells:  # fora do grupo solid_tiles: o pato atravessa
+        out += ['[node name="ParedeFalsa" type="TileMapLayer" parent="."]', "z_index = -470",
+                'tile_map_data = PackedByteArray("%s")' % fase.falsa.dados(),
+                'tile_set = ExtResource("%s")' % ids["tileset"],
+                'script = ExtResource("%s")' % ids["parede_falsa"], ""]
     return out
 
 

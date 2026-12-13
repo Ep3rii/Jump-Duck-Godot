@@ -1,7 +1,7 @@
 """Fase 5 (fase4): O CORREDOR DO REI (ver a docstring do fases_torre.py)."""
 import itertools
 
-from fases_torre_partes.comum import F, estandartes, saida
+from fases_torre_partes.comum import F, estandartes, pena_escondida, saida
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
@@ -139,5 +139,6 @@ def corredor_do_rei():
     _objetos(f, Y)
     # tochas so por dentro (do lado de fora nao ha parede atras delas)
     tochas_auto(f, evita=[(0, 0, px(FACHADA[1] + 1), px(F))])
+    pena_escondida(f)
     return f
 

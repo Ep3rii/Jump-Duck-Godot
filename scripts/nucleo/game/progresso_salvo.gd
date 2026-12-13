@@ -30,6 +30,8 @@ var zerado: bool = false
 ## Chave dourada do Rei (cai na Sala do Trono depois do duelo; abre a porta grande do topo).
 ## Fica no save: jogando o topo pelo menu FASES ela ja esta com o pato.
 var chave_rei: bool = false
+## Penas douradas secretas pegas (id da fase -> true); com todas, o pato ganha o chapeu.
+var penas: Dictionary = {}
 ## Concluiu a ultima fase mas ainda nao viu a cutscene final: CONTINUAR leva a ela.
 var final_concluido: bool = false
 
@@ -38,6 +40,26 @@ var _fases: ListaFases
 
 func _init(fases: ListaFases) -> void:
 	_fases = fases
+
+
+func tem_pena(id: String) -> bool:
+	return penas.has(id)
+
+
+## Pena dourada da fase 'id' pega: grava. Devolve true se ela ainda nao tinha sido pega.
+func registrar_pena(id: String) -> bool:
+	if id.is_empty() or penas.has(id):
+		return false
+	penas[id] = true
+	salvar()
+	return true
+
+
+## Com as penas de todas as fases da lista o pato usa o chapeu (ArtePato.vestir_chapeu).
+func tem_chapeu() -> bool:
+	if _fases.lista.is_empty():
+		return false
+	return _fases.lista.all(func(f: Dictionary) -> bool: return penas.has(f["id"]))
 
 
 func tem_progresso() -> bool:
@@ -59,6 +81,7 @@ func zerar() -> void:
 	best = {}
 	zerado = false
 	chave_rei = false
+	penas = {}
 	final_concluido = false
 
 
@@ -81,6 +104,9 @@ func carregar() -> void:
 	zerado = bool(cfg.get_value(SECAO, "zerado", false))
 	chave_rei = bool(cfg.get_value(SECAO, "chave_rei", false))
 	final_concluido = bool(cfg.get_value(SECAO, "final_concluido", false))
+	var penas_salvas: Variant = cfg.get_value(SECAO, "penas", {})
+	if penas_salvas is Dictionary:
+		penas = penas_salvas
 	var saved: Variant = cfg.get_value(SECAO, "best", {})
 	if saved is Dictionary:
 		best = saved
@@ -96,6 +122,7 @@ func salvar() -> void:
 	cfg.set_value(SECAO, "best", best)
 	cfg.set_value(SECAO, "zerado", zerado)
 	cfg.set_value(SECAO, "chave_rei", chave_rei)
+	cfg.set_value(SECAO, "penas", penas)
 	cfg.set_value(SECAO, "final_concluido", final_concluido)
 	ArquivoCfg.gravar(cfg, save_path)
 

@@ -27,6 +27,9 @@
 [ext_resource type="TileSet" path="res://assets/tilesets/grama_umida_solida.tres" id="mescla_umida"]
 [ext_resource type="TileSet" path="res://assets/tilesets/brejo_solida.tres" id="mescla_brejo"]
 [ext_resource type="Script" path="res://scripts/objetos/guarda_caixas.gd" id="brejo_guarda"]
+[ext_resource type="PackedScene" path="res://scenes/cobra.tscn" id="brejo_cobra"]
+[ext_resource type="Script" path="res://scripts/objetos/parede_falsa.gd" id="pena_parede_falsa"]
+[ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="pena_dourada"]
 
 [ext_resource type="PackedScene" path="res://scenes/animal.tscn" id="90_animal"]
 [node name="Level" type="Node2D" unique_id=895344933]
@@ -253,6 +256,9 @@ script = ExtResource("21_wkhnn")
 position = Vector2(2280, 256)
 script = ExtResource("23_ypt26")
 
+[node name="PenaDourada" parent="Itens" instance=ExtResource("pena_dourada")]
+position = Vector2(1768, 256)
+
 [node name="Entidades" type="Node2D" parent="." unique_id=823883413]
 z_index = -600
 
@@ -264,9 +270,8 @@ script = ExtResource("25_82f4x")
 position = Vector2(1160, 256)
 script = ExtResource("25_82f4x")
 
-[node name="Raposa3" type="Node2D" parent="Entidades" unique_id=2118270497 instance=ExtResource("24_cdh3o")]
+[node name="Cobra1" parent="Entidades" instance=ExtResource("brejo_cobra")]
 position = Vector2(1904, 256)
-script = ExtResource("25_82f4x")
 
 [node name="Dicas" type="Node2D" parent="." unique_id=223063531]
 z_index = -450
@@ -296,3 +301,9 @@ script = ExtResource("29_8t7cb")
 [node name="Camera" type="Camera2D" parent="." unique_id=971214627]
 anchor_mode = 0
 script = ExtResource("30_2sutd")
+
+[node name="ParedeFalsa" type="TileMapLayer" parent="."]
+z_index = -470
+tile_map_data = PackedByteArray("AABtAA8AAAABAAMAAABtAA4AAAABAAMAAABtAA0AAAABAAMAAABuAA8AAAABAAMAAABuAA4AAAABAAMAAABuAA0AAAABAAMAAABvAA8AAAABAAMAAABvAA4AAAABAAMAAABvAA0AAAABAAMAAAA=")
+tile_set = ExtResource("5_ffl0d")
+script = ExtResource("pena_parede_falsa")

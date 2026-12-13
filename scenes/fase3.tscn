@@ -29,6 +29,8 @@
 [ext_resource type="TileSet" path="res://assets/tilesets/brejo_solida.tres" id="mescla_brejo"]
 [ext_resource type="PackedScene" path="res://scenes/raizes_mangue.tscn" id="brejo_raizes"]
 [ext_resource type="PackedScene" path="res://scenes/tronco_boiando.tscn" id="brejo_tronco"]
+[ext_resource type="Script" path="res://scripts/objetos/parede_falsa.gd" id="pena_parede_falsa"]
+[ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="pena_dourada"]
 
 [node name="Level" type="Node2D" unique_id=1630708652]
 script = ExtResource("1_ugclj")
@@ -238,6 +240,9 @@ script = ExtResource("17_7ikbl")
 position = Vector2(1448, 304)
 script = ExtResource("19_51ff8")
 
+[node name="PenaDourada" parent="Itens" instance=ExtResource("pena_dourada")]
+position = Vector2(344, 384)
+
 [node name="Entidades" type="Node2D" parent="." unique_id=234099982]
 z_index = -600
 
@@ -273,3 +278,9 @@ script = ExtResource("27_ph0rq")
 anchor_mode = 0
 script = ExtResource("28_3k8m3")
 
+
+[node name="ParedeFalsa" type="TileMapLayer" parent="."]
+z_index = -470
+tile_map_data = PackedByteArray("AAAUABcAAAABAAMAAAAUABYAAAABAAMAAAAUABUAAAABAAMAAAAVABcAAAABAAMAAAAVABYAAAABAAMAAAAVABUAAAABAAMAAAAWABcAAAABAAMAAAAWABYAAAABAAMAAAAWABUAAAABAAMAAAA=")
+tile_set = ExtResource("mescla_brejo")
+script = ExtResource("pena_parede_falsa")

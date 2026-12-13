@@ -1,0 +1,39 @@
+"""Pena dourada secreta nas fases feitas fora do gerar.py (ideias extras de 2026-12-13): tutorial,
+fase1, fase2 e fase3. Em cada uma acha um trecho de chao livre na faixa de colunas da tabela e
+poe um pilar falso de 3x3 (ParedeFalsa: sem colisao, desbota com o pato dentro) com a pena no
+meio. As fases da torre ganham a sua pelo proprio gerador (fases_torre_partes.comum).
+Idempotente. Rode depois de fase1_longa.py, brejo_fases.py e mescla_fim.py (eles regravam as
+cenas).
+
+Uso: python tools/fases/pena_secreta.py [fase ...]   (sem argumento: as quatro)"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cena_util as cu  # noqa: E402
+from pena_secreta_partes.busca import lugar  # noqa: E402
+from pena_secreta_partes.cena import poe_esconderijo  # noqa: E402
+
+# fase: (colunas da busca, linhas da busca): longe da entrada e das cenas dos testes de caminho
+FAIXAS = {
+    "tutorial": (range(250, 300), range(21, 5, -1)),
+    "fase1": (range(80, 130), range(21, 5, -1)),
+    "fase2": (range(60, 110), range(24, 5, -1)),
+    "fase3": (range(20, 48), range(24, 5, -1)),
+}
+
+
+def main():
+    fases = sys.argv[1:] or list(FAIXAS)
+    for fase in fases:
+        colunas, linhas = FAIXAS[fase]
+        s = cu.ler(fase)
+        achado = lugar(s, colunas, linhas)
+        if achado is None:
+            sys.exit("%s: sem lugar para o pilar falso (colunas %s, linhas %s)" % (fase, colunas, linhas))
+        cu.gravar(fase, poe_esconderijo(s, *achado))
+        print("%s: pena dourada em col %d, chao na linha %d" % (fase, achado[0], achado[1]))
+
+
+if __name__ == "__main__":
+    main()

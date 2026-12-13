@@ -34,9 +34,12 @@ func _vento_forte_carregada() -> void:
 	print("-- fase 8: vento forte (escadas vai-e-volta com rajadas e correntes)")
 	verifica.check(Game.estado.current_level_name == "fase7" and Game.partida.total_collectibles == 4, "vento forte carregada com 4 flores")
 	verifica.check((mundo.node("Ambiente") as Ambiente).clima.tipo == "folhas", "no vento forte voam folhas e gravetos")
+	var coruja := mundo.node("Dicas/Coruja")
+	verifica.check(coruja != null and coruja.bicho == "coruja", "no vento forte uma coruja avisa da pedra solta")
 	verifica.check(mundo.node("EscadasFundo") != null and arvore.current_scene.get_node_or_null("EscadasFrente") == null,
 		"escadas vai-e-volta numa camada so")
-	verifica.check(arvore.get_nodes_in_group("dica").size() == 1, "uma placa so (avisa da pedra solta)")
+	var placas := arvore.get_nodes_in_group("dica").filter(func(d): return not "bicho" in d)
+	verifica.check(placas.is_empty(), "sem placas: quem avisa da pedra solta e a coruja")
 	torre.confere_torre()
 	torre.confere_decor_torre(15)
 	var rajadas := arvore.get_nodes_in_group("vento").filter(func(v): return v.direcao != 2)

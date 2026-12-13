@@ -30,6 +30,9 @@ func rodar() -> void:
 func _brejo_carregado() -> void:
 	print("-- fase 3 (o brejo)")
 	verifica.check(Game.estado.current_level_name == "fase2" and Game.partida.total_collectibles == 4, "fase 3 carregada com 4 flores")
+	var sapo := mundo.node("Dicas/Sapo")
+	verifica.check(sapo != null and sapo.bicho == "sapo" and sapo.falas.size() >= 2 and arvore.current_scene.get_node_or_null("Dicas/Dica1") == null,
+		"no brejo um sapo avisa dos jacares (no lugar da placa)")
 	var clima := (mundo.node("Ambiente") as Ambiente).clima
 	verifica.check(clima.tipo == "chuva" and clima.particulas.size() == ClimaAmbiente.GOTAS,
 		"no brejo cai uma chuvinha (%s)" % clima.tipo)

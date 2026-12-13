@@ -50,6 +50,10 @@ const EXTRA_ANIMS := {
 const APEX_SPEED := 0.8
 ## Ponto do quadro de 16 que fica nos pes: a ultima linha de contorno cai sobre a borda do chao.
 const ART_ORIGIN := Vector2(8, 15)
+## Chapeu do premio das penas douradas (chapeu_pato.png 10x6, revisao_40_ideias.py): canto de
+## cima a esquerda em relacao aos pes, olhando para a direita (espelha com o pato).
+const CHAPEU_ARTE := "res://assets/sprites/arte/chapeu_pato.png"
+const CHAPEU_POS := Vector2(-3, -19)
 
 var sprite: AnimatedSprite2D
 var anim: String = "idle"
@@ -58,6 +62,7 @@ var pulo_duplo: bool = false  # subindo do segundo pulo: "double_jump" no lugar 
 var empurrando: bool = false  # andando contra uma caixa neste quadro: "push"
 
 var _corpo: CorpoPato
+var _chapeu: Sprite2D = null
 
 
 ## ART_ANIMS mais as tiras novas que ja existem (o menu e as cenas montam o pato com isto para
@@ -78,6 +83,18 @@ func _init(corpo: CorpoPato) -> void:
 		lista["dive"] = DIVE_ANIM
 	sprite = Sprites.make_art_sprite(Sprites.art_frames(lista), ART_ORIGIN)
 	sprite.name = "Arte"
+
+
+## Premio das penas douradas: o chapeu na cabeca (filho do sprite: pisca junto com ele).
+func vestir_chapeu() -> void:
+	if _chapeu != null or not ResourceLoader.exists(CHAPEU_ARTE):
+		return
+	_chapeu = Sprite2D.new()
+	_chapeu.name = "Chapeu"
+	_chapeu.texture = load(CHAPEU_ARTE)
+	_chapeu.centered = false
+	_chapeu.position = CHAPEU_POS
+	sprite.add_child(_chapeu)
 
 
 func set_anim(nome: String) -> void:
@@ -137,6 +154,9 @@ func limpar_efeitos() -> void:
 
 func virar_sprite() -> void:
 	sprite.flip_h = _corpo.xscale < 0
+	if _chapeu != null:
+		_chapeu.flip_h = sprite.flip_h
+		_chapeu.position = Vector2(-CHAPEU_POS.x - _chapeu.texture.get_width() if sprite.flip_h else CHAPEU_POS.x, CHAPEU_POS.y)
 
 
 ## Machucado ou morrendo: a pose de dano/morte, sem pisca-pisca (o recuo e o encolher ja estao

@@ -105,7 +105,10 @@ F2_MECANICAS = [
     ("Tronco1", "tronco", 368, 304, {"tiles_w": 3}),
     ("Tronco2", "tronco", 960, 304, {"tiles_w": 3, "fase": 0.4}),
 ]
-F2_DICA = "A ÁGUA DO BREJO É TURVA:|CUIDADO COM OS JACARÉS"
+# o sapo-dica no lugar da placa (pedido 2026-12-13): onde a Dica1 ficava e o que ele diz
+F2_SAPO = (120, 304)
+F2_SAPO_FALAS = ["CROAC! A ÁGUA DO BREJO|É TURVA...", "CUIDADO COM OS JACARÉS!|NO FUNDO ELES NÃO APARECEM."]
+ANIMAL = "res://scenes/animal.tscn"
 
 # ---------------------------------------------------------------- fase 4 (fase3.tscn)
 F3_TIRA_CELULAS = [(x, y) for x in (36, 37) for y in range(0, 22)] + \
@@ -140,3 +143,6 @@ F3_MECANICAS = [
 ]
 F3_FLOR3 = (992, 384)  # no fundo da arena, embaixo do tronco do meio (antes: na plataforma do meio)
 F3_DICA = "DIZEM QUE UM JACARÉ|GIGANTE GUARDA O BREJO"
+# a cobra (ideias extras de 2026-12-13) no lugar da Raposa3, no chao da beira do brejo
+F1_COBRA = ("Raposa3", (1904, 256))
+COBRA = "res://scenes/cobra.tscn"

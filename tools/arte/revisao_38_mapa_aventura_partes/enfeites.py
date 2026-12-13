@@ -1,5 +1,6 @@
 """Enfeites do mapa: poente atras do topo da torre, nuvens, morros, arvores e a rosa dos ventos."""
 import math
+from itertools import product
 
 from pixelkit.canvas import Canvas
 from pixelkit.contorno import contorna
@@ -22,11 +23,11 @@ def pinta_poente(folha: Canvas) -> None:
     """Faixas quentes em volta do sol (pontilhado entre faixas), so no papel."""
     cx, cy = SOL_CENTRO
     alcance = FAIXAS_DO_POENTE[-1][0]
-    for y in range(max(MARGEM_DA_BEIRADA, cy - alcance), cy + alcance):
-        for x in range(cx - alcance, LARGURA_MAPA - MARGEM_DA_BEIRADA):
-            cor = _cor_do_poente(x, y, math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.15))
-            if cor is not None:
-                folha.set(x, y, cor)
+    linhas = range(max(MARGEM_DA_BEIRADA, cy - alcance), cy + alcance)
+    for y, x in product(linhas, range(cx - alcance, LARGURA_MAPA - MARGEM_DA_BEIRADA)):
+        cor = _cor_do_poente(x, y, math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.15))
+        if cor is not None:
+            folha.set(x, y, cor)
     sol = folha.mask_ellipse(cx, cy, SOL_RAIO, SOL_RAIO)
     folha.fill([(x, y) for x, y in sol if x < LARGURA_MAPA - MARGEM_DA_BEIRADA], COR["branco"])
 

@@ -13,7 +13,8 @@ CENAS = {
     "saida": "saida", "gaviaozinho": "gaviaozinho", "aguia": "aguia", "dica": "dica",
     "player": "player", "decoracao": "decoracao", "arena_chefe": "arena_chefe",
     "gaviao_chefe": "gaviao_chefe", "porta_trono": "porta_trono", "perigo": "perigo",
-    "portao_topo": "portao_topo", "rei_passagem": "rei_passagem",
+    "portao_topo": "portao_topo", "rei_passagem": "rei_passagem", "animal": "animal",
+    "corvo": "corvo", "cobra": "cobra", "pena_dourada": "pena_dourada",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -23,19 +24,22 @@ GRUPO = {
     "perigo": "Mecanicas", "portao_topo": "Mecanicas", "caixa": "Itens", "chave": "Itens",
     "flor": "Itens", "vida": "Itens",
     "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades", "aguia": "Entidades",
-    "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "player": "Jogador",
+    "corvo": "Entidades", "cobra": "Entidades", "pena_dourada": "Itens",
+    "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
+    "player": "Jogador",
 }
 Z = {"Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidades": -600, "Dicas": -450,
      "Jogador": -500}
 # objetos que ficam em pe no chao (conferir_apoio) e meia largura que a tocha evita na frente
-EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica")
+EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica", "animal", "pena_dourada")
 AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 16, "caixa": 20,
-                "dica": 24, "placa": 24, "porta": 24, "porta_trono": 48, "portao_topo": 40,
+                "dica": 24, "animal": 20, "placa": 24, "porta": 24, "porta_trono": 48, "portao_topo": 40,
                 "decoracao": 20, "player": 16}
 # caixa aproximada (x0, x1, y0, y1) dos objetos que a decoracao nao pode cobrir
 CAIXA_OBJ = {"flor": (-8, 8, -16, 0), "vida": (-8, 8, -16, 0), "chave": (-8, 8, -16, 0),
-             "dica": (-12, 12, -24, 0), "saida": (-16, 16, -32, 0), "caixa": (-8, 8, -16, 0),
+             "dica": (-12, 12, -24, 0), "animal": (-8, 8, -16, 0), "saida": (-16, 16, -32, 0), "caixa": (-8, 8, -16, 0),
              "gaviaozinho": (-14, 14, -16, 14), "aguia": (-16, 16, -16, 16),
+             "corvo": (-13, 13, -13, 14), "cobra": (-11, 11, -16, 0),
              "player": (-8, 8, -16, 0), "porta": (0, 16, -48, 0), "placa": (0, 32, -8, 0)}
 # mascara do gaviaozinho (gaviaozinho.gd): +-8 px em x em volta do corpo
 GAVIAOZINHO_MASK = 8

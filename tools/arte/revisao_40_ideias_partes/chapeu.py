@@ -24,8 +24,7 @@ CHAPEU_CORES = {"#": CONTORNO, "l": "63c74d", "g": "3e8948", "d": "265c42", "f":
 def chapeu():
     assert len(CHAPEU) == ALTURA and all(len(r) == LARGURA for r in CHAPEU), CHAPEU
     cv = Canvas(LARGURA, ALTURA)
-    for y, linha in enumerate(CHAPEU):
-        for x, ch in enumerate(linha):
-            if ch != ".":
-                cv.px[y][x] = cor_rgba(CHAPEU_CORES[ch])
+    celulas = [(x, y, ch) for y, linha in enumerate(CHAPEU) for x, ch in enumerate(linha) if ch != "."]
+    for x, y, ch in celulas:
+        cv.px[y][x] = cor_rgba(CHAPEU_CORES[ch])
     return cv

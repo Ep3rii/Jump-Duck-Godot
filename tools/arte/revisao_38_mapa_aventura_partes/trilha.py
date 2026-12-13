@@ -1,4 +1,5 @@
 """Trilha pontilhada que liga os 10 pontos das fases (curva Catmull-Rom pelos centros)."""
+import itertools
 import math
 
 from pixelkit.canvas import Canvas
@@ -34,14 +35,21 @@ def posicoes_dos_pontinhos() -> list[tuple[int, int]]:
     """Canto de cima a esquerda de cada pontinho 2x2, em ordem de fase, fora dos marcos."""
     saida = []
     for trecho in curva_da_trilha():
-        andado = ESPACO_ENTRE_PONTINHOS / 2.0
-        for a, b in zip(trecho, trecho[1:]):
-            andado += math.dist(a, b)
-            if andado < ESPACO_ENTRE_PONTINHOS:
-                continue
-            andado = 0.0
-            if _longe_dos_marcos(b):
-                saida.append((int(round(b[0] - 0.5)), int(round(b[1] - 0.5))))
+        saida.extend(_pontinhos_do_trecho(trecho))
+    return saida
+
+
+def _pontinhos_do_trecho(trecho) -> list[tuple[int, int]]:
+    """Um pontinho a cada ESPACO_ENTRE_PONTINHOS px ao longo do trecho, fora dos marcos."""
+    saida = []
+    andado = ESPACO_ENTRE_PONTINHOS / 2.0
+    for a, b in zip(trecho, trecho[1:]):
+        andado += math.dist(a, b)
+        if andado < ESPACO_ENTRE_PONTINHOS:
+            continue
+        andado = 0.0
+        if _longe_dos_marcos(b):
+            saida.append((int(round(b[0] - 0.5)), int(round(b[1] - 0.5))))
     return saida
 
 
@@ -55,6 +63,5 @@ def pinta_pontinhos(folha: Canvas, pontinhos: list[tuple[int, int]]) -> None:
         fundo = folha.get(x, y)
         clara = fundo is not None and luminancia(fundo) >= LUZ_MINIMA_FUNDO_CLARO
         cor = COR["vermelho_escuro"] if clara else COR["ouro"]
-        for dy in range(LADO_PONTINHO):
-            for dx in range(LADO_PONTINHO):
-                folha.set(x + dx, y + dy, cor)
+        for dy, dx in itertools.product(range(LADO_PONTINHO), range(LADO_PONTINHO)):
+            folha.set(x + dx, y + dy, cor)

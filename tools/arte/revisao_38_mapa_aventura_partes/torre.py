@@ -1,5 +1,7 @@
 """Torre do Rei Gaviao: cinco andares de pedra (corredor, trono, escadaria, vento, poco) e o
 terraco com ameias e bandeira no topo, contornada na cor da pedra (familia 'pedra')."""
+from itertools import product
+
 from pixelkit.canvas import Canvas
 from pixelkit.contorno import contorna
 from revisao_38_mapa_aventura_partes.medidas import (ALTURA_ANDAR, ALTURA_MAPA, CHAO_Y, COR,
@@ -61,11 +63,10 @@ def _janela_do_andar(camada: Canvas, andar: int) -> None:
     x0 = TORRE_X0 + 27 if marco_x < (TORRE_X0 + TORRE_X1) // 2 else TORRE_X0 + 8
     y0 = marco_y - ALTURA_JANELA // 2
     acesa = andar in ANDARES_ACESOS
-    for y in range(y0, y0 + ALTURA_JANELA):
-        for x in range(x0, x0 + LARGURA_JANELA):
-            if y == y0 and x in (x0, x0 + LARGURA_JANELA - 1):
-                continue  # canto do arco
-            camada.set(x, y, _cor_da_janela(acesa, y - y0))
+    for y, x in product(range(y0, y0 + ALTURA_JANELA), range(x0, x0 + LARGURA_JANELA)):
+        if y == y0 and x in (x0, x0 + LARGURA_JANELA - 1):
+            continue  # canto do arco
+        camada.set(x, y, _cor_da_janela(acesa, y - y0))
     camada.line(x0 - 1, y0 + ALTURA_JANELA, x0 + LARGURA_JANELA, y0 + ALTURA_JANELA, COR["pedra_clara"])
 
 
@@ -78,12 +79,11 @@ def _cor_da_janela(acesa: bool, linha: int):
 def _porta(camada: Canvas) -> None:
     """Portao de madeira do corredor do rei, no pe da torre."""
     x0, y0 = TORRE_X0 + 26, CHAO_Y - 13
-    for y in range(y0, CHAO_Y):
-        for x in range(x0, x0 + 10):
-            if y == y0 and x in (x0, x0 + 9):
-                continue  # canto do arco
-            cor = "tinta" if (x - x0) % 3 == 0 else "marrom"
-            camada.set(x, y, COR[cor])
+    for y, x in product(range(y0, CHAO_Y), range(x0, x0 + 10)):
+        if y == y0 and x in (x0, x0 + 9):
+            continue  # canto do arco
+        cor = "tinta" if (x - x0) % 3 == 0 else "marrom"
+        camada.set(x, y, COR[cor])
     camada.line(x0, y0 + 5, x0 + 9, y0 + 5, COR["pedra_escura"])
     camada.set(x0 + 7, y0 + 8, COR["ouro"])
 

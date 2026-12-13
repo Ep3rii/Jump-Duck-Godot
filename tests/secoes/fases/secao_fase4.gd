@@ -19,12 +19,32 @@ func _init(contexto: ContextoTeste) -> void:
 	torre = contexto.torre
 
 
+## Pena dourada secreta (ideias extras de 2026-12-13): atras do pilar falso, que o pato
+## atravessa e que desbota com ele dentro; pegar grava no save.
+func _pena_dourada() -> void:
+	print("-- pena dourada atras da parede falsa")
+	var pena: Node2D = arvore.current_scene.get_node_or_null("Itens/PenaDourada")
+	var falsa := arvore.current_scene.get_node_or_null("ParedeFalsa") as ParedeFalsa
+	verifica.check(pena != null and falsa != null and falsa.area().has_point(pena.position + Vector2(0, -8))
+		and not falsa.is_in_group("solid_tiles"), "a pena dourada fica escondida no pilar falso (sem colisao)")
+	if pena == null or falsa == null:
+		return
+	Game.progresso.penas.erase("fase4")
+	mundo.reset_player(pena.position + Vector2(-30, 0))
+	await comandos.hold(KEY_RIGHT, 20)
+	verifica.check(falsa.modulate.a < 1.0, "com o pato dentro, a parede falsa desbota")
+	await comandos.frames(10)
+	verifica.check(Game.progresso.tem_pena("fase4") and not is_instance_valid(pena), "o pato atravessa e pega a pena (fica no save)")
+	Game.legendas.pular_todas()
+
+
 func rodar() -> void:
 	await _chegada_e_gaviaozinho()
 	_do_brejo_a_torre()
 	await _escadas()
 	await _chave_e_porta()
 	await _caixa_na_placa()
+	await _pena_dourada()  # (depois da chegada: o teste move o pato)
 	await _saida_pela_placa()
 	await _proxima_fase()
 

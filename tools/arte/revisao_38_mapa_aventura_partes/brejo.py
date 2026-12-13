@@ -1,5 +1,6 @@
 """O brejo (mato escuro, pocas turvas e taboas) e o lago do jacare gigante."""
 import math
+from itertools import product
 
 from pixelkit.canvas import Canvas
 from revisao_38_mapa_aventura_partes.medidas import COR
@@ -21,24 +22,29 @@ def escurece_brejo(camada: Canvas) -> None:
     """O chao do brejo fica de mato escuro, mais fechado no meio (pontilhado nas bordas)."""
     cx, cy = BREJO_CENTRO
     rx, ry = BREJO_RAIOS
-    for y in range(cy - ry, cy + ry + 1):
-        for x in range(cx - rx, cx + rx + 1):
-            d = _dentro_elipse(x, y, BREJO_CENTRO, BREJO_RAIOS)
-            if camada.get(x, y) not in (COR["grama"], COR["grama_escura"]) or d > 1.0:
-                continue
-            fechado = d < 0.45 + 0.4 * limiar_bayer(x, y)
-            camada.set(x, y, COR["mato"] if fechado else COR["grama_escura"])
+    for y, x in product(range(cy - ry, cy + ry + 1), range(cx - rx, cx + rx + 1)):
+        d = _dentro_elipse(x, y, BREJO_CENTRO, BREJO_RAIOS)
+        if camada.get(x, y) not in (COR["grama"], COR["grama_escura"]) or d > 1.0:
+            continue
+        fechado = d < 0.45 + 0.4 * limiar_bayer(x, y)
+        camada.set(x, y, COR["mato"] if fechado else COR["grama_escura"])
 
 
 def pinta_pocas(camada: Canvas) -> None:
     """Pocas de agua turva com beira escura e um reflexo."""
     for cx, cy, rx, ry in POCAS:
-        for y in range(cy - ry - 1, cy + ry + 2):
-            for x in range(cx - rx - 1, cx + rx + 2):
-                d = _dentro_elipse(x, y, (cx, cy), (rx, ry))
-                if d <= 1.0:
-                    camada.set(x, y, COR["mato_fundo"] if d > 0.55 else COR["mato"])
+        _elipse_com_beira(camada, (cx, cy), (rx, ry), 0.55, COR["mato"])
         camada.line(cx - rx // 2, cy - 1, cx, cy - 1, COR["grama_escura"])
+
+
+def _elipse_com_beira(camada: Canvas, centro, raios, inicio_da_beira: float, cor_do_miolo) -> None:
+    """Elipse de miolo colorido com beira de mato escuro (a partir de inicio_da_beira)."""
+    cx, cy = centro
+    rx, ry = raios
+    for y, x in product(range(cy - ry - 1, cy + ry + 2), range(cx - rx - 1, cx + rx + 2)):
+        d = _dentro_elipse(x, y, centro, raios)
+        if d <= 1.0:
+            camada.set(x, y, COR["mato_fundo"] if d > inicio_da_beira else cor_do_miolo)
 
 
 def pinta_taboas(camada: Canvas) -> None:
@@ -58,11 +64,7 @@ def pinta_lago(camada: Canvas) -> None:
     """Lago azul-escuro com margem de mato, ondinhas e o jacare espiando."""
     cx, cy = LAGO_CENTRO
     rx, ry = LAGO_RAIOS
-    for y in range(cy - ry - 1, cy + ry + 2):
-        for x in range(cx - rx - 1, cx + rx + 2):
-            d = _dentro_elipse(x, y, LAGO_CENTRO, LAGO_RAIOS)
-            if d <= 1.0:
-                camada.set(x, y, COR["mato_fundo"] if d > 0.82 else COR["agua"])
+    _elipse_com_beira(camada, LAGO_CENTRO, LAGO_RAIOS, 0.82, COR["agua"])
     for ox, oy, comprimento in ((-18, -4, 5), (-8, 5, 6), (6, -6, 4), (12, 6, 5), (-20, 3, 3)):
         camada.line(cx + ox, cy + oy, cx + ox + comprimento, cy + oy, COR["agua_brilho"])
     _jacare_espiando(camada)

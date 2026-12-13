@@ -21,14 +21,15 @@
 [ext_resource type="Script" path="res://scripts/inimigos/jacare.gd" id="21_wvnex"]
 [ext_resource type="PackedScene" path="res://scenes/raposa.tscn" id="22_qkv6o"]
 [ext_resource type="Script" path="res://scripts/inimigos/raposa.gd" id="23_pnyln"]
-[ext_resource type="PackedScene" path="res://scenes/dica.tscn" id="24_tok42"]
-[ext_resource type="Script" path="res://scripts/objetos/dica.gd" id="25_uy4op"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="26_pe5n2"]
 [ext_resource type="Script" path="res://scripts/jogador/player.gd" id="27_djxgo"]
 [ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="28_4j76b"]
 [ext_resource type="TileSet" path="res://assets/tilesets/brejo_solida.tres" id="mescla_brejo"]
 [ext_resource type="PackedScene" path="res://scenes/raizes_mangue.tscn" id="brejo_raizes"]
 [ext_resource type="PackedScene" path="res://scenes/tronco_boiando.tscn" id="brejo_tronco"]
+[ext_resource type="PackedScene" path="res://scenes/animal.tscn" id="brejo_animal"]
+[ext_resource type="Script" path="res://scripts/objetos/parede_falsa.gd" id="pena_parede_falsa"]
+[ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="pena_dourada"]
 
 [node name="Level" type="Node2D" unique_id=1467763929]
 script = ExtResource("1_kasyk")
@@ -215,6 +216,9 @@ script = ExtResource("17_77jlm")
 position = Vector2(1832, 304)
 script = ExtResource("19_ehtxf")
 
+[node name="PenaDourada" parent="Itens" instance=ExtResource("pena_dourada")]
+position = Vector2(1000, 384)
+
 [node name="Entidades" type="Node2D" parent="." unique_id=437513991]
 z_index = -600
 
@@ -234,10 +238,10 @@ script = ExtResource("23_pnyln")
 [node name="Dicas" type="Node2D" parent="." unique_id=1537464826]
 z_index = -450
 
-[node name="Dica1" type="Node2D" parent="Dicas" unique_id=1976246446 instance=ExtResource("24_tok42")]
+[node name="Sapo" parent="Dicas" instance=ExtResource("brejo_animal")]
 position = Vector2(120, 304)
-script = ExtResource("25_uy4op")
-texto = "A ÁGUA DO BREJO É TURVA:|CUIDADO COM OS JACARÉS"
+bicho = "sapo"
+falas = PackedStringArray("CROAC! A ÁGUA DO BREJO|É TURVA...", "CUIDADO COM OS JACARÉS!|NO FUNDO ELES NÃO APARECEM.")
 
 [node name="Jogador" type="Node2D" parent="." unique_id=1694286427]
 z_index = -500
@@ -267,3 +271,9 @@ tiles_w = 3
 position = Vector2(960, 304)
 tiles_w = 3
 fase = 0.4
+
+[node name="ParedeFalsa" type="TileMapLayer" parent="."]
+z_index = -470
+tile_map_data = PackedByteArray("AAA9ABcAAAABAAMAAAA9ABYAAAABAAMAAAA9ABUAAAABAAMAAAA+ABcAAAABAAMAAAA+ABYAAAABAAMAAAA+ABUAAAABAAMAAAA/ABcAAAABAAMAAAA/ABYAAAABAAMAAAA/ABUAAAABAAMAAAA=")
+tile_set = ExtResource("mescla_brejo")
+script = ExtResource("pena_parede_falsa")

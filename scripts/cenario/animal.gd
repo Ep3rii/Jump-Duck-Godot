@@ -1,6 +1,8 @@
 @tool
 extends Dica
-## Animal da fazenda (galinha, porco, vaca, ovelha): enfeite sem colisao que conversa com o pato.
+## Animal da fazenda (galinha, porco, vaca, ovelha) e os bichos-dica (pedido 2026-12-13: sapo no
+## brejo e coruja na torre, no lugar de placas; arte de revisao_40_ideias.py): enfeite sem
+## colisao que conversa com o pato.
 ## Perto dele aparece um baloezinho "..."; apertando CIMA o animal fala a proxima frase (o
 ## balao das placas, dica.gd: caixa de texto com moldura e letra a letra; cada CIMA passa
 ## direto para a frase seguinte). Afastou, a conversa recomeca do inicio.
@@ -10,7 +12,7 @@ extends Dica
 ## baloezinho "..." de 16x16. Sem uma tira, cai na parada; sem balao_fala, o balao e desenhado.
 ## Perto do pato o bicho vira para ele. Origem = pe do animal, no chao.
 
-@export_enum("galinha", "porco", "vaca", "ovelha") var bicho := "galinha":
+@export_enum("galinha", "porco", "vaca", "ovelha", "sapo", "coruja") var bicho := "galinha":
 	set(v):
 		bicho = v
 		queue_redraw()

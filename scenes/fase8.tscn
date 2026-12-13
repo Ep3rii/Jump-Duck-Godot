@@ -4,22 +4,24 @@
 [ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2_parallax"]
 [ext_resource type="TileSet" path="res://assets/tilesets/pedra_solida.tres" id="3_tileset"]
 [ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="4_camera"]
-[ext_resource type="PackedScene" path="res://scenes/aguia.tscn" id="5_aguia"]
-[ext_resource type="PackedScene" path="res://scenes/block.tscn" id="6_block"]
-[ext_resource type="PackedScene" path="res://scenes/chave.tscn" id="7_chave"]
-[ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="8_checkpoint"]
-[ext_resource type="PackedScene" path="res://scenes/decoracao.tscn" id="9_decoracao"]
-[ext_resource type="PackedScene" path="res://scenes/dica.tscn" id="10_dica"]
-[ext_resource type="PackedScene" path="res://scenes/flor.tscn" id="11_flor"]
-[ext_resource type="PackedScene" path="res://scenes/gaviaozinho.tscn" id="12_gaviaozinho"]
-[ext_resource type="PackedScene" path="res://scenes/plataforma_cai.tscn" id="13_plataforma_cai"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="14_player"]
-[ext_resource type="PackedScene" path="res://scenes/porta.tscn" id="15_porta"]
-[ext_resource type="PackedScene" path="res://scenes/portao_topo.tscn" id="16_portao_topo"]
-[ext_resource type="PackedScene" path="res://scenes/rei_passagem.tscn" id="17_rei_passagem"]
-[ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="18_saida"]
-[ext_resource type="PackedScene" path="res://scenes/vento.tscn" id="19_vento"]
-[ext_resource type="PackedScene" path="res://scenes/vida.tscn" id="20_vida"]
+[ext_resource type="Script" path="res://scripts/objetos/parede_falsa.gd" id="5_parede_falsa"]
+[ext_resource type="PackedScene" path="res://scenes/aguia.tscn" id="6_aguia"]
+[ext_resource type="PackedScene" path="res://scenes/block.tscn" id="7_block"]
+[ext_resource type="PackedScene" path="res://scenes/chave.tscn" id="8_chave"]
+[ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/decoracao.tscn" id="10_decoracao"]
+[ext_resource type="PackedScene" path="res://scenes/dica.tscn" id="11_dica"]
+[ext_resource type="PackedScene" path="res://scenes/flor.tscn" id="12_flor"]
+[ext_resource type="PackedScene" path="res://scenes/gaviaozinho.tscn" id="13_gaviaozinho"]
+[ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="14_pena_dourada"]
+[ext_resource type="PackedScene" path="res://scenes/plataforma_cai.tscn" id="15_plataforma_cai"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="16_player"]
+[ext_resource type="PackedScene" path="res://scenes/porta.tscn" id="17_porta"]
+[ext_resource type="PackedScene" path="res://scenes/portao_topo.tscn" id="18_portao_topo"]
+[ext_resource type="PackedScene" path="res://scenes/rei_passagem.tscn" id="19_rei_passagem"]
+[ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="20_saida"]
+[ext_resource type="PackedScene" path="res://scenes/vento.tscn" id="21_vento"]
+[ext_resource type="PackedScene" path="res://scenes/vida.tscn" id="22_vida"]
 
 [node name="Level" type="Node2D"]
 script = ExtResource("1_level")
@@ -40,15 +42,15 @@ transicao = 300.0
 [node name="Moldura" type="Node2D" parent="."]
 z_index = -800
 
-[node name="ParedeEsq" type="Node2D" parent="Moldura" instance=ExtResource("6_block")]
+[node name="ParedeEsq" type="Node2D" parent="Moldura" instance=ExtResource("7_block")]
 position = Vector2(-16, 1152)
 tiles_h = 80
 
-[node name="ParedeDir" type="Node2D" parent="Moldura" instance=ExtResource("6_block")]
+[node name="ParedeDir" type="Node2D" parent="Moldura" instance=ExtResource("7_block")]
 position = Vector2(768, 1152)
 tiles_h = 80
 
-[node name="Teto" type="Node2D" parent="Moldura" instance=ExtResource("6_block")]
+[node name="Teto" type="Node2D" parent="Moldura" instance=ExtResource("7_block")]
 tiles_w = 48
 
 [node name="FundoPortao" type="Polygon2D" parent="."]
@@ -61,247 +63,253 @@ z_index = -800
 tile_map_data = PackedByteArray("AAAAAAAAAAABAAMAAAAAAAEAAAABAAMAAAAAAAIAAAABAAMAAAAAAAMAAAABAAMAAAAAAAQAAAABAAMAAAAAAAUAAAABAAMAAAAAAAYAAAABAAMAAAAAAAcAAAABAAMAAAAAAAgAAAABAAMAAAAAAAkAAAABAAMAAAAAAAoAAAABAAMAAAAAAAsAAAABAAMAAAAAAAwAAAABAAMAAAAAAA0AAAABAAMAAAAAAA4AAAABAAMAAAAAAA8AAAABAAMAAAAAABAAAAABAAMAAAAAABEAAAABAAMAAAAAABIAAAABAAMAAAAAABMAAAABAAMAAAAAABQAAAABAAMAAAAAABUAAAABAAMAAAAAABYAAAABAAMAAAAAABcAAAABAAMAAAAAABgAAAABAAMAAAAAABkAAAABAAMAAAAAABoAAAABAAMAAAAAABsAAAABAAMAAAAAABwAAAABAAMAAAAAAB0AAAABAAMAAAAAAB4AAAABAAMAAAAAAB8AAAABAAMAAAAAACAAAAABAAMAAAAAACEAAAABAAMAAAAAACIAAAABAAMAAAAAACMAAAABAAMAAAAAACQAAAABAAMAAAAAACUAAAABAAMAAAAAACYAAAABAAMAAAAAACcAAAABAAMAAAAAACgAAAABAAMAAAAAACkAAAABAAMAAAAAACoAAAABAAMAAAAAACsAAAABAAMAAAAAACwAAAABAAMAAAAAAC0AAAABAAMAAAAAAC4AAAABAAMAAAAAAC8AAAABAAMAAAAAADAAAAABAAMAAAAAADEAAAABAAMAAAAAADIAAAABAAMAAAAAADMAAAABAAMAAAAAADQAAAABAAMAAAAAADUAAAABAAMAAAAAADYAAAABAAMAAAAAADcAAAABAAMAAAAAADgAAAABAAMAAAAAADkAAAABAAMAAAAAADoAAAABAAMAAAAAADsAAAABAAMAAAAAADwAAAABAAMAAAAAAD0AAAABAAMAAAAAAD4AAAABAAMAAAAAAD8AAAABAAMAAAAAAEAAAAABAAMAAAAAAEQAAAABAAsAAAAAAEUAAAABAAMAAAAAAEYAAAABAAMAAAAAAEcAAAABAAMAAAABAAAAAAABAAMAAAABAAEAAAABAAMAAAABABoAAAABAAMAAAABABsAAAABAAMAAAABADYAAAABAAMAAAABADcAAAABAAMAAAABAEQAAAABAAsAAAABAEUAAAABAAMAAAABAEYAAAABAAMAAAABAEcAAAABAAMAAAACAAAAAAABAAMAAAACAAEAAAABAAMAAAACABoAAAABAAMAAAACABsAAAABAAMAAAACADYAAAABAAMAAAACADcAAAABAAMAAAACAEQAAAABAAsAAAACAEUAAAABAAMAAAACAEYAAAABAAMAAAACAEcAAAABAAMAAAADAAAAAAABAAMAAAADAAEAAAABAAMAAAADABoAAAABAAMAAAADABsAAAABAAMAAAADADYAAAABAAMAAAADADcAAAABAAMAAAADAEQAAAADAAsAAAADAEUAAAABAAMAAAADAEYAAAABAAMAAAADAEcAAAABAAMAAAAEAAAAAAABAAMAAAAEAAEAAAABAAMAAAAEAAwAAAABAAMAAAAEAA0AAAABAAMAAAAEABoAAAABAAMAAAAEABsAAAABAAMAAAAEACgAAAABAAMAAAAEACkAAAABAAMAAAAEADYAAAABAAMAAAAEADcAAAABAAMAAAAEAEQAAAABAAsAAAAEAEUAAAABAAMAAAAEAEYAAAABAAMAAAAEAEcAAAABAAMAAAAFAAAAAAABAAMAAAAFAAEAAAABAAMAAAAFAAwAAAABAAMAAAAFAA0AAAABAAMAAAAFABoAAAABAAMAAAAFABsAAAABAAMAAAAFACgAAAABAAMAAAAFACkAAAABAAMAAAAFADYAAAABAAMAAAAFADcAAAABAAMAAAAFAEQAAAACAAsAAAAFAEUAAAABAAMAAAAFAEYAAAABAAMAAAAFAEcAAAABAAMAAAAGAAAAAAABAAMAAAAGAAEAAAABAAMAAAAGAAwAAAABAAMAAAAGAA0AAAABAAMAAAAGABoAAAABAAMAAAAGABsAAAABAAMAAAAGACgAAAABAAMAAAAGACkAAAABAAMAAAAGADYAAAABAAMAAAAGADcAAAABAAMAAAAGAEQAAAABAAMAAAAGAEUAAAABAAMAAAAGAEYAAAABAAMAAAAGAEcAAAABAAMAAAAHAAAAAAABAAMAAAAHAAEAAAABAAMAAAAHAAwAAAABAAMAAAAHAA0AAAABAAMAAAAHABoAAAABAAMAAAAHABsAAAABAAMAAAAHACgAAAABAAMAAAAHACkAAAABAAMAAAAHADYAAAABAAMAAAAHADcAAAABAAMAAAAHAEQAAAABAAMAAAAHAEUAAAABAAMAAAAHAEYAAAABAAMAAAAHAEcAAAABAAMAAAAIAAAAAAABAAMAAAAIAAEAAAABAAMAAAAIAAwAAAABAAMAAAAIAA0AAAABAAMAAAAIABoAAAABAAMAAAAIABsAAAABAAMAAAAIACgAAAABAAMAAAAIACkAAAABAAMAAAAIADYAAAABAAMAAAAIADcAAAABAAMAAAAIAEQAAAABAAMAAAAIAEUAAAABAAMAAAAIAEYAAAABAAMAAAAIAEcAAAABAAMAAAAJAAAAAAABAAMAAAAJAAEAAAABAAMAAAAJAAwAAAABAAMAAAAJAA0AAAABAAMAAAAJABoAAAABAAMAAAAJABsAAAABAAMAAAAJACgAAAABAAMAAAAJACkAAAABAAMAAAAJADYAAAABAAMAAAAJADcAAAABAAMAAAAJAEQAAAABAAMAAAAJAEUAAAABAAMAAAAJAEYAAAABAAMAAAAJAEcAAAABAAMAAAAKAAAAAAABAAMAAAAKAAEAAAABAAMAAAAKAAwAAAABAAMAAAAKAA0AAAABAAMAAAAKABoAAAABAAMAAAAKABsAAAABAAMAAAAKACgAAAABAAMAAAAKACkAAAABAAMAAAAKADYAAAABAAMAAAAKADcAAAABAAMAAAAKAEQAAAABAAMAAAAKAEUAAAABAAMAAAAKAEYAAAABAAMAAAAKAEcAAAABAAMAAAALAAAAAAABAAMAAAALAAEAAAABAAMAAAALAAwAAAABAAMAAAALAA0AAAABAAMAAAALABoAAAABAAMAAAALABsAAAABAAMAAAALACgAAAABAAMAAAALACkAAAABAAMAAAALADYAAAABAAMAAAALADcAAAABAAMAAAALAEQAAAABAAMAAAALAEUAAAABAAMAAAALAEYAAAABAAMAAAALAEcAAAABAAMAAAAMAAAAAAABAAMAAAAMAAEAAAABAAMAAAAMAAwAAAABAAMAAAAMAA0AAAABAAMAAAAMABoAAAABAAMAAAAMABsAAAABAAMAAAAMACUAAAABAAMAAAAMACYAAAABAAMAAAAMACcAAAABAAMAAAAMACgAAAABAAMAAAAMACkAAAABAAMAAAAMADYAAAABAAMAAAAMADcAAAABAAMAAAAMAEQAAAABAAMAAAAMAEUAAAABAAMAAAAMAEYAAAABAAMAAAAMAEcAAAABAAMAAAANAAAAAAABAAMAAAANAAEAAAABAAMAAAANAAwAAAABAAMAAAANAA0AAAABAAMAAAANABoAAAABAAMAAAANABsAAAABAAMAAAANACUAAAABAAMAAAANACYAAAABAAMAAAANACcAAAABAAMAAAANACgAAAABAAMAAAANACkAAAABAAMAAAANADYAAAABAAMAAAANADcAAAABAAMAAAANAEQAAAABAAMAAAANAEUAAAABAAMAAAANAEYAAAABAAMAAAANAEcAAAABAAMAAAAOAAAAAAABAAMAAAAOAAEAAAABAAMAAAAOABoAAAABAAMAAAAOABsAAAABAAMAAAAOACgAAAABAAMAAAAOACkAAAABAAMAAAAOADYAAAABAAMAAAAOADcAAAABAAMAAAAOAEQAAAABAAMAAAAOAEUAAAABAAMAAAAOAEYAAAABAAMAAAAOAEcAAAABAAMAAAAPAAAAAAABAAMAAAAPAAEAAAABAAMAAAAPABoAAAABAAMAAAAPABsAAAABAAMAAAAPACgAAAABAAMAAAAPACkAAAABAAMAAAAPAEQAAAABAAMAAAAPAEUAAAABAAMAAAAPAEYAAAABAAMAAAAPAEcAAAABAAMAAAAQAAAAAAABAAMAAAAQAAEAAAABAAMAAAAQABoAAAABAAMAAAAQABsAAAABAAMAAAAQACgAAAABAAMAAAAQACkAAAABAAMAAAAQAEQAAAABAAMAAAAQAEUAAAABAAMAAAAQAEYAAAABAAMAAAAQAEcAAAABAAMAAAARAAAAAAABAAMAAAARAAEAAAABAAMAAAARABoAAAABAAMAAAARABsAAAABAAMAAAARACgAAAABAAMAAAARACkAAAABAAMAAAARAEQAAAABAAMAAAARAEUAAAABAAMAAAARAEYAAAABAAMAAAARAEcAAAABAAMAAAASAAAAAAABAAMAAAASAAEAAAABAAMAAAASABoAAAABAAMAAAASABsAAAABAAMAAAASACgAAAABAAMAAAASACkAAAABAAMAAAASAEQAAAABAAMAAAASAEUAAAABAAMAAAASAEYAAAABAAMAAAASAEcAAAABAAMAAAATAAAAAAABAAMAAAATAAEAAAABAAMAAAATABoAAAABAAMAAAATABsAAAABAAMAAAATACYAAAABAAMAAAATACcAAAABAAMAAAATACgAAAABAAMAAAATACkAAAABAAMAAAATAEQAAAABAAMAAAATAEUAAAABAAMAAAATAEYAAAABAAMAAAATAEcAAAABAAMAAAAUAAAAAAABAAMAAAAUAAEAAAABAAMAAAAUABoAAAABAAMAAAAUABsAAAABAAMAAAAUACYAAAABAAMAAAAUACcAAAABAAMAAAAUACgAAAABAAMAAAAUACkAAAABAAMAAAAUAEQAAAABAAMAAAAUAEUAAAABAAMAAAAUAEYAAAABAAMAAAAUAEcAAAABAAMAAAAVAAAAAAABAAMAAAAVAAEAAAABAAMAAAAVACYAAAABAAMAAAAVACcAAAABAAMAAAAVACgAAAABAAMAAAAVACkAAAABAAMAAAAVAEQAAAABAAMAAAAVAEUAAAABAAMAAAAVAEYAAAABAAMAAAAVAEcAAAABAAMAAAAWAAAAAAABAAMAAAAWAAEAAAABAAMAAAAWACgAAAABAAMAAAAWACkAAAABAAMAAAAWAEQAAAABAAMAAAAWAEUAAAABAAMAAAAWAEYAAAABAAMAAAAWAEcAAAABAAMAAAAXAAAAAAABAAMAAAAXAAEAAAABAAMAAAAXACgAAAABAAMAAAAXACkAAAABAAMAAAAXAEQAAAABAAMAAAAXAEUAAAABAAMAAAAXAEYAAAABAAMAAAAXAEcAAAABAAMAAAAYAAAAAAABAAMAAAAYAAEAAAABAAMAAAAYACgAAAABAAMAAAAYACkAAAABAAMAAAAYAEQAAAABAAMAAAAYAEUAAAABAAMAAAAYAEYAAAABAAMAAAAYAEcAAAABAAMAAAAZAAAAAAABAAMAAAAZAAEAAAABAAMAAAAZACgAAAABAAMAAAAZACkAAAABAAMAAAAZAEQAAAABAAMAAAAZAEUAAAABAAMAAAAZAEYAAAABAAMAAAAZAEcAAAABAAMAAAAaAAAAAAABAAMAAAAaAAEAAAABAAMAAAAaAEQAAAABAAMAAAAaAEUAAAABAAMAAAAaAEYAAAABAAMAAAAaAEcAAAABAAMAAAAbAAAAAAABAAMAAAAbAAEAAAABAAMAAAAbAEQAAAABAAMAAAAbAEUAAAABAAMAAAAbAEYAAAABAAMAAAAbAEcAAAABAAMAAAAcAAAAAAABAAMAAAAcAAEAAAABAAMAAAAcAEQAAAABAAMAAAAcAEUAAAABAAMAAAAcAEYAAAABAAMAAAAcAEcAAAABAAMAAAAdAAAAAAABAAMAAAAdAAEAAAABAAMAAAAdACgAAAABAAMAAAAdACkAAAABAAMAAAAdAEQAAAABAAMAAAAdAEUAAAABAAMAAAAdAEYAAAABAAMAAAAdAEcAAAABAAMAAAAeAAAAAAABAAMAAAAeAAEAAAABAAMAAAAeACgAAAABAAMAAAAeACkAAAABAAMAAAAeAEQAAAABAAMAAAAeAEUAAAABAAMAAAAeAEYAAAABAAMAAAAeAEcAAAABAAMAAAAfAAAAAAABAAMAAAAfAAEAAAABAAMAAAAfACgAAAABAAMAAAAfACkAAAABAAMAAAAfAEQAAAABAAMAAAAfAEUAAAABAAMAAAAfAEYAAAABAAMAAAAfAEcAAAABAAMAAAAgAAAAAAABAAMAAAAgAAEAAAABAAMAAAAgACgAAAABAAMAAAAgACkAAAABAAMAAAAgAEQAAAABAAMAAAAgAEUAAAABAAMAAAAgAEYAAAABAAMAAAAgAEcAAAABAAMAAAAhAAAAAAABAAMAAAAhAAEAAAABAAMAAAAhACgAAAABAAMAAAAhACkAAAABAAMAAAAhAEQAAAABAAMAAAAhAEUAAAABAAMAAAAhAEYAAAABAAMAAAAhAEcAAAABAAMAAAAiAAAAAAABAAMAAAAiAAEAAAABAAMAAAAiACgAAAABAAMAAAAiACkAAAABAAMAAAAiAEQAAAABAAMAAAAiAEUAAAABAAMAAAAiAEYAAAABAAMAAAAiAEcAAAABAAMAAAAjAAAAAAABAAMAAAAjAAEAAAABAAMAAAAjAAwAAAABAAMAAAAjAA0AAAABAAMAAAAjACgAAAABAAMAAAAjACkAAAABAAMAAAAjAEQAAAABAAMAAAAjAEUAAAABAAMAAAAjAEYAAAABAAMAAAAjAEcAAAABAAMAAAAkAAAAAAABAAMAAAAkAAEAAAABAAMAAAAkAAwAAAABAAMAAAAkAA0AAAABAAMAAAAkABoAAAABAAMAAAAkABsAAAABAAMAAAAkACgAAAABAAMAAAAkACkAAAABAAMAAAAkADYAAAABAAMAAAAkADcAAAABAAMAAAAkADgAAAABAAMAAAAkADkAAAABAAMAAAAkADoAAAABAAMAAAAkADsAAAABAAMAAAAkADwAAAABAAMAAAAkAD0AAAABAAMAAAAkAD4AAAABAAMAAAAkAD8AAAABAAMAAAAkAEAAAAABAAMAAAAkAEQAAAABAAMAAAAkAEUAAAABAAMAAAAkAEYAAAABAAMAAAAkAEcAAAABAAMAAAAlAAAAAAABAAMAAAAlAAEAAAABAAMAAAAlAAwAAAABAAMAAAAlAA0AAAABAAMAAAAlABoAAAABAAMAAAAlABsAAAABAAMAAAAlACgAAAABAAMAAAAlACkAAAABAAMAAAAlADYAAAABAAMAAAAlADcAAAABAAMAAAAlAEQAAAABAAMAAAAlAEUAAAABAAMAAAAlAEYAAAABAAMAAAAlAEcAAAABAAMAAAAmAAwAAAAAAAsAAAAmAA0AAAABAAMAAAAmABoAAAABAAMAAAAmABsAAAABAAMAAAAmACgAAAABAAMAAAAmACkAAAABAAMAAAAmADYAAAABAAMAAAAmADcAAAABAAMAAAAmAEQAAAABAAMAAAAmAEUAAAABAAMAAAAmAEYAAAABAAMAAAAmAEcAAAABAAMAAAAnAAwAAAABAAsAAAAnAA0AAAABAAMAAAAnABoAAAABAAMAAAAnABsAAAABAAMAAAAnACgAAAABAAMAAAAnACkAAAABAAMAAAAnADYAAAABAAMAAAAnADcAAAABAAMAAAAnAEQAAAABAAMAAAAnAEUAAAABAAMAAAAnAEYAAAABAAMAAAAnAEcAAAABAAMAAAAoAAwAAAABAAsAAAAoAA0AAAABAAMAAAAoABoAAAABAAMAAAAoABsAAAABAAMAAAAoACgAAAABAAMAAAAoACkAAAABAAMAAAAoADYAAAABAAMAAAAoADcAAAABAAMAAAAoAEQAAAABAAMAAAAoAEUAAAABAAMAAAAoAEYAAAABAAMAAAAoAEcAAAABAAMAAAApAAwAAAABAAsAAAApAA0AAAABAAMAAAApABoAAAABAAMAAAApABsAAAABAAMAAAApACgAAAABAAMAAAApACkAAAABAAMAAAApADYAAAABAAMAAAApADcAAAABAAMAAAApAEQAAAABAAMAAAApAEUAAAABAAMAAAApAEYAAAABAAMAAAApAEcAAAABAAMAAAAqAAAAAAABAAMAAAAqAAEAAAABAAMAAAAqAAwAAAABAAsAAAAqAA0AAAABAAMAAAAqABoAAAABAAMAAAAqABsAAAABAAMAAAAqACgAAAABAAMAAAAqACkAAAABAAMAAAAqADYAAAABAAMAAAAqADcAAAABAAMAAAAqAEQAAAABAAMAAAAqAEUAAAABAAMAAAAqAEYAAAABAAMAAAAqAEcAAAABAAMAAAArAAAAAAABAAMAAAArAAEAAAABAAMAAAArAAIAAAABAAMAAAArAAMAAAABAAMAAAArAAQAAAABAAMAAAArAAUAAAABAAMAAAArAAYAAAABAAMAAAArAAcAAAABAAMAAAArAAwAAAADAAsAAAArAA0AAAABAAMAAAArABoAAAABAAMAAAArABsAAAABAAMAAAArACgAAAABAAMAAAArACkAAAABAAMAAAArADYAAAABAAMAAAArADcAAAABAAMAAAArAEQAAAABAAMAAAArAEUAAAABAAMAAAArAEYAAAABAAMAAAArAEcAAAABAAMAAAAsAAAAAAABAAMAAAAsAAEAAAABAAMAAAAsAAIAAAABAAMAAAAsAAMAAAABAAMAAAAsAAQAAAABAAMAAAAsAAUAAAABAAMAAAAsAAYAAAABAAMAAAAsAAcAAAABAAMAAAAsAAwAAAABAAsAAAAsAA0AAAABAAMAAAAsACgAAAABAAMAAAAsACkAAAABAAMAAAAsAEQAAAABAAMAAAAsAEUAAAABAAMAAAAsAEYAAAABAAMAAAAsAEcAAAABAAMAAAAtAAAAAAABAAMAAAAtAAEAAAABAAMAAAAtAAIAAAABAAMAAAAtAAMAAAABAAMAAAAtAAQAAAABAAMAAAAtAAUAAAABAAMAAAAtAAYAAAABAAMAAAAtAAcAAAABAAMAAAAtAAwAAAABAAsAAAAtAA0AAAABAAMAAAAtACgAAAABAAMAAAAtACkAAAABAAMAAAAtAEQAAAABAAMAAAAtAEUAAAABAAMAAAAtAEYAAAABAAMAAAAtAEcAAAABAAMAAAAuAAAAAAABAAMAAAAuAAEAAAABAAMAAAAuAAIAAAABAAMAAAAuAAMAAAABAAMAAAAuAAQAAAABAAMAAAAuAAUAAAABAAMAAAAuAAYAAAABAAMAAAAuAAcAAAABAAMAAAAuAAgAAAABAAMAAAAuAAwAAAABAAsAAAAuAA0AAAABAAMAAAAuACgAAAABAAMAAAAuACkAAAABAAMAAAAuAEQAAAABAAMAAAAuAEUAAAABAAMAAAAuAEYAAAABAAMAAAAuAEcAAAABAAMAAAAvAAAAAAABAAMAAAAvAAEAAAABAAMAAAAvAAIAAAABAAMAAAAvAAMAAAABAAMAAAAvAAQAAAABAAMAAAAvAAUAAAABAAMAAAAvAAYAAAABAAMAAAAvAAcAAAABAAMAAAAvAAgAAAABAAMAAAAvAAwAAAABAAsAAAAvAA0AAAABAAMAAAAvAA4AAAABAAMAAAAvAA8AAAABAAMAAAAvABAAAAABAAMAAAAvABEAAAABAAMAAAAvABIAAAABAAMAAAAvABMAAAABAAMAAAAvABQAAAABAAMAAAAvABUAAAABAAMAAAAvABYAAAABAAMAAAAvABcAAAABAAMAAAAvABgAAAABAAMAAAAvABkAAAABAAMAAAAvABoAAAABAAMAAAAvABsAAAABAAMAAAAvABwAAAABAAMAAAAvAB0AAAABAAMAAAAvAB4AAAABAAMAAAAvAB8AAAABAAMAAAAvACAAAAABAAMAAAAvACEAAAABAAMAAAAvACIAAAABAAMAAAAvACMAAAABAAMAAAAvACQAAAABAAMAAAAvACUAAAABAAMAAAAvACYAAAABAAMAAAAvACcAAAABAAMAAAAvACgAAAABAAMAAAAvACkAAAABAAMAAAAvACoAAAABAAMAAAAvACsAAAABAAMAAAAvACwAAAABAAMAAAAvAC0AAAABAAMAAAAvAC4AAAABAAMAAAAvAC8AAAABAAMAAAAvADAAAAABAAMAAAAvADEAAAABAAMAAAAvADIAAAABAAMAAAAvADMAAAABAAMAAAAvADQAAAABAAMAAAAvADUAAAABAAMAAAAvADYAAAABAAMAAAAvADcAAAABAAMAAAAvADgAAAABAAMAAAAvADkAAAABAAMAAAAvADoAAAABAAMAAAAvADsAAAABAAMAAAAvADwAAAABAAMAAAAvAD0AAAABAAMAAAAvAD4AAAABAAMAAAAvAD8AAAABAAMAAAAvAEAAAAABAAMAAAAvAEEAAAABAAMAAAAvAEIAAAABAAMAAAAvAEMAAAABAAMAAAAvAEQAAAABAAMAAAAvAEUAAAABAAMAAAAvAEYAAAABAAMAAAAvAEcAAAABAAMAAAA=")
 tile_set = ExtResource("3_tileset")
 
+[node name="ParedeFalsa" type="TileMapLayer" parent="."]
+z_index = -470
+tile_map_data = PackedByteArray("AAAWAEEAAAABAAMAAAAWAEIAAAABAAMAAAAWAEMAAAABAAMAAAAXAEEAAAABAAMAAAAXAEIAAAABAAMAAAAXAEMAAAABAAMAAAAYAEEAAAABAAMAAAAYAEIAAAABAAMAAAAYAEMAAAABAAMAAAA=")
+tile_set = ExtResource("3_tileset")
+script = ExtResource("5_parede_falsa")
+
 [node name="Decoracao" type="Node2D" parent="."]
 z_index = -850
 
-[node name="Tocha1" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha1" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(584, 152)
 tipo = 16
 
-[node name="Tocha2" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha2" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(648, 152)
 tipo = 16
 
-[node name="Tocha3" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha3" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(72, 152)
 tipo = 16
 
-[node name="Tocha4" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha4" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(72, 376)
 tipo = 16
 
-[node name="Tocha5" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha5" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(232, 376)
 tipo = 16
 
-[node name="Tocha6" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha6" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(584, 376)
 tipo = 16
 
-[node name="Tocha7" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha7" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(312, 568)
 tipo = 16
 
-[node name="Tocha8" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha8" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(72, 600)
 tipo = 16
 
-[node name="Tocha9" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha9" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(472, 600)
 tipo = 16
 
-[node name="Tocha10" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha10" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(632, 600)
 tipo = 16
 
-[node name="Tocha11" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha11" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(72, 824)
 tipo = 16
 
-[node name="Tocha12" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha12" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(232, 824)
 tipo = 16
 
-[node name="Tocha13" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha13" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(584, 824)
 tipo = 16
 
-[node name="Tocha14" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha14" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(120, 1048)
 tipo = 16
 
-[node name="Tocha15" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha15" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(280, 1048)
 tipo = 16
 
-[node name="Tocha16" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha16" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(440, 1048)
 tipo = 16
 
-[node name="Tocha17" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Tocha17" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(600, 1048)
 tipo = 16
 
-[node name="Decoracao1" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao1" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(80, 416)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao2" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao2" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(276, 416)
 tipo = 27
 
-[node name="Decoracao3" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao3" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(588, 416)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao4" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao4" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(676, 416)
 tipo = 27
 
-[node name="Decoracao5" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao5" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(316, 608)
 tipo = 25
 variacao = 1
 
-[node name="Decoracao6" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao6" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(80, 640)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao7" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao7" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(168, 640)
 tipo = 27
 
-[node name="Decoracao8" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao8" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(244, 640)
 tipo = 24
 variacao = 0
 
-[node name="Decoracao9" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao9" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(364, 640)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao10" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao10" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(476, 640)
 tipo = 25
 variacao = 1
 
-[node name="Decoracao11" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao11" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(656, 640)
 tipo = 27
 
-[node name="Decoracao12" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao12" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(80, 864)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao13" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao13" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(172, 864)
 tipo = 27
 
-[node name="Decoracao14" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao14" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(588, 864)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao15" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao15" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(676, 864)
 tipo = 27
 
-[node name="Decoracao16" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao16" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(112, 1088)
 tipo = 25
 variacao = 0
 
-[node name="Decoracao17" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao17" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(284, 1088)
 tipo = 25
 variacao = 1
 
-[node name="Decoracao18" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao18" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(380, 1088)
 tipo = 27
 
-[node name="Decoracao19" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao19" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(476, 1088)
 tipo = 24
 variacao = 1
 
-[node name="Decoracao20" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao20" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(564, 1088)
 tipo = 25
 variacao = 1
 
-[node name="Decoracao21" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao21" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(668, 1088)
 tipo = 27
 
-[node name="Decoracao22" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao22" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(88, 288)
 tipo = 29
 
-[node name="Decoracao23" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao23" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(200, 340)
 tipo = 36
 variacao = 2
 
-[node name="Decoracao24" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao24" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(312, 354)
 tipo = 31
 
-[node name="Decoracao25" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao25" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(584, 312)
 tipo = 32
 
-[node name="Decoracao26" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao26" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(200, 504)
 tipo = 29
 
-[node name="Decoracao27" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao27" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(312, 508)
 tipo = 36
 variacao = 0
 
-[node name="Decoracao28" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao28" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(88, 538)
 tipo = 31
 
-[node name="Decoracao29" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao29" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(472, 536)
 tipo = 32
 
-[node name="Decoracao30" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao30" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(584, 536)
 tipo = 29
 
-[node name="Decoracao31" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao31" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(88, 764)
 tipo = 36
 variacao = 2
 
-[node name="Decoracao32" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao32" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(200, 786)
 tipo = 31
 
-[node name="Decoracao33" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao33" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(600, 760)
 tipo = 32
 
-[node name="Decoracao34" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao34" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(88, 1000)
 tipo = 29
 
-[node name="Decoracao35" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao35" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(200, 1012)
 tipo = 36
 variacao = 2
 
-[node name="Decoracao36" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao36" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(312, 1026)
 tipo = 31
 
-[node name="Decoracao37" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao37" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(424, 984)
 tipo = 32
 
-[node name="Decoracao38" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao38" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(536, 1000)
 tipo = 29
 
-[node name="Decoracao39" type="Node2D" parent="Decoracao" instance=ExtResource("9_decoracao")]
+[node name="Decoracao39" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(648, 1012)
 tipo = 36
 variacao = 0
@@ -309,35 +317,35 @@ variacao = 0
 [node name="Mecanicas" type="Node2D" parent="."]
 z_index = -750
 
-[node name="CorrenteA" type="Node2D" parent="Mecanicas" instance=ExtResource("19_vento")]
+[node name="CorrenteA" type="Node2D" parent="Mecanicas" instance=ExtResource("21_vento")]
 position = Vector2(704, 1088)
 tiles_w = 3
 tiles_h = 16
 direcao = 2
 forca = 0.5
 
-[node name="CorrenteB" type="Node2D" parent="Mecanicas" instance=ExtResource("19_vento")]
+[node name="CorrenteB" type="Node2D" parent="Mecanicas" instance=ExtResource("21_vento")]
 position = Vector2(16, 864)
 tiles_w = 3
 tiles_h = 16
 direcao = 2
 forca = 0.5
 
-[node name="CorrenteC" type="Node2D" parent="Mecanicas" instance=ExtResource("19_vento")]
+[node name="CorrenteC" type="Node2D" parent="Mecanicas" instance=ExtResource("21_vento")]
 position = Vector2(704, 640)
 tiles_w = 3
 tiles_h = 16
 direcao = 2
 forca = 0.5
 
-[node name="CorrenteD" type="Node2D" parent="Mecanicas" instance=ExtResource("19_vento")]
+[node name="CorrenteD" type="Node2D" parent="Mecanicas" instance=ExtResource("21_vento")]
 position = Vector2(16, 416)
 tiles_w = 3
 tiles_h = 16
 direcao = 2
 forca = 0.5
 
-[node name="Rajada1" type="Node2D" parent="Mecanicas" instance=ExtResource("19_vento")]
+[node name="Rajada1" type="Node2D" parent="Mecanicas" instance=ExtResource("21_vento")]
 position = Vector2(240, 864)
 tiles_w = 21
 tiles_h = 6
@@ -347,130 +355,133 @@ rajada = true
 tempo_ligado = 120
 tempo_desligado = 150
 
-[node name="Pedra1" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra1" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(288, 880)
 tiles_w = 3
 
-[node name="Pedra2" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra2" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(384, 880)
 tiles_w = 3
 
-[node name="Pedra3" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra3" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(480, 880)
 tiles_w = 3
 
-[node name="Pedra4" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra4" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(384, 432)
 tiles_w = 3
 
-[node name="Pedra5" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra5" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(480, 432)
 tiles_w = 3
 
-[node name="Pedra6" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra6" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(272, 208)
 tiles_w = 3
 
-[node name="Pedra7" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra7" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(368, 208)
 tiles_w = 3
 
-[node name="Pedra8" type="Node2D" parent="Mecanicas" instance=ExtResource("13_plataforma_cai")]
+[node name="Pedra8" type="Node2D" parent="Mecanicas" instance=ExtResource("15_plataforma_cai")]
 position = Vector2(464, 208)
 tiles_w = 3
 
-[node name="Porta1" type="Node2D" parent="Mecanicas" instance=ExtResource("15_porta")]
+[node name="Porta1" type="Node2D" parent="Mecanicas" instance=ExtResource("17_porta")]
 position = Vector2(576, 1088)
 trancada = true
 
-[node name="PortaoTopo" type="Node2D" parent="Mecanicas" instance=ExtResource("16_portao_topo")]
+[node name="PortaoTopo" type="Node2D" parent="Mecanicas" instance=ExtResource("18_portao_topo")]
 position = Vector2(712, 192)
 
 [node name="Itens" type="Node2D" parent="."]
 z_index = -700
 
-[node name="Flor1" type="Node2D" parent="Itens" instance=ExtResource("11_flor")]
+[node name="Flor1" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(328, 1088)
 
-[node name="Chave1" type="Node2D" parent="Itens" instance=ExtResource("7_chave")]
+[node name="Chave1" type="Node2D" parent="Itens" instance=ExtResource("8_chave")]
 position = Vector2(424, 1088)
 
-[node name="Vida1" type="Node2D" parent="Itens" instance=ExtResource("20_vida")]
+[node name="Vida1" type="Node2D" parent="Itens" instance=ExtResource("22_vida")]
 position = Vector2(632, 1088)
 
-[node name="Checkpoint1" type="Node2D" parent="Itens" instance=ExtResource("8_checkpoint")]
+[node name="Checkpoint1" type="Node2D" parent="Itens" instance=ExtResource("9_checkpoint")]
 position = Vector2(664, 1088)
 
-[node name="Checkpoint2" type="Node2D" parent="Itens" instance=ExtResource("8_checkpoint")]
+[node name="Checkpoint2" type="Node2D" parent="Itens" instance=ExtResource("9_checkpoint")]
 position = Vector2(648, 864)
 
-[node name="Flor2" type="Node2D" parent="Itens" instance=ExtResource("11_flor")]
+[node name="Flor2" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(408, 864)
 
-[node name="Checkpoint3" type="Node2D" parent="Itens" instance=ExtResource("8_checkpoint")]
+[node name="Checkpoint3" type="Node2D" parent="Itens" instance=ExtResource("9_checkpoint")]
 position = Vector2(104, 640)
 
-[node name="Flor3" type="Node2D" parent="Itens" instance=ExtResource("11_flor")]
+[node name="Flor3" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(208, 592)
 
-[node name="Checkpoint4" type="Node2D" parent="Itens" instance=ExtResource("8_checkpoint")]
+[node name="Checkpoint4" type="Node2D" parent="Itens" instance=ExtResource("9_checkpoint")]
 position = Vector2(664, 416)
 
-[node name="Flor4" type="Node2D" parent="Itens" instance=ExtResource("11_flor")]
+[node name="Flor4" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(504, 416)
 
-[node name="Checkpoint5" type="Node2D" parent="Itens" instance=ExtResource("8_checkpoint")]
+[node name="Checkpoint5" type="Node2D" parent="Itens" instance=ExtResource("9_checkpoint")]
 position = Vector2(104, 192)
 
-[node name="Chave2" type="Node2D" parent="Itens" instance=ExtResource("7_chave")]
+[node name="Chave2" type="Node2D" parent="Itens" instance=ExtResource("8_chave")]
 position = Vector2(152, 192)
 
-[node name="Flor5" type="Node2D" parent="Itens" instance=ExtResource("11_flor")]
+[node name="Flor5" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(392, 192)
 
-[node name="Flor6" type="Node2D" parent="Itens" instance=ExtResource("11_flor")]
+[node name="Flor6" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(488, 192)
 
-[node name="Saida" type="Node2D" parent="Itens" instance=ExtResource("18_saida")]
+[node name="Saida" type="Node2D" parent="Itens" instance=ExtResource("20_saida")]
 position = Vector2(752, 192)
 direcao = 1
 invisivel = true
 
+[node name="PenaDourada" type="Node2D" parent="Itens" instance=ExtResource("14_pena_dourada")]
+position = Vector2(376, 1088)
+
 [node name="Entidades" type="Node2D" parent="."]
 z_index = -600
 
-[node name="Gaviaozinho1" type="Node2D" parent="Entidades" instance=ExtResource("12_gaviaozinho")]
+[node name="Gaviaozinho1" type="Node2D" parent="Entidades" instance=ExtResource("13_gaviaozinho")]
 position = Vector2(216, 1068)
 alcance = 40.0
 
-[node name="Aguia1" type="Node2D" parent="Entidades" instance=ExtResource("5_aguia")]
+[node name="Aguia1" type="Node2D" parent="Entidades" instance=ExtResource("6_aguia")]
 position = Vector2(440, 568)
 
-[node name="Gaviaozinho2" type="Node2D" parent="Entidades" instance=ExtResource("12_gaviaozinho")]
+[node name="Gaviaozinho2" type="Node2D" parent="Entidades" instance=ExtResource("13_gaviaozinho")]
 position = Vector2(584, 620)
 alcance = 40.0
 
-[node name="Gaviaozinho3" type="Node2D" parent="Entidades" instance=ExtResource("12_gaviaozinho")]
+[node name="Gaviaozinho3" type="Node2D" parent="Entidades" instance=ExtResource("13_gaviaozinho")]
 position = Vector2(200, 396)
 alcance = 48.0
 
-[node name="Aguia2" type="Node2D" parent="Entidades" instance=ExtResource("5_aguia")]
+[node name="Aguia2" type="Node2D" parent="Entidades" instance=ExtResource("6_aguia")]
 position = Vector2(520, 72)
 
-[node name="ReiPassagem" type="Node2D" parent="Entidades" instance=ExtResource("17_rei_passagem")]
+[node name="ReiPassagem" type="Node2D" parent="Entidades" instance=ExtResource("19_rei_passagem")]
 position = Vector2(640, -40)
 
 [node name="Dicas" type="Node2D" parent="."]
 z_index = -450
 
-[node name="Dica1" type="Node2D" parent="Dicas" instance=ExtResource("10_dica")]
+[node name="Dica1" type="Node2D" parent="Dicas" instance=ExtResource("11_dica")]
 position = Vector2(88, 1088)
 texto = "LÁ DO ALTO, A PATA|CHAMA POR SOCORRO!"
 
 [node name="Jogador" type="Node2D" parent="."]
 z_index = -500
 
-[node name="Player1" type="Node2D" parent="Jogador" instance=ExtResource("14_player")]
+[node name="Player1" type="Node2D" parent="Jogador" instance=ExtResource("16_player")]
 position = Vector2(56, 1088)
 
 [node name="Camera" type="Camera2D" parent="."]

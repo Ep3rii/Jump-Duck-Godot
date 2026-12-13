@@ -47,6 +47,12 @@ func _registro_e_pontuacao() -> void:
 		and not Pontuacao.resultado_fase("fase1", 101.0, 4, 4)["medalha"]
 		and not Pontuacao.resultado_fase("f", 1.0, 3, 3)["medalha"],
 		"medalha de tempo: terminar ate o tempo-alvo (so nas fases do jogo)")
+	var prog := ProgressoSalvo.new(ListaFases.new())
+	for f: Dictionary in ListaFases.new().lista.slice(1):
+		prog.penas[f["id"]] = true
+	var sem_todas := prog.tem_chapeu()
+	prog.penas["tutorial"] = true
+	verifica.check(not sem_todas and prog.tem_chapeu(), "o chapeu so vem com as penas douradas de todas as fases")
 	var sem_alvo: Array = ListaFases.new().lista.filter(func(f): return not Pontuacao.TEMPOS_ALVO.has(f["id"]))
 	verifica.check(sem_alvo.is_empty(), "todas as fases do jogo tem tempo-alvo (sem: %s)" % [sem_alvo])
 	verifica.check(Pontuacao.total([rapida, media]) == 125 and Pontuacao.stars_for(90) == 3

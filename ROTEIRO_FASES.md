@@ -245,6 +245,27 @@ Sala do Trono, fase6/fase7 = A Escadaria/Vento Forte, fase8 = O Poço Alto, fina
 - **C3:** ainda virão novos chefes. **C4:** sim — a torre é infestada de aves caçadoras a serviço
   do Rei Gavião (gaviõezinhos e águias).
 
+## Ajustes e ideias extras (13/12/2026, 2º pedido)
+
+- **Pulo:** a pausa no pico caiu para ~0,125 s (8 quadros) e só acontece com o PULO segurado:
+  soltar quebra a pausa.
+- **Sala do Trono:** o Rei para no alto batendo as asas durante as falas (anima com a fase
+  congelada); a saída abre quando o pato pega a chave dourada (gatilho, com "SIGA EM FRENTE").
+- **Fim de jogo:** TENTAR DE NOVO volta ao último checkpoint com vidas cheias, sem recarregar a
+  fase (relógio e flores continuam).
+- **Nada flutuando:** conferido em todas as fases por teste (itens, placas, bichos, caixas e
+  decoração de chão).
+- **Passagem 9 → 10:** porta de madeira do terraço (`revisao_37`); a fase 10 é o terraço a céu
+  aberto, com ameias (`revisao_39`).
+- **Menu:** mapa da aventura (`revisao_38`), FASES nos marcos do mapa, painéis em madeira
+  (`revisao_41`).
+- **Ideias extras:** medalha de tempo (até o tempo-alvo); clima (chuva no brejo, folhas no Vento
+  Forte e no terraço); bichos-dica (sapo no brejo, coruja na Escadaria e no Vento Forte, no lugar
+  das placas); cobra no Caminho (bote) e corvo na Escadaria (rasante); pena dourada secreta em cada
+  fase, dentro de um pilar falso (ParedeFalsa: o pato atravessa e ele desbota), e com as 10 o pato
+  ganha o chapéu. Arte em `revisao_40_ideias.py`.
+- **Pendente:** tirar o parallax de todas as fases (céu parado + cenário de fundo no mundo).
+
 ## Como cada coisa nova funciona (decidido)
 
 ### Nado (Fases 2 e 3)
@@ -578,7 +599,7 @@ proprietária, só servem pacotes com licença que permita uso comercial. Confir
 - **Som ambiente:** ✅ fazenda, brejo, torre e vento (`tools/audio/ambiente.py`, 13/12/2026).
 - **Interface:** ✅ ícone de cada fase na seleção de fases (`revisao_36_icones_fases.py`).
 
-### Ideias para mais conteúdo (para decidir)
+### Ideias para mais conteúdo (feitas em 13/12/2026, ver "Ajustes e ideias extras")
 - **Pena dourada secreta** em cada fase (em áreas escondidas, atrás de paredes falsas), liberando
   um extra (chapéu para o pato, galeria de artes ou uma cena a mais).
 - **Medalha por tempo** em cada fase (contra-relógio).

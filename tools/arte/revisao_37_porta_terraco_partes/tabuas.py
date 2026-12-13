@@ -1,6 +1,8 @@
 """Tabuas verticais das duas folhas e as FRESTAS entre elas, por onde vaza a luz do ceu do
 terraco (o poente atras da porta). Cada folha tem 3 tabuas de 6 px; a fresta do meio (entre as
 folhas) e a mais aberta; as outras abrem em trechos, com a madeira em volta tingida pela luz."""
+from itertools import product
+
 from revisao_30_portao_partes.cores import LINHA_MAD, MAD, MAD_LUZ, MAD_SOMBRA
 from revisao_30_portao_partes.medidas import CHAO, SEAM, VAO, VAO_X0, VAO_X1
 from revisao_37_porta_terraco_partes.cores import FRESTA, FRESTA_FORTE, HALO
@@ -71,7 +73,7 @@ def acende_frestas(px, brilho=None):
 def tinge_halo(px):
     """A madeira encostada numa fresta acesa fica tingida pela luz."""
     acesas = [q for q, cor in px.items() if cor in (FRESTA, FRESTA_FORTE)]
-    for (x, y) in acesas:
-        for vizinho in ((x - 1, y), (x + 1, y)):
-            if px.get(vizinho) in MADEIRA:
-                px[vizinho] = HALO
+    for (x, y), dx in product(acesas, (-1, 1)):
+        vizinho = (x + dx, y)
+        if px.get(vizinho) in MADEIRA:
+            px[vizinho] = HALO

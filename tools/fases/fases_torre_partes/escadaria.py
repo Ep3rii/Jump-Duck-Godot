@@ -1,12 +1,13 @@
 """Fase 7 (fase6): A ESCADARIA (ver a docstring do fases_torre.py)."""
 import enfeites_torre as et
-from fases_torre_partes.comum import saida
+from fases_torre_partes.comum import pena_escondida, saida
 from fases_torre_partes.escadas import no_degrau, passarela, pilar, vai_e_volta
 from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, ESCUDO, ESTANTE, JANELA_GRADE,
                                      PILHA_BARRIS, RETRATO, TAPECARIA, VELAS)
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
+from gerar_partes.valores_godot import PSA
 
 
 def _torres_e_passarelas(f, m):
@@ -44,7 +45,9 @@ def _objetos(f):
     f.add("player", 56, px(76))
     # menos placas (pedido 2026-11-28d): so a da mecanica nova (os degraus finos aparecem aqui
     # pela primeira vez); a de historia do comeco saiu
-    f.add("dica", meio(38), px(71), nome="Dica2", texto="BAIXO + PULO DESCE|PELOS DEGRAUS FINOS")
+    # bicho-dica no lugar da placa (pedido 2026-12-13): a coruja ensina a descer pelos finos
+    f.add("animal", meio(38), px(71), nome="Coruja", bicho="coruja",
+          falas=PSA(["UH-UH! BAIXO + PULO DESCE|PELOS DEGRAUS FINOS.", "AS AVES DO REI VIGIAM|A ESCADARIA. CUIDADO!"]))
     # flores: no chao do salao, num degrau, no ressalto de fora e num patamar do alto
     f.add("flor", meio(20), px(76))
     f.add("flor", *no_degrau((4, 48), 1, 1))  # 3o degrau do 2o lance da torre E
@@ -60,7 +63,9 @@ def _objetos(f):
     # Patamares 46 e 16 da torre E: o lance chega na coluna 6, o piso reto vai de x 112 em
     # diante; G3/G5 em meio(10) com alcance 32 -> corpo em 128..208 (mascara 120..216)
     f.add("gaviaozinho", meio(26), px(76) - 20, alcance=40.0)  # salao de baixo
-    f.add("gaviaozinho", meio(20), px(56) - 36, alcance=48.0)  # vao da passarela 56
+    # o corvo (ave cacadora do Rei, ideias extras de 2026-12-13) no lugar de um gaviaozinho: a
+    # escadaria era o maior salto de dificuldade; ele cruza o vao da passarela 56 no alto
+    f.add("corvo", meio(20), px(56) - 60, alcance=48.0)
     f.add("gaviaozinho", meio(10), px(46) - 20, alcance=32.0)  # patamar 46 da torre E
     f.add("aguia", meio(20), px(46) - 96)
     f.add("gaviaozinho", meio(26), px(46) - 20, alcance=40.0)  # passarela 46
@@ -85,6 +90,7 @@ def escadaria():
     saida(f, 16)
     tochas_auto(f, dist_min=160.0)
     _enfeita_escadaria(f)
+    pena_escondida(f)
     return f
 
 

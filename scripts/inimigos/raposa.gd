@@ -1,6 +1,7 @@
 extends Enemy
-## obj_raposa: inimigo que patrulha ate 64 px para cada lado da posicao inicial.
-## Vira antes de bater numa parede ou de cair de uma beirada. Morre com um pisao.
+## obj_raposa: inimigo que patrulha ate 64 px para cada lado da posicao inicial (PatrulhaChao,
+## a mesma da cobra). Vira antes de bater numa parede ou de cair de uma beirada. Morre com um
+## pisao.
 ## Arte: assets/sprites/arte/raposa.png (quadros de 23x17: trote 0-15, derrota 16-31 achatando
 ## e rolando de barriga para cima; tools/arte/revisao_02_inimigos.py), um pouco maior que o
 ## pato; a mascara de colisao continua do tamanho da do pato.
@@ -22,6 +23,7 @@ const DERROTA := 16  # derrota 16..31
 const PIVO := Vector2(12, 16)
 
 var _t := 0.0
+var _patrulha: PatrulhaChao = null  # vai e volta, virando na parede e na beirada
 
 
 func _enemy_ready() -> void:
@@ -37,32 +39,14 @@ func get_mask() -> Rect2:
 	return Rect2(roundf(position.x) - 8.0, roundf(position.y) - 14.0, 16.0, 14.0)
 
 
-## Parede logo a frente, ou (estando no chao) buraco logo a frente.
-func _blocked_ahead() -> bool:
-	var snap := Solids.snapshot(get_tree())
-	var x := roundf(position.x)
-	var y := roundf(position.y)
-	# Parede: coluna de 1 px logo depois da borda da mascara (8 px para o lado em que olha).
-	var wall_x := x - 9.0 if dir < 0 else x + 8.0
-	if Solids.hits(snap, Rect2(wall_x, y - 14.0, 1.0, 13.0)):
-		return true
-	# Beirada: chao logo a frente das patas (6 px).
-	var grounded := Solids.hits(snap, Rect2(x, y + 1.0, 1.0, 1.0))
-	return grounded and not Solids.hits(snap, Rect2(x + dir * 6.0, y + 1.0, 1.0, 1.0))
-
-
 func _physics_process(_delta: float) -> void:
 	if Game.estado.game_state != "playing":
 		return
-
-	if _blocked_ahead():
-		dir = -dir
-	else:
-		position.x += dir * walk_speed
-	if position.x <= start_x - patrol_range:
-		dir = 1
-	elif position.x >= start_x + patrol_range:
-		dir = -1
+	if _patrulha == null:
+		_patrulha = PatrulhaChao.new(start_x, patrol_range, walk_speed, dir < 0)
+	_patrulha.inicio_x = start_x  # (os testes movem a raposa trocando start_x)
+	position.x = _patrulha.passo(position, Solids.snapshot(get_tree()))
+	dir = _patrulha.dir
 	xscale = 1 if dir < 0 else -1
 	_t += 1.0
 	queue_redraw()

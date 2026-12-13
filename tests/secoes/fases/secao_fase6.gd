@@ -40,6 +40,9 @@ func rodar() -> void:
 func _escadaria_carregada() -> void:
 	print("-- fase 7: a escadaria (escadas vai-e-volta de degraus finos)")
 	verifica.check(Game.estado.current_level_name == "fase6" and Game.partida.total_collectibles == 4, "a escadaria carregada com 4 flores")
+	var coruja := mundo.node("Dicas/Coruja")
+	verifica.check(coruja != null and coruja.bicho == "coruja" and String(coruja.falas[0]).contains("BAIXO"),
+		"na escadaria uma coruja ensina a descer pelos degraus finos (no lugar da placa)")
 	verifica.check(mundo.node("Parallax").hora == 4 and mundo.node("Luz").ambiente().r < 0.66, "noite, mais escura")
 	var fundo: TileMapLayer = mundo.node("EscadasFundo")
 	verifica.check(fundo.z_index == -790 and fundo.is_in_group("solid_tiles")

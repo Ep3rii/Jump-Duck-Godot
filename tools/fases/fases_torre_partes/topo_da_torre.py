@@ -4,7 +4,7 @@ caminho e da arena; o pato sai pela porta de madeira do terraco (portao_topo, ar
 revisao_37_porta_terraco.py). Nada pendurado no ar: sem estandartes nem tochas de parede (nao ha
 parede ao fundo), so na casinha da escada e no portal da porta grande."""
 import enfeites_torre as et
-from fases_torre_partes.comum import aberturas, saida
+from fases_torre_partes.comum import aberturas, pena_escondida, saida
 from gerar_partes.decor_torre import AMEIA
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
@@ -111,6 +111,7 @@ def topo_da_torre():
     _objetos_do_corredor(f, Y)
     _arena(f, Y)
     saida(f, LINHA_CHAO)
+    pena_escondida(f, col_ate=86)  # antes da porta grande e da arena (e antes das ameias)
     _ameias(f)
     return f
 

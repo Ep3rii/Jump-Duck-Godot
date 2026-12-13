@@ -3,6 +3,7 @@
 2 = anel de selecao (miolo vazio: vai por cima de outro marco), 3 = concluida (bandeira verde
 com estrela). Contorno de 1 px 181425 (familia 'pedra', a da moldura da UI)."""
 import math
+from itertools import product
 
 from pixelkit.canvas import Canvas
 from pixelkit.contorno import contorna
@@ -35,10 +36,10 @@ def _marco_de_mapa(desenho: list[str]) -> Canvas:
     if len(desenho) != LADO_MARCO or any(len(linha) != LADO_MARCO for linha in desenho):
         raise ValueError("marco fora de %dx%d: %s" % (LADO_MARCO, LADO_MARCO, [len(x) for x in desenho]))
     marco = Canvas(LADO_MARCO, LADO_MARCO)
-    for y, linha in enumerate(desenho):
-        for x, letra in enumerate(linha):
-            if letra != ".":
-                marco.set(x, y, hexc(CORES_DOS_MARCOS[letra]))
+    pintados = [(x, y, letra) for y, linha in enumerate(desenho)
+                for x, letra in enumerate(linha) if letra != "."]
+    for x, y, letra in pintados:
+        marco.set(x, y, hexc(CORES_DOS_MARCOS[letra]))
     contorna(marco, COR["moldura"])
     return marco
 
@@ -47,13 +48,12 @@ def _anel_de_selecao() -> Canvas:
     """Anel amarelo (metade de baixo em ouro) com brilho branco no alto, contornado dos dois lados."""
     marco = Canvas(LADO_MARCO, LADO_MARCO)
     meio = (LADO_MARCO - 1) / 2.0
-    for y in range(LADO_MARCO):
-        for x in range(LADO_MARCO):
-            d = math.hypot(x - meio, y - meio)
-            if not RAIO_ANEL_DENTRO <= d < RAIO_ANEL_FORA:
-                continue
-            brilho = y < meio - 3 and x < meio
-            marco.set(x, y, COR["branco"] if brilho else COR["amarelo"] if y <= meio else COR["ouro"])
+    for y, x in product(range(LADO_MARCO), repeat=2):
+        d = math.hypot(x - meio, y - meio)
+        if not RAIO_ANEL_DENTRO <= d < RAIO_ANEL_FORA:
+            continue
+        brilho = y < meio - 3 and x < meio
+        marco.set(x, y, COR["branco"] if brilho else COR["amarelo"] if y <= meio else COR["ouro"])
     contorna(marco, COR["moldura"])
     return marco
 

@@ -74,10 +74,11 @@ def _estrela(cv, f):
         return
     x, y = (11, 2) if f != 11 else (3, 3)
     cv.set(x, y, BRANCO)
-    if f == 4:
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if cv.px[y + dy][x + dx] is None:
-                cv.set(x + dx, y + dy, AMARELO)
+    if f != 4:
+        return
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if cv.px[y + dy][x + dx] is None:
+            cv.set(x + dx, y + dy, AMARELO)
 
 
 def pena_quadro(f):

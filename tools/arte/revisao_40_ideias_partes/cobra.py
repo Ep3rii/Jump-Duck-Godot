@@ -42,10 +42,8 @@ def espinha(fase, amp, cabeca, cauda_ergue=0.0):
 def _selas(g):
     """Selas escuras em cima do corpo (x fixo no corpo: elas nao correm com as corcovas)."""
     topo = {}
-    for y, linha in enumerate(g):
-        for x, ch in enumerate(linha):
-            if ch == "g" and x not in topo:
-                topo[x] = y
+    for y, x in [(y, x) for y, linha in enumerate(g) for x, ch in enumerate(linha) if ch == "g"]:
+        topo.setdefault(x, y)
     for x, y in topo.items():
         if x < 15 and (x + 1) % 4 < 2:
             ponto(g, x, y + 1, "d", so_cheio=True)

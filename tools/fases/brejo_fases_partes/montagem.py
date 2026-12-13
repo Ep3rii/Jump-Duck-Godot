@@ -3,7 +3,8 @@ devolve o texto montado (ver a docstring do brejo_fases.py)."""
 import cena_util as cu
 from brejo_fases_partes.dados import (F1_ARVORE2, F1_CAIXA2, F1_DECOR, F1_GUARDAS, F1_MURO,
                                       F1_POSICOES, F1_RESSALTO, F1_TIRA, F1_TIRA_CEL, F1_VACA,
-                                      F2_COLUNA, F2_DECOR, F2_DICA, F2_MECANICAS, F3_DECOR,
+                                      ANIMAL, COBRA, F1_COBRA, F2_COLUNA, F2_DECOR, F2_MECANICAS, F2_SAPO,
+                                      F2_SAPO_FALAS, F3_DECOR,
                                       F3_DICA, F3_FLOR3, F3_MECANICAS, F3_TIRA_CELULAS, GUARDA)
 from brejo_fases_partes.terreno import (mexe_celulas, poe_decoracao, poe_mecanicas,
                                         terreno_do_brejo, tira_terreno_das_camadas, todas_celulas)
@@ -37,7 +38,15 @@ def fase1(s):
     for nome, _, _, _ in F1_DECOR:
         s = cu.tira_no(s, nome)
     s = poe_decoracao(s, todas_celulas(s), F1_DECOR)
+    s = _cobra_no_lugar_da_raposa(s)
     return _guardas_de_caixa(s)
+
+
+def _cobra_no_lugar_da_raposa(s):
+    raposa, (x, y) = F1_COBRA
+    s = cu.tira_no(s, raposa)
+    s, cid = garante_ext(s, "PackedScene", COBRA, "brejo_cobra")
+    return poe_no(s, "Cobra1", "Entidades", inst=cid, props=[("position", pos(x, y))])
 
 
 def fase2(s):
@@ -45,10 +54,19 @@ def fase2(s):
     s = tira_filhos(s, "Decoracao")
     s = mexe_celulas(s, tira=F2_COLUNA)
     s = terreno_do_brejo(s)
-    s = cu.poe_prop(s, "Dica1", "texto", '"%s"' % F2_DICA)
+    s = _sapo_no_lugar_da_placa(s)
     s = poe_decoracao(s, todas_celulas(s), F2_DECOR)
     s = poe_mecanicas(s, F2_MECANICAS)
     return s
+
+
+def _sapo_no_lugar_da_placa(s):
+    """Bicho-dica (animal.gd, bicho "sapo") onde ficava a placa dos jacares."""
+    s = cu.tira_no(s, "Dica1")
+    s, aid = garante_ext(s, "PackedScene", ANIMAL, "brejo_animal")
+    falas = "PackedStringArray(%s)" % ", ".join('"%s"' % f for f in F2_SAPO_FALAS)
+    return poe_no(s, "Sapo", "Dicas", inst=aid, props=[
+        ("position", pos(*F2_SAPO)), ("bicho", '"sapo"'), ("falas", falas)])
 
 
 def fase3(s):

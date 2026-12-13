@@ -13,7 +13,7 @@ const SEM_CHAO: Array[int] = [TipoDecoracao.ESTANDARTE, TipoDecoracao.TOCHA, Tip
 	TipoDecoracao.CORRENTES, TipoDecoracao.TAPECARIA, TipoDecoracao.RETRATO,
 	TipoDecoracao.JANELA_GRADE, TipoDecoracao.TEIA, TipoDecoracao.ESCUDO, TipoDecoracao.TAPETE]
 ## Grupos de pecas que ficam em pe no chao.
-const GRUPOS_EM_PE: Array[String] = ["item", "placa_leitura", "raposa", "falante", "caixa"]
+const GRUPOS_EM_PE: Array[String] = ["item", "placa_leitura", "raposa", "cobra", "falante", "caixa"]
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste

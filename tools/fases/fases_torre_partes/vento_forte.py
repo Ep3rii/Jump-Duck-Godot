@@ -1,12 +1,13 @@
 """Fase 8 (fase7): VENTO FORTE (ver a docstring do fases_torre.py)."""
 import enfeites_torre as et
-from fases_torre_partes.comum import saida
+from fases_torre_partes.comum import pena_escondida, saida
 from fases_torre_partes.escadas import no_degrau, pilar, vai_e_volta
 from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, ESCUDO, ESTANTE, JANELA_GRADE,
                                      PILHA_BARRIS, RETRATO, TAPECARIA, VELAS)
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
+from gerar_partes.valores_godot import PSA
 
 
 def _torres_e_ventos(f, m):
@@ -49,7 +50,9 @@ def _torres_e_ventos(f, m):
 def _objetos(f):
     f.add("player", 56, px(90))
     # menos placas (pedido 2026-11-28d): so o aviso da pedra solta (a de historia saiu)
-    f.add("dica", meio(23), px(50), nome="Dica2", texto="PEDRA SOLTA LÁ EM CIMA!|ESPERE A RAJADA PASSAR")
+    # bicho-dica no lugar da placa (pedido 2026-12-13)
+    f.add("animal", meio(23), px(50), nome="Coruja", bicho="coruja",
+          falas=PSA(["UH-UH! PEDRA SOLTA LÁ EM CIMA!", "ESPERE A RAJADA PASSAR|ANTES DE ATRAVESSAR."]))
     f.add("flor", meio(27), px(90))  # salao de baixo da torre D
     f.add("flor", *no_degrau((23, 59), 1, 1))  # 3o degrau do 1o lance da torre D
     f.add("flor", meio(5), px(80))
@@ -99,6 +102,7 @@ def vento_forte():
     saida(f, 15)
     tochas_auto(f, dist_min=160.0)
     _enfeita_vento(f)
+    pena_escondida(f)
     return f
 
 
