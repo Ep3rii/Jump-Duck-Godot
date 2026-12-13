@@ -4,7 +4,7 @@ Tudo em pixels do jogo (1 px do arquivo = 1 px do jogo), so Endesga 32, alfa 0/2
 cima/esquerda. Pecas (assets/sprites/arte/ui/):
 
   ui/caixa_texto.png  150x25, celulas de 25x25 lado a lado (tabela PECAS abaixo, copiada em
-                      scripts/interface/caixa_texto.gd PECAS):
+                      scripts/interface/caixa_texto/moldura_caixa.gd PECAS):
                         0 caixa de MADEIRA (fazenda/brejo): moldura de tabuas pregadas, contorno
                           3e2731 (familia da madeira), miolo marrom escuro rebaixado;
                         1 caixa de PEDRA (torre): moldura de blocos de pedra com rebites dourados,
@@ -27,12 +27,12 @@ cima/esquerda. Pecas (assets/sprites/arte/ui/):
                       largura na maioria; M e W 5, N 4), acentos de 2 linhas em cima (1 linha
                       de folga) e cedilha/virgula 2 linhas abaixo. Celula de 6x10 (letra da
                       linha 3 a 7), uma linha so, branca (o jogo tinge). As larguras vao para
-                      scripts/interface/pixel_font.gd (bloco "FONTE PEQUENA", reescrito pelo --salvar).
+                      scripts/interface/pixel_font/glifos_fonte_pequena.gd (bloco "FONTE PEQUENA", reescrito pelo --salvar).
 
 Uso: python tools/arte/revisao_17_caixa.py [--salvar]
   previa: tools/arte/saida/revisao_17.png (folha ampliada) e GIFs revisao_17_*.gif
   --salvar: grava os PNG 1:1 (so se paleta e quadros passarem) e atualiza o bloco da fonte
-            pequena em scripts/interface/pixel_font.gd
+            pequena em scripts/interface/pixel_font/glifos_fonte_pequena.gd
 """
 import os
 import re
@@ -47,7 +47,7 @@ from pixelkit import CONTORNO, CONTORNO_PEDRA, ENDESGA32  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")
 OUT = os.path.join(HERE, "saida")
-PIXEL_FONT_GD = os.path.join(ROOT, "scripts", "pixel_font.gd")
+PIXEL_FONT_GD = os.path.join(ROOT, "scripts", "interface", "pixel_font", "glifos_fonte_pequena.gd")
 os.makedirs(OUT, exist_ok=True)
 
 N = 16
@@ -270,7 +270,7 @@ def folha_caixas():
 
 
 def nove(folha, peca, w, h):
-    """Simula o 9-slice ladrilhado do jogo (scripts/interface/caixa_texto.gd) para a previa."""
+    """Simula o 9-slice ladrilhado do jogo (scripts/interface/caixa_texto/moldura_caixa.gd) para a previa."""
     x0, y0, pw, ph, ml, mt, mr, mb = PECAS[peca]
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sx = [x0, x0 + ml, x0 + pw - mr, x0 + pw]
@@ -517,21 +517,21 @@ def escreve(im, larguras, texto, cor=BRANCO, esc=1):
 
 
 # ------------------------------------------------------------------ previa
-# Medidas iguais as de scripts/interface/caixa_texto.gd e scripts/interface/ui.gd (a previa mostra o que o jogo desenha).
+# Medidas iguais as de scripts/interface/caixa_texto/texto_caixa.gd e scripts/interface/ui/legenda_ui.gd (a previa mostra o que o jogo desenha).
 LINHA, PAD_X, PAD_Y, PAD_BAIXO = 9, 8, 8, 9
-LEGENDA_LARGURA, LEGENDA_LARG_MIN = 264, 160  # Game.LEGENDA_LARGURA, ui.gd LEGENDA_LARG_MIN
+LEGENDA_LARGURA, LEGENDA_LARG_MIN = 264, 160  # FilaLegendas.LEGENDA_LARGURA, LegendaUi.LEGENDA_LARG_MIN
 LARGURA_BALAO = 200  # dica.gd
 
 
 def largura(larguras, s):
-    """PixelFont.width_peq: soma das larguras + 1 px entre letras (letra sem glifo = 2 px)."""
+    """FontePequena.largura: soma das larguras + 1 px entre letras (letra sem glifo = 2 px)."""
     if not s:
         return 0
     return sum(larguras[c][1] if c in larguras else 2 for c in s) + len(s) - 1
 
 
 def quebra(larguras, texto, max_w):
-    """CaixaTexto.quebra."""
+    """TextoCaixa.quebra."""
     out = []
     for bloco in texto.replace("\n", "|").split("|"):
         linha = ""
@@ -547,21 +547,21 @@ def quebra(larguras, texto, max_w):
 
 
 def tamanho_caixa(larguras, linhas, largura_min=0):
-    """CaixaTexto.medida + tamanho_caixa."""
+    """TextoCaixa.medida + tamanho_caixa."""
     mw = max(largura(larguras, l) for l in linhas)
     mh = max(1, len(linhas)) * LINHA - (LINHA - 7)
     return max(largura_min, mw + PAD_X * 2 + 1), mh + PAD_Y + PAD_BAIXO
 
 
 def desenha_linhas(cena, fonte, larguras, x, y, linhas, centro):
-    """CaixaTexto.desenha_linhas: o topo da letra de 5 px fica em y + i * LINHA."""
+    """TextoCaixa.desenha_linhas: o topo da letra de 5 px fica em y + i * LINHA."""
     for i, l in enumerate(linhas):
         lx = x - largura(larguras, l) // 2 if centro else x
         cena.alpha_composite(escreve(fonte, larguras, l), (lx, y + i * LINHA - F_TOP))
 
 
 def fala_previa(cena, folha, fonte, larguras, avancar, tema, cx, y0, nome, texto, q):
-    """ui.gd _draw_legenda (fala que espera tecla, texto inteiro). Devolve a altura usada."""
+    """LegendaUi.desenha (fala que espera tecla, texto inteiro). Devolve a altura usada."""
     linhas = quebra(larguras, texto, LEGENDA_LARGURA)
     w, h = tamanho_caixa(larguras, linhas, LEGENDA_LARG_MIN)
     w = max(w, largura(larguras, nome) + 9 + 16)
@@ -595,7 +595,7 @@ def previa(folha, ler, avancar, fonte, larguras):
     esc = 4
     W, H = 420, 250
     cena = Image.new("RGBA", (W, H), ceu)
-    # falas (como ui.gd: caixa no alto, aba com o nome, texto quebrado em 264 px, seta de avancar)
+    # falas (como LegendaUi: caixa no alto, aba com o nome, texto quebrado em 264 px, seta de avancar)
     cx = 150
     h1 = fala_previa(cena, folha, fonte, larguras, avancar, "madeira", cx, 14, "REI GAVIÃO",
                      "ORA, ORA... O PATINHO DA FAZENDA! VEIO BUSCAR A PATA? ANTES TERÁ QUE ME VENCER!", 4)
@@ -669,7 +669,7 @@ def main():
         with open(PIXEL_FONT_GD, "w", encoding="utf-8", newline="\n") as f:
             f.write(txt)
         print("gravados ui/caixa_texto.png, ui/icone_ler.png, ui/seta_avancar.png, "
-              "ui/fonte_pequena.png e o bloco FONTE PEQUENA de scripts/interface/pixel_font.gd")
+              "ui/fonte_pequena.png e o bloco FONTE PEQUENA de scripts/interface/pixel_font/glifos_fonte_pequena.gd")
 
 
 if __name__ == "__main__":

@@ -168,7 +168,7 @@ def save_atlas():
         key = '"\\""' if ch == '"' else '"%s"' % ch
         lines.append("\t%s: [%d, %d]," % (key, i, w))
     lines.append("}")
-    open(os.path.join(ROOT, "scripts", "fonte_meta.gd"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "scripts", "interface", "fonte_meta.gd"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
     print("salvo: assets/sprites/arte/fonte.png e scripts/interface/fonte_meta.gd")
 
 

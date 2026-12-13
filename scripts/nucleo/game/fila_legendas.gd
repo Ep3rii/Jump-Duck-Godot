@@ -1,15 +1,13 @@
 class_name FilaLegendas
 extends RefCounted
-## Fila de legendas e falas da caixa de texto (ui.gd desenha a da vez, no alto da tela).
+## Fila de legendas e falas da caixa de texto (LegendaUi desenha a da vez, no alto da tela).
 ## Cada item: {texto, corpo, nome, fala, espera, dur_ms, ini_ms, fim_ms, letras}.
 ## Avisos (fala = false) passam sozinhos por tempo. Falas de personagem (fala = true) esperam o
 ## jogador apertar PULO/ENTER (espera = true); quem congela a fase enquanto isso e o estado do
 ## jogo (EstadoJogo.atualizar_dialogo, avisado a cada mudanca da fila).
-## Modulo do autoload Game (Game.legendas.fila): fases, cutscenes e chefes poem falas; ui.gd desenha.
+## Modulo do autoload Game (Game.legendas.fila): fases, cutscenes e chefes poem falas; LegendaUi desenha.
 
-const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
-
-## Largura maxima (px) do texto dentro da caixa das legendas (ui.gd usa a mesma).
+## Largura maxima (px) do texto dentro da caixa das legendas (LegendaUi usa a mesma).
 const LEGENDA_LARGURA := 264.0
 ## "NOME: texto" so vira aba de nome se o nome tiver ate isto de letras (e for maiusculo).
 const NOME_MAX_LETRAS := 16
@@ -106,7 +104,7 @@ func _tirar_a_da_vez() -> bool:
 	if fila.is_empty():
 		return false
 	var l: Dictionary = fila[0]
-	var total := CaixaTexto.total_letras(linhas(l))
+	var total := MaquinaEscrever.total_letras(linhas(l))
 	if float(l["letras"]) < total:
 		l["letras"] = float(total)
 		return false
@@ -122,9 +120,9 @@ func limpar() -> void:
 	fila.clear()
 
 
-## Linhas da legenda como ui.gd as desenha (o mesmo corte de linha da caixa).
+## Linhas da legenda como LegendaUi as desenha (o mesmo corte de linha da caixa).
 func linhas(l: Dictionary) -> PackedStringArray:
-	return CaixaTexto.quebra(String(l.get("corpo", l.get("texto", ""))), LEGENDA_LARGURA)
+	return TextoCaixa.quebra(String(l.get("corpo", l.get("texto", ""))), LEGENDA_LARGURA)
 
 
 ## Quadro de fisica do Game. O relogio das legendas corre nos menus, nas cutscenes e jogando;
@@ -160,11 +158,11 @@ func _passo_da_vez(delta: float, em_fase: bool) -> Dictionary:
 		l["espera"] = false
 		_recalcular()
 	var linhas_da_vez := linhas(l)
-	var total := CaixaTexto.total_letras(linhas_da_vez)
+	var total := MaquinaEscrever.total_letras(linhas_da_vez)
 	var antes := int(l["letras"])
 	if antes >= total:
 		return l
-	l["letras"] = minf(float(total), float(l["letras"]) + delta * CaixaTexto.LETRAS_POR_SEG)
+	l["letras"] = minf(float(total), float(l["letras"]) + delta * MaquinaEscrever.LETRAS_POR_SEG)
 	_blip_das_letras_novas(linhas_da_vez, antes, int(l["letras"]), String(l["nome"]))
 	return l
 
@@ -173,7 +171,7 @@ func _passo_da_vez(delta: float, em_fase: bool) -> Dictionary:
 func _blip_das_letras_novas(linhas_da_vez: PackedStringArray, antes: int, depois: int,
 		nome: String) -> void:
 	for k in range(antes, depois):
-		if k % CaixaTexto.BLIP_A_CADA == 0 and not CaixaTexto.eh_espaco(linhas_da_vez, k):
+		if k % MaquinaEscrever.BLIP_A_CADA == 0 and not MaquinaEscrever.eh_espaco(linhas_da_vez, k):
 			_tocar_blip.call(nome.begins_with("REI"))
 			return
 

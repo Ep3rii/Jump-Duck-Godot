@@ -476,11 +476,11 @@ func _draw_overlay() -> void:
 		if t > tx[0] and t < tx[1]:
 			var a := _phase(tx[0], tx[0] + 0.5) * (1.0 - _phase(tx[1] - 0.5, tx[1]))
 			var fala := tx.size() > 3  # fala do Rei Gaviao: amarelo
-			var cor := Color("#feae34") if fala else CaixaTexto.COR_TEXTO
+			var cor := Color("#feae34") if fala else TextoCaixa.COR_TEXTO
 			# legenda na caixa de texto do jogo, letra a letra (passa sozinha, pelo tempo)
 			letras = CaixaTexto.desenha_legenda(_overlay, Vector2(TelaJanela.TELA.x * 0.5, 40.0), tx[2],
-				t - tx[0], CaixaTexto.MADEIRA, cor, a)
-	if letras > _letras_legenda and letras / CaixaTexto.BLIP_A_CADA != _letras_legenda / CaixaTexto.BLIP_A_CADA:
+				t - tx[0], MolduraCaixa.MADEIRA, cor, a)
+	if letras > _letras_legenda and letras / MaquinaEscrever.BLIP_A_CADA != _letras_legenda / MaquinaEscrever.BLIP_A_CADA:
 		Game.audio.tocar_blip()
 	_letras_legenda = letras
 	if t > 1.0:

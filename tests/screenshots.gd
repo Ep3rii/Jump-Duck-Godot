@@ -67,9 +67,17 @@ func wait_ready() -> void:
 			return
 
 
+## ms de jogo a 60 quadros por segundo, igual em toda rodada.
+func _relogio_de_quadros() -> int:
+	return Engine.get_process_frames() * 1000 / 60
+
+
 func _run() -> void:
 	Game.progresso.save_path = SHOT_SAVE
 	Game.config.settings_path = SHOT_SETTINGS
+	# animacoes da UI pelo relogio de quadros (com --fixed-fps 60 anda no ritmo do relogio real):
+	# as capturas dos menus, do HUD e das caixas de texto saem iguais em toda rodada
+	Game.ui.relogio_ms = _relogio_de_quadros
 	# o jogo ja leu as configuracoes do jogador ao abrir (teclas trocadas, por exemplo):
 	# os testes sempre usam as teclas de fabrica
 	Game.mapa_teclas.teclas_padrao()
@@ -240,12 +248,12 @@ func _run() -> void:
 	await shot("22a1_toque_solto")
 	var t1 := InputEventScreenTouch.new()
 	t1.index = 0
-	t1.position = Game.toque.DPAD_C + Vector2(12, 0)
+	t1.position = LayoutToque.DPAD_C + Vector2(12, 0)
 	t1.pressed = true
 	Game.toque._input(t1)
 	var t2 := InputEventScreenTouch.new()
 	t2.index = 1
-	t2.position = Game.toque.PULO_C
+	t2.position = LayoutToque.PULO_C
 	t2.pressed = true
 	Game.toque._input(t2)
 	await frames(2)

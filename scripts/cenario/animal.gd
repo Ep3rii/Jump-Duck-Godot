@@ -101,7 +101,7 @@ func _lines() -> PackedStringArray:
 	if fala_atual < 0 or falas.is_empty():
 		return PackedStringArray([""])
 	# mesmo corte de linha das placas (frases longas quebram dentro da caixa)
-	return CaixaTexto.quebra(falas[fala_atual], LARGURA_BALAO)
+	return TextoCaixa.quebra(falas[fala_atual], LARGURA_BALAO)
 
 
 func _process(delta: float) -> void:

@@ -21,15 +21,15 @@ var checkpoint_pos: Vector2 = Vector2.ZERO
 # --- depuracao (so em builds de debug: F1..F4) ------------------------------
 var debug_invincible: bool = false
 
-# --- folego do pato (player.gd escreve; ui.gd desenha as bolhas) -------------
+# --- folego do pato (player.gd escreve; HudFolegoUi desenha as bolhas) -------------
 var air_ratio: float = 1.0
 var show_air: bool = false
 
-# --- chaves no bolso do pato (chave.gd soma; porta trancada gasta; ui.gd desenha) ---
+# --- chaves no bolso do pato (chave.gd soma; porta trancada gasta; HudUi desenha) ---
 var keys: int = 0
 
 # --- vida do chefe da fase (o chefe chama set_boss / clear_boss) ------------
-# Nao ha mais barra no HUD (ui.gd): boss_visible e boss_hp ficam para os chefes e os testes;
+# Nao ha mais barra no HUD (HudUi): boss_visible e boss_hp ficam para os chefes e os testes;
 # boss_label e boss_max so sao gravados por set_boss (ninguem le hoje).
 var boss_visible: bool = false
 var boss_label: String = ""

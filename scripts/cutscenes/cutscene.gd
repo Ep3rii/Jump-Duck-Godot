@@ -433,12 +433,12 @@ func _draw_overlay() -> void:
 	if t > 8.3 and t < 11.0:
 		var ab := _phase(8.3, 8.9) * (1.0 - _phase(10.3, 10.9))
 		letras = CaixaTexto.desenha_legenda(_overlay, Vector2(160, 160), BUQUE_TEXTO[buque], t - 8.3,
-			CaixaTexto.MADEIRA, CaixaTexto.COR_TEXTO, ab)
+			MolduraCaixa.MADEIRA, TextoCaixa.COR_TEXTO, ab)
 	if t > 11.0 and t < 18.0:
 		var a := _phase(11.0, 12.5) * (1.0 - _phase(17.0, 18.0))
 		letras = CaixaTexto.desenha_legenda(_overlay, Vector2(160, 160), "JUNTOS, ENFIM.", t - 11.0,
-			CaixaTexto.MADEIRA, CaixaTexto.COR_TEXTO, a)
-	if letras > _letras_legenda and letras / CaixaTexto.BLIP_A_CADA != _letras_legenda / CaixaTexto.BLIP_A_CADA:
+			MolduraCaixa.MADEIRA, TextoCaixa.COR_TEXTO, a)
+	if letras > _letras_legenda and letras / MaquinaEscrever.BLIP_A_CADA != _letras_legenda / MaquinaEscrever.BLIP_A_CADA:
 		Game.audio.tocar_blip()
 	_letras_legenda = letras
 	if t > 18.5:

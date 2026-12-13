@@ -11,7 +11,6 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
-const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
 
 @export_multiline var texto := "DICA":
 	set(v):
@@ -88,7 +87,7 @@ func _ready() -> void:
 
 
 func _lines() -> PackedStringArray:
-	return CaixaTexto.quebra(texto, LARGURA_BALAO)
+	return TextoCaixa.quebra(texto, LARGURA_BALAO)
 
 
 ## O pato pode abrir a placa agora? (vivo, no chao e nao agarrado em cipo/escada nem nadando)
@@ -131,13 +130,13 @@ func _escreve(delta: float) -> void:
 	if not aberta or Engine.is_editor_hint():
 		return
 	var linhas := _lines()
-	var total := CaixaTexto.total_letras(linhas)
+	var total := MaquinaEscrever.total_letras(linhas)
 	var antes := int(_letras)
 	if antes >= total:
 		return
-	_letras = minf(float(total), _letras + delta * CaixaTexto.LETRAS_POR_SEG)
+	_letras = minf(float(total), _letras + delta * MaquinaEscrever.LETRAS_POR_SEG)
 	for k in range(antes, int(_letras)):
-		if k % CaixaTexto.BLIP_A_CADA == 0 and not CaixaTexto.eh_espaco(linhas, k):
+		if k % MaquinaEscrever.BLIP_A_CADA == 0 and not MaquinaEscrever.eh_espaco(linhas, k):
 			Game.audio.tocar_blip()
 			break
 
@@ -189,12 +188,12 @@ func _topo() -> float:
 func _desenha_balao(n: CanvasItem) -> void:
 	if _show <= 0.01:
 		if perto and not aberta and not Engine.is_editor_hint():
-			var t := CaixaTexto.ICONE_LER_TAM
-			CaixaTexto.desenha_icone(n, CaixaTexto.ICONE_LER, -floorf(t.x * 0.5), _topo() - t.y,
+			var t := IconesCaixa.ICONE_LER_TAM
+			IconesCaixa.desenha(n, IconesCaixa.ICONE_LER, -floorf(t.x * 0.5), _topo() - t.y,
 				_icone_t)
 		return
 	var lines := _lines()
-	var tam := CaixaTexto.tamanho_caixa(lines)
+	var tam := TextoCaixa.tamanho_caixa(lines)
 	var bw := tam.x
 	var h := tam.y
 	var x0 := floorf(-bw * 0.5)
@@ -219,12 +218,12 @@ func _desenha_balao(n: CanvasItem) -> void:
 	# dither troca o alfa por pixels cheios ou vazios)
 	var a_caixa := minf(1.0, _show * 2.0)
 	var a_texto := clampf(_show * 2.0 - 1.0, 0.0, 1.0)
-	var tema := CaixaTexto.tema_da_cena(get_tree()) if is_inside_tree() else CaixaTexto.MADEIRA
-	CaixaTexto.desenha_caixa(n, Rect2(x0, y0, bw, h), tema, a_caixa)
+	var tema := MolduraCaixa.tema_da_cena(get_tree()) if is_inside_tree() else MolduraCaixa.MADEIRA
+	MolduraCaixa.desenha_caixa(n, Rect2(x0, y0, bw, h), tema, a_caixa)
 	# bico sobre a placa, sempre encostado no balao (embaixo da moldura, por cima da sombra)
 	var px := clampf(-4.0, x0 + 2.0, x0 + bw - 10.0)
-	CaixaTexto.desenha_bico(n, px, y0 + h - 1.0, tema, a_caixa)
+	MolduraCaixa.desenha_bico(n, px, y0 + h - 1.0, tema, a_caixa)
 	if a_texto <= 0.0:
 		return
-	CaixaTexto.desenha_linhas(n, x0 + floorf(bw * 0.5), y0 + CaixaTexto.PAD_Y, lines,
-		int(_letras), Color(CaixaTexto.COR_TEXTO, a_texto), PixelFont.CENTER)
+	TextoCaixa.desenha_linhas(n, x0 + floorf(bw * 0.5), y0 + TextoCaixa.PAD_Y, lines,
+		int(_letras), Color(TextoCaixa.COR_TEXTO, a_texto), PixelFont.CENTER)

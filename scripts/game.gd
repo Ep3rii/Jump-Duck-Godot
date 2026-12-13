@@ -3,11 +3,9 @@ extends Node
 ## injeta em cada um so o que ele usa e os expoe como propriedades tipadas: fases, UI e testes
 ## usam o modulo direto (Game.estado.game_state, Game.partida.player_lives, Game.audio.play_sfx).
 ## Aqui ficam so o ciclo de vida (_ready, entrada, quadro de fisica) e o fluxo entre menus,
-## cutscenes e fases (o desenho dos menus e do HUD fica em ui.gd).
+## cutscenes e fases (o desenho dos menus e do HUD fica em InterfaceJogo, scripts/interface/ui.gd).
 
-const UIScript := preload("res://scripts/interface/ui.gd")
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
-const ToqueScript := preload("res://scripts/interface/toque.gd")
 
 const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
@@ -34,7 +32,9 @@ var espera_tecla: EsperaTecla
 var legendas: FilaLegendas
 var layout_menus: LayoutMenus
 var acoes_menu: AcoesMenu
-var toque: Node2D = null  # controles de toque na tela (toque.gd)
+## Menus e HUD desenhados (relogio_ms troca o relogio das animacoes nas capturas).
+var ui: InterfaceJogo = null
+var toque: ControlesToque = null  # controles de toque na tela
 
 var _tela := TelaJanela.new()
 var _navegacao: NavegacaoMenu
@@ -65,8 +65,9 @@ func _ready() -> void:
 	progresso.carregar()
 	TelaJanela.limitar_tamanho_minimo()
 	TelaJanela.configurar_raiz(get_tree().root, TelaJanela.TELA)
-	_nova_camada(CAMADA_UI).add_child(UIScript.new())  # menus na grade de 320x180, centrada
-	toque = ToqueScript.new()
+	ui = InterfaceJogo.new()
+	_nova_camada(CAMADA_UI).add_child(ui)  # menus na grade de 320x180, centrada
+	toque = ControlesToque.new()
 	_nova_camada(CAMADA_TOQUE).add_child(toque)
 	_nova_camada(CAMADA_FADE).add_child(_fade)
 	add_child(audio)
@@ -84,7 +85,7 @@ func _notification(what: int) -> void:
 		return
 	_abrir_pausa()
 	if toque != null:
-		toque.call("soltar_tudo")  # (toque e Node2D: o metodo vem de toque.gd)
+		toque.soltar_tudo()
 
 
 func _input(event: InputEvent) -> void:

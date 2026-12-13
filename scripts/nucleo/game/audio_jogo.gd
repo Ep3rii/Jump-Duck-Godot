@@ -5,7 +5,6 @@ extends Node
 ## Filho do Game (roda tambem com a arvore pausada, como ele).
 
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
-const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
 const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 
 const MUSICA_FUNDO := "res://assets/audio/MP3_SND_Grasslands.mp3"
@@ -26,7 +25,7 @@ var _musica_mix := 0.0  # 0 = so a normal, 1 = so a tensa
 var _musica_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
-var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (caixa_texto.gd)
+var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (BlipLetras)
 
 
 func _ready() -> void:
@@ -40,7 +39,7 @@ func _ready() -> void:
 	for i in TOCADORES_SFX:
 		_sfx_players.append(_novo_tocador("SFX"))
 	_blip = _novo_tocador("SFX")
-	_blip.stream = CaixaTexto.blip_stream()
+	_blip.stream = BlipLetras.stream()
 
 
 ## Cria os barramentos Music e SFX (se ainda nao existem), mandando para o Master.

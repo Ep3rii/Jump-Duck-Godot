@@ -12,7 +12,6 @@ const VidaScene := preload("res://scenes/vida.tscn")
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const Solids := preload("res://scripts/nucleo/solids.gd")
 const CaixaScene := preload("res://scenes/caixa.tscn")
-const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
 
 const TEST_SAVE := "user://test_save.cfg"
 const TEST_SETTINGS := "user://test_settings.cfg"
@@ -794,10 +793,10 @@ func _test_levels() -> void:
 	await press_key(KEY_UP)
 	await frames(20)
 	check(dica2.aberta and dica2.is_showing(), "CIMA abre o texto da placa")
-	check(CaixaTexto.tema_da_cena(get_tree()) == CaixaTexto.MADEIRA, "na fazenda a caixa de texto e de madeira")
+	check(MolduraCaixa.tema_da_cena(get_tree()) == MolduraCaixa.MADEIRA, "na fazenda a caixa de texto e de madeira")
 	check(player().arte.sprite.animation != "look_up", "perto da placa CIMA nao vira olhar")
 	await frames(120)
-	check(dica2._letras >= 1.0 and int(dica2._letras) == CaixaTexto.total_letras(dica2._lines()),
+	check(dica2._letras >= 1.0 and int(dica2._letras) == MaquinaEscrever.total_letras(dica2._lines()),
 		"o texto e escrito letra a letra ate o fim (%d)" % int(dica2._letras))
 	await press_key(KEY_UP)
 	await frames(20)
@@ -1852,7 +1851,7 @@ func _test_dialogo(boss: Node2D) -> void:
 	var l: Dictionary = Game.legendas.atual()
 	check(l.get("espera", false) and Game.estado.dialogo_congelado and get_tree().paused,
 		"a fala do Rei espera o jogador e a fase congela")
-	check(CaixaTexto.tema_da_cena(get_tree()) == CaixaTexto.PEDRA, "na torre a caixa de texto e de pedra")
+	check(MolduraCaixa.tema_da_cena(get_tree()) == MolduraCaixa.PEDRA, "na torre a caixa de texto e de pedra")
 	var pos0 := p.position
 	var l0: float = l["letras"]
 	await frames(10)
@@ -1873,7 +1872,7 @@ func _test_dialogo(boss: Node2D) -> void:
 	Game.estado.atualizar_pausa()
 	check(get_tree().paused and Game.estado.dialogo_congelado, "voltando da pausa a fase continua congelada pela fala")
 	var texto: String = Game.legendas.atual()["texto"]
-	var total := CaixaTexto.total_letras(Game.legendas.linhas(Game.legendas.atual()))
+	var total := MaquinaEscrever.total_letras(Game.legendas.linhas(Game.legendas.atual()))
 	Game.legendas.atual()["letras"] = 1.0
 	Game.legendas.avancar()
 	check(Game.legendas.atual().get("texto", "") == texto and int(Game.legendas.atual()["letras"]) == total,
@@ -3174,7 +3173,7 @@ func _arrasta(idx: int, pos: Vector2) -> void:
 
 func _test_toque() -> void:
 	print("-- controles de toque (toque.gd)")
-	var tq: Node2D = Game.toque
+	var tq: ControlesToque = Game.toque
 	check(tq != null, "Game cria os controles de toque")
 	tq.forcar = true
 	Game.estado.game_state = "playing"
@@ -3186,43 +3185,43 @@ func _test_toque() -> void:
 	await frames(2)
 	check(tq.ativo() and tq.visible, "jogando com toque: controles aparecem")
 
-	_toque(1, tq.PULO_C, true)
+	_toque(1, LayoutToque.PULO_C, true)
 	check(Input.is_action_pressed("jump"), "botao A aperta pular")
-	_toque(1, tq.PULO_C, false)
+	_toque(1, LayoutToque.PULO_C, false)
 	check(not Input.is_action_pressed("jump"), "soltar o dedo solta pular")
 
-	_toque(2, tq.PEGA_C, true)
+	_toque(2, LayoutToque.PEGA_C, true)
 	check(Input.is_action_pressed("grab") and not Input.is_action_pressed("jump"), "botao B aperta pegar")
-	_toque(2, tq.PEGA_C, false)
+	_toque(2, LayoutToque.PEGA_C, false)
 
-	_toque(3, tq.DPAD_C + Vector2(-12, 0), true)
+	_toque(3, LayoutToque.DPAD_C + Vector2(-12, 0), true)
 	check(Input.is_action_pressed("left") and not Input.is_action_pressed("right"), "direcional: esquerda")
 	var x0 := player().position.x
 	await frames(10)
 	check(player().position.x < x0, "segurando esquerda o pato anda para a esquerda")
-	_arrasta(3, tq.DPAD_C + Vector2(12, 0))
+	_arrasta(3, LayoutToque.DPAD_C + Vector2(12, 0))
 	check(Input.is_action_pressed("right") and not Input.is_action_pressed("left"),
 		"arrastar o dedo para a direita troca a direcao")
-	_arrasta(3, tq.DPAD_C + Vector2(10, -10))
+	_arrasta(3, LayoutToque.DPAD_C + Vector2(10, -10))
 	check(Input.is_action_pressed("right") and Input.is_action_pressed("up"), "diagonal direita+cima")
-	_arrasta(3, tq.DPAD_C + Vector2(60, 0))
+	_arrasta(3, LayoutToque.DPAD_C + Vector2(60, 0))
 	check(Input.is_action_pressed("right"), "dedo que escorrega para fora continua no direcional")
 	# dois dedos ao mesmo tempo: andar e pular
-	_toque(4, tq.PULO_C + Vector2(3, 2), true)
+	_toque(4, LayoutToque.PULO_C + Vector2(3, 2), true)
 	check(Input.is_action_pressed("right") and Input.is_action_pressed("jump"), "dois dedos: andar e pular juntos")
-	_toque(4, tq.PULO_C, false)
-	_toque(3, tq.DPAD_C, false)
+	_toque(4, LayoutToque.PULO_C, false)
+	_toque(3, LayoutToque.DPAD_C, false)
 	check(not Input.is_action_pressed("right") and not Input.is_action_pressed("up"), "soltar o direcional solta tudo")
 
 	_toque(5, Vector2(192, 120), true)
-	check(not Input.is_action_pressed("jump") and tq._dedos.is_empty(), "toque no meio da tela nao aperta nada")
+	check(not Input.is_action_pressed("jump") and tq.dedos.vazio(), "toque no meio da tela nao aperta nada")
 	_toque(5, Vector2(192, 120), false)
 
-	_toque(6, tq.PAUSA.get_center(), true)
+	_toque(6, LayoutToque.PAUSA.get_center(), true)
 	await frames(2)
 	check(Game.estado.game_state == "pause", "botao de pausa pausa o jogo")
 	check(not tq.visible and not Input.is_action_pressed("pause"), "na pausa os controles somem e nada fica apertado")
-	_toque(6, tq.PAUSA.get_center(), false)
+	_toque(6, LayoutToque.PAUSA.get_center(), false)
 	Game.estado.ui_selection = 0
 	await press_key(KEY_ENTER)
 	for i in 4:  # a tecla chega no quadro de PROCESSO (com a maquina ocupada, depois da fisica)
@@ -3469,7 +3468,7 @@ func _test_fazenda() -> void:
 	vaca.fala_atual = 0
 	var cabem := true
 	for l: String in vaca._lines():
-		cabem = cabem and CaixaTexto.largura(l) <= vaca.LARGURA_BALAO
+		cabem = cabem and TextoCaixa.largura(l) <= vaca.LARGURA_BALAO
 	check(vaca._lines().size() >= 2 and vaca._lines()[0].begins_with("MUUU") and cabem,
 		"fala longa do bicho quebra em linhas dentro do balao (%d)" % vaca._lines().size())
 	vaca.falas = falas_antes

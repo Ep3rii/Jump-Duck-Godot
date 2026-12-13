@@ -7,7 +7,7 @@ Pecas (assets/sprites/arte/):
   ui/logo.png          16 quadros de 128x32: "JUMP DUCK" (JUMP branco, DUCK amarelo), cada letra
                        balancando 1 px com fase propria e um brilho diagonal passando; laco.
   ui/kit_ui.png        pecas de 9-slice lado a lado (fendas de 24 px; tamanho e margens de cada
-                       uma em KIT, copiado em scripts/interface/ui.gd KIT_PECAS): painel, botao, botao
+                       uma em KIT, copiado em scripts/interface/ui/pincel_ui.gd KIT_PECAS): painel, botao, botao
                        selecionado, botao pequeno (normal e selecionado), placa de titulo, trilho
                        do volume (normal e selecionado), campo de tecla (normal e escolhido) e os
                        segmentos da barra de volume (vazio e cheio, 6x8, sem 9-slice).
@@ -16,7 +16,7 @@ Pecas (assets/sprites/arte/):
   fonte_grande.png     fonte grande 1:1 dos titulos (QUACK!, botao grande): letras de 10 px de
                        altura com contorno 181425 e sombra embaixo, ja coloridas: linha 0 branca,
                        linha 1 amarela, linha 2 marrom (texto de botao selecionado, sem contorno).
-                       Celula de 12x18; a largura de cada letra vai para scripts/interface/pixel_font.gd
+                       Celula de 12x18; a largura de cada letra vai para scripts/interface/pixel_font/glifos_fonte_grande.gd
                        (bloco "FONTE GRANDE", reescrito pelo --salvar).
   ui/bolha_ar.png      128x16, quadros de 8x8. Linha 0: bolha de folego balancando com reflexo
                        (16 desenhos, laco). Linha 1: estouro em 16 quadros, o ultimo e o anel
@@ -27,7 +27,7 @@ Pecas (assets/sprites/arte/):
                        solta, pausa apertada (a pausa e 16x16 no meio da celula).
 Uso: python tools/arte/revisao_10_ui.py [--salvar]
   previa: tools/arte/saida/revisao_10.png (folha ampliada 4x) e GIFs revisao_10_*.gif
-  --salvar: grava os PNG 1:1 (PIL direto) e atualiza o bloco da fonte grande em pixel_font.gd"""
+  --salvar: grava os PNG 1:1 (PIL direto) e atualiza o bloco da fonte grande em pixel_font/glifos_fonte_grande.gd"""
 import math
 import os
 import re
@@ -43,7 +43,7 @@ from pixelkit import CONTORNO_PEDRA  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")
 OUT = os.path.join(HERE, "saida")
-PIXEL_FONT_GD = os.path.join(ROOT, "scripts", "pixel_font.gd")
+PIXEL_FONT_GD = os.path.join(ROOT, "scripts", "interface", "pixel_font", "glifos_fonte_grande.gd")
 N = 16
 TAU = 2 * math.pi
 
@@ -442,7 +442,7 @@ SLOT = 24
 
 
 def rr(w, h, r):
-    """Retangulo de cantos arredondados em degraus (como o _round de ui.gd)."""
+    """Retangulo de cantos arredondados em degraus (como o arredondado de scripts/interface/ui/pincel_ui.gd)."""
     pts = set()
     for y in range(h):
         for x in range(w):
@@ -725,7 +725,7 @@ def lado_luz(x, y, cx, cy):
 
 
 def seta(q, p, d, cor, sombra=None):
-    """Triangulo apontando para d com a ponta em p (como _seta do toque.gd)."""
+    """Triangulo apontando para d com a ponta em p (como _seta de scripts/interface/toque/desenho_toque_reserva.gd)."""
     lado = (-d[1], d[0])
     for i in range(4):
         mx, my = p[0] - d[0] * i, p[1] - d[1] * i
@@ -838,7 +838,7 @@ def botao_redondo(r, apertado, icone):
         put(q, x, y, cor)
     if icone == "pulo":
         cor, somb = (AMAR_L, BRANCO) if apertado else (AMAR, LARANJA)
-        # seta para cima com haste (a do toque.gd), com sombra do lado direito/baixo
+        # seta para cima com haste (a de desenho_toque_reserva.gd), com sombra do lado direito/baixo
         for i in range(5):
             for j in range(-i, i + 1):
                 put(q, cx + j, cy - 7 + i, cor if j < i else somb)
@@ -1022,7 +1022,7 @@ def main():
             im.save(os.path.join(ARTE, nome))
             print("salvo:", nome)
         grava_meta(meta)
-        print("atualizado: scripts/interface/pixel_font.gd (bloco FONTE GRANDE)")
+        print("atualizado: scripts/interface/pixel_font/glifos_fonte_grande.gd (bloco FONTE GRANDE)")
 
 
 if __name__ == "__main__":

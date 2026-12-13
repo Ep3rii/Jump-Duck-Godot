@@ -1,0 +1,81 @@
+class_name GlifosFonteGrande
+extends RefCounted
+## Tabela da fonte grande 1:1 (assets/sprites/arte/fonte_grande.png): o bloco abaixo e reescrito
+## por tools/arte/revisao_10_ui.py --salvar (desenho em fonte_grande.gd).
+
+
+# BEGIN FONTE GRANDE (gerado por tools/arte/revisao_10_ui.py --salvar; nao editar)
+const BIG_CELL := Vector2i(12, 18)
+const BIG_TOP := 4  # linhas da celula acima da letra (contorno + acento + folga)
+const BIG_ALT := 10  # altura da letra
+const BIG_SPACING := 1.0
+## letra: [indice no atlas fonte_grande.png, largura da letra em px (sem contorno)]
+const BIG_GLYPHS := {
+	"A": [0, 6],
+	"B": [1, 6],
+	"C": [2, 6],
+	"D": [3, 6],
+	"E": [4, 6],
+	"F": [5, 6],
+	"G": [6, 6],
+	"H": [7, 6],
+	"I": [8, 4],
+	"J": [9, 6],
+	"K": [10, 6],
+	"L": [11, 6],
+	"M": [12, 8],
+	"N": [13, 6],
+	"O": [14, 7],
+	"P": [15, 6],
+	"Q": [16, 6],
+	"R": [17, 6],
+	"S": [18, 6],
+	"T": [19, 7],
+	"U": [20, 6],
+	"V": [21, 6],
+	"W": [22, 8],
+	"X": [23, 6],
+	"Y": [24, 6],
+	"Z": [25, 6],
+	"0": [26, 6],
+	"1": [27, 4],
+	"2": [28, 6],
+	"3": [29, 6],
+	"4": [30, 6],
+	"5": [31, 6],
+	"6": [32, 6],
+	"7": [33, 6],
+	"8": [34, 6],
+	"9": [35, 6],
+	" ": [36, 4],
+	".": [37, 2],
+	",": [38, 2],
+	":": [39, 2],
+	"!": [40, 2],
+	"?": [41, 6],
+	"/": [42, 6],
+	"-": [43, 4],
+	"+": [44, 7],
+	"(": [45, 3],
+	")": [46, 3],
+	"<": [47, 4],
+	">": [48, 4],
+	"%": [49, 6],
+	"'": [50, 2],
+	"\"": [51, 6],
+	"=": [52, 4],
+	"*": [53, 6],
+	"Á": [54, 6],
+	"À": [55, 6],
+	"Â": [56, 6],
+	"Ã": [57, 6],
+	"É": [58, 6],
+	"Ê": [59, 6],
+	"Í": [60, 4],
+	"Ó": [61, 7],
+	"Ô": [62, 7],
+	"Õ": [63, 7],
+	"Ú": [64, 6],
+	"Ç": [65, 6],
+}
+# END FONTE GRANDE

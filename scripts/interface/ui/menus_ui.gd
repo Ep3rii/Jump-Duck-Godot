@@ -1,0 +1,83 @@
+class_name MenusUi
+extends RefCounted
+## Telas de menu na grade de 320x180 (quem chama ja centrou a grade na tela): escolhe a tela do
+## game_state e desenha, depois dela, os botoes comuns do layout (Game.layout_menus.atual()).
+## Cada tela com conteudo proprio fica no seu modulo (TelaFasesUi, TelaControlesUi...).
+
+const PixelFont := preload("res://scripts/interface/pixel_font.gd")
+
+const CENTRO_X := 160.0
+
+var botao: BotaoUi
+var moldura: MolduraMenuUi
+var logo: LogoUi
+var fases: TelaFasesUi
+var controles: TelaControlesUi
+var opcoes: TelaOpcoesUi
+var resultado: TelaResultadoUi
+var fim_de_jogo: TelaFimDeJogoUi
+var creditos: TelaCreditosUi
+
+var _pincel: PincelUi
+var _estado: EstadoJogo
+var _layout_menus: LayoutMenus
+
+
+## Pecas comuns a todas as telas; as telas em si vem em ligar_telas().
+func _init(ci: CanvasItem, pincel: PincelUi, estado: EstadoJogo, layout_menus: LayoutMenus) -> void:
+	_pincel = pincel
+	_estado = estado
+	_layout_menus = layout_menus
+	botao = BotaoUi.new(ci, pincel)
+	moldura = MolduraMenuUi.new(pincel)
+	logo = LogoUi.new(ci, pincel)
+
+
+## Liga as telas que leem outros modulos do Game (cada uma recebe so o que usa).
+func ligar_telas(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, lista_fases: ListaFases,
+		config: Configuracoes, espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas) -> void:
+	fases = TelaFasesUi.new(ci, _pincel, botao, moldura, progresso, lista_fases)
+	controles = TelaControlesUi.new(_pincel, botao, moldura, espera_tecla, mapa_teclas)
+	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, config)
+	resultado = TelaResultadoUi.new(ci, _pincel, moldura, partida)
+	fim_de_jogo = TelaFimDeJogoUi.new(ci, _pincel, moldura, partida)
+	creditos = TelaCreditosUi.new(_pincel, moldura, logo, _estado)
+
+
+## 'inicio_estado_ms' = quando o game_state atual comecou (estrelas do resultado).
+func desenha(state: String, now: int, inicio_estado_ms: int) -> void:
+	var layout: Array = _layout_menus.atual()
+	var sel: int = _estado.ui_selection
+	var generic_from := _desenha_tela(state, layout, sel, now, inicio_estado_ms)
+	for i in range(generic_from, layout.size()):
+		botao.desenha_com_texto(layout[i], sel == i, now)
+
+
+## Conteudo proprio da tela; devolve a partir de qual botao o laco generico desenha.
+func _desenha_tela(state: String, layout: Array, sel: int, now: int, inicio_estado_ms: int) -> int:
+	match state:
+		"main":
+			# o cenario (chao, pato andando, moinho) e da cena do menu (menu.gd)
+			logo.desenha(CENTRO_X, 28, now)
+		"levels":
+			return fases.desenha(layout, sel, now)
+		"confirmar_novo":
+			moldura.painel(60, 48, 260, 156)
+			moldura.titulo(52, "NOVO JOGO")
+			_pincel.texto(CENTRO_X, 84, "COMEÇAR DO ZERO?", Color.WHITE, PixelFont.CENTER)
+			_pincel.texto(CENTRO_X, 98, "O PROGRESSO SERÁ APAGADO", CoresUi.COL_YELLOW, PixelFont.CENTER)
+		"credits":
+			creditos.desenha(now)
+		"controls":
+			return controles.desenha(layout, sel, now)
+		"settings":
+			return opcoes.desenha(layout, sel, now)
+		"pause":
+			# 10 px mais largo de cada lado que os botoes + flor-cursor: a flor fica dentro do painel
+			moldura.painel(60, 22, 260, 156)
+			moldura.titulo(28, "PAUSA")
+		"complete":
+			resultado.desenha(layout, now, inicio_estado_ms)
+		"gameover":
+			fim_de_jogo.desenha(now)
+	return 0
