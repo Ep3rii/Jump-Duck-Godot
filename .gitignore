@@ -12,3 +12,15 @@ build/
 *.aab
 *.idsig
 *.pck
+
+# Godot-MCP (contem chave de acesso)
+.mcp.json
+.env
+
+# Plugin Godot-MCP e arquivos locais do editor (so nesta maquina)
+addons/godot_mcp/
+.ai-game-dev/
+.vscode/
+JumpDuck.csproj
+JumpDuck.sln
+.godot/mono/
