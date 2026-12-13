@@ -237,24 +237,24 @@ func _run() -> void:
 	for i in 4:  # o relogio da cutscene anda no quadro de PROCESSO (com a maquina ocupada, depois da fisica)
 		await get_tree().process_frame
 	var intro: Node2D = get_tree().current_scene
-	check(Game.estado.game_state == "cutscene" and not Game.estado.in_level and intro.t > 0.0, "jogo novo abre a cutscene inicial")
-	check(intro.DURATION >= 34.0, "cutscene inicial com ritmo calmo (~35 s)")
-	check(intro.CERCA_N >= 3 and intro.CERCA_X + intro.CERCA_N * 16.0 <= 300.0,
+	check(Game.estado.game_state == "cutscene" and not Game.estado.in_level and intro.relogio.t > 0.0, "jogo novo abre a cutscene inicial")
+	check(RoteiroInicial.DURATION >= 34.0, "cutscene inicial com ritmo calmo (~35 s)")
+	check(CenarioFazendaCutscene.CERCA_N >= 3 and CenarioFazendaCutscene.CERCA_X + CenarioFazendaCutscene.CERCA_N * 16.0 <= 300.0,
 		"cerca da intro inteira (um mourao a cada 16 px) e antes da arvore")
-	intro.t = intro.T_ENTREGA + 1.5
+	intro.relogio.t = RoteiroInicial.T_ENTREGA + 1.5
 	await frames(2)
-	check(intro.flor_pos() != null and intro.flor_pos().distance_to(intro.pata_pos() + Vector2(-7, -7)) < 1.0,
+	check(intro.flor.posicao() != null and intro.flor.posicao().distance_to(intro.pata.posicao() + Vector2(-7, -7)) < 1.0,
 		"o pato da a flor para a Pata")
-	intro.t = intro.T_AGARRA + 0.3
+	intro.relogio.t = RoteiroInicial.T_AGARRA + 0.3
 	await frames(2)
-	check(intro.pata_pos().distance_to(intro.gaviao_pos() + intro.GARRAS) < 1.0 and intro.duck_anim() == "look_up",
+	check(intro.pata.posicao().distance_to(intro.rei.posicao() + ReiGaviaoCutsceneInicial.GARRAS) < 1.0 and intro.pato.animacao() == "look_up",
 		"o Rei Gaviao agarra a Pata e o pato leva um susto")
-	intro.t = intro.T_PAIRA + 2.0
+	intro.relogio.t = RoteiroInicial.T_PAIRA + 2.0
 	await frames(2)
-	check(intro.flor_pos() != null and intro.flor_pos().y == intro.FLOOR_Y, "a flor caiu no chao")
-	intro.t = intro.T_CORAGEM + 1.0
+	check(intro.flor.posicao() != null and intro.flor.posicao().y == RoteiroInicial.FLOOR_Y, "a flor caiu no chao")
+	intro.relogio.t = RoteiroInicial.T_CORAGEM + 1.0
 	await frames(2)
-	check(intro.duck_anim() == "coragem" and intro._duck.sprite_frames.get_frame_count("coragem") == 16,
+	check(intro.pato.animacao() == "coragem" and intro.pato.sprite.sprite_frames.get_frame_count("coragem") == 16,
 		"o pato toma coragem (animacao de 16 quadros)")
 	await press_key(KEY_ENTER)
 	await wait_level()
@@ -583,7 +583,7 @@ func _run() -> void:
 	await wait_room("cutscene_inicial")
 	check(Game.estado.game_state == "cutscene" and not Game.estado.in_level, "CONTINUAR na fase 1 abre a cutscene inicial")
 	await frames(10)
-	get_tree().current_scene.t = 1.0  # (so pula depois de 0,5 s de cutscene)
+	get_tree().current_scene.relogio.t = 1.0  # (so pula depois de 0,5 s de cutscene)
 	await press_key(KEY_ENTER)  # pula a cutscene
 	await wait_level()
 	check(Game.estado.in_level and Game.estado.current_level_name == FIXTURE, "CONTINUAR entra na fase depois da cutscene")
@@ -1561,20 +1561,20 @@ func _test_gaviaozinho(gv: Node2D, chao: float) -> void:
 		if e != gv:
 			e.set_physics_process(false)
 			e.position = Vector2(-500, -500)
-	check(gv.cruise_y == chao - gv.altura_voo and gv.altura_voo == 20.0 and gv.velocidade < 0.5
-		and gv.tempo_avistar >= 30, "patrulha baixa (y=%.0f, 20 px acima do chao) e lenta (%.2f px/quadro)" % [gv.cruise_y, gv.velocidade])
-	check(load("res://scripts/nucleo/sprites.gd").has_art(gv.ARTE_ATAQUE), "arte nova do ataque (gaviaozinho_ataque.png)")
+	check(gv.corpo.cruise_y == chao - gv.altura_voo and gv.altura_voo == 20.0 and gv.velocidade < 0.5
+		and gv.tempo_avistar >= 30, "patrulha baixa (y=%.0f, 20 px acima do chao) e lenta (%.2f px/quadro)" % [gv.corpo.cruise_y, gv.velocidade])
+	check(load("res://scripts/nucleo/sprites.gd").has_art(DesenhoGaviaozinho.ARTE_ATAQUE), "arte nova do ataque (gaviaozinho_ataque.png)")
 	Game.partida.debug_invincible = true
-	gv.position = Vector2(gv.start_x, gv.cruise_y)
-	gv.dir = 1
-	gv._cooldown = 0
-	gv._avistar = 0.0
-	gv.state = "voo"
-	reset_player(Vector2(gv.start_x + 40.0, chao))
+	gv.position = Vector2(gv.corpo.start_x, gv.corpo.cruise_y)
+	gv.corpo.dir = 1
+	gv.corpo.cooldown = 0
+	gv.corpo.avistar = 0.0
+	gv.corpo.state = "voo"
+	reset_player(Vector2(gv.corpo.start_x + 40.0, chao))
 	var ate_avistar := -1
 	for i in 120:
 		await frames(1)
-		if gv.state != "voo":
+		if gv.corpo.state != "voo":
 			ate_avistar = i + 1
 			break
 	check(ate_avistar >= gv.tempo_avistar and ate_avistar <= gv.tempo_avistar + 10,
@@ -1583,15 +1583,15 @@ func _test_gaviaozinho(gv: Node2D, chao: float) -> void:
 	var em_solido := 0
 	for i in 600:
 		await frames(1)
-		dur[gv.state] = int(dur.get(gv.state, 0)) + 1
+		dur[gv.corpo.state] = int(dur.get(gv.corpo.state, 0)) + 1
 		if Solids.hits(Solids.snapshot(get_tree()), gv.get_mask()):
 			em_solido += 1
-		if gv.state == "voo":
+		if gv.corpo.state == "voo":
 			break
 	Game.partida.debug_invincible = false
 	check(int(dur.get("preparo", 0)) + 1 >= 16 and int(dur.get("investida", 0)) >= 16 and int(dur.get("recuperacao", 0)) >= 16,
 		"avistou: investida na hora com a animacao inteira (%s)" % [dur])
-	check(gv.state == "voo" and em_solido == 0, "e volta para a patrulha sem entrar em parede (%d quadros dentro)" % em_solido)
+	check(gv.corpo.state == "voo" and em_solido == 0, "e volta para a patrulha sem entrar em parede (%d quadros dentro)" % em_solido)
 
 
 ## Comeco de uma fase com entrada andando: o pato vem da borda (estado "chegando", sem obedecer
@@ -2804,20 +2804,20 @@ func _test_cutscene() -> void:
 	var scene: Node2D = get_tree().current_scene
 	check(Game.estado.game_state == "cutscene" and not get_tree().paused and not Game.estado.in_level,
 		"cutscene rodando (sem HUD nem pausa)")
-	var x0: float = scene.duck_x()
+	var x0: float = scene.pato.x()
 	await frames(30)
-	check(scene.t > 0.3 and scene.duck_x() > x0, "o pato entra andando")
-	scene.t = 8.0
+	check(scene.relogio.t > 0.3 and scene.pato.x() > x0, "o pato entra andando")
+	scene.relogio.t = 8.0
 	await frames(2)
-	check(scene.pata_x() == scene.PATA_STOP_X and scene.duck_x() == scene.DUCK_STOP_X,
+	check(scene.pata.x() == RoteiroFinal.PATA_STOP_X and scene.pato.x() == RoteiroFinal.DUCK_STOP_X,
 		"o pato e a Pata se encontram")
 	var fl := Game.progresso.flores_colhidas()
-	check(scene.buque == Pontuacao.buque_nivel(fl.x, fl.y), "buque pelas flores colhidas (%d de %d -> %d)" % [fl.x, fl.y, scene.buque])
+	check(scene.buque.nivel == Pontuacao.buque_nivel(fl.x, fl.y), "buque pelas flores colhidas (%d de %d -> %d)" % [fl.x, fl.y, scene.buque.nivel])
 	check(Pontuacao.buque_nivel(0, 40) == 0 and Pontuacao.buque_nivel(5, 40) == 1 and Pontuacao.buque_nivel(20, 40) == 2
 		and Pontuacao.buque_nivel(39, 40) == 2 and Pontuacao.buque_nivel(40, 40) == 3,
 		"nenhuma flor, uma flor, buque pequeno (metade) e buque grande (todas)")
-	check(scene.sunset() > 0.2 and scene.sunset() < 1.0, "o sol esta se pondo")
-	scene.t = scene.DURATION - 0.05
+	check(scene.ceu.sunset() > 0.2 and scene.ceu.sunset() < 1.0, "o sol esta se pondo")
+	scene.relogio.t = RoteiroFinal.DURATION - 0.05
 	await wait_room("menu")
 	await frames(3)
 	check(Game.estado.game_state == "credits" and Game.estado.credits_after_ending, "no fim vao os creditos com FIM")
@@ -3490,7 +3490,7 @@ func _test_cutscene_sempre() -> void:
 	await wait_room("cutscene_inicial")
 	check(Game.sala.room == "cutscene_inicial" and Game.estado.game_state == "cutscene", "FASES > fazenda abre a cutscene inicial")
 	await frames(10)
-	get_tree().current_scene.t = 1.0  # (so pula depois de 0,5 s de cutscene)
+	get_tree().current_scene.relogio.t = 1.0  # (so pula depois de 0,5 s de cutscene)
 	await press_key(KEY_ENTER)
 	await wait_level()
 	check(Game.estado.current_level_name == "tutorial", "pulando a cutscene entra na fazenda")

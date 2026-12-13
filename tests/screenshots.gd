@@ -128,9 +128,9 @@ func _run() -> void:
 	for momento in [[2.5, "06c_intro_passeio"], [5.0, "06c2_intro_cerca"], [9.0, "06d_intro_flor"], [11.8, "06e_intro_sombra"],
 			[14.9, "06f_intro_mergulho"], [19.0, "06g_intro_provoca"], [26.5, "06h_intro_torre"],
 			[30.4, "06i_intro_guarda_flor"], [33.5, "06j_intro_coragem"]]:
-		intro.t = momento[0]
+		intro.relogio.t = momento[0]
 		await shot(momento[1])
-	intro._finish()
+	intro.encerrar()
 	await wait_ready()
 	await frames(30)
 	await shot("07_tutorial_inicio")
@@ -383,23 +383,23 @@ func _run() -> void:
 	await shot("22l1_fase4_porta_da_torre")
 	# gaviaozinho novo: patrulha baixa e o "!" crescendo enquanto ele olha o pato
 	var gv := get_tree().current_scene.get_node("Entidades/Gaviaozinho1")
-	gv.position = Vector2(gv.start_x, gv.cruise_y)
-	gv.dir = 1
-	gv._cooldown = 0
-	gv.state = "voo"
+	gv.position = Vector2(gv.corpo.start_x, gv.corpo.cruise_y)
+	gv.corpo.dir = 1
+	gv.corpo.cooldown = 0
+	gv.corpo.state = "voo"
 	Game.partida.debug_invincible = true
-	p.position = Vector2(gv.start_x + 44.0, 192)
-	gv._avistar = 24.0
+	p.position = Vector2(gv.corpo.start_x + 44.0, 192)
+	gv.corpo.avistar = 24.0
 	await quadros_fisica(2)
 	await shot("22l2_fase4_gaviaozinho_avistando")
 	for i in 120:
-		if gv.state == "investida":
+		if gv.corpo.state == "investida":
 			break
 		await quadros_fisica(1)
 	await quadros_fisica(6)
 	await shot("22l3_fase4_gaviaozinho_investida")
 	for i in 120:
-		if gv.state == "recuperacao":
+		if gv.corpo.state == "recuperacao":
 			break
 		await quadros_fisica(1)
 	await quadros_fisica(10)
@@ -667,9 +667,9 @@ func _run() -> void:
 	var cs := get_tree().current_scene
 	for moment in [[2.5, "23n_cutscene_chegada"], [4.6, "23o_cutscene_pata_ve"],
 			[8.5, "23p_cutscene_encontro"], [13.0, "23q_cutscene_por_do_sol"], [19.8, "23r_cutscene_fim"]]:
-		cs.t = moment[0]
+		cs.relogio.t = moment[0]
 		await shot(moment[1])
-	cs.t = cs.DURATION - 0.05
+	cs.relogio.t = RoteiroFinal.DURATION - 0.05
 	for i in 300:
 		await frames(1)
 		if not Game.estado.transitioning and Game.sala.room == "menu":
