@@ -8,7 +8,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import Canvas, load_png, hexc, mapa_paleta, na_paleta  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.leitura import load_png  # noqa: E402
+from pixelkit.paleta import hexc, mapa_paleta, na_paleta  # noqa: E402
 from estilo import Desenho, P, conferir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))

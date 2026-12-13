@@ -38,7 +38,9 @@ import fazenda as FZ    # noqa: E402
 import cenario as CN    # noqa: E402
 import torre_rei as TR  # noqa: E402
 import portais as PT    # noqa: E402
-from pixelkit import Canvas, save_gif, contorna, CONTORNO, CONTORNO_FOLHA, CONTORNO_PEDRA  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.contorno import contorna, CONTORNO, CONTORNO_FOLHA, CONTORNO_PEDRA  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
 sys.argv = _ARGV
 
 ROOT = os.path.dirname(os.path.dirname(HERE))

@@ -8,9 +8,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import Canvas, load_png, hexc, save_gif, AMPLIADOS_4X  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
+from pixelkit.leitura import load_png  # noqa: E402
+from pixelkit.paleta import hexc  # noqa: E402
+from pixelkit.pecas_do_jogo import AMPLIADOS_4X  # noqa: E402
 from estilo import Desenho, P  # noqa: E402
-from objetos import x2  # noqa: E402
+from objetos_partes.desenho_16 import x2  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")

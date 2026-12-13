@@ -25,7 +25,8 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import CONTORNO, save_gif  # noqa: E402
+from pixelkit.contorno import CONTORNO  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
 from animais import render, confere, distintos, tira_pil  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))

@@ -339,7 +339,7 @@ Definida a partir do pato e do tileset originais (25/11/2026). Vale para todos o
 | Regra | Como é |
 |---|---|
 | **Grade** | 16 px por bloco (como o original), gravados em 1:1. Chefes maiores (72x32 e 48x48). Nada de meio pixel, rotação ou escala quebrada. |
-| **Contorno** | 1 pixel, contínuo, seguindo só as bordas (sem pixel sobrando nos cantos de dentro), nunca preto puro. Hoje a cor é a da **família** (`CONTORNO_*` em `tools/arte/pixelkit.py`): `262b44` pato e Pata, `3e2731` bichos/inimigos/itens/objetos, `193c3e` vegetação, `181425` pedra da torre e molduras. (No começo era cinza `#636363` no pato e verde `#1d6b22` no terreno.) |
+| **Contorno** | 1 pixel, contínuo, seguindo só as bordas (sem pixel sobrando nos cantos de dentro), nunca preto puro. Hoje a cor é a da **família** (`CONTORNO_*` em `tools/arte/pixelkit/contorno.py`): `262b44` pato e Pata, `3e2731` bichos/inimigos/itens/objetos, `193c3e` vegetação, `181425` pedra da torre e molduras. (No começo era cinza `#636363` no pato e verde `#1d6b22` no terreno.) |
 | **Preenchimento** | Cor chapada, mais no máximo 1 ou 2 tons de sombra onde o volume dobra (barriga do pato `#e2e2e2`, base da terra `#d89d40` / `#99692c`). Sem degradê, sem pontilhado, sem suavização e sem textura de ruído. |
 | **Paleta** | **Endesga 32** em todos os assets (viva, a mais parecida com a original). Poucas cores por sprite. |
 | **Formas** | Silhuetas simples e quadradas, fáceis de ler, degraus de pixel limpos (sem pixel solto). Detalhe mínimo: o olho é 1 pixel, sem pupila nem brilho. |
@@ -409,7 +409,7 @@ Os geradores antigos (`pato16.py`, `pato.py`, `tileset.py`, `tileset_novos.py`, 
 `fundos.py`, `pedra.py`, `itens.py`, `inimigos.py`, `lote_base.py`, `chefes.py`,
 `cutscene_arte.py`, `objetos.py`, `animais.py`, `fazenda.py`, `portais.py`, `torre_rei.py`,
 `escadas.py`) continuam na pasta porque os `revisao_*.py` importam funções deles; veja no
-[README](README.md#arte) quais não devem rodar com `--salvar`. `estilo.py` e `pixelkit.py` são a
+[README](README.md#arte) quais não devem rodar com `--salvar`. `estilo.py` e o pacote `pixelkit/` são a
 base comum; `gif_jogo.py` faz GIFs a partir de quadros gravados por `tests/gif_fundo.tscn`.
 Cada sprite novo só entra
 no jogo depois de aprovado; o pé do pato fica apoiado sobre a borda do chão (o contorno de baixo

@@ -12,7 +12,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import Canvas, load_png, save_gif  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
+from pixelkit.leitura import load_png  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SPR = os.path.join(HERE, "originais")  # sprites originais do GameMaker (referencia)

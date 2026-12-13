@@ -32,7 +32,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from PIL import Image  # noqa: E402
-from pixelkit import Canvas, hexc, save_gif, contorna  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.contorno import contorna  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
+from pixelkit.paleta import hexc  # noqa: E402
 import chefes as ch  # noqa: E402
 import revisao_05_chefes as r5  # noqa: E402
 

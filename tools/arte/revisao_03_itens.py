@@ -32,7 +32,9 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import Canvas, save_gif, CONTORNO, CONTORNO_FOLHA  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.contorno import CONTORNO, CONTORNO_FOLHA  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
 from torre_rei import (c, PAL, vazio, pinta, borda_fora, relevo, mapa, tira_img, canvas,  # noqa: E402
                        CHAVE as CHAVE_REI, RUBI)
 

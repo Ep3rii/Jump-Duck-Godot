@@ -11,8 +11,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import pixelkit as K  # noqa: E402
-from pixelkit import Canvas  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.pecas_do_jogo import AMPLIADOS_4X, SEM_REDUCAO, emenda, nome_da_peca, quadro_de  # noqa: E402
 
 PREFIXO = {"cenario": "cenario/", "fundos": "fundo/"}
 BG = (118, 194, 246, 255)
@@ -20,16 +20,16 @@ BG = (118, 194, 246, 255)
 
 def final16(rel, img):
     """O que o save() gravaria para a peca 'rel' (ex.: 'raposa.png', 'fundo/sol.png')."""
-    nome = K._nome(rel)
-    if nome in K.AMPLIADOS_4X:
+    nome = nome_da_peca(rel)
+    if nome in AMPLIADOS_4X:
         try:  # alguns geradores entregam a grade de 32 e so ampliam 4x na hora de gravar
             img = img._reduz(4)
         except AssertionError:
             pass
-    if nome in K.SEM_REDUCAO:
+    if nome in SEM_REDUCAO:
         return img
-    fw, fh = K._quadro_de(rel, img.w, img.h)
-    return img.reduz2(fw, fh, K.emenda(rel)).paleta()
+    fw, fh = quadro_de(rel, img.w, img.h)
+    return img.reduz2(fw, fh, emenda(rel)).paleta()
 
 
 def tira(qs):

@@ -23,7 +23,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import Canvas, hexc  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.paleta import hexc  # noqa: E402
 
 PATO = 32  # altura do pato na grade (a regua de tudo)
 

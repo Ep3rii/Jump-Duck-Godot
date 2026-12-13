@@ -6,7 +6,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import Canvas, load_png  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.leitura import load_png  # noqa: E402
 import tileset as T  # noqa: E402
 
 GRAMA = (0x2e, 0xcf, 0x2e, 255)

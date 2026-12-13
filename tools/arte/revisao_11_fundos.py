@@ -46,7 +46,8 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import ENDESGA32, CONTORNO, CONTORNO_FOLHA, CONTORNO_PEDRA  # noqa: E402
+from pixelkit.contorno import CONTORNO, CONTORNO_FOLHA, CONTORNO_PEDRA  # noqa: E402
+from pixelkit.paleta import ENDESGA32  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")

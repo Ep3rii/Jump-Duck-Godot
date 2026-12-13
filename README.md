@@ -123,7 +123,7 @@ A regra é **pixel art 16x16** (1 pixel do arquivo = 1 pixel do jogo) na paleta 
 blocos e entidades pequenas em **16x16**, chefes maiores (jacaré 88x36, gavião 48x48), e
 toda animação com 16 quadros **realmente diferentes**. Contorno de 1 px por família: `262b44`
 pato e Pata, `3e2731` bichos/inimigos/itens/objetos, `193c3e` vegetação, `181425` pedra da
-torre e molduras (constantes `CONTORNO_*` em `tools/arte/pixelkit.py`). A janela desenha em
+torre e molduras (constantes `CONTORNO_*` em `tools/arte/pixelkit/contorno.py`). A janela desenha em
 alta resolução (`stretch mode` = `canvas_items`).
 
 **Revisão de arte (fonte atual):** as peças refeitas na revisão saem dos scripts

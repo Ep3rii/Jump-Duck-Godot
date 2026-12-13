@@ -38,7 +38,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fonte  # noqa: E402  (so os glifos de 7 px, de base para a fonte grande)
-from pixelkit import CONTORNO_PEDRA  # noqa: E402
+from pixelkit.contorno import CONTORNO_PEDRA  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")

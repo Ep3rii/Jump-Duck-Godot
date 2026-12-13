@@ -53,12 +53,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from PIL import Image  # noqa: E402
-from pixelkit import Canvas, hexc, save_gif, contorna, ENDESGA32  # noqa: E402
-from pixelkit import CONTORNO, CONTORNO_FOLHA, CONTORNO_PEDRA  # noqa: E402
+from pixelkit.canvas import Canvas  # noqa: E402
+from pixelkit.contorno import contorna, CONTORNO, CONTORNO_FOLHA, CONTORNO_PEDRA  # noqa: E402
+from pixelkit.gif import save_gif  # noqa: E402
+from pixelkit.paleta import hexc, ENDESGA32  # noqa: E402
 from estilo import Desenho  # noqa: E402
 import chefes as ch  # noqa: E402
 import inimigos as ini  # noqa: E402
-import objetos as ob  # noqa: E402
+from objetos_partes import cores as ob_cores  # noqa: E402
+from objetos_partes import portoes as ob_portoes  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ARTE = os.path.join(ROOT, "assets", "sprites", "arte")
@@ -815,8 +818,8 @@ def tira_gaviao():
 # =====================================================================================
 # portoes das arenas (16x48)
 # =====================================================================================
-PW, PH = ob.PORTAO_W, ob.PORTAO_H
-ALTURAS = ob.PORTAO_ALTURAS
+PW, PH = ob_portoes.PORTAO_W, ob_portoes.PORTAO_H
+ALTURAS = ob_portoes.PORTAO_ALTURAS
 
 
 def _corta(cheio, h, de_baixo):
@@ -838,17 +841,17 @@ def _borda_troca(cv, de, para):
 
 def _fazenda_cheio(inclina=(0, 0)):
     """Barranco de objetos.py com os dois juncos inclinados (deslocamento da ponta)."""
-    cv = ob._portao_fazenda_cheio()
+    cv = ob_portoes.portao_fazenda_cheio()
     # tira os juncos originais (linhas 0..3 nas colunas 6 e 11) e redesenha inclinados
     for x in (6, 11):
         for y in range(0, 4):
-            if cv.px[y][x] in (ob.E_VERDE_L, ob.E_GRAMA_ESC):
+            if cv.px[y][x] in (ob_cores.E_VERDE_L, ob_cores.E_GRAMA_ESC):
                 cv.px[y][x] = None
     for (x, h), lean in zip(((6, 4), (11, 3)), inclina):
         for t in range(h + 1):  # t = 0 base (linha 3) .. h ponta
             y = 3 - t
             dx = int(round(lean * t / h)) if h else 0
-            cv.px[y][x + dx] = ob.E_GRAMA_ESC if t == h else ob.E_VERDE_L
+            cv.px[y][x + dx] = ob_cores.E_GRAMA_ESC if t == h else ob_cores.E_VERDE_L
     return cv
 
 
@@ -861,29 +864,29 @@ def portao_fazenda(q):
         y = 14 if q == 10 else 24
         for x in (0, 15):
             if cv.px[y][x] is None:
-                cv.px[y][x] = ob.E_TERRA_S if x == 0 else ob.E_CONT
-    _borda_troca(cv, ob.E_GRAMA_ESC, C_FOLHA)
+                cv.px[y][x] = ob_cores.E_TERRA_S if x == 0 else ob_cores.E_CONT
+    _borda_troca(cv, ob_cores.E_GRAMA_ESC, C_FOLHA)
     # laterais da tampa de grama (abaixo das 2 linhas de cima) no contorno da terra: o barranco
     # le como um bloco so de terra com a grama por cima
     for y in range(2, PH):
         for x in (1, 14):
             if cv.px[y][x] == C_FOLHA and cv.px[y - 2][x] is not None:
-                cv.px[y][x] = ob.E_CONT
+                cv.px[y][x] = ob_cores.E_CONT
     return cv
 
 
 def portao_torre(q):
-    cheio = ob._portao_torre_cheio()
+    cheio = ob_portoes.portao_torre_cheio()
     cv = _corta(cheio, ALTURAS[q], False)
-    _borda_troca(cv, ob.E_FERRO_ESC, C_PEDRA)
+    _borda_troca(cv, ob_cores.E_FERRO_ESC, C_PEDRA)
     # brilho descendo pelas barras depois do baque e faiscas no chao (linha vazia de baixo)
     brilho = {10: 3, 11: 10, 12: 17, 13: 24, 14: 31}
     if q in brilho:
         for x0 in (1, 6, 11):
             y = brilho[q] + (x0 // 5)
-            if cv.px[y][x0 + 1] == ob.E_PEDRA_L:
+            if cv.px[y][x0 + 1] == ob_cores.E_PEDRA_L:
                 cv.px[y][x0 + 1] = BRANCO
-                if cv.px[y + 1][x0 + 1] == ob.E_PEDRA_L:
+                if cv.px[y + 1][x0 + 1] == ob_cores.E_PEDRA_L:
                     cv.px[y + 1][x0 + 1] = BRANCO
     faiscas = {10: ((0, 47, AMARELO), (5, 47, BRANCO), (10, 47, AMARELO), (15, 47, BRANCO)),
                12: ((0, 46, AMARELO), (15, 46, AMARELO)),

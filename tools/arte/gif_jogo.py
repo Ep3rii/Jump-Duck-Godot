@@ -7,7 +7,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import load_png, _lzw  # noqa: E402
+from pixelkit.gif import codifica_lzw  # noqa: E402
+from pixelkit.leitura import load_png  # noqa: E402
 
 SRC = os.path.join(os.environ.get("APPDATA", ""), "Godot", "app_userdata", "Jump Duck", "gif")
 OUT = os.path.join(HERE, "saida")
@@ -46,7 +47,7 @@ def monta(cena, delay_cs=5):
         out += b"\x21\xf9\x04\x00" + struct.pack("<H", delay_cs) + b"\x00\x00"
         out += b"\x2c" + struct.pack("<HHHHB", 0, 0, w, h, 0)
         out += bytes([bits])
-        data = _lzw(ind, bits)
+        data = codifica_lzw(ind, bits)
         for i in range(0, len(data), 255):
             chunk = data[i:i + 255]
             out += bytes([len(chunk)]) + chunk
