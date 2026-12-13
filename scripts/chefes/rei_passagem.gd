@@ -9,11 +9,10 @@ extends Node2D
 ## 'zona_tensa') e quando o portao abre (portao_topo.gd); comecar a fase de novo tambem desliga
 ## (game.gd begin_level). Num dano com volta ao checkpoint (que fica no alto), a musica volta ao
 ## normal e so fica tensa de novo depois de CALMA quadros com o pato de pe.
-## So a arte e os quadros do chefe (gaviao_chefe.gd, chefe_gaviao.png) sao reaproveitados: este
+## So a arte e os quadros do chefe (TiraGaviao, chefe_gaviao.png) sao reaproveitados: este
 ## no nao e inimigo (nao machuca, nao leva golpe).
 ## A posicao do no e a do Rei (o centro do corpo); 'entrada', 'parada' e 'saida' sao px do mundo.
 
-const GaviaoChefe := preload("res://scripts/chefes/gaviao_chefe.gd")
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 
@@ -167,19 +166,19 @@ func _process(_delta: float) -> void:
 
 ## Quadro da tira do chefe: voo (batendo as asas) e, parado falando, o bico mexendo.
 func _quadro() -> int:
-	if estado == "fala" and GaviaoChefe._tem_bloco(GaviaoChefe.B_FALA):
-		return GaviaoChefe.B_FALA + int(_anim / 2.0) % 16
+	if estado == "fala" and TiraGaviao.tem_bloco(TiraGaviao.B_FALA):
+		return TiraGaviao.B_FALA + int(_anim / 2.0) % 16
 	var passo := 1.2 if estado == "indo" else 1.5
-	return GaviaoChefe.B_VOO + int(_anim / passo) % 16
+	return TiraGaviao.B_VOO + int(_anim / passo) % 16
 
 
 func _draw() -> void:
-	var t := Sprites.art(GaviaoChefe.ARTE)
+	var t := Sprites.art(TiraGaviao.ARTE)
 	if t == null:
 		return
-	var qa: Vector3 = GaviaoChefe._quadro_arte()
-	var pivo: Vector2 = GaviaoChefe._pivo()
-	var q := posmod(_quadro(), GaviaoChefe._n_quadros())
+	var qa: Vector3 = TiraGaviao.quadro_arte()
+	var pivo: Vector2 = TiraGaviao.pivo()
+	var q := posmod(_quadro(), TiraGaviao.n_quadros())
 	var ajuste := position.round() - position  # desenho preso a grade de pixels
 	draw_set_transform(ajuste, 0.0, Vector2(-1, 1) if _dir < 0 else Vector2.ONE)
 	draw_texture_rect_region(t, Rect2(-pivo, Vector2(qa.x, qa.y)),

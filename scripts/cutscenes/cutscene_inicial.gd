@@ -30,12 +30,11 @@ const PATA_FELIZ := 32
 const PATA_AGARRADA := 48
 const PATA_RECEBE := 64
 const PATA_PIVO_AGARRADA := Vector2(5, 6)
-## Rei Gaviao: chefe_gaviao.png, a mesma tira do chefe (gaviao_chefe.gd: 192 quadros de 48 por
+## Rei Gaviao: chefe_gaviao.png, a mesma tira do chefe (TiraGaviao: 192 quadros de 48 por
 ## linha, 5 linhas de dano; aqui so a linha 0). Blocos, tamanho do quadro e pivo vem de la
-## (B_VOO, B_GRITO, B_MERGULHO, _quadro_arte(), _n_quadros(), _pivo()): refazer a arte nao
+## (B_VOO, B_GRITO, B_MERGULHO, quadro_arte(), n_quadros(), pivo()): refazer a arte nao
 ## desalinha a cutscene.
-const GaviaoChefe := preload("res://scripts/chefes/gaviao_chefe.gd")
-const GAVIAO := GaviaoChefe.ARTE
+const GAVIAO := TiraGaviao.ARTE
 const GAVIAO_INICIO := Vector2(430, -40)
 const GAVIAO_PAIRA := Vector2(232, 92)  # pairando para provocar o pato
 const GAVIAO_SAIDA := Vector2(340, -60)  # para o alto, rumo a torre ao fundo (a direita)
@@ -427,26 +426,26 @@ func _draw_gaviao() -> void:
 	var tex := Sprites.art(GAVIAO)
 	if tex == null:
 		return
-	var fw := GaviaoChefe._quadro_arte().x
-	var fh := GaviaoChefe._quadro_arte().y
-	var nq := GaviaoChefe._n_quadros()
+	var fw := TiraGaviao.quadro_arte().x
+	var fh := TiraGaviao.quadro_arte().y
+	var nq := TiraGaviao.n_quadros()
 	var q: int
 	if t < T_AGARRA:
 		# mergulho: a entrada (asa fechando) toca uma vez e o resto repete o laco, como em
-		# gaviao_chefe.gd _quadro_mergulho (entrada de 8 quadros na tira nova, 12 na antiga)
+		# MergulhoGaviao.quadro_mergulho (entrada de 8 quadros na tira nova, 12 na antiga)
 		var k := int(_phase(T_MERGULHO, T_AGARRA) * 12.0)
-		var entrada := 8 if nq >= GaviaoChefe.QUADROS else 12
+		var entrada := 8 if nq >= TiraGaviao.QUADROS else 12
 		if k >= entrada:
 			k = entrada + (k - entrada) % (16 - entrada)
-		q = GaviaoChefe.B_MERGULHO + k
+		q = TiraGaviao.B_MERGULHO + k
 	elif t < T_SOBE or (t > T_PAIRA + 0.4 and t < T_PAIRA + 1.4):
-		q = GaviaoChefe.B_GRITO + int(t * 16.0) % 16  # grito
+		q = TiraGaviao.B_GRITO + int(t * 16.0) % 16  # grito
 	else:
-		q = GaviaoChefe.B_VOO + int(t * 14.0) % 16  # voo
+		q = TiraGaviao.B_VOO + int(t * 14.0) % 16  # voo
 	q = posmod(q, nq)
 	# desce vindo da direita e paira olhando o pato (esquerda); sobe indo para a torre (direita)
 	var esquerda := t < T_VOA
-	var pivo := GaviaoChefe._pivo()
+	var pivo := TiraGaviao.pivo()
 	draw_set_transform(gaviao_pos(), 0.0, Vector2(-1, 1) if esquerda else Vector2.ONE)
 	draw_texture_rect_region(tex, Rect2(-pivo, Vector2(fw, fh)), Rect2(q * fw, 0, fw, fh))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

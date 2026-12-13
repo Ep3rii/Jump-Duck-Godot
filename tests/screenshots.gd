@@ -45,11 +45,11 @@ func shot(file_name: String) -> void:
 ## console: a captura seguinte vai mostrar outro momento.
 func _wait_state(n: Node, s: String) -> void:
 	for i in 300:
-		if not is_instance_valid(n) or n.state == s:
+		if not is_instance_valid(n) or n.corpo.state == s:
 			return
 		await quadros_fisica(1)
 	if is_instance_valid(n):
-		print("AVISO: ", s, " nao chegou (", n.name, " ficou em ", n.state, ")")
+		print("AVISO: ", s, " nao chegou (", n.name, " ficou em ", n.corpo.state, ")")
 
 
 ## Tecla de verdade (evento), para quem le "just_pressed" (placas).
@@ -294,30 +294,30 @@ func _run() -> void:
 	p.position = Vector2(1072, 256)
 	await quadros_fisica(60)
 	boss.position.x = 1010.0
-	boss.force_state("aviso", 999)
-	boss.position.y = boss._surface() + boss.DEEP
+	boss.ciclo.force_state("aviso", 999)
+	boss.position.y = boss.corpo.surface() + boss.corpo.DEEP
 	await quadros_fisica(20)
 	await shot("22h_fase3_bolhas")
-	boss._target_x = 1072.0
+	boss.corpo.target_x = 1072.0
 	boss.position.x = 1072.0
-	boss._start_leap(p)
+	boss.nado.start_leap(p)
 	await quadros_fisica(14)
 	await shot("22i_fase3_salto")
 	# o bote vai para a ponta do tronco em que o pato esta (aviso: bolhas e a boca abrindo)
 	p.position = Vector2(992, 290)
 	await quadros_fisica(20)
 	# fim do aviso (BITE_WARN_TIME 54): faltando 6 quadros a boca ja esta quase escancarada
-	boss.force_state("mordida_aviso", 56)
+	boss.ciclo.force_state("mordida_aviso", 56)
 	await quadros_fisica(50)
 	await shot("22j_fase3_mordida")
 	# esquiva: o pato pulou para o tronco vizinho e o bote passa por baixo dele
 	p.corpo.player_state = "alive"
 	p.corpo.invulnerability_timer = 0
 	p.position = Vector2(905, 290)
-	boss.state = "mordida_aviso"
-	boss._timer = 999
-	boss.dir = 1
-	boss.position = Vector2(933, boss._surface())
+	boss.corpo.state = "mordida_aviso"
+	boss.corpo.timer = 999
+	boss.corpo.dir = 1
+	boss.position = Vector2(933, boss.corpo.surface())
 	await quadros_fisica(30)
 	await shot("22j0_fase3_esquiva_tronco_vizinho")
 	# pisao no meio da mordida (vale mesmo com ele atacando)
@@ -333,12 +333,12 @@ func _run() -> void:
 	p.corpo.player_state = "alive"
 	p.position = Vector2(842, 330)
 	p.corpo.swim = "dive"
-	boss.force_state("preso", 999)
+	boss.ciclo.force_state("preso", 999)
 	await quadros_fisica(10)
 	await shot("22k_fase3_preso_no_tronco")
-	var tr_mordido: Node2D = boss._tronco
+	var tr_mordido: Node2D = boss.mordida.tronco
 	p.corpo.swim = "none"
-	p.position = Vector2(tr_mordido.get_rect().position.x + 36.0 if boss.dir == 1 else tr_mordido.get_rect().end.x - 36.0, 296)
+	p.position = Vector2(tr_mordido.get_rect().position.x + 36.0 if boss.corpo.dir == 1 else tr_mordido.get_rect().end.x - 36.0, 296)
 	p.corpo.spdv = 0.0
 	await quadros_fisica(20)
 	await shot("22k0_fase3_pato_na_ponta_do_tronco_mordido")
@@ -425,7 +425,7 @@ func _run() -> void:
 	await quadros_fisica(60)
 	await shot("22s_fase5_rei_fala")
 	Game.legendas.pular_todas()  # a fala que espera o jogador nao fica aberta por cima do duelo
-	rei.force_state("atordoado", 999)
+	rei.ciclo.force_state("atordoado", 999)
 	await quadros_fisica(10)
 	await shot("22t_fase5_rei_tonto")
 	rei.hp = 1
@@ -590,7 +590,7 @@ func _run() -> void:
 	var hawk := get_tree().current_scene.get_node("Entidades/Gaviao")
 	p.position = Vector2(300 + 1328, 192)
 	for i in 1200:  # as falas do Rei antes da luta (passam sozinhas: falas_automaticas) levam alguns segundos
-		if not is_instance_valid(hawk) or not hawk.state in ["espera", "fala"]:
+		if not is_instance_valid(hawk) or not hawk.corpo.state in ["espera", "fala"]:
 			break
 		await quadros_fisica(1)
 	await _wait_state(hawk, "aviso")
@@ -600,8 +600,8 @@ func _run() -> void:
 	await quadros_fisica(8)
 	await shot("23i_final_mergulho")
 	hawk.position = Vector2(222 + 1328, 183)
-	hawk.dir = 1
-	hawk.force_state("carga_aviso", 20)
+	hawk.corpo.dir = 1
+	hawk.ciclo.force_state("carga_aviso", 20)
 	p.position = Vector2(248 + 1328, 144)
 	await quadros_fisica(10)
 	await shot("23j_final_carga_aviso")
@@ -614,7 +614,7 @@ func _run() -> void:
 	await shot("23k1_final_pisao_na_investida")
 	hawk._hurt_until = -1
 	hawk.position = Vector2(470 + 1328, 184)
-	hawk.force_state("atordoado", 999)
+	hawk.ciclo.force_state("atordoado", 999)
 	await _wait_state(hawk, "atordoado")
 	await quadros_fisica(10)
 	await shot("23l_final_atordoado")
@@ -625,7 +625,7 @@ func _run() -> void:
 	await quadros_fisica(30)
 	hawk._hurt_until = -1
 	hawk.position = Vector2(370 + 1328, 130)
-	hawk.force_state("voo", 999)
+	hawk.ciclo.force_state("voo", 999)
 	var cx_f := get_tree().current_scene.get_node("Itens/Caixa1")
 	cx_f.position = hawk.position + Vector2(-10, 8)
 	cx_f.state = "thrown"
@@ -642,7 +642,7 @@ func _run() -> void:
 	await shot("23l3_final_meio_bloco")
 	hawk.hp = 6
 	hawk._hurt_until = -1
-	hawk.force_state("atordoado", 999)
+	hawk.ciclo.force_state("atordoado", 999)
 	p.position = Vector2(hawk.position.x, 150)
 	p.corpo.spdv = 2.0
 	await quadros_fisica(30)

@@ -1286,20 +1286,20 @@ func _test_fase3() -> void:
 	var meio: float = arena.retangulo.get_center().x
 	check(arena.retangulo.size.x == 384.0, "arena do jacare cabe inteira na tela (camera parada)")
 	check(is_equal_approx(arena.portoes_entrada[0].x + 8.0 - meio, meio - (arena.portoes_saida[0].x + 8.0))
-		and is_equal_approx(boss.water.get_rect().get_center().x, meio),
+		and is_equal_approx(boss.corpo.water.get_rect().get_center().x, meio),
 		"portoes e lago espelhados em volta do meio da arena")
 	check(not arena.retangulo.grow(64.0).has_point(node("Itens/Checkpoint1").position),
 		"checkpoint antes da arena, com folga da margem de deteccao (o pato reaparece fora dela)")
-	check(boss.state == "espera" and arena.estado == "aberta" and not Game.sala.camera_limit.has_area(),
+	check(boss.corpo.state == "espera" and arena.estado == "aberta" and not Game.sala.camera_limit.has_area(),
 		"chefe espera e a arena esta aberta")
 	# o lago vai de portao a portao (sem canto seco): o corpo do chefe nunca entra num portao
 	# (senao o portao espera para sempre), mas colado no portao o pato continua ao alcance
-	var nado: Rect2 = boss.water.get_rect()
+	var nado: Rect2 = boss.corpo.water.get_rect()
 	check(nado == Rect2(816, 304, 352, 80), "lago de portao a portao (%s)" % [nado])
 	for cel in [Vector2i(51, 19), Vector2i(52, 19), Vector2i(71, 19), Vector2i(72, 19)]:
 		check((node("Terreno") as TileMapLayer).get_cell_source_id(cel) == -1, "sem canto seco no lago (celula %s vazia)" % [cel])
-	var mais_esq: float = boss._clamp_x(nado.position.x) - boss.HALF_W
-	var mais_dir: float = boss._clamp_x(nado.end.x) + boss.HALF_W
+	var mais_esq: float = boss.corpo.clamp_x(nado.position.x) - boss.corpo.HALF_W
+	var mais_dir: float = boss.corpo.clamp_x(nado.end.x) + boss.corpo.HALF_W
 	for g in arena._entrada + arena._saida:
 		check(mais_dir <= g.get_rect().position.x or mais_esq >= g.get_rect().end.x,
 			"o corpo do chefe nunca entra no portao em x=%.0f" % g.position.x)
@@ -1328,8 +1328,8 @@ func _test_fase3() -> void:
 	check(player().position.x >= ent.get_rect().end.x + 6.0, "a barreira invisivel segura o pato (x=%.0f)" % player().position.x)
 	check(Game.sala.cam_pos.x >= arena.retangulo.position.x and Game.sala.cam_pos.x + 384.0 <= arena.retangulo.end.x,
 		"camera nao mostra nada fora da arena (x=%.0f)" % Game.sala.cam_pos.x)
-	check(boss.state != "espera" and Game.partida.boss_hp == 5, "portoes fechados: chefe acorda (%s)" % boss.state)
-	check(boss.dano() == 0, "chefe inteiro, sem marcas de dano")
+	check(boss.corpo.state != "espera" and Game.partida.boss_hp == 5, "portoes fechados: chefe acorda (%s)" % boss.corpo.state)
+	check(boss.corpo.dano() == 0, "chefe inteiro, sem marcas de dano")
 
 	# ciclo completo sozinho (pato invencivel nadando longe da ponta do tronco: o bote crava)
 	Game.partida.debug_invincible = true
@@ -1337,7 +1337,7 @@ func _test_fase3() -> void:
 	var seen := {}
 	for i in 1500:
 		await frames(1)
-		seen[boss.state] = true
+		seen[boss.corpo.state] = true
 		if seen.has("preso"):
 			break
 	Game.partida.debug_invincible = false
@@ -1345,8 +1345,8 @@ func _test_fase3() -> void:
 		and seen.has("preso") and not seen.has("dor"),
 		"ciclo: bolhas, salto, aviso do bote e mordida presa no tronco, sem dor de dente (%s)" % [seen.keys()])
 	var arte_j: Texture2D = load("res://scripts/nucleo/sprites.gd").art("chefe_jacare")
-	check(arte_j != null and arte_j.get_width() == 88 * boss.QUADROS and arte_j.get_height() == 36 * 5
-		and boss.QUADROS == 112, "arte nova do jacare: quadros de 88x36 (boca longa), 7 estados de 16 e 5 linhas de dano")
+	check(arte_j != null and arte_j.get_width() == 88 * boss.desenho.QUADROS and arte_j.get_height() == 36 * 5
+		and boss.desenho.QUADROS == 112, "arte nova do jacare: quadros de 88x36 (boca longa), 7 estados de 16 e 5 linhas de dano")
 
 	print("-- troncos boiando")
 	var tronco: Node2D = node("Mecanicas/TroncoArena1")
@@ -1359,50 +1359,50 @@ func _test_fase3() -> void:
 	reset_player(Vector2(904, 298))
 	await frames(20)
 	boss.position = Vector2(904, boss.position.y)
-	boss._target_x = 904.0
-	boss.leaps_left = 1
-	boss.force_state("aviso", 1)
+	boss.corpo.target_x = 904.0
+	boss.corpo.leaps_left = 1
+	boss.ciclo.force_state("aviso", 1)
 	await frames(80)
 	check(Game.partida.player_lives == Game.partida.max_lives - 1, "salto do chefe acerta o pato no tronco")
 
 	print("-- pisao vale mesmo com o jacare atacando")
 	reset_player(Vector2(1040, 230))  # (no vao entre os troncos 2 e 3)
-	boss.force_state("mordida_aviso", 999)  # (vai para a ponta do tronco mais perto do pato)
+	boss.ciclo.force_state("mordida_aviso", 999)  # (vai para a ponta do tronco mais perto do pato)
 	await frames(1)
 	player().corpo.spdv = 3.0
 	await frames(25)
-	check(boss.hp == 4 and boss.state == "ferido" and Game.partida.player_lives == Game.partida.max_lives,
-		"pisar no jacare na hora da mordida tambem acerta (hp %d, %s)" % [boss.hp, boss.state])
+	check(boss.hp == 4 and boss.corpo.state == "ferido" and Game.partida.player_lives == Game.partida.max_lives,
+		"pisar no jacare na hora da mordida tambem acerta (hp %d, %s)" % [boss.hp, boss.corpo.state])
 	boss.hp = 5
 	Game.partida.boss_hp = 5
 	boss._hurt_until = -1
-	boss.force_state("aviso", 999)
-	boss.position.y = boss._surface() + boss.DEEP
+	boss.ciclo.force_state("aviso", 999)
+	boss.position.y = boss.corpo.surface() + boss.corpo.DEEP
 	await frames(2)
-	check(not boss.stompable and not boss.pode_levar_golpe(), "submerso (bolhas) nao da para pisar")
+	check(not boss.stompable and not boss.vida.pode_levar_golpe(), "submerso (bolhas) nao da para pisar")
 	boss.hit(1)
 	check(boss.hp == 5, "submerso o golpe nao conta")
 
 	# mordida pega quem nada perto
 	reset_player(Vector2(1110, 310))
 	boss.position = Vector2(1080, boss.position.y)
-	boss.dir = 1
-	boss.force_state("mordida_aviso", 5)
+	boss.corpo.dir = 1
+	boss.ciclo.force_state("mordida_aviso", 5)
 	await frames(30)
 	check(Game.partida.player_lives == Game.partida.max_lives - 1, "mordida pega quem esta perto")
 
 	# sem canto seguro: colado no portao da entrada o salto (so vertical) ainda pega o pato
 	reset_player(Vector2(823, 310))
-	boss.position = Vector2(boss._clamp_x(0.0), boss.position.y)
-	boss._target_x = boss.position.x
-	boss.leaps_left = 1
-	boss.force_state("aviso", 1)
+	boss.position = Vector2(boss.corpo.clamp_x(0.0), boss.position.y)
+	boss.corpo.target_x = boss.position.x
+	boss.corpo.leaps_left = 1
+	boss.ciclo.force_state("aviso", 1)
 	var x_salto: float = boss.position.x
 	var so_vertical := true
 	var saltou := false
 	for i in 80:
 		await frames(1)
-		if boss.state == "salto":
+		if boss.corpo.state == "salto":
 			saltou = true
 			so_vertical = so_vertical and boss.position.x == x_salto
 		elif saltou:
@@ -1412,67 +1412,67 @@ func _test_fase3() -> void:
 	# e colado no portao da saida a mordida normal (bote de 10 px) alcanca
 	reset_player(Vector2(1160, 310))
 	boss.position = Vector2(1114, boss.position.y)
-	boss.dir = 1
-	boss.force_state("mordida_aviso", 1)
+	boss.corpo.dir = 1
+	boss.ciclo.force_state("mordida_aviso", 1)
 	await frames(30)
 	check(Game.partida.player_lives == Game.partida.max_lives - 1, "colado no portao da saida a mordida acerta o pato")
 
 	print("-- mordida presa no tronco")
 	# esquiva certa: do tronco mordido para o vizinho (o corpo passa por baixo dele sem machucar)
 	boss._hurt_until = -1
-	boss._solta_tronco()  # (algum tronco ainda mordido pelo teste anterior volta a boiar)
-	boss.state = "espera"
+	boss.mordida.solta_tronco()  # (algum tronco ainda mordido pelo teste anterior volta a boiar)
+	boss.corpo.state = "espera"
 	reset_player(Vector2(905, 298))  # parado no tronco 1
 	await frames(30)
-	boss.state = "mordida_aviso"
-	boss._timer = 999
-	boss.dir = 1
-	boss.position = Vector2(933, boss._surface())  # bote na ponta esquerda do tronco 2
+	boss.corpo.state = "mordida_aviso"
+	boss.corpo.timer = 999
+	boss.corpo.dir = 1
+	boss.position = Vector2(933, boss.corpo.surface())  # bote na ponta esquerda do tronco 2
 	var esquiva_ok := true
 	var visto := ""
 	for i in 60:
 		await frames(1)
 		if boss.get_mask().intersects(player().get_mask()) and esquiva_ok:
 			esquiva_ok = false
-			visto = "%s %s x %s %s" % [boss.state, boss.get_mask(), player().get_mask(), player().position]
+			visto = "%s %s x %s %s" % [boss.corpo.state, boss.get_mask(), player().get_mask(), player().position]
 	check(esquiva_ok and Game.partida.player_lives == Game.partida.max_lives,
 		"esquiva para o tronco vizinho: o bote na ponta do outro tronco nao machuca (%s)" % visto)
 	# o bote acerta quem ficou no tronco
-	boss.state = "espera"  # (parado enquanto o pato assenta no tronco)
+	boss.corpo.state = "espera"  # (parado enquanto o pato assenta no tronco)
 	reset_player(Vector2(992, 298))
 	await frames(20)
-	boss.force_state("mordida_aviso", 1)
+	boss.ciclo.force_state("mordida_aviso", 1)
 	var morde_preso := false
 	for i in 40:
 		await frames(1)
-		morde_preso = morde_preso or boss.state == "preso"
+		morde_preso = morde_preso or boss.corpo.state == "preso"
 	check(Game.partida.player_lives == Game.partida.max_lives - 1 and not morde_preso,
 		"o bote acerta o pato parado no tronco (e ele solta, sem ficar preso)")
 	await frames(90)
 	# pulou fora: a boca crava na ponta do tronco
 	reset_player(Vector2(842, 330))
 	player().corpo.swim = "dive"
-	boss.force_state("preso", 999)
-	var ponta_ok: bool = boss._tronco != null and absf(boss.position.x - boss._bite_x) < 0.5 		and absf(boss._bite_x - ((boss._tronco.get_rect().position.x if boss.dir == 1 else boss._tronco.get_rect().end.x)
-			- boss.PRESO_ALCANCE * boss.dir)) < 0.5
-	check(ponta_ok and boss._tronco.esta_mordido(), "preso crava a boca na ponta do tronco (x=%.0f)" % boss.position.x)
+	boss.ciclo.force_state("preso", 999)
+	var ponta_ok: bool = boss.mordida.tronco != null and absf(boss.position.x - boss.mordida.bite_x) < 0.5 		and absf(boss.mordida.bite_x - ((boss.mordida.tronco.get_rect().position.x if boss.corpo.dir == 1 else boss.mordida.tronco.get_rect().end.x)
+			- boss.mordida.PRESO_ALCANCE * boss.corpo.dir)) < 0.5
+	check(ponta_ok and boss.mordida.tronco.esta_mordido(), "preso crava a boca na ponta do tronco (x=%.0f)" % boss.position.x)
 	check(not boss.harmful() and boss.stompable, "preso (estrelinhas): nao machuca e pode ser pisado")
-	reset_player(Vector2(boss.position.x - 20.0 * boss.dir, 310))
+	reset_player(Vector2(boss.position.x - 20.0 * boss.corpo.dir, 310))
 	await frames(20)
 	check(Game.partida.player_lives == Game.partida.max_lives, "encostar no jacare preso nao machuca")
 	# soltou: quem esta parado na ponta do tronco mordido nao leva dano enquanto ele mergulha
-	var t_mordido: Node2D = boss._tronco
-	var ponta_x: float = t_mordido.get_rect().position.x + 6.0 if boss.dir == 1 else t_mordido.get_rect().end.x - 6.0
-	boss._timer = 2
+	var t_mordido: Node2D = boss.mordida.tronco
+	var ponta_x: float = t_mordido.get_rect().position.x + 6.0 if boss.corpo.dir == 1 else t_mordido.get_rect().end.x - 6.0
+	boss.corpo.timer = 2
 	await frames(1)
 	reset_player(Vector2(ponta_x, 298))
 	var soltou_seguro := true
 	var nadou := false
 	for i in 40:
 		await frames(1)
-		if boss.state == "nadando":
+		if boss.corpo.state == "nadando":
 			nadou = true
-			if boss._carencia > 0:
+			if boss.corpo.carencia > 0:
 				soltou_seguro = soltou_seguro and not boss.harmful()
 	check(nadou and soltou_seguro and Game.partida.player_lives == Game.partida.max_lives,
 		"soltar o tronco nao machuca quem esta na ponta dele")
@@ -1481,44 +1481,44 @@ func _test_fase3() -> void:
 	boss._hurt_until = -1
 
 	# 1 pisao deixa marca; reaparecer no checkpoint reabre tudo e o chefe volta inteiro
-	boss.force_state("preso", 999)
+	boss.ciclo.force_state("preso", 999)
 	await frames(2)
 	reset_player(Vector2(boss.position.x, 260))
 	player().corpo.spdv = 3.0
 	await frames(12)
-	check(is_instance_valid(boss) and boss.hp == 4 and boss.dano() == 1,
-		"golpe deixa marca de dano (estagio %d)" % (boss.dano() if is_instance_valid(boss) else -1))
+	check(is_instance_valid(boss) and boss.hp == 4 and boss.corpo.dano() == 1,
+		"golpe deixa marca de dano (estagio %d)" % (boss.corpo.dano() if is_instance_valid(boss) else -1))
 	reset_player(node("Itens/Checkpoint1").position)
 	await frames(3)
 	check(arena.estado == "aberta" and ent.aberto() and not Game.sala.camera_limit.has_area(),
 		"pato no checkpoint: arena reabre e a camera solta")
-	check(boss.state == "espera" and boss.hp == 5 and boss.dano() == 0, "chefe volta ao inicio, inteiro")
+	check(boss.corpo.state == "espera" and boss.hp == 5 and boss.corpo.dano() == 0, "chefe volta ao inicio, inteiro")
 	reset_player(Vector2(838, 304))
 	await frames(50)
-	check(arena.estado == "luta" and boss.state != "espera", "entrar de novo recomeca a luta")
+	check(arena.estado == "luta" and boss.corpo.state != "espera", "entrar de novo recomeca a luta")
 
 	# 5 pisoes no jacare preso no tronco derrotam e abrem a saida
 	for k in 5:
 		if not is_instance_valid(boss) or boss.is_queued_for_deletion():
 			break
-		boss.force_state("preso", 999)
+		boss.ciclo.force_state("preso", 999)
 		await frames(2)
 		reset_player(Vector2(boss.position.x, 260))
 		player().corpo.spdv = 3.0
 		await frames(12)
 		if k == 0:
-			check(is_instance_valid(boss) and boss.hp == 4 and boss.state == "ferido" and Game.partida.boss_hp == 4,
+			check(is_instance_valid(boss) and boss.hp == 4 and boss.corpo.state == "ferido" and Game.partida.boss_hp == 4,
 				"pisao no jacare preso tira 1 de vida")
 			check(Game.partida.player_lives == Game.partida.max_lives, "pisao certo nao machuca")
 		if k > 0 and k < 4:
-			var estagio: int = boss.dano() if is_instance_valid(boss) else -1
+			var estagio: int = boss.corpo.dano() if is_instance_valid(boss) else -1
 			check(estagio == k + 1, "as marcas de dano se somam (estagio %d)" % estagio)
 		if k == 4:
 			check(arena.estado == "vencida" and not arena._saida[0].aberto() and Game.sala.camera_limit.has_area(),
 				"logo depois da vitoria a camera ainda esta presa")
 			break
 		await frames(60)
-	check(is_instance_valid(boss) and boss.derrotado and boss.state in ["desmaio", "desmaiado"]
+	check(is_instance_valid(boss) and boss.derrotado and boss.corpo.state in ["desmaio", "desmaiado"]
 		and not boss.is_in_group("enemy") and not boss.harmful(),
 		"5 pisoes derrotam o jacare gigante: ele desmaia no lugar (nao some)")
 	for i in 200:
@@ -1528,7 +1528,7 @@ func _test_fase3() -> void:
 	check(arena.estado == "liberada" and arena._saida[0].aberto() and not arena._saida[0].is_in_group("solid")
 		and not Game.sala.camera_limit.has_area() and not Game.partida.boss_visible,
 		"saida abre e a camera solta para mostrar a continuacao")
-	check(is_instance_valid(boss) and boss.state == "desmaiado" and boss.position.y == boss._y_boia,
+	check(is_instance_valid(boss) and boss.corpo.state == "desmaiado" and boss.position.y == boss.corpo.y_boia,
 		"o jacare desmaiado continua boiando no lugar depois de a saida abrir")
 	print("-- jacare desmaiado: plataforma de mao unica")
 	reset_player(Vector2(boss.position.x, 250))
@@ -1751,53 +1751,53 @@ func _test_fase5() -> void:
 	print("-- falas antes do duelo")
 	reset_player(Vector2(1260, 240))
 	for i in 150:
-		if boss.state == "fala":
+		if boss.corpo.state == "fala":
 			break
 		await frames(1)
 	var fala: String = Game.legendas.atual().get("texto", "")
-	check(boss.state == "fala" and not boss.harmful() and fala.begins_with("REI GAVIÃO"),
+	check(boss.corpo.state == "fala" and not boss.harmful() and fala.begins_with("REI GAVIÃO"),
 		"o Rei fala antes do duelo, na caixa de texto (%s)" % fala)
 	await _test_dialogo(boss)
-	check(await _falas_ate(func(): return boss.state == "voo", 900), "depois das falas o duelo comeca")
+	check(await _falas_ate(func(): return boss.corpo.state == "voo", 900), "depois das falas o duelo comeca")
 	print("-- so mergulhos; tonto depois de cada um")
 	Game.partida.debug_invincible = true
 	var seen := {}
 	for i in 900:
 		await frames(1)
-		seen[boss.state] = true
-		if boss.state == "atordoado":
+		seen[boss.corpo.state] = true
+		if boss.corpo.state == "atordoado":
 			break
 	Game.partida.debug_invincible = false
-	check(boss.state == "atordoado" and boss.position.y == 232.0 and not seen.has("investida") and seen.has("mergulho"),
+	check(boss.corpo.state == "atordoado" and boss.position.y == 232.0 and not seen.has("investida") and seen.has("mergulho"),
 		"mergulho e ele fica atordoado no chao, sem investida (%s)" % [seen.keys()])
 	print("-- duelo: o pisao vale tambem no meio do mergulho")
 	boss._hurt_until = -1
 	boss.position = Vector2(1376, 180)
-	boss._vel = Vector2(0, 4)
-	boss.force_state("mergulho", 999)
+	boss.corpo.vel = Vector2(0, 4)
+	boss.ciclo.force_state("mergulho", 999)
 	reset_player(Vector2(1376, 167))
 	player().corpo.spdv = 6.0
 	await frames(4)
-	check(boss.hp == 4 and boss.state == "subida" and Game.partida.player_lives == Game.partida.max_lives,
-		"pisar no Rei mergulhando tira 1 e ele levanta voo (hp %d, %s)" % [boss.hp, boss.state])
+	check(boss.hp == 4 and boss.corpo.state == "subida" and Game.partida.player_lives == Game.partida.max_lives,
+		"pisar no Rei mergulhando tira 1 e ele levanta voo (hp %d, %s)" % [boss.hp, boss.corpo.state])
 	boss.hp = 5
 	Game.partida.boss_hp = 5
 	await frames(30)
 	for k in 5:
-		if not is_instance_valid(boss) or boss.state == "fuga":
+		if not is_instance_valid(boss) or boss.corpo.state == "fuga":
 			break
 		boss._hurt_until = -1
 		boss.position = Vector2(1376, 232)
-		boss.force_state("atordoado", 999)
+		boss.ciclo.force_state("atordoado", 999)
 		reset_player(Vector2(1376, 198))
 		player().corpo.spdv = 2.0
 		await frames(14)
 		if k == 0:
-			check(is_instance_valid(boss) and boss.hp == 4 and boss.state == "subida", "1 golpe por mergulho: ele levanta voo")
+			check(is_instance_valid(boss) and boss.hp == 4 and boss.corpo.state == "subida", "1 golpe por mergulho: ele levanta voo")
 			# piscando depois do golpe ele nao machuca: subir logo depois do pisao nao fere o pato
 			await frames(20)
 			check(Game.partida.player_lives == Game.partida.max_lives, "o Rei levantando voo depois do golpe nao machuca o pato")
-	check(is_instance_valid(boss) and boss.state == "fuga" and boss.hp == 0,
+	check(is_instance_valid(boss) and boss.corpo.state == "fuga" and boss.hp == 0,
 		"5 golpes: o Rei desiste e foge (nao morre)")
 	fala = Game.legendas.atual().get("texto", "")
 	check(fala.begins_with("REI GAVIÃO"), "ele desafia o pato antes de ir (%s)" % fala)
@@ -1859,7 +1859,7 @@ func _test_dialogo(boss: Node2D) -> void:
 	var l1: float = Game.legendas.atual()["letras"]
 	check(l1 > l0, "o texto aparece letra a letra (%.1f -> %.1f)" % [l0, l1])
 	await frames(30)
-	check(p.position == pos0 and boss.state == "fala", "com a fala na tela nada anda")
+	check(p.position == pos0 and boss.corpo.state == "fala", "com a fala na tela nada anda")
 	# pausa no meio da fala: continua congelada e a maquina de escrever para
 	Game.estado.game_state = "pause"
 	Game.estado.atualizar_pausa()
@@ -1882,7 +1882,7 @@ func _test_dialogo(boss: Node2D) -> void:
 	await press_key(KEY_SPACE)
 	check(Game.legendas.atual().get("texto", "") != texto, "a segunda tecla passa a fala")
 	await frames(5)
-	check(p.position.y == y0 or boss.state == "fala", "o PULO que passou a fala nao faz o pato pular (y %.0f -> %.0f)" % [y0, p.position.y])
+	check(p.position.y == y0 or boss.corpo.state == "fala", "o PULO que passou a fala nao faz o pato pular (y %.0f -> %.0f)" % [y0, p.position.y])
 
 
 func park_birds() -> void:
@@ -2388,7 +2388,7 @@ func _test_fase8() -> void:
 ## Espera o chefe chegar num estado (ate n frames). Devolve se chegou.
 func wait_boss(boss: Node2D, s: String, n := 600) -> bool:
 	for i in n:
-		if not is_instance_valid(boss) or boss.state == s:
+		if not is_instance_valid(boss) or boss.corpo.state == s:
 			return is_instance_valid(boss)
 		await frames(1)
 	return false
@@ -2461,10 +2461,10 @@ func _test_fase_final() -> void:
 		"o pato entra sozinho e a arena do Rei fecha")
 	var boss0: Node2D = node("Entidades/Gaviao")
 	for i in 150:
-		if boss0.state == "fala":
+		if boss0.corpo.state == "fala":
 			break
 		await frames(1)
-	check(boss0.state == "fala" and Game.legendas.atual().get("texto", "").begins_with("REI GAVIÃO"),
+	check(boss0.corpo.state == "fala" and Game.legendas.atual().get("texto", "").begins_with("REI GAVIÃO"),
 		"fala curta do Rei antes da luta final")
 	Game.legendas.pular_todas()
 	Game.legendas.falas_automaticas = true  # (daqui em diante as falas do Rei passam sozinhas)
@@ -2476,7 +2476,7 @@ func _test_fase_final() -> void:
 	var entrada: Node2D = arena._entrada[0]
 	var saida: Node2D = arena._saida[0]
 	await frames(5)
-	check(boss.state == "espera" and arena.estado == "aberta" and entrada.aberto() and saida.aberto()
+	check(boss.corpo.state == "espera" and arena.estado == "aberta" and entrada.aberto() and saida.aberto()
 		and arena.tipo_portao == "torre", "gaviao espera; arena aberta com a grade da torre")
 	check(boss.get_mask().size == Vector2(36, 22) and boss.sombra_largura() >= 38.0,
 		"gaviao chefe grande e gordo (quadro 48, corpo 36x22)")
@@ -2487,35 +2487,35 @@ func _test_fase_final() -> void:
 	# a camera desliza ate o enquadramento da arena enquanto a grade desce (camera.gd)
 	check(arena.fechada() and Game.sala.camera_limit.has_area(),
 		"pato na arena: ela fecha e prende a camera (x=%.0f)" % Game.sala.cam_pos.x)
-	check(boss.state == "espera" and not entrada.aberto() and not saida.aberto(),
+	check(boss.corpo.state == "espera" and not entrada.aberto() and not saida.aberto(),
 		"a grade desce na entrada e na saida antes da luta")
 	for i in 80:
-		if boss.state != "espera":
+		if boss.corpo.state != "espera":
 			break
 		await frames(1)
-	check(boss.state != "espera" and entrada.fechado() and saida.fechado() and boss.hp == 10,
+	check(boss.corpo.state != "espera" and entrada.fechado() and saida.fechado() and boss.hp == 10,
 		"grade fechada: a luta comeca (sem barra de vida no HUD)")
 	check(Game.sala.cam_pos.x == 160.0 + OX, "grade fechada: camera ja presa na arena (x=%.0f)" % Game.sala.cam_pos.x)
 	print("-- pato fora da arena: tudo volta ao comeco")
 	reset_player(A(32, 160))
 	await frames(3)
-	check(arena.estado == "aberta" and boss.state == "espera" and boss.hp == 10
+	check(arena.estado == "aberta" and boss.corpo.state == "espera" and boss.hp == 10
 		and not Game.sala.camera_limit.has_area() and entrada.aberto(),
 		"reaparecer fora reabre a arena e reinicia o gaviao")
 	reset_player(A(248, 160))
 	for i in 90:
-		if boss.state != "espera":
+		if boss.corpo.state != "espera":
 			break
 		await frames(1)
-	check(boss.state != "espera" and arena.estado == "luta", "entrando de novo a luta recomeca")
+	check(boss.corpo.state != "espera" and arena.estado == "luta", "entrando de novo a luta recomeca")
 
 	print("-- ciclo de ataques sozinho")
 	Game.partida.debug_invincible = true
 	var seen := {}
 	for i in 2000:
 		await frames(1)
-		seen[boss.state] = true
-		if boss.state == "atordoado":
+		seen[boss.corpo.state] = true
+		if boss.corpo.state == "atordoado":
 			break
 	Game.partida.debug_invincible = false
 	check(seen.has("aviso") and seen.has("mergulho") and seen.has("subida") and seen.has("preparar")
@@ -2534,19 +2534,19 @@ func _test_fase_final() -> void:
 	# x=310: o mergulho do gaviao grande (32 px de largura) a 300 raspa o ressalto 240..288
 	reset_player(A(310, 160))
 	boss.position = A(310, 66)
-	boss.force_state("aviso", 1)
+	boss.ciclo.force_state("aviso", 1)
 	await frames(60)
 	check(Game.partida.player_lives == Game.partida.max_lives - 1, "mergulho acerta o pato parado")
 	# o meio-bloco 240..288 (topo 112) e fino, de mao unica: o bico do mergulho atravessa
-	boss._vel = Vector2(0, 4)
-	boss._merg_t = 18.0
-	var ponta: Rect2 = boss._ponta_quadro(boss._quadro_mergulho())
+	boss.corpo.vel = Vector2(0, 4)
+	boss.corpo.merg_t = 18.0
+	var ponta: Rect2 = TiraGaviao.ponta_quadro(boss.mergulho.quadro_mergulho())
 	if ponta.has_area():
-		boss.dir = 1
+		boss.corpo.dir = 1
 		var nx := 264.0 + OX - roundf(ponta.get_center().x)
 		var snap_g := Solids.snapshot(get_tree())
 		var y_toca := 112.0 + OY - ponta.position.y - ponta.size.y
-		check(not boss._bico_bate(snap_g, Vector2(nx, y_toca + 1.0)) and not boss._bico_bate(snap_g, Vector2(nx, y_toca + 6.0)),
+		check(not boss.mergulho.bico_bate(snap_g, Vector2(nx, y_toca + 1.0)) and not boss.mergulho.bico_bate(snap_g, Vector2(nx, y_toca + 6.0)),
 			"o bico do mergulho atravessa o meio-bloco (degrau fino)")
 		var fino_ok := true
 		for cx in [15, 16, 17, 26, 27, 28]:  # meio-blocos da arena: colunas 15..17 e 26..28 (de A), linha 9
@@ -2555,21 +2555,21 @@ func _test_fase_final() -> void:
 		check(fino_ok, "as plataformas da arena viraram meio-blocos (degraus finos, linha 10 do tileset)")
 	reset_player(A(370, 160))
 	boss.position = A(234, 151)
-	boss.dir = 1
-	boss.force_state("carga_aviso", 1)
+	boss.corpo.dir = 1
+	boss.ciclo.force_state("carga_aviso", 1)
 	await frames(60)
 	check(Game.partida.player_lives == Game.partida.max_lives - 1, "investida acerta o pato no chao")
 	reset_player(A(248, 112))  # em cima do ressalto
 	boss.position = A(234, 151)
-	boss.dir = 1
-	boss.force_state("carga_aviso", 1)
+	boss.corpo.dir = 1
+	boss.ciclo.force_state("carga_aviso", 1)
 	await frames(90)
 	check(Game.partida.player_lives == Game.partida.max_lives, "no ressalto a investida passa por baixo")
-	check(boss.state == "atordoado", "e ele bate na parede do outro lado")
+	check(boss.corpo.state == "atordoado", "e ele bate na parede do outro lado")
 
 	print("-- pisao: vale nos ataques e no atordoado, nao com ele pairando no alto")
 	boss.position = A(370, 90)
-	boss.force_state("aviso", 999)
+	boss.ciclo.force_state("aviso", 999)
 	reset_player(A(370, 50))
 	player().corpo.spdv = 3.0
 	await frames(25)
@@ -2577,7 +2577,7 @@ func _test_fase_final() -> void:
 	for st in ["voo", "subida"]:
 		boss._hurt_until = -1
 		boss.position = A(370, 90)
-		boss.force_state(st, 999)
+		boss.ciclo.force_state(st, 999)
 		reset_player(A(370, 66))
 		player().corpo.spdv = 4.0
 		await frames(2)
@@ -2588,57 +2588,57 @@ func _test_fase_final() -> void:
 	# pisar durante a investida tira 1 e ele recua
 	boss._hurt_until = -1
 	boss.position = A(370, 151)
-	boss.dir = 1
-	boss.force_state("investida", 999)
-	boss._vel = Vector2(4.5, 0)
+	boss.corpo.dir = 1
+	boss.ciclo.force_state("investida", 999)
+	boss.corpo.vel = Vector2(4.5, 0)
 	reset_player(A(372, 138))
 	player().corpo.spdv = 4.0
 	await frames(6)
-	check(boss.hp == 9 and boss.state == "subida" and boss._golpe_no_ataque and Game.partida.player_lives == Game.partida.max_lives,
-		"pisar na investida tira 1 e ele levanta voo (hp %d, %s)" % [boss.hp, boss.state])
-	check(boss.dives_left == boss._dives(), "pisar na investida recomeca a serie de mergulhos")
-	boss.state = "mergulho"
+	check(boss.hp == 9 and boss.corpo.state == "subida" and boss.corpo.golpe_no_ataque and Game.partida.player_lives == Game.partida.max_lives,
+		"pisar na investida tira 1 e ele levanta voo (hp %d, %s)" % [boss.hp, boss.corpo.state])
+	check(boss.corpo.dives_left == boss.ritmo.dives(), "pisar na investida recomeca a serie de mergulhos")
+	boss.corpo.state = "mergulho"
 	boss._hurt_until = -1
-	check(not boss.pode_levar_golpe(), "so 1 golpe por ataque fora do atordoado")
+	check(not boss.vida.pode_levar_golpe(), "so 1 golpe por ataque fora do atordoado")
 	boss.hit(1)
 	check(boss.hp == 9, "um 2o golpe no mesmo ataque nao conta")
-	boss.state = "voo"
-	boss._timer = 0
+	boss.corpo.state = "voo"
+	boss.corpo.timer = 0
 	await frames(1)
-	check(boss.state == "aviso" and not boss._golpe_no_ataque, "o ataque seguinte volta a aceitar 1 golpe")
+	check(boss.corpo.state == "aviso" and not boss.corpo.golpe_no_ataque, "o ataque seguinte volta a aceitar 1 golpe")
 	# pisar durante o mergulho tira 1
 	boss._hurt_until = -1
 	boss.position = A(370, 100)
-	boss._vel = Vector2(0, 4)
-	boss.force_state("mergulho", 999)
-	var mergulhos: int = boss.dives_left
+	boss.corpo.vel = Vector2(0, 4)
+	boss.ciclo.force_state("mergulho", 999)
+	var mergulhos: int = boss.corpo.dives_left
 	reset_player(A(370, 87))
 	player().corpo.spdv = 6.0
 	await frames(4)
-	check(boss.hp == 8 and boss.state == "subida" and boss.dives_left == mergulhos - 1 and Game.partida.player_lives == Game.partida.max_lives,
-		"pisar no mergulho tira 1 (hp %d, %s, mergulhos %d -> %d)" % [boss.hp, boss.state, mergulhos, boss.dives_left])
+	check(boss.hp == 8 and boss.corpo.state == "subida" and boss.corpo.dives_left == mergulhos - 1 and Game.partida.player_lives == Game.partida.max_lives,
+		"pisar no mergulho tira 1 (hp %d, %s, mergulhos %d -> %d)" % [boss.hp, boss.corpo.state, mergulhos, boss.corpo.dives_left])
 	boss.hp = 10
 	Game.partida.boss_hp = 10
 	await frames(45)
 	boss.position = A(370, 152)
-	boss.force_state("atordoado", 999)
+	boss.ciclo.force_state("atordoado", 999)
 	reset_player(A(370, 118))
 	player().corpo.spdv = 2.0
 	await frames(12)
 	check(is_instance_valid(boss) and boss.hp == 9 and Game.partida.boss_hp == 9 and Game.partida.player_lives == Game.partida.max_lives,
 		"pisao com ele atordoado tira 1")
-	check(is_instance_valid(boss) and boss.nivel_dano() == 1, "1o golpe ja aparece no gaviao (linha de dano 1)")
+	check(is_instance_valid(boss) and boss.vida.nivel_dano() == 1, "1o golpe ja aparece no gaviao (linha de dano 1)")
 	await frames(45)
 	reset_player(A(370, 118))
 	player().corpo.spdv = 2.0
 	await frames(12)
-	check(is_instance_valid(boss) and boss.hp == 8 and boss.state == "subida", "2o golpe: ele levanta voo")
+	check(is_instance_valid(boss) and boss.hp == 8 and boss.corpo.state == "subida", "2o golpe: ele levanta voo")
 	# piscando depois do golpe ele nao machuca: subir logo depois do pisao nao fere o pato
 	await frames(20)
 	check(Game.partida.player_lives == Game.partida.max_lives, "2o golpe: o gaviao subindo nao machuca o pato")
 	# caixa arremessada: no atordoado ela so quica (a caixa atordoa, nao tira vida)
 	boss.position = A(400, 152)
-	boss.force_state("atordoado", 999)
+	boss.ciclo.force_state("atordoado", 999)
 	boss._hurt_until = -1
 	var hp_antes: int = boss.hp
 	var caixa: Node2D = node("Itens/Caixa1")
@@ -2655,20 +2655,20 @@ func _test_fase_final() -> void:
 		await frames(1)
 		if caixa.state == "idle":
 			break
-	check(boss.hp == hp_antes and Game.partida.boss_hp == hp_antes and boss.state == "atordoado" and caixa.state == "idle",
-		"caixa no Rei atordoado nao tira vida: so quica e cai (hp %d, %s, caixa %s)" % [boss.hp, boss.state, caixa.state])
-	check(boss.nivel_dano() == 1, "o desenho do dano so muda com o pisao (linha %d)" % boss.nivel_dano())
+	check(boss.hp == hp_antes and Game.partida.boss_hp == hp_antes and boss.corpo.state == "atordoado" and caixa.state == "idle",
+		"caixa no Rei atordoado nao tira vida: so quica e cai (hp %d, %s, caixa %s)" % [boss.hp, boss.corpo.state, caixa.state])
+	check(boss.vida.nivel_dano() == 1, "o desenho do dano so muda com o pisao (linha %d)" % boss.vida.nivel_dano())
 	await _test_caixa_atordoa(boss, caixa)
 
 	# atordoado aceita 2 golpes mesmo depois de um golpe no ataque anterior
 	boss.hp = 8
 	Game.partida.boss_hp = 8
-	boss._golpe_no_ataque = true
+	boss.corpo.golpe_no_ataque = true
 	boss._hurt_until = -1
 	boss.position = A(400, 152)
-	boss.force_state("atordoado", 999)
-	boss._golpe_no_ataque = true
-	check(boss.pode_levar_golpe(), "atordoado ele pode ser pisado mesmo com o golpe do ataque anterior")
+	boss.ciclo.force_state("atordoado", 999)
+	boss.corpo.golpe_no_ataque = true
+	check(boss.vida.pode_levar_golpe(), "atordoado ele pode ser pisado mesmo com o golpe do ataque anterior")
 	boss.hit(1)
 	boss._hurt_until = -1
 	check(boss.hp == 7, "o golpe no atordoado conta (hp %d)" % boss.hp)
@@ -2678,11 +2678,11 @@ func _test_fase_final() -> void:
 	Game.partida.boss_hp = 6
 	boss._hurt_until = -1
 	boss.position = A(400, 152)
-	boss.force_state("atordoado", 999)
+	boss.ciclo.force_state("atordoado", 999)
 	reset_player(A(400, 118))
 	player().corpo.spdv = 2.0
 	await frames(12)
-	check(is_instance_valid(boss) and boss.hp == 5 and boss.state == "transicao" and boss.stage == 2,
+	check(is_instance_valid(boss) and boss.hp == 5 and boss.corpo.state == "transicao" and boss.corpo.stage == 2,
 		"com 5 de vida perdida vai para a etapa 2")
 	check(get_tree().get_nodes_in_group("item").filter(func(n): return n.scene_file_path == VidaScene.resource_path).size() >= 1,
 		"deixa cair um coracao")
@@ -2690,11 +2690,11 @@ func _test_fase_final() -> void:
 		return get_tree().get_nodes_in_group("item").filter(
 			func(n): return n.scene_file_path == VidaScene.resource_path and not n.is_queued_for_deletion()).size()
 	var n_cor: int = coracoes.call()
-	boss._start_transition()
+	boss.vida.start_transition()
 	check(coracoes.call() == n_cor, "etapa 2 de novo nao solta um 2o coracao")
 	await wait_boss(boss, "voo", 200)
-	check(boss.dives_left == 5 and boss._dive_speed() > 4.0, "etapa 2: 5 mergulhos e mais rapido")
-	check(boss.nivel_dano() == 3 and boss._altura_pairar() > boss.altura_voo,
+	check(boss.corpo.dives_left == 5 and boss.ritmo.dive_speed() > 4.0, "etapa 2: 5 mergulhos e mais rapido")
+	check(boss.vida.nivel_dano() == 3 and boss.voo.altura_pairar() > boss.altura_voo,
 		"etapa 2: cores apagadas e voo mais baixo e pesado")
 
 	print("-- derrota")
@@ -2703,7 +2703,7 @@ func _test_fase_final() -> void:
 			break
 		boss._hurt_until = -1
 		boss.position = A(400, 152)
-		boss.force_state("atordoado", 999)
+		boss.ciclo.force_state("atordoado", 999)
 		reset_player(A(400, 118))
 		player().corpo.spdv = 2.0
 		await frames(50)
@@ -2730,14 +2730,14 @@ func _test_fase_final() -> void:
 func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 	print("-- luta final: a caixa atordoa o Rei")
 	var hp0: int = boss.hp
-	var linha0: int = boss.nivel_dano()
+	var linha0: int = boss.vida.nivel_dano()
 	for st in ["voo", "aviso", "mergulho", "subida", "investida"]:
 		boss._hurt_until = -1
 		boss.position = A(370, 151) if st == "investida" else A(370, 98)
-		boss.dir = 1
-		boss.force_state(st, 999)
-		boss._vel = Vector2(1.5, 0) if st == "investida" else (Vector2(0, 2) if st == "mergulho" else Vector2.ZERO)
-		var n0: int = boss.atordoado_por_caixa
+		boss.corpo.dir = 1
+		boss.ciclo.force_state(st, 999)
+		boss.corpo.vel = Vector2(1.5, 0) if st == "investida" else (Vector2(0, 2) if st == "mergulho" else Vector2.ZERO)
+		var n0: int = boss.corpo.atordoado_por_caixa
 		reset_player(A(300, 160))
 		caixa.position = boss.position + Vector2(-10, 8)
 		caixa.state = "thrown"
@@ -2748,32 +2748,32 @@ func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 		var seguro := true
 		for i in 4:
 			await frames(1)
-			if boss.state == "caindo":
+			if boss.corpo.state == "caindo":
 				caiu = true
-				seguro = seguro and not boss.harmful() and not boss.pode_levar_golpe()
-		check(caiu and boss.atordoado_por_caixa == n0 + 1 and boss.hp == hp0 and Game.partida.boss_hp == hp0
-			and boss.nivel_dano() == linha0 and caixa.vel.x < 0.0,
-			"caixa no Rei no '%s': ele despenca atordoado, sem perder vida, e a caixa quica (%s)" % [st, boss.state])
+				seguro = seguro and not boss.harmful() and not boss.vida.pode_levar_golpe()
+		check(caiu and boss.corpo.atordoado_por_caixa == n0 + 1 and boss.hp == hp0 and Game.partida.boss_hp == hp0
+			and boss.vida.nivel_dano() == linha0 and caixa.vel.x < 0.0,
+			"caixa no Rei no '%s': ele despenca atordoado, sem perder vida, e a caixa quica (%s)" % [st, boss.corpo.state])
 		check(seguro, "caindo ele nao machuca nem pode ser pisado ('%s')" % st)
 		var pousou: bool = await wait_boss(boss, "atordoado", 90)
 		await frames(1)
 		check(pousou and boss.position.y <= 152.0 + OY and boss.stompable,
 			"e pousa tonto (no chao ou num meio-bloco), pronto para o pisao (y=%.0f)" % boss.position.y)
 	# laco: logo depois de um atordoamento por caixa, outra caixa so quica ate ele voltar a atacar
-	boss.state = "subida"
-	check(boss.acerto_de_caixa(caixa) == "quicou" and boss.state == "subida", "logo depois, outra caixa so quica (subida)")
-	boss.state = "voo"
-	check(boss.acerto_de_caixa(caixa) == "quicou" and not boss.caixa_atordoa(), "e no voo de volta tambem")
-	boss._timer = 0
+	boss.corpo.state = "subida"
+	check(boss.acerto_de_caixa(caixa) == "quicou" and boss.corpo.state == "subida", "logo depois, outra caixa so quica (subida)")
+	boss.corpo.state = "voo"
+	check(boss.acerto_de_caixa(caixa) == "quicou" and not boss.queda_caixa.caixa_atordoa(), "e no voo de volta tambem")
+	boss.corpo.timer = 0
 	await frames(1)
-	check(boss.state == "aviso" and boss.caixa_atordoa(), "quando ele volta a atacar a caixa volta a atordoar")
+	check(boss.corpo.state == "aviso" and boss.queda_caixa.caixa_atordoa(), "quando ele volta a atacar a caixa volta a atordoar")
 	for st in ["fala", "transicao"]:
-		boss.force_state(st, 999)
+		boss.ciclo.force_state(st, 999)
 		check(boss.acerto_de_caixa(caixa) == "", "nas falas e na troca de etapa a caixa atravessa ('%s')" % st)
 	# o pisao continua sendo o golpe: 2 pisoes no atordoado pela caixa e ele levanta voo
 	boss._hurt_until = -1
 	boss.position = A(370, 98)
-	boss.force_state("voo", 999)
+	boss.ciclo.force_state("voo", 999)
 	caixa.position = boss.position + Vector2(-10, 8)
 	caixa.state = "thrown"
 	caixa._acertado = null
@@ -2787,12 +2787,12 @@ func _test_caixa_atordoa(boss: Node2D, caixa: Node2D) -> void:
 	reset_player(Vector2(boss.position.x, boss.position.y - 34.0))
 	player().corpo.spdv = 2.0
 	await frames(12)
-	check(boss.hp == hp0 - 2 and boss.state == "subida", "2o pisao: ele levanta voo (hp %d, %s)" % [boss.hp, boss.state])
+	check(boss.hp == hp0 - 2 and boss.corpo.state == "subida", "2o pisao: ele levanta voo (hp %d, %s)" % [boss.hp, boss.corpo.state])
 	boss.reiniciar_luta()
-	check(boss._caixa_pronta, "reiniciar a luta libera a caixa de novo")
+	check(boss.corpo.caixa_pronta, "reiniciar a luta libera a caixa de novo")
 	boss.hp = hp0
 	Game.partida.boss_hp = hp0
-	boss.stage = 1
+	boss.corpo.stage = 1
 	await frames(20)
 	caixa.position = A(270, 160)
 	caixa.vel = Vector2.ZERO
