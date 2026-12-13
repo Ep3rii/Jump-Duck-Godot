@@ -102,10 +102,7 @@ func defeat() -> void:
 	if _pisca != null and _pisca.is_valid():
 		_pisca.kill()
 	modulate.a = 1.0
-	for path in alvos_ao_derrotar:
-		var alvo := get_node_or_null(path)
-		if alvo != null and alvo.has_method("set_active"):
-			alvo.set_active(true)
+	AlvosAcionados.acionar(self, alvos_ao_derrotar, true)
 	Particulas.emit(get_tree(), particula_derrota, position + effect_offset, 12)
 	defeated.emit()
 

@@ -37,8 +37,8 @@ const COR_SOMBRA := Color("#181425")
 static func tema_da_cena(tree: SceneTree) -> int:
 	if tree == null or tree.current_scene == null:
 		return MADEIRA
-	var par := tree.current_scene.get_node_or_null("Parallax")
-	if par != null and "cenario" in par and int(par.get("cenario")) == 1:
+	var par := tree.current_scene.get_node_or_null("Parallax") as ParallaxFase
+	if par != null and par.cenario == 1:
 		return PEDRA
 	return MADEIRA
 
@@ -79,8 +79,7 @@ static func _ladrilha(ci: CanvasItem, tex: Texture2D, origem: Rect2, destino: Re
 		var xx := destino.position.x
 		while xx < destino.end.x:
 			var ww := minf(origem.size.x, destino.end.x - xx)
-			ci.draw_texture_rect_region(tex, Rect2(xx, yy, ww, hh),
-				Rect2(origem.position.x, origem.position.y, ww, hh), mod)
+			ci.draw_texture_rect_region(tex, Rect2(xx, yy, ww, hh), Rect2(origem.position, Vector2(ww, hh)), mod)
 			xx += origem.size.x
 		yy += origem.size.y
 

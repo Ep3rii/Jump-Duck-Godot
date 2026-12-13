@@ -34,7 +34,7 @@ T = 16
 COLS = 320           # 5120 px (a fase antiga tinha 1952)
 ROWS = 22            # 352 px, igual a antiga
 COPIA_ATE = 75       # colunas 0..75 vem da cena atual
-QUEDA_DANO = 96      # player.gd FALL_DAMAGE_HEIGHT
+QUEDA_DANO = 96      # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
 PULO_APICE = 30      # subida do pulo simples (3,75 + 3,5 + ... + 0,25 px; alcance_pulo.py)
 SOBE_DUPLO = 3       # blocos que o pulo duplo sobe encostado (60 px; 4 blocos = 64 nao)
 CHEIO = (0, 1, 3, 0)  # bloco cheio de grama (o auto-tile de level.gd escolhe o desenho)

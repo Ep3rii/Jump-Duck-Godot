@@ -11,6 +11,9 @@ const PerigoScene := preload("res://scenes/perigo.tscn")
 const VidaScene := preload("res://scenes/vida.tscn")
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const Solids := preload("res://scripts/nucleo/solids.gd")
+const CamadasMorro := preload("res://scripts/cenario/parallax/camadas_morro.gd")
+const CeleiroFundo := preload("res://scripts/cenario/parallax/celeiro_fundo.gd")
+const VistaParallax := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 const CaixaScene := preload("res://scenes/caixa.tscn")
 
 const TEST_SAVE := "user://test_save.cfg"
@@ -726,17 +729,18 @@ func _test_levels() -> void:
 	var cel: Array = par0.celeiro_lugar()
 	check(cel.size() == 2 and cel[0] > 0.0 and cel[0] < float(Game.sala.room_width),
 		"tutorial ganha o celeiro de fundo no parallax (%s)" % [cel])
-	check(par0._celeiro_na_arena(500.0, 100.0, [[550.0, 700.0]])
-		and not par0._celeiro_na_arena(300.0, 100.0, [[550.0, 700.0]]),
+	check(CeleiroFundo.na_arena(500.0, 100.0, [[550.0, 700.0]])
+		and not CeleiroFundo.na_arena(300.0, 100.0, [[550.0, 700.0]]),
 		"celeiro de fundo nunca aparece com a camera presa na arena do chefe")
 	var faixa: Rect2 = node("Decoracao/Moinho").sombra_chao()
 	check(faixa.size.x > 40.0 and faixa.get_center().x > node("Decoracao/Moinho").position.x,
 		"sombra do moinho cai para a direita (luz da esquerda)")
 	# as camadas de longe andam mais devagar que as de perto
-	check(par0.MONTANHAS[1] < par0.COLINAS_LONGE[1] and par0.COLINAS_LONGE[1] < par0.COLINAS_PERTO[1]
-		and par0.COLINAS_PERTO[1] < 1.0, "parallax: montanhas < colinas de longe < colinas de perto < mundo")
-	var base_baixo: float = par0._layer_base(144.0, 216.0, 0.3, 54.0)
-	var base_alto: float = par0._layer_base(44.0, 216.0, 0.3, 54.0)
+	check(CamadasMorro.MONTANHAS[1] < CamadasMorro.COLINAS_LONGE[1]
+		and CamadasMorro.COLINAS_LONGE[1] < CamadasMorro.COLINAS_PERTO[1] and CamadasMorro.COLINAS_PERTO[1] < 1.0, "parallax: montanhas < colinas de longe < colinas de perto < mundo")
+	var altura_sala := float(Game.sala.room_height)
+	var base_baixo: float = VistaParallax.base_da_camada_em(144.0, 216.0, altura_sala, 0.3, 54.0)
+	var base_alto: float = VistaParallax.base_da_camada_em(44.0, 216.0, altura_sala, 0.3, 54.0)
 	check(base_alto - 44.0 > base_baixo - 144.0, "camera sobe: a camada desce na tela (parallax vertical)")
 
 	print("-- tileset de grama novo (auto-tile com variacoes)")
@@ -1351,7 +1355,7 @@ func _test_fase3() -> void:
 	await frames(30)
 	check(absf(player().position.y - (tronco.position.y - 6.0)) <= 2.0 and player().corpo.swim == "none",
 		"o pato para em cima do tronco boiando (y=%.0f)" % player().position.y)
-	check(tronco._afundado >= 1, "o tronco afunda um pouco com o pato em cima")
+	check(tronco.afundado_px >= 1, "o tronco afunda um pouco com o pato em cima")
 	# salto acerta quem esta no tronco (parado em cima dele: pousando, contaria como pisao)
 	reset_player(Vector2(904, 298))
 	await frames(20)

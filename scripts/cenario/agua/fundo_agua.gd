@@ -101,5 +101,5 @@ static func desenhar(canvas: CanvasItem, estilo: EstiloAgua, arte_nova: bool, ti
 	var frame := int(tempo * CORPO_FPS)
 	for j in range(1, tiles.y):
 		for i in tiles.x:
-			Sprites.draw_frame(canvas, estilo.arte_corpo, Rect2(i * BLOCO, -h + j * BLOCO, BLOCO, BLOCO),
-				posmod(frame + i * 5 + j * 3, 16))
+			var quadro := posmod(frame + i * 5 + j * 3, 16)
+			Sprites.draw_frame(canvas, estilo.arte_corpo, Rect2(i * BLOCO, -h + j * BLOCO, BLOCO, BLOCO), quadro)

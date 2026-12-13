@@ -76,7 +76,7 @@ TAPETE_ESQ, TAPETE_MEIO, TAPETE_DIR, TAPETE_LISO = (0, 11), (1, 11), (2, 11), (3
 # tipo "lajes": fase seguinte (que comeca ao ar livre com tema_anterior) e a fracao de pedra da
 # coluna 0 dela (fases_torre._pedra_na_lama(0)), para conferir a emenda
 LAJES_SEGUINTE = {"fase3": ("fase4", 0.75)}
-# tamanho da tela e folga da camera (camera.gd TELA/OFF_X), para achar a camera do 1o quadro
+# tamanho da tela e folga da camera (tela_janela.gd TELA, camera.gd OFF_X), para achar a camera do 1o quadro
 TELA_W = 384.0
 CAMERA_OFF_X = 2.0
 # tipo "brejo": estrada do comeco (inteira antes de e0, some ate e1) e grama umida (comeca em

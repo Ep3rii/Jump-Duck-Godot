@@ -39,14 +39,18 @@ func move_y() -> void:
 	if _colisao.place_meeting(pos.x, pos.y + _corpo.spdv):
 		# Encosta no pixel inteiro (sem isso o pato podia parar 0.3 px dentro do chao).
 		_corpo.posicao.y = roundf(pos.y)
-		var passo := signf(_corpo.spdv)
-		var guard := 0
-		while not _colisao.place_meeting(_corpo.posicao.x, _corpo.posicao.y + passo) \
-				and guard < PASSOS_ENCOSTANDO_MAX:
-			_corpo.posicao.y += passo
-			guard += 1
+		_encostar_em_y(signf(_corpo.spdv))
 		_corpo.spdv = 0.0
 	_corpo.posicao.y += _corpo.spdv
+
+
+## Anda de 1 em 1 px no sentido 'passo' ate encostar (no maximo PASSOS_ENCOSTANDO_MAX px).
+func _encostar_em_y(passo: float) -> void:
+	var guard := 0
+	while not _colisao.place_meeting(_corpo.posicao.x, _corpo.posicao.y + passo) \
+			and guard < PASSOS_ENCOSTANDO_MAX:
+		_corpo.posicao.y += passo
+		guard += 1
 
 
 ## Descendo a escada: quem estava no chao "gruda" no degrau de baixo em vez de cair 4 px.

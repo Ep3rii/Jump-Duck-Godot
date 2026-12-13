@@ -396,7 +396,7 @@ VW, VH = 24, 46
 NEVE, M_LUZ, M_SOMBRA = c("ffffff"), c("c0cbdc"), c("8b9bb4")
 VERDE_L, VERDE, VERDE_E, VERDE_C = c("63c74d"), c("3e8948"), c("265c42"), c("193c3e")
 NUVEM, NUVEM_S, NUVEM_E = c("ffffff"), c("c0cbdc"), c("8b9bb4")
-# faixa (y0, y1) de cada andar que emenda na horizontal e o codigo rola (parallax.gd JANELA_FAIXA)
+# faixa (y0, y1) de cada andar que emenda na horizontal e o codigo rola (parallax/janela_vista.gd JANELA_FAIXA)
 FAIXAS = [(5, 10), (9, 14), (13, 19), (9, 12), (11, 13)]
 
 

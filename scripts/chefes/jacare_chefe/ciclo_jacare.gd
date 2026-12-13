@@ -120,26 +120,51 @@ func _passo_estado(p: Player) -> void:
 		"desmaiado":
 			_desmaio.passo_desmaiado()
 		"nadando":
-			if _nado.passo_nadando():
-				_atacar()
+			_passo_nadando()
 		"aviso":
-			if _corpo.timer <= 0:
-				_nado.start_leap(p)
+			_passo_aviso(p)
 		"salto":
-			if _nado.passo_salto():
-				_escolher_proximo_alvo(p)
+			_passo_salto(p)
 		"mordida_aviso":
 			_mordida.passo_aviso()
 		"mordida":
-			if _mordida.passo_mordida(p):
-				restart_cycle(p)
+			_passo_mordida(p)
 		"preso":
-			if _mordida.passo_preso():
-				restart_cycle(p)
-				_corpo.carencia = MordidaJacare.SOLTOU_TIME  # mergulhando: nao machuca quem ficou na ponta
+			_passo_preso(p)
 		"ferido":
-			if _vida.passo_ferido():
-				restart_cycle(p)
+			_passo_ferido(p)
+
+
+func _passo_nadando() -> void:
+	if _nado.passo_nadando():
+		_atacar()
+
+
+func _passo_aviso(p: Player) -> void:
+	if _corpo.timer <= 0:
+		_nado.start_leap(p)
+
+
+func _passo_salto(p: Player) -> void:
+	if _nado.passo_salto():
+		_escolher_proximo_alvo(p)
+
+
+func _passo_mordida(p: Player) -> void:
+	if _mordida.passo_mordida(p):
+		restart_cycle(p)
+
+
+func _passo_preso(p: Player) -> void:
+	if not _mordida.passo_preso():
+		return
+	restart_cycle(p)
+	_corpo.carencia = MordidaJacare.SOLTOU_TIME  # mergulhando: nao machuca quem ficou na ponta
+
+
+func _passo_ferido(p: Player) -> void:
+	if _vida.passo_ferido():
+		restart_cycle(p)
 
 
 ## Chegou embaixo do alvo: mais um salto (bolhas de aviso) ou, sem saltos, o aviso do bote.

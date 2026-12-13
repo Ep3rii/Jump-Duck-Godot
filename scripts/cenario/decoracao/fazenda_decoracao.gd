@@ -144,8 +144,8 @@ func pilar(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 	for j in peca.tiles_h:
 		for i in peca.tiles_w:
 			var idx := _bloco_do_pilar(i, j, peca.tiles_w)
-			canvas.draw_texture_rect_region(tiles, Rect2(i * 16.0, -h + j * 16.0, 16, 16),
-				Rect2((idx % 4) * 16.0, (idx / 4) * 16.0, 16, 16))
+			var origem := Rect2((idx % 4) * 16.0, (idx / 4) * 16.0, 16, 16)
+			canvas.draw_texture_rect_region(tiles, Rect2(i * 16.0, -h + j * 16.0, 16, 16), origem)
 
 
 static func _bloco_do_pilar(i: int, j: int, largura: int) -> int:

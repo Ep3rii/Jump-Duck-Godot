@@ -1,3 +1,4 @@
+class_name PeliculaLuz
 extends CanvasLayer
 ## Luz da fase: uma pelicula por cima do mundo (e por baixo do HUD) que MULTIPLICA a cena pela
 ## luz ambiente e abre "clareiras" em volta de cada fonte de luz (tocha, janela, chave, pato).
@@ -56,7 +57,7 @@ static var _sh: Shader
 
 var _rect: ColorRect
 var _mat: ShaderMaterial
-var _parallax: Node
+var _parallax: ParallaxFase
 ## O que a pelicula usa agora (para luz_em()): luz ambiente e luzes enviadas ao shader.
 var _amb := Color.WHITE
 var _ativas: Array = []
@@ -75,7 +76,7 @@ func _ready() -> void:
 	_mat.shader = _sh
 	_rect.material = _mat
 	add_child(_rect)
-	_parallax = get_parent().get_node_or_null("Parallax")
+	_parallax = get_parent().get_node_or_null("Parallax") as ParallaxFase
 	_update()
 
 
@@ -85,24 +86,24 @@ func _process(_delta: float) -> void:
 
 ## Luz ambiente da fase (branco = dia claro).
 func ambiente() -> Color:
-	if _parallax != null and _parallax.has_method("luz_ambiente"):
+	if _parallax != null:
 		return _parallax.luz_ambiente()
 	return Color.WHITE
 
 
-## Luzes acesas agora: [posicao, raio, cor, forca] de todo no do grupo "luz".
+## Luzes acesas agora: [posicao, raio, cor, forca] de todo no do grupo "luz". Contrato (sem
+## classe base comum): quem entra no grupo implementa luzes() -> Array -- parallax.gd (janelas),
+## decoracao.gd (tochas), player.gd, chave.gd, chave_rei.gd, saida.gd, portao_topo.gd,
+## porta_trono.gd, rei_passagem.gd e gaviao_chefe.gd.
 func coletar() -> Array:
 	var out := []
 	var vista := Rect2(Game.sala.cam_pos, Game.sala.view_size)
 	for node in get_tree().get_nodes_in_group("luz"):
 		if node.is_queued_for_deletion() or not node.has_method("luzes"):
 			continue
-		for l: Array in node.luzes():
-			# so as que alcancam a tela (o shader aceita ate MAX_LUZES)
-			var p: Vector2 = l[0]
-			var r: float = l[1]
-			if vista.grow(r).has_point(p):
-				out.append(l)
+		# so as que alcancam a tela (o shader aceita ate MAX_LUZES)
+		var na_vista := func(l: Array) -> bool: return vista.grow(float(l[1])).has_point(l[0])
+		out.append_array((node.luzes() as Array).filter(na_vista))
 	return out
 
 

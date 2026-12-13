@@ -103,6 +103,7 @@ func _bloqueado() -> bool:
 	return false
 
 
+## Contrato dos grupos de GRUPOS_QUE_SEGURAM: get_mask() -> Rect2 (ver Solids.corpo_em).
 func _algum_do_grupo_em(grupo: String, r: Rect2) -> bool:
 	for n in get_tree().get_nodes_in_group(grupo):
 		if n.is_queued_for_deletion() or not n.has_method("get_mask"):

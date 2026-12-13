@@ -4,8 +4,8 @@ o COMECO da seguinte). Nao mexe em nada; so le as cenas.
 Para cada par (fase A -> fase B):
   - paisagem: o tema_seguinte de A e o tema de B (ou o tema_anterior de B, se B comeca ao ar
     livre); a hora, o cenario, o andar, a torre e a distancia dela no Parallax de B batem com o
-    tema (TEMAS de scripts/cenario/parallax.gd); se B comeca ao ar livre, A tem comeco_seguinte = x na
-    tela da fachada de B no 1o quadro (parallax.gd);
+    tema (TEMAS de scripts/cenario/parallax/temas_parallax.gd); se B comeca ao ar livre, A tem
+    comeco_seguinte = x na tela da fachada de B no 1o quadro (parallax.gd);
   - chao: o que forma o chao junto da borda (tileset de cada camada solida, estrada por cima,
     tapete) nas 2 ultimas colunas de A e nas 2 primeiras de B (linha do chao e as 2 de baixo);
   - porta: altura da abertura na parede da borda (fases da torre);
@@ -25,11 +25,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ORDEM = ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase5", "fase6", "fase7", "fase8",
          "fase_final"]
 T = 16
-TELA = (384.0, 216.0)  # game.gd TELA
-OFF_X = 2.0  # camera.gd
+TEMAS_GD = os.path.join(ROOT, "scripts", "cenario", "parallax", "temas_parallax.gd")
+TELA_GD = os.path.join(ROOT, "scripts", "nucleo", "game", "tela_janela.gd")
+CAMERA_GD = os.path.join(ROOT, "scripts", "nucleo", "camera.gd")
 CAMADAS_SOLIDAS = ("Terreno", "TerrenoUmido", "TerrenoSeguinte", "TerrenoBrejo")
 CAMADAS_ESTRADA = ("ChaoSeguinte", "ChaoAnterior")  # enfeite por cima (level.gd: estrada)
-# padroes do parallax.gd (o que a cena nao grava)
+# padroes do scripts/cenario/parallax.gd (o que a cena nao grava)
 PADRAO = {"cenario": 0, "hora": 1, "mostrar_torre": False, "torre_distancia": 0, "andar": 0,
           "tema": 0, "tema_seguinte": 0, "tema_anterior": 0, "anterior_ate": -1.0,
           "comeco_seguinte": -1.0}
@@ -37,10 +38,34 @@ NOMES_TS = {"grama_solida": "grama", "grama_umida_solida": "grama umida",
             "brejo_solida": "brejo", "pedra_solida": "pedra"}
 
 
+def _constante(caminho, padrao):
+    """Primeiro grupo de 'padrao' no script 'caminho' (constante lida do jogo, nao copiada)."""
+    txt = open(caminho, encoding="utf-8").read()
+    m = re.search(padrao, txt, re.M)
+    if m is None:
+        raise SystemExit("constante nao encontrada em %s (padrao %r)" % (caminho, padrao))
+    return m.groups()
+
+
+def _tela():
+    """TELA de tela_janela.gd (tamanho da tela do jogo em px)."""
+    w, h = _constante(TELA_GD, r"^const TELA := Vector2i\((\d+), (\d+)\)")
+    return float(w), float(h)
+
+
+def _off_x():
+    """OFF_X de camera.gd (desvio do pato no enquadramento)."""
+    return float(_constante(CAMERA_GD, r"^const OFF_X := ([-\d.]+)")[0])
+
+
+TELA = _tela()
+OFF_X = _off_x()
+
+
 def temas():
-    """TEMAS de parallax.gd: lista de dicts (indice 0 = Nenhum)."""
-    txt = open(os.path.join(ROOT, "scripts", "parallax.gd"), encoding="utf-8").read()
-    bloco = txt[txt.index("const TEMAS := ["):]
+    """TEMAS de temas_parallax.gd: lista de dicts (indice 0 = Nenhum)."""
+    txt = open(TEMAS_GD, encoding="utf-8").read()
+    bloco = txt[re.search(r"^const TEMAS\b[^=]*= \[", txt, re.M).start():]
     bloco = bloco[:bloco.index("\n]")]
     out = [{}]
     for m in re.finditer(r'\{"cenario": (\d), "hora": (\d), "torre": (true|false), "dist": (\d), '

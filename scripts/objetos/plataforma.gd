@@ -59,7 +59,8 @@ func set_active(on: bool) -> void:
 	ativa = on
 
 
-## Quem esta em cima (pato e caixas paradas): pe encostando no topo da plataforma.
+## Quem esta em cima (pato e caixas paradas): pe encostando no topo da plataforma. Contrato:
+## Player e Caixa implementam carry_by(delta, plataforma).
 func _riders() -> Array:
 	var r := get_rect()
 	var probe := Rect2(r.position.x, r.position.y - 1.0, r.size.x, 1.0)
@@ -101,17 +102,22 @@ func _tileset() -> String:
 	var pedra := tema == 2
 	var brejo := tema == 3
 	if tema == 0 and is_inside_tree():
-		for n in get_tree().get_nodes_in_group("luz"):
-			if "cenario" in n and n.cenario == 1:
-				pedra = true
-				break
-			if n.has_method("tem_peca") and n.tem_peca("brejo"):
-				brejo = true
+		var fundo := _parallax_da_fase()
+		pedra = fundo != null and fundo.cenario == 1
+		brejo = fundo != null and not pedra and fundo.tem_peca("brejo")
 	if pedra and Sprites.has_art("tileset_pedra"):
 		return "tileset_pedra"
 	if brejo and Sprites.has_art("tileset_brejo"):
 		return "tileset_brejo"
 	return "tileset_grama"
+
+
+## O Parallax principal da fase (o unico ParallaxFase no grupo "luz"), ou null.
+func _parallax_da_fase() -> ParallaxFase:
+	for n in get_tree().get_nodes_in_group("luz"):
+		if n is ParallaxFase:
+			return n
+	return null
 
 
 ## Desenhada com os blocos de plataforma fina do tileset (ponta esquerda, meio e ponta direita;

@@ -78,11 +78,12 @@ func bate(ret: Rect2) -> bool:
 	return false
 
 
+## placa: um no do grupo "placa" (so placa.gd), talvez ja liberado.
 static func _bate_na_placa(placa: Variant, ret: Rect2) -> bool:
-	if not is_instance_valid(placa):
+	if not is_instance_valid(placa) or not (placa is PlacaPressao):
 		return false
-	var tw: int = placa.get("tiles_w") if placa.get("tiles_w") != null else 1
-	var topo := Rect2(placa.global_position.x, placa.global_position.y - 16.0, 16.0 * tw, 16.0)
+	var p := placa as PlacaPressao
+	var topo := Rect2(p.global_position.x, p.global_position.y - 16.0, 16.0 * p.tiles_w, 16.0)
 	return ret.intersects(topo)
 
 

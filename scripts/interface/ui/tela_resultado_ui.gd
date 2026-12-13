@@ -31,8 +31,8 @@ func desenha(layout: Array, now: int, inicio_ms: int) -> void:
 	_moldura.titulo(12, "VOCÊ CONSEGUIU!")
 	if _partida.level_history.size() <= 0:
 		return
-	var result: Dictionary = _partida.level_history[_partida.level_history.size() - 1]
-	if result.is_empty():
+	var resultado: Dictionary = _partida.level_history[_partida.level_history.size() - 1]
+	if resultado.is_empty():
 		return
 	var cx := CENTRO_X
 	# sem "NOVO RECORDE!" o resto sobe 6 px: nao sobra vao embaixo do titulo e os pontos
@@ -43,11 +43,11 @@ func desenha(layout: Array, now: int, inicio_ms: int) -> void:
 		_pincel.texto(cx, 45, "NOVO RECORDE!", CoresUi.COL_YELLOW if blink else Color.WHITE, PixelFont.CENTER)
 	else:
 		oy = -6.0
-	var stars := Pontuacao.stars_for(result["score"])
+	var stars := Pontuacao.stars_for(resultado["score"])
 	for s in 3:
 		_desenha_estrela(s, stars, oy, now - inicio_ms)
 	_desenha_patos(oy, now)
-	_desenha_pontos(result, oy)
+	_desenha_pontos(resultado, oy)
 
 
 ## 1:1 (16x16), de 24 em 24 px, centradas em cx, em pixels inteiros (sem pulo por seno): as
@@ -77,15 +77,15 @@ func _desenha_patos(oy: float, now: int) -> void:
 	_ci.draw_set_transform(TelaJanela.UI_OFS)
 
 
-func _desenha_pontos(result: Dictionary, oy: float) -> void:
+func _desenha_pontos(resultado: Dictionary, oy: float) -> void:
 	var cx := CENTRO_X
-	_pincel.texto(cx, 86 + oy, "TEMPO: %.1f S   +%d" % [result["time_seconds"], result["time_points"]],
+	_pincel.texto(cx, 86 + oy, "TEMPO: %.1f S   +%d" % [resultado["time_seconds"], resultado["time_points"]],
 		Color.WHITE, PixelFont.CENTER)
-	_pincel.texto(cx, 97 + oy, "FLORES: %d DE %d   +%d" % [result["collectibles"],
-		result["collectible_total"], result["collectible_points"]], Color.WHITE, PixelFont.CENTER)
+	_pincel.texto(cx, 97 + oy, "FLORES: %d DE %d   +%d" % [resultado["collectibles"],
+		resultado["collectible_total"], resultado["collectible_points"]], Color.WHITE, PixelFont.CENTER)
 	# Pontos da fase (0..100); com mais de uma fase jogada, mostra tambem o total do jogo.
 	if _partida.level_history.size() > 1:
-		_pincel.texto(cx, 108 + oy, "PONTOS: %d DE 100   TOTAL: %d" % [result["score"], _partida.total_score],
+		_pincel.texto(cx, 108 + oy, "PONTOS: %d DE 100   TOTAL: %d" % [resultado["score"], _partida.total_score],
 			CoresUi.COL_YELLOW, PixelFont.CENTER)
 	else:
-		_pincel.texto(cx, 108 + oy, "PONTOS: %d DE 100" % result["score"], CoresUi.COL_YELLOW, PixelFont.CENTER)
+		_pincel.texto(cx, 108 + oy, "PONTOS: %d DE 100" % resultado["score"], CoresUi.COL_YELLOW, PixelFont.CENTER)

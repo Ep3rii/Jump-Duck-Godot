@@ -76,9 +76,9 @@ func _ready() -> void:
 	CamadaDeArte.enfeite_de_topo(get_node_or_null("ChaoAnterior") as TileMapLayer, arte_chao_anterior)
 	# a moldura (paredes e teto fora da sala) so segura o pato; com a camera afastada ela
 	# aparecia nas salas mais baixas que a tela
-	var frame := get_node_or_null("Moldura")
-	if frame != null:
-		frame.visible = false
+	var moldura := get_node_or_null("Moldura") as CanvasItem
+	if moldura != null:
+		moldura.visible = false
 	_entrada_andando()
 	_montar_cenario()
 	Game.begin_level(self)

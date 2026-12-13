@@ -8,6 +8,7 @@ extends Node2D
 ## Origem no canto INFERIOR esquerdo (como o Block), tamanho em tiles de 16 px.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
+const Solids := preload("res://scripts/nucleo/solids.gd")
 
 @export var tiles_w: int = 1:
 	set(v):
@@ -112,15 +113,6 @@ func _apply(open: bool, silent := false) -> void:
 	queue_redraw()
 
 
-func _blocked() -> bool:
-	var r := get_rect()
-	for group_name in ["weight", "enemy"]:
-		for n in get_tree().get_nodes_in_group(group_name):
-			if not n.is_queued_for_deletion() and r.intersects(n.get_mask()):
-				return true
-	return false
-
-
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
@@ -136,7 +128,7 @@ func _physics_process(_delta: float) -> void:
 		_try_unlock()
 	if _want_open and not is_open:
 		_apply(true)
-	elif not _want_open and is_open and not _blocked():
+	elif not _want_open and is_open and not Solids.corpo_em(get_tree(), get_rect()):
 		_apply(false)
 	# quadro da animacao de abrir/fechar (porteira ou porta de madeira); a logica (solida ou nao)
 	# continua instantanea
@@ -159,8 +151,7 @@ func _draw_cerca() -> void:
 		var y := 0.0  # de baixo para cima; o pedaco de cima e cortado pela altura da porta
 		while y < h:
 			var vis := minf(seg, h - y)
-			draw_texture_rect_region(tex, Rect2(i * 16.0, -y - vis, 16.0, vis),
-				Rect2(q * 16.0, seg - vis, 16.0, vis))
+			draw_texture_rect_region(tex, Rect2(i * 16.0, -y - vis, 16.0, vis), Rect2(q * 16.0, seg - vis, 16.0, vis))
 			y += seg
 
 
@@ -175,9 +166,9 @@ func _draw_porta_anim() -> void:
 			banda = 0
 		elif j == tiles_h - 1:
 			banda = 2
+		var origem := Rect2(q * 16.0, banda * 16.0, 16.0, 16.0)
 		for i in tiles_w:
-			draw_texture_rect_region(tex, Rect2(i * 16.0, -h + j * 16.0, 16.0, 16.0),
-				Rect2(q * 16.0, banda * 16.0, 16.0, 16.0))
+			draw_texture_rect_region(tex, Rect2(i * 16.0, -h + j * 16.0, 16.0, 16.0), origem)
 
 
 func _draw_fechadura() -> void:

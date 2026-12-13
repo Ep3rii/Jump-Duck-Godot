@@ -7,7 +7,7 @@ plataformas (as duas pontas do trajeto) e a moldura (paredes nas bordas da sala)
 Depois faz uma busca: a partir do chao onde o pato comeca, anda para os dois lados ate parar
 (parede ou beirada) e, de pontos desse trecho, simula pulos (simples, duplo com o 2o pulo em
 cada quadro, pulo reto e depois de lado, sair andando da beirada e pular no ar). Cada pouso e um
-novo trecho. Pousos com queda que machuca (player.gd FALL_DAMAGE_HEIGHT) ficam marcados.
+novo trecho. Pousos com queda que machuca (player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT) ficam marcados.
 Ligacoes que a fisica nao cobre (cipo, caixa, plataforma que anda) entram como LIGACOES manuais
 (cada uma conferida com uma simulacao propria em quem chama).
 

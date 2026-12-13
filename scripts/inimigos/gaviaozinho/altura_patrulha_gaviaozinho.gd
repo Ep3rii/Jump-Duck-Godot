@@ -59,9 +59,8 @@ func _cruza_corrente(novo: float, ventos: Array[Node]) -> bool:
 	var alcance := _corpo.alcance
 	var faixa := Rect2(_corpo.start_x - alcance - 8.0, novo - 6.0 - FOLGA_CORRENTE,
 		2.0 * alcance + 16.0, 10.0 + 2.0 * FOLGA_CORRENTE)
-	for v in ventos:
-		var d: Variant = v.get("direcao")
-		if d is int and d == VENTO_PARA_CIMA and v.has_method("get_rect") and faixa.intersects(v.get_rect()):
+	for v: AreaVento in ventos:
+		if v.direcao == VENTO_PARA_CIMA and faixa.intersects(v.get_rect()):
 			return true
 	return false
 

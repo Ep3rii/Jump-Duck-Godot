@@ -60,8 +60,8 @@ func _draw() -> void:
 
 
 func _tipo_da_fase() -> TipoAmbiente.Tipo:
-	var par := get_parent().get_node_or_null("Parallax")
-	if par != null and int(par.get("cenario")) == PARALLAX_TORRE_POR_DENTRO:
+	var par := get_parent().get_node_or_null("Parallax") as ParallaxFase
+	if par != null and par.cenario == PARALLAX_TORRE_POR_DENTRO:
 		return TipoAmbiente.Tipo.TORRE
 	if _fase_do_brejo(par):
 		return TipoAmbiente.Tipo.BREJO
@@ -82,8 +82,8 @@ func _quantos_bichos() -> int:
 ## alguma agua e do estilo "brejo" ou o Terreno principal usa o tileset do brejo. As camadas extras
 ## (TerrenoSeguinte, ChaoSeguinte, mescla gradual da fase 2) nao mudam a fase inteira: so os bichos
 ## da regiao delas (BichosAmbiente.tipo_em).
-func _fase_do_brejo(par: Node) -> bool:
-	if par != null and par.has_method("tem_peca") and par.call("tem_peca", "brejo"):
+func _fase_do_brejo(par: ParallaxFase) -> bool:
+	if par != null and par.tem_peca("brejo"):
 		return true
 	for agua: AguaFase in get_tree().get_nodes_in_group("agua"):
 		if agua.estilo == "brejo":

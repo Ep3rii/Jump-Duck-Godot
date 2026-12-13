@@ -32,8 +32,8 @@ func desenha(now: int) -> void:
 		var dst := Rect2(4 + heart * 17, 3, 16, 16)
 		var quadro := _quadro_animado(heart, cheio, now) if hud_ok else Vector2i(-1, 0)
 		if quadro.x >= 0:
-			_ci.draw_texture_rect_region(Sprites.art(CORACAO_HUD), dst,
-				Rect2(quadro.y * 16.0, quadro.x * 16.0, 16.0, 16.0))
+			var origem := Rect2(quadro.y * 16.0, quadro.x * 16.0, 16.0, 16.0)
+			_ci.draw_texture_rect_region(Sprites.art(CORACAO_HUD), dst, origem)
 			continue
 		Sprites.draw_frame(_ci, "coracao", dst, 0 if cheio else 1)
 

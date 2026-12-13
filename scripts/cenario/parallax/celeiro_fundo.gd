@@ -110,11 +110,9 @@ func faixas_proibidas(tela_largura: float) -> Array:
 	var arvore: SceneTree = _arvore_da_cena.call()
 	if arvore == null:
 		return faixas
-	for arena in arvore.get_nodes_in_group("arena_chefe"):
-		var r: Variant = arena.get("retangulo")
-		if r is Rect2:
-			var ret: Rect2 = r
-			faixas.append([ret.position.x, maxf(ret.position.x, ret.end.x - tela_largura)])
+	for arena: ArenaChefe in arvore.get_nodes_in_group("arena_chefe"):
+		var ret := arena.retangulo
+		faixas.append([ret.position.x, maxf(ret.position.x, ret.end.x - tela_largura)])
 	return faixas
 
 
@@ -149,8 +147,8 @@ func _procurar(tela_largura: float, sala: Vector2, camera_fixa: float) -> Varian
 
 
 static func _ha_celeiro_no_plano(arvore: SceneTree) -> bool:
-	for n in arvore.get_nodes_in_group("sombra_cenario"):
-		if n.get("tipo") == TIPO_DECORACAO_CELEIRO:
+	for n: Decoracao in arvore.get_nodes_in_group("sombra_cenario"):
+		if n.tipo == TIPO_DECORACAO_CELEIRO:
 			return true
 	return false
 
@@ -192,7 +190,7 @@ static func _obstaculos(arvore: SceneTree) -> Array:
 static func _caixas_dos_nos(nos: Array, caixa: Rect2, peso: float, tipos: Array) -> Array:
 	var caixas := []
 	for n in nos:
-		if not (n is Node2D) or (not tipos.is_empty() and not (n.get("tipo") in tipos)):
+		if not (n is Node2D) or (not tipos.is_empty() and not (n is Decoracao and (n as Decoracao).tipo in tipos)):
 			continue
 		var p: Vector2 = (n as Node2D).global_position
 		caixas.append([Rect2(p + caixa.position, caixa.size), peso])

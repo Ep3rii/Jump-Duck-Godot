@@ -55,10 +55,10 @@ func zerar() -> void:
 
 
 func _perto_de_falante() -> bool:
-	for falante: Node in _listar_grupo.call(&"falante"):
-		if falante.get("perto"):
+	for falante: Dica in _listar_grupo.call(&"falante"):
+		if falante.perto:
 			return true
-	for placa: Node in _listar_grupo.call(&"placa_leitura"):
-		if placa.get("perto"):
+	for placa: Dica in _listar_grupo.call(&"placa_leitura"):
+		if placa.perto:
 			return true  # perto de uma placa, CIMA abre/fecha o texto (dica.gd) em vez de olhar
 	return false

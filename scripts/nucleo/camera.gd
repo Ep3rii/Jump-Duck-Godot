@@ -99,27 +99,42 @@ func mostrando() -> bool:
 func _passo_mostrar() -> float:
 	match _mostra_fase:
 		"ida":
-			_mostra_t += 1
-			var k := clampf(float(_mostra_t) / _mostra_n, 0.0, 1.0)
-			_mostra_w = k * k * (3.0 - 2.0 * k)
-			if _mostra_t >= _mostra_n:
-				_mostra_fase = "fica"
-				_mostra_t = 0
+			_passo_mostrar_ida()
 		"fica":
-			_mostra_t += 1
-			_mostra_w = 1.0
-			if _mostra_t >= MOSTRAR_MAX:
-				soltar_mostrar(SOLTAR_QUADROS)
+			_passo_mostrar_fica()
 		"volta":
-			_mostra_t += 1
-			var k2 := clampf(float(_mostra_t) / _mostra_n, 0.0, 1.0)
-			_mostra_w = _mostra_ini * (1.0 - k2 * k2 * (3.0 - 2.0 * k2))
-			if _mostra_t >= _mostra_n:
-				_mostra_fase = ""
-				_mostra_w = 0.0
+			_passo_mostrar_volta()
 		_:
 			_mostra_w = 0.0
 	return _mostra_w
+
+
+## Desliza ate o ponto (smoothstep) e fica.
+func _passo_mostrar_ida() -> void:
+	_mostra_t += 1
+	var k := clampf(float(_mostra_t) / _mostra_n, 0.0, 1.0)
+	_mostra_w = k * k * (3.0 - 2.0 * k)
+	if _mostra_t >= _mostra_n:
+		_mostra_fase = "fica"
+		_mostra_t = 0
+
+
+## Parado no ponto; sem ninguem soltar, volta sozinho depois de MOSTRAR_MAX quadros.
+func _passo_mostrar_fica() -> void:
+	_mostra_t += 1
+	_mostra_w = 1.0
+	if _mostra_t >= MOSTRAR_MAX:
+		soltar_mostrar(SOLTAR_QUADROS)
+
+
+## Volta do peso de quando soltou ate 0 (smoothstep).
+func _passo_mostrar_volta() -> void:
+	_mostra_t += 1
+	var k := clampf(float(_mostra_t) / _mostra_n, 0.0, 1.0)
+	_mostra_w = _mostra_ini * (1.0 - k * k * (3.0 - 2.0 * k))
+	if _mostra_t >= _mostra_n:
+		_mostra_fase = ""
+		_mostra_w = 0.0
 
 
 ## Limita a uma faixa [lo, hi] (tamanho da faixa = 'span'); se a view for maior que a faixa,
@@ -160,30 +175,47 @@ func _update_camera() -> void:
 	var view := view_size()
 	var lim: Rect2 = Game.sala.camera_limit
 	var com_limite := lim.has_area()
-
 	if _tinha_limite and not com_limite:
-		# o limite acabou de ser solto: transicao suave a partir do que a tela mostrava (se o
-		# deslize de fechar ainda estava no meio, parte dali e nao do seguir preso: sem pulo)
-		_soltar_de = _ultimo_mostra
-		_soltar_t = 0
-		_soltar_n = Game.sala.camera_soltar_quadros if Game.sala.camera_soltar_quadros > 0 else SOLTAR_QUADROS
-		Game.sala.camera_soltar_quadros = 0
-		_fechar_n = 0
+		_ao_soltar_limite()
 	elif com_limite and not _tinha_limite:
-		# o limite acabou de ligar: em vez de pular, desliza a partir do que a tela mostra agora
-		_soltar_n = 0
-		_fechar_n = Game.sala.camera_fechar_quadros if Game.sala.camera_fechar_quadros > 0 else FECHAR_QUADROS
-		Game.sala.camera_fechar_quadros = 0
-		_fechar_t = 0
-		_fechar_off = position - preso(position, lim, view) if _snapped else Vector2.ZERO
-		if _fechar_off == Vector2.ZERO:
-			_fechar_n = 0
+		_ao_ligar_limite(lim, view)
 	_tinha_limite = com_limite
+	_seguir(player, view, lim, com_limite)
+	var mostra := _passo_transicao_do_limite()
+	var w := _passo_mostrar()
+	if w > 0.0:
+		mostra = mostra.lerp(_alvo_mostrado(view, lim, com_limite), w)
+	_ultimo_mostra = mostra
+	position = Vector2(floorf(mostra.x), floorf(mostra.y))
+	Game.sala.cam_pos = position
 
+
+## O limite acabou de ser solto: transicao suave a partir do que a tela mostrava (se o deslize
+## de fechar ainda estava no meio, parte dali e nao do seguir preso: sem pulo).
+func _ao_soltar_limite() -> void:
+	_soltar_de = _ultimo_mostra
+	_soltar_t = 0
+	_soltar_n = Game.sala.camera_soltar_quadros if Game.sala.camera_soltar_quadros > 0 else SOLTAR_QUADROS
+	Game.sala.camera_soltar_quadros = 0
+	_fechar_n = 0
+
+
+## O limite acabou de ligar: em vez de pular, desliza a partir do que a tela mostra agora.
+func _ao_ligar_limite(lim: Rect2, view: Vector2) -> void:
+	_soltar_n = 0
+	_fechar_n = Game.sala.camera_fechar_quadros if Game.sala.camera_fechar_quadros > 0 else FECHAR_QUADROS
+	Game.sala.camera_fechar_quadros = 0
+	_fechar_t = 0
+	_fechar_off = position - preso(position, lim, view) if _snapped else Vector2.ZERO
+	if _fechar_off == Vector2.ZERO:
+		_fechar_n = 0
+
+
+## Seguir normal (_cur): lerp ate o alvo (preso no limite, se houver); no primeiro quadro, pula.
+func _seguir(player: Player, view: Vector2, lim: Rect2, com_limite: bool) -> void:
 	var target := _alvo_livre(player, view)
 	if com_limite:
 		target = preso(target, lim, view)
-
 	var new_pos := Vector2(lerpf(_cur.x, target.x, 0.8), lerpf(_cur.y, target.y, 0.1))
 	if not _snapped:
 		_snapped = true
@@ -192,33 +224,33 @@ func _update_camera() -> void:
 		new_pos = preso(new_pos, lim, view)  # nunca mostra nada fora do retangulo
 	_cur = new_pos
 
-	var mostra := _cur
+
+## Enquadramento exibido durante o deslize de fechar ou de soltar o limite (senao, _cur). O
+## seguir (_cur) continua por baixo; so a exibicao e misturada.
+func _passo_transicao_do_limite() -> Vector2:
 	if _fechar_n > 0:
-		# o que sobrava fora do limite encolhe ate zero (smoothstep); a parte de fora que aparece
-		# so diminui, e o seguir preso (_cur) continua por baixo
+		# o que sobrava fora do limite encolhe ate zero (smoothstep): a parte de fora so diminui
 		_fechar_t += 1
 		var kf := clampf(float(_fechar_t) / _fechar_n, 0.0, 1.0)
 		var off := _fechar_off * (1.0 - kf * kf * (3.0 - 2.0 * kf))
-		mostra = _cur + off.round()
 		if _fechar_t >= _fechar_n:
 			_fechar_n = 0
-	elif _soltar_n > 0:
+		return _cur + off.round()
+	if _soltar_n > 0:
 		# do enquadramento preso ate o normal, com aceleracao e freio (smoothstep)
 		_soltar_t += 1
 		var k := clampf(float(_soltar_t) / _soltar_n, 0.0, 1.0)
-		mostra = _soltar_de.lerp(_cur, k * k * (3.0 - 2.0 * k))
 		if _soltar_t >= _soltar_n:
 			_soltar_n = 0
-		# o seguir normal (_cur) continua por baixo; so a exibicao e misturada
-	var w := _passo_mostrar()
-	if w > 0.0:
-		# o ponto mostrado, centrado e preso na sala (e no limite, se houver)
-		var alvo := _mostra_ponto - view * 0.5
-		alvo.x = _fit(alvo.x, 0.0, Game.sala.room_width, view.x)
-		alvo.y = _fit(alvo.y, 0.0, Game.sala.room_height, view.y, true)
-		if com_limite:
-			alvo = preso(alvo, lim, view)
-		mostra = mostra.lerp(alvo, w)
-	_ultimo_mostra = mostra
-	position = Vector2(floorf(mostra.x), floorf(mostra.y))
-	Game.sala.cam_pos = position
+		return _soltar_de.lerp(_cur, k * k * (3.0 - 2.0 * k))
+	return _cur
+
+
+## O ponto mostrado (mostrar), centrado e preso na sala (e no limite, se houver).
+func _alvo_mostrado(view: Vector2, lim: Rect2, com_limite: bool) -> Vector2:
+	var alvo := _mostra_ponto - view * 0.5
+	alvo.x = _fit(alvo.x, 0.0, Game.sala.room_width, view.x)
+	alvo.y = _fit(alvo.y, 0.0, Game.sala.room_height, view.y, true)
+	if com_limite:
+		alvo = preso(alvo, lim, view)
+	return alvo

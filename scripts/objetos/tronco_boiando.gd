@@ -55,8 +55,12 @@ const Z := -475
 		queue_redraw()
 
 var last_delta := Vector2.ZERO
+## Px afundados agora (0..afunda_px) pelo peso de quem esta em cima (so leitura).
+var afundado_px: int:
+	get:
+		return _afundado
 var _origin := Vector2.ZERO
-var _afundado := 0  # px afundados agora (0..afunda_px)
+var _afundado := 0
 var _passo := 0
 var _time := 0.0
 var _q := -1

@@ -31,14 +31,14 @@ import argparse
 import sys
 
 T = 16
-GRAVIDADE = 0.25        # player.gd gravidade
-SPD_PULO = -3.75        # player.gd spd_pulo (atual)
+GRAVIDADE = 0.25        # player/corpo_pato.gd GRAVIDADE
+SPD_PULO = -3.75        # player/corpo_pato.gd SPD_PULO (atual)
 SPD_PULO_ANTIGO = -4.0  # antes do pedido 2026-11-28d
-SPD_PLAYER = 2.0        # player.gd spd_player (nao ha corrida)
-MAX_FALL = 6.0          # player.gd max_fall_speed
+SPD_PLAYER = 2.0        # player/corpo_pato.gd SPD_ANDANDO (nao ha corrida)
+MAX_FALL = 6.0          # player/corpo_pato.gd QUEDA_MAX
 BUFFER = 6              # quadros do buffer de pulo
-QUIQUE = 0.8            # quique do pisao = spd_pulo * 0.8 (player.gd _on_enemy)
-QUEDA_DANO = 96         # player.gd FALL_DAMAGE_HEIGHT
+QUIQUE = 0.8            # quique do pisao = spd_pulo * 0.8 (player/dano_pato.gd QUIQUE_DO_PISAO)
+QUEDA_DANO = 96         # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
 
 
 def _bate(r, solidos):

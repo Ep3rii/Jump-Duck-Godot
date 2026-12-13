@@ -113,23 +113,15 @@ func _perder_penas() -> void:
 func _passo_estado(p: Player) -> void:
 	match _corpo.state:
 		"fala":
-			_corpo.olhar_para(p)
-			if _corpo.timer <= 0:
-				comecar_ataques()
+			_passo_fala(p)
 		"fuga":
 			_falas.passo_fuga(p)
 		"espera":
-			# sem arena (cena de teste antiga): comeca quando o pato entra entre as paredes
-			if not _tem_arena.call() and _pato_entre_as_paredes(p):
-				comecar_ataques()
+			_passo_espera(p)
 		"voo":
-			_voo.passo_voo(p)
-			if _corpo.timer <= 0:
-				_fim_do_voo(p)
+			_passo_voo(p)
 		"aviso":
-			_corpo.olhar_para(p)
-			if _corpo.timer <= 0:
-				_mergulho.comecar(p)
+			_passo_aviso(p)
 		"mergulho":
 			_mergulho.passo_mergulho()
 		"queda":
@@ -145,10 +137,38 @@ func _passo_estado(p: Player) -> void:
 		"caindo":
 			_queda_caixa.passo_caindo()
 		"atordoado":
-			if _corpo.timer <= 0:
-				_vida.levantar_voo()
+			_passo_atordoado()
 		"transicao":
 			_voo.passo_transicao()
+
+
+func _passo_fala(p: Player) -> void:
+	_corpo.olhar_para(p)
+	if _corpo.timer <= 0:
+		comecar_ataques()
+
+
+## Sem arena (cena de teste antiga): comeca quando o pato entra entre as paredes.
+func _passo_espera(p: Player) -> void:
+	if not _tem_arena.call() and _pato_entre_as_paredes(p):
+		comecar_ataques()
+
+
+func _passo_voo(p: Player) -> void:
+	_voo.passo_voo(p)
+	if _corpo.timer <= 0:
+		_fim_do_voo(p)
+
+
+func _passo_aviso(p: Player) -> void:
+	_corpo.olhar_para(p)
+	if _corpo.timer <= 0:
+		_mergulho.comecar(p)
+
+
+func _passo_atordoado() -> void:
+	if _corpo.timer <= 0:
+		_vida.levantar_voo()
 
 
 ## Fim do tempo pairando: mais um mergulho (grito de aviso) ou, sem mergulhos, a investida.

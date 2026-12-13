@@ -1,4 +1,5 @@
 @tool
+class_name Dica
 extends Node2D
 ## Placa de madeira com dica. Com o pato bem perto (ALCANCE) aparece so uma setinha para CIMA
 ## piscando em cima da placa; o texto abre num balao quando o jogador aperta CIMA (no celular, o
@@ -187,43 +188,53 @@ func _topo() -> float:
 ## Desenha o balao (ou a setinha de ler) em `n` (coordenadas locais da placa: origem no pe).
 func _desenha_balao(n: CanvasItem) -> void:
 	if _show <= 0.01:
-		if perto and not aberta and not Engine.is_editor_hint():
-			var t := IconesCaixa.ICONE_LER_TAM
-			IconesCaixa.desenha(n, IconesCaixa.ICONE_LER, -floorf(t.x * 0.5), _topo() - t.y,
-				_icone_t)
+		_desenha_seta_de_ler(n)
 		return
 	var lines := _lines()
 	var tam := TextoCaixa.tamanho_caixa(lines)
-	var bw := tam.x
-	var h := tam.y
-	var x0 := floorf(-bw * 0.5)
-	var y0 := _topo() - 4.0 - h - floorf((1.0 - _show) * 6.0)
-	if not Engine.is_editor_hint() and is_inside_tree():
-		# prende o balao dentro da area visivel da camera (coordenadas locais da placa)
-		var inv := get_global_transform_with_canvas().affine_inverse()
-		var vr := get_viewport_rect()
-		var tl := inv * (vr.position + Vector2(MARGEM_TELA, MARGEM_TELA))
-		var br := inv * (vr.end - Vector2(MARGEM_TELA, MARGEM_TELA))
-		var left := minf(tl.x, br.x)
-		var right := maxf(tl.x, br.x)
-		var top := minf(tl.y, br.y)
-		if right - left >= bw:
-			x0 = floorf(clampf(x0, left, right - bw))
-		if y0 < top:
-			y0 = ceilf(top)
-	# sempre na grade de pixels do jogo (inclusive durante o fade)
-	x0 = floorf(x0)
-	y0 = floorf(y0)
+	var canto := _canto_do_balao(tam.x, tam.y)
 	# a caixa fica opaca por mais tempo que o texto: no fade o texto some primeiro (o material de
 	# dither troca o alfa por pixels cheios ou vazios)
 	var a_caixa := minf(1.0, _show * 2.0)
 	var a_texto := clampf(_show * 2.0 - 1.0, 0.0, 1.0)
 	var tema := MolduraCaixa.tema_da_cena(get_tree()) if is_inside_tree() else MolduraCaixa.MADEIRA
-	MolduraCaixa.desenha_caixa(n, Rect2(x0, y0, bw, h), tema, a_caixa)
+	MolduraCaixa.desenha_caixa(n, Rect2(canto, Vector2(tam.x, tam.y)), tema, a_caixa)
 	# bico sobre a placa, sempre encostado no balao (embaixo da moldura, por cima da sombra)
-	var px := clampf(-4.0, x0 + 2.0, x0 + bw - 10.0)
-	MolduraCaixa.desenha_bico(n, px, y0 + h - 1.0, tema, a_caixa)
+	var px := clampf(-4.0, canto.x + 2.0, canto.x + tam.x - 10.0)
+	MolduraCaixa.desenha_bico(n, px, canto.y + tam.y - 1.0, tema, a_caixa)
 	if a_texto <= 0.0:
 		return
-	TextoCaixa.desenha_linhas(n, x0 + floorf(bw * 0.5), y0 + TextoCaixa.PAD_Y, lines,
+	TextoCaixa.desenha_linhas(n, canto.x + floorf(tam.x * 0.5), canto.y + TextoCaixa.PAD_Y, lines,
 		int(_letras), Color(TextoCaixa.COR_TEXTO, a_texto), PixelFont.CENTER)
+
+
+## Balao fechado com o pato perto: a setinha de ler sobre a placa.
+func _desenha_seta_de_ler(n: CanvasItem) -> void:
+	if not perto or aberta or Engine.is_editor_hint():
+		return
+	var t := IconesCaixa.ICONE_LER_TAM
+	IconesCaixa.desenha(n, IconesCaixa.ICONE_LER, -floorf(t.x * 0.5), _topo() - t.y, _icone_t)
+
+
+## Canto superior esquerdo do balao de bw x h px: centrado acima da placa (subindo no fade), preso
+## dentro da tela e sempre na grade de pixels do jogo (inclusive durante o fade).
+func _canto_do_balao(bw: float, h: float) -> Vector2:
+	var canto := Vector2(floorf(-bw * 0.5), _topo() - 4.0 - h - floorf((1.0 - _show) * 6.0))
+	if not Engine.is_editor_hint() and is_inside_tree():
+		canto = _preso_na_tela(canto, bw)
+	return canto.floor()
+
+
+## Prende o balao dentro da area visivel da camera (coordenadas locais da placa).
+func _preso_na_tela(canto: Vector2, bw: float) -> Vector2:
+	var inv := get_global_transform_with_canvas().affine_inverse()
+	var vr := get_viewport_rect()
+	var tl := inv * (vr.position + Vector2(MARGEM_TELA, MARGEM_TELA))
+	var br := inv * (vr.end - Vector2(MARGEM_TELA, MARGEM_TELA))
+	var left := minf(tl.x, br.x)
+	var right := maxf(tl.x, br.x)
+	if right - left >= bw:
+		canto.x = floorf(clampf(canto.x, left, right - bw))
+	if canto.y < minf(tl.y, br.y):
+		canto.y = ceilf(minf(tl.y, br.y))
+	return canto

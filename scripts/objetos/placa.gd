@@ -1,4 +1,5 @@
 @tool
+class_name PlacaPressao
 extends Node2D
 ## Placa de pressao: afunda quando o pato ou uma caixa esta em cima e avisa os "alvos"
 ## (portas, plataformas moveis...) chamando set_active(true/false) neles.
@@ -6,6 +7,7 @@ extends Node2D
 ## Para ligar: no inspetor, em "alvos", aponte para os nos que devem reagir.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
+const AlvosAcionados := preload("res://scripts/nucleo/alvos_acionados.gd")
 
 signal changed(pressed: bool)
 
@@ -41,28 +43,32 @@ func get_trigger() -> Rect2:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
-	var now := false
-	var area := get_trigger()
+	var now := _algum_peso_em(get_trigger())
+	if now != pressed:
+		_muda_para(now)
+	_anima()
+
+
+## Algo com peso (grupo "weight": pato, caixa no chao; contrato get_mask()) na area? Caixa
+## carregada nao conta.
+func _algum_peso_em(area: Rect2) -> bool:
 	for w in get_tree().get_nodes_in_group("weight"):
 		if w.is_queued_for_deletion():
 			continue
 		if w is Caixa and w.corpo.state == "carried":
 			continue
 		if area.intersects(w.get_mask()):
-			now = true
-			break
-	if now != pressed:
-		pressed = now
-		queue_redraw()
-		Game.audio.play_sfx("plate")
-		changed.emit(pressed)
-		for path in alvos:
-			var target := get_node_or_null(path)
-			if target == null and not path.is_empty():
-				push_error("Placa: alvo '%s' nao encontrado (cena %s)" % [path, owner.scene_file_path if owner != null else "?"])
-			if target != null and target.has_method("set_active"):
-				target.set_active(pressed)
-	_anima()
+			return true
+	return false
+
+
+func _muda_para(apertada: bool) -> void:
+	pressed = apertada
+	queue_redraw()
+	Game.audio.play_sfx("plate")
+	changed.emit(pressed)
+	for path in AlvosAcionados.acionar(self, alvos, pressed):
+		push_error("Placa: alvo '%s' nao encontrado (cena %s)" % [path, owner.scene_file_path if owner != null else "?"])
 
 
 ## Avanca o quadro visual: apertada vai ate PLACA_APERTADA; solta, volta pelos quadros 8-15 e

@@ -3,7 +3,7 @@ extends RefCounted
 ## A caixa arremessada (caixa.gd) contra os inimigos no caminho: eles levam o golpe e a caixa
 ## quica para tras e cai. Quem tem acerto_de_caixa() (o Rei Gaviao, gaviao_chefe.gd) decide a
 ## reacao: atordoar sem tirar vida, so quicar ou deixar a caixa atravessar (""). O contrato e
-## por nome porque o grupo "enemy" mistura tipos e so o chefe responde a caixa.
+## por nome porque o grupo "enemy" mistura tipos de Enemy e so o chefe responde a caixa.
 ## Cada voo acerta um inimigo 1 vez so: quicando ainda encostada nele, a caixa nao volta a bater
 ## e a virar de lado.
 
@@ -31,7 +31,7 @@ func _init(corpo: CorpoCaixa, listar_inimigos: Callable, tocar_som: Callable,
 
 ## Bate no primeiro inimigo do caminho (no maximo um por quadro) e quica.
 func bater_no_caminho() -> void:
-	for inimigo in _listar_inimigos.call():
+	for inimigo: Enemy in _listar_inimigos.call():
 		if not _encostou_em(inimigo) or not _golpear(inimigo):
 			continue
 		acertado = inimigo
@@ -41,14 +41,14 @@ func bater_no_caminho() -> void:
 		return
 
 
-func _encostou_em(inimigo: Node) -> bool:
+func _encostou_em(inimigo: Enemy) -> bool:
 	if inimigo == acertado or inimigo.is_queued_for_deletion() or inimigo.hp <= 0:
 		return false
 	return _corpo.retangulo().intersects(inimigo.get_mask())
 
 
 ## Golpeia o inimigo. Devolve false se a caixa deve atravessar (sem quicar).
-func _golpear(inimigo: Node) -> bool:
+func _golpear(inimigo: Enemy) -> bool:
 	if not inimigo.has_method("acerto_de_caixa"):
 		inimigo.hit(1)
 		return true

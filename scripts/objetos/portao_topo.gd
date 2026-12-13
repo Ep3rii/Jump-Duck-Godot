@@ -180,6 +180,7 @@ func _largura_sala() -> float:
 		return float(Game.sala.room_width)
 	var n: Node = get_parent()
 	while n != null:
+		# no editor o Level (sem @tool) e um placeholder: so a propriedade gravada na cena responde
 		if "room_size" in n:
 			return float(n.room_size.x)
 		n = n.get_parent()

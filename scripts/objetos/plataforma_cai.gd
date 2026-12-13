@@ -9,6 +9,7 @@ extends Node2D
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
+const Solids := preload("res://scripts/nucleo/solids.gd")
 
 @export var tiles_w: int = 2:
 	set(v):
@@ -54,25 +55,21 @@ func get_rect() -> Rect2:
 func _stepped_on() -> bool:
 	var r := get_rect()
 	for n in get_tree().get_nodes_in_group("weight"):
-		if n.is_queued_for_deletion():
-			continue
-		if n.has_method("get_mask"):
-			var m: Rect2 = n.get_mask()
-			var feet := Rect2(m.position.x, m.end.y, m.size.x, 1.0)
-			if absf(m.end.y - r.position.y) < 0.6 and feet.intersects(r):
-				if n is Player and (n as Player).corpo.player_state == "dead":
-					continue
-				return true
+		if _pisando_em(n, r):
+			return true
 	return false
 
 
-func _blocked() -> bool:
-	var r := get_rect()
-	for group_name in ["weight", "enemy"]:
-		for n in get_tree().get_nodes_in_group(group_name):
-			if not n.is_queued_for_deletion() and r.intersects(n.get_mask()):
-				return true
-	return false
+## O no do grupo "weight" (contrato: get_mask(), ver solids.gd corpo_em) tem o pe no topo de r?
+## Pato morto nao conta.
+func _pisando_em(n: Node, r: Rect2) -> bool:
+	if n.is_queued_for_deletion() or not n.has_method("get_mask"):
+		return false
+	var m: Rect2 = n.get_mask()
+	var feet := Rect2(m.position.x, m.end.y, m.size.x, 1.0)
+	if absf(m.end.y - r.position.y) >= 0.6 or not feet.intersects(r):
+		return false
+	return not (n is Player and (n as Player).corpo.player_state == "dead")
 
 
 func _physics_process(_delta: float) -> void:
@@ -81,35 +78,55 @@ func _physics_process(_delta: float) -> void:
 	_anim += 1.0
 	match state:
 		"parada":
-			if _stepped_on():
-				state = "tremendo"
-				_timer = tempo_tremendo
-				Game.audio.play_sfx("crack")
+			_passo_parada()
 		"tremendo":
-			_timer -= 1
-			if _timer <= 0:
-				state = "caindo"
-				_timer = tempo_volta
-				_fall_y = 0.0
-				_fall_v = 0.0
-				remove_from_group("solid")
-				Particulas.emit(get_tree(), "pedrinha", get_rect().get_center(), 6)
-				Game.audio.play_sfx("fall")
+			_passo_tremendo()
 		"caindo":
-			_timer -= 1
-			_fall_v = minf(_fall_v + 0.3, 6.0)
-			_fall_y += _fall_v
-			if _timer <= 0 and not _blocked():
-				state = "voltando"
-				_fade = 0.0
-				add_to_group("solid")
+			_passo_caindo()
 		"voltando":
-			_fade = minf(1.0, _fade + 0.05)
-			if _fade >= 1.0:
-				state = "parada"
+			_passo_voltando()
 	# fora da tela (com folga) nao redesenha: o proximo quadro na tela ja pega o estado atual
 	if _na_tela():
 		queue_redraw()
+
+
+func _passo_parada() -> void:
+	if not _stepped_on():
+		return
+	state = "tremendo"
+	_timer = tempo_tremendo
+	Game.audio.play_sfx("crack")
+
+
+func _passo_tremendo() -> void:
+	_timer -= 1
+	if _timer > 0:
+		return
+	state = "caindo"
+	_timer = tempo_volta
+	_fall_y = 0.0
+	_fall_v = 0.0
+	remove_from_group("solid")
+	Particulas.emit(get_tree(), "pedrinha", get_rect().get_center(), 6)
+	Game.audio.play_sfx("fall")
+
+
+## So volta a ser solida se nada (pato, caixa, inimigo) estiver no lugar dela.
+func _passo_caindo() -> void:
+	_timer -= 1
+	_fall_v = minf(_fall_v + 0.3, 6.0)
+	_fall_y += _fall_v
+	if _timer > 0 or Solids.corpo_em(get_tree(), get_rect()):
+		return
+	state = "voltando"
+	_fade = 0.0
+	add_to_group("solid")
+
+
+func _passo_voltando() -> void:
+	_fade = minf(1.0, _fade + 0.05)
+	if _fade >= 1.0:
+		state = "parada"
 
 
 ## Area desenhada (a pedra, mais o tremor e a queda) cruza a tela com MARGEM_TELA de folga?
@@ -134,15 +151,15 @@ func _draw() -> void:
 	var ql := _quadro()
 	var q := ql.x
 	var linha := ql.y
-	var luz: Node = null
+	var luz: PeliculaLuz = null
 	if not Engine.is_editor_hint() and is_inside_tree():
-		luz = get_tree().get_first_node_in_group("pelicula_luz")
+		luz = get_tree().get_first_node_in_group("pelicula_luz") as PeliculaLuz
 	var area := Rect2(global_position + Vector2(o.x, o.y - 16.0), Vector2(w, 16.0))
 	if luz == null or not luz.fundo_ilumina(area):
 		var tex := Sprites.art("pedra_cai")
+		var origem := Rect2(q * 16.0, linha * 16.0, 16.0, 16.0)
 		for k in tiles_w:
-			draw_texture_rect_region(tex, Rect2(o.x + k * 16.0, o.y - 16.0, 16, 16),
-				Rect2(q * 16.0, linha * 16.0, 16.0, 16.0), Color(1, 1, 1, a))
+			draw_texture_rect_region(tex, Rect2(o.x + k * 16.0, o.y - 16.0, 16, 16), origem, Color(1, 1, 1, a))
 	else:
 		_draw_sem_clareira(luz, o, q, a, linha)
 	# poeira caindo enquanto treme
@@ -176,30 +193,38 @@ func _quadro() -> Vector2i:
 ## pato, que continua valendo), igual em qualquer lugar.
 ## A conta e feita em blocos de 2x2 px (as faixas de luz sao largas) e pixels vizinhos de
 ## mesma luz vao num desenho so (uma faixa por linha).
-func _draw_sem_clareira(luz: Node, o: Vector2, q: int, a: float, linha := 0) -> void:
+func _draw_sem_clareira(luz: PeliculaLuz, o: Vector2, q: int, a: float, linha := 0) -> void:
+	var canto := global_position + o + Vector2(0.0, -16.0)
+	var lista: Array = luz.perto(Rect2(canto, Vector2(16 * tiles_w, 16.0)))
+	for y in range(0, 16, 2):
+		_linha_sem_clareira(luz, lista, o, q, a, linha, y)
+
+
+## Linhas y e y + 1 das pedras, em faixas de pixels vizinhos com a mesma luz descontada.
+func _linha_sem_clareira(luz: PeliculaLuz, lista: Array, o: Vector2, q: int, a: float, linha: int,
+		y: int) -> void:
 	var tex := Sprites.art("pedra_cai")
 	var s := float(Sprites.QUADRO_DE.get("pedra_cai", Sprites.QUADRO)) / 16.0
 	var w := 16 * tiles_w
-	var canto := global_position + o + Vector2(0.0, -16.0)
-	var lista: Array = luz.perto(Rect2(canto, Vector2(w, 16.0)))
-	var base := canto + Vector2(1.0, 1.0)  # centro de cada bloco de 2x2
-	for y in range(0, 16, 2):
-		var x0 := 0
-		var cor0 := Color.WHITE
-		var x := 0
-		while x <= w:
-			var cor := Color.WHITE
-			if x < w:
-				var pp := base + Vector2(x, y)
-				var l: Color = luz.luz_em(pp, false, lista)
-				var sem: Color = luz.luz_em(pp, true, lista)
-				cor = Color(sem.r / l.r, sem.g / l.g, sem.b / l.b, a)
-			if x == w or (x > x0 and not cor.is_equal_approx(cor0)):
-				_faixa(tex, o, q, s, x0, x, y, cor0, linha)
-				x0 = x
-			if x == x0:
-				cor0 = cor
-			x += 2
+	var base := global_position + o + Vector2(1.0, -15.0)  # centro de cada bloco de 2x2
+	var x0 := 0
+	var cor0 := Color.WHITE
+	var x := 0
+	while x <= w:
+		var cor := Color.WHITE if x >= w else _cor_sem_clareira(luz, lista, base + Vector2(x, y), a)
+		if x == w or (x > x0 and not cor.is_equal_approx(cor0)):
+			_faixa(tex, o, q, s, x0, x, y, cor0, linha)
+			x0 = x
+		if x == x0:
+			cor0 = cor
+		x += 2
+
+
+## Cor que desconta no ponto pp a luz das tochas e janelas da parede.
+func _cor_sem_clareira(luz: PeliculaLuz, lista: Array, pp: Vector2, a: float) -> Color:
+	var l: Color = luz.luz_em(pp, false, lista)
+	var sem: Color = luz.luz_em(pp, true, lista)
+	return Color(sem.r / l.r, sem.g / l.g, sem.b / l.b, a)
 
 
 ## Faixa de pixels [x0, x1) das linhas y e y + 1 das pedras, cortada nos limites de cada tile.

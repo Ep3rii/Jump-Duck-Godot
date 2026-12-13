@@ -39,9 +39,9 @@ func desenha() -> void:
 	_ci.draw_texture_rect_region(tex, Rect2(canto, Vector2(d, d)), Rect2(0, 0, d, d),
 		Color(1, 1, 1, 1.0 if algum_braco else ALFA))
 	for acao: String in ARTE_BRACOS:
-		if _apertadas.esta_apertada(acao):
-			_ci.draw_texture_rect_region(tex, Rect2(canto, Vector2(d, d)),
-				Rect2(ARTE_BRACOS[acao] * d, 0, d, d))
+		if not _apertadas.esta_apertada(acao):
+			continue
+		_ci.draw_texture_rect_region(tex, Rect2(canto, Vector2(d, d)), Rect2(ARTE_BRACOS[acao] * d, 0, d, d))
 	_desenha_botao(LayoutToque.PULO_C, 0, _apertadas.esta_apertada("jump"))
 	_desenha_botao(LayoutToque.PEGA_C, 2, _apertadas.esta_apertada("grab"))
 	_desenha_botao(LayoutToque.PAUSA.get_center(), 4, _apertadas.esta_apertada("pause"))

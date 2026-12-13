@@ -89,30 +89,40 @@ func _physics_process(_delta: float) -> void:
 	var p := get_tree().get_first_node_in_group("player") as Player
 	match estado:
 		"fechada":
-			if p == null or p.corpo.player_state != "alive":
-				return
-			var perto: bool = absf(p.position.y - position.y) < 8.0 and p.position.x < position.x \
-				and p.position.x > position.x - LARGURA_SOLIDA * 0.5 - ALCANCE
-			if not perto:
-				return
-			if Game.progresso.chave_rei:
-				abrir()
-				p.caminhada.conduzir(p.position.x, ABRIR_QUADROS + 30)  # para o pato enquanto a porta abre
-			elif Engine.get_physics_frames() > _aviso_ate:
-				_aviso_ate = Engine.get_physics_frames() + 240
-				Game.audio.play_sfx("denied")
-				Game.legendas.legendar(["A PORTA ESTÁ TRANCADA... FALTA A CHAVE DOURADA DO REI!"], 3.0, false)
+			_passo_fechada(p)
 		"abrindo":
-			_t += 1
-			if _t == 12:
-				Game.audio.play_sfx("key")
-			if _t == 40:
-				Game.audio.play_sfx("door")
-			if _t >= ABRIR_QUADROS:
-				estado = "aberta"
-				_soltar_camera()
-				if p != null:
-					p.caminhada.conduzir(position.x + entrar_ate)
+			_passo_abrindo(p)
+
+
+## Pato encostado na porta: com a chave do Rei ela abre; sem, o aviso (no maximo a cada 4 s).
+func _passo_fechada(p: Player) -> void:
+	if p == null or p.corpo.player_state != "alive":
+		return
+	var perto: bool = absf(p.position.y - position.y) < 8.0 and p.position.x < position.x \
+		and p.position.x > position.x - LARGURA_SOLIDA * 0.5 - ALCANCE
+	if not perto:
+		return
+	if Game.progresso.chave_rei:
+		abrir()
+		p.caminhada.conduzir(p.position.x, ABRIR_QUADROS + 30)  # para o pato enquanto a porta abre
+	elif Engine.get_physics_frames() > _aviso_ate:
+		_aviso_ate = Engine.get_physics_frames() + 240
+		Game.audio.play_sfx("denied")
+		Game.legendas.legendar(["A PORTA ESTÁ TRANCADA... FALTA A CHAVE DOURADA DO REI!"], 3.0, false)
+
+
+func _passo_abrindo(p: Player) -> void:
+	_t += 1
+	if _t == 12:
+		Game.audio.play_sfx("key")
+	if _t == 40:
+		Game.audio.play_sfx("door")
+	if _t < ABRIR_QUADROS:
+		return
+	estado = "aberta"
+	_soltar_camera()
+	if p != null:
+		p.caminhada.conduzir(position.x + entrar_ate)
 
 
 func _process(delta: float) -> void:

@@ -1,5 +1,5 @@
 @tool
-extends "res://scripts/objetos/dica.gd"
+extends Dica
 ## Animal da fazenda (galinha, porco, vaca, ovelha): enfeite sem colisao que conversa com o pato.
 ## Perto dele aparece um baloezinho "..."; apertando CIMA o animal fala a proxima frase (o
 ## balao das placas, dica.gd: caixa de texto com moldura e letra a letra; cada CIMA passa
@@ -111,39 +111,57 @@ func _process(delta: float) -> void:
 		_corpo.queue_redraw()
 	var target := 0.0
 	if Engine.is_editor_hint():
-		perto = false
-		fala_atual = 0
-		_letras = 1e9
+		_aberto_no_editor()
 		target = 1.0
-	else:
-		var p := get_tree().get_first_node_in_group("player")
-		perto = p != null and Game.estado.game_state == "playing" \
-			and absf(p.position.x - position.x) < alcance and absf(p.position.y - position.y) < 32.0
-		# vira para o pato quando ele chega perto (longe, volta a olhar para onde estava posto)
-		if p != null and absf(p.position.x - position.x) < VIRA_DIST and absf(p.position.y - position.y) < 48.0:
-			if absf(p.position.x - position.x) > 2.0:
-				_olha_esq = p.position.x < position.x
-		else:
-			_olha_esq = olha_esquerda
-		if not perto:
-			fala_atual = -1
-		elif Input.is_action_just_pressed("up") and not falas.is_empty():
-			fala_atual = (fala_atual + 1) % falas.size()
-			_letras = 0.0  # a frase nova e escrita letra a letra (dica.gd _escreve)
-			Game.audio.play_sfx("select")
-		aberta = perto and fala_atual >= 0
-		if aberta:
-			target = 1.0
+	elif _conversa(get_tree().get_first_node_in_group("player") as Player):
+		target = 1.0
 	var before := _show
 	_show = move_toward(_show, target, delta * 6.0)
 	_escreve(delta)
-	if _balao != null:
-		_balao.visible = is_visible_in_tree()
-		if _show > 0.0 or before > 0.0:
-			_balao.global_transform = global_transform
-			_balao.queue_redraw()
-	elif _show != before or Engine.is_editor_hint():
-		queue_redraw()
+	_redesenha_balao(before)
+
+
+## No editor o balao fica aberto na primeira fala, inteira.
+func _aberto_no_editor() -> void:
+	perto = false
+	fala_atual = 0
+	_letras = 1e9
+
+
+## Pato perto: o bicho vira para ele e CIMA passa para a proxima fala. Devolve se o balao abre.
+func _conversa(p: Player) -> bool:
+	perto = p != null and Game.estado.game_state == "playing" \
+		and absf(p.position.x - position.x) < alcance and absf(p.position.y - position.y) < 32.0
+	_vira_para(p)
+	if not perto:
+		fala_atual = -1
+	elif Input.is_action_just_pressed("up") and not falas.is_empty():
+		fala_atual = (fala_atual + 1) % falas.size()
+		_letras = 0.0  # a frase nova e escrita letra a letra (dica.gd _escreve)
+		Game.audio.play_sfx("select")
+	aberta = perto and fala_atual >= 0
+	return aberta
+
+
+## Vira para o pato quando ele chega perto (longe, volta a olhar para onde estava posto).
+func _vira_para(p: Player) -> void:
+	if p == null or absf(p.position.x - position.x) >= VIRA_DIST or absf(p.position.y - position.y) >= 48.0:
+		_olha_esq = olha_esquerda
+		return
+	if absf(p.position.x - position.x) > 2.0:
+		_olha_esq = p.position.x < position.x
+
+
+## Sem a seta de ler da placa: so redesenha enquanto o balao aparece ou some.
+func _redesenha_balao(before: float, _icone_antes: float = 0.0) -> void:
+	if _balao == null:
+		if _show != before or Engine.is_editor_hint():
+			queue_redraw()
+		return
+	_balao.visible = is_visible_in_tree()
+	if _show > 0.0 or before > 0.0:
+		_balao.global_transform = global_transform
+		_balao.queue_redraw()
 
 
 ## O balao fica acima da cabeca do bicho (a dica o poe acima da placa, 22 px).

@@ -73,9 +73,9 @@ func nove_fatias(peca: String, x: float, y: float, w: float, h: float) -> void:
 		var dh: float = cortes.destino_y[j + 1] - cortes.destino_y[j]
 		if dw <= 0.0 or dh <= 0.0:
 			continue
-		_ci.draw_texture_rect_region(tex, Rect2(cortes.destino_x[i], cortes.destino_y[j], dw, dh),
-			Rect2(cortes.origem_x[i], cortes.origem_y[j],
-				cortes.origem_x[i + 1] - cortes.origem_x[i], cortes.origem_y[j + 1] - cortes.origem_y[j]))
+		var origem := Rect2(cortes.origem_x[i], cortes.origem_y[j],
+			cortes.origem_x[i + 1] - cortes.origem_x[i], cortes.origem_y[j + 1] - cortes.origem_y[j])
+		_ci.draw_texture_rect_region(tex, Rect2(cortes.destino_x[i], cortes.destino_y[j], dw, dh), origem)
 
 
 ## Peca do kit sem 9-slice (segmentos da barra de volume), 1:1 com o canto em (x, y).

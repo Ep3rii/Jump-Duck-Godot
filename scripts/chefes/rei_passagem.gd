@@ -15,6 +15,7 @@ extends Node2D
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
+const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 
 ## Area (px do mundo) em que o pato, pisando no chao, dispara a passagem.
 @export var gatilho := Rect2(72, 168, 152, 32)
@@ -64,42 +65,61 @@ func _physics_process(_delta: float) -> void:
 		return
 	match estado:
 		"espera":
-			if _pisando_no_gatilho(p):
-				_comeca(p)
+			_passo_espera(p)
 		"chegando":
-			_t += 1
-			var k := clampf(float(_t - ATRASO) / CHEGADA, 0.0, 1.0)
-			if _t >= ATRASO:
-				visible = true
-				var e := 1.0 - (1.0 - k) * (1.0 - k)  # freia ao chegar
-				position = entrada.lerp(parada, e) + Vector2(roundf(sin(k * TAU) * 5.0), 0.0)
-				_dir = -1 if p.position.x < position.x else 1
-			if _t == ATRASO:
-				Game.audio.play_sfx("swoop")
-			if k >= 1.0:
-				estado = "fala"
-				_t = 0
-				Game.audio.play_sfx("screech")
-				var seg := Game.legendas.legendar(Array(falas), 2.8, true)
-				_espera_fala = int(ceil(seg * 60.0)) + DEPOIS_DA_FALA
+			_passo_chegando(p)
 		"fala":
-			# com a fala esperando o jogador a fase congela; o contador so anda depois dela
-			_espera_fala -= 1
-			position = parada + Vector2(0.0, roundf(sin(_anim * 0.12) * 2.0))
-			if _espera_fala <= 0:
-				estado = "indo"
-				_t = 0
-				Game.audio.play_sfx("swoop")
-				_soltar(p)
+			_passo_fala(p)
 		"indo":
-			_t += 1
-			var k2 := clampf(float(_t) / SUBIDA, 0.0, 1.0)
-			position = parada.lerp(saida, k2 * k2)
-			if k2 >= 1.0:
-				estado = "fim"
-				visible = false
+			_passo_indo()
 		"fim":
 			_musica_depois(p)
+
+
+## Desce da entrada ate a parada (aparece depois do ATRASO do pan da camera) e comeca a fala.
+func _passo_chegando(p: Player) -> void:
+	_t += 1
+	var k := clampf(float(_t - ATRASO) / CHEGADA, 0.0, 1.0)
+	if _t >= ATRASO:
+		visible = true
+		var e := 1.0 - (1.0 - k) * (1.0 - k)  # freia ao chegar
+		position = entrada.lerp(parada, e) + Vector2(roundf(sin(k * TAU) * 5.0), 0.0)
+		_dir = -1 if p.position.x < position.x else 1
+	if _t == ATRASO:
+		Game.audio.play_sfx("swoop")
+	if k < 1.0:
+		return
+	estado = "fala"
+	_t = 0
+	Game.audio.play_sfx("screech")
+	var seg := Game.legendas.legendar(Array(falas), 2.8, true)
+	_espera_fala = int(ceil(seg * 60.0)) + DEPOIS_DA_FALA
+
+
+## Com a fala esperando o jogador a fase congela; o contador so anda depois dela.
+func _passo_fala(p: Player) -> void:
+	_espera_fala -= 1
+	position = parada + Vector2(0.0, roundf(sin(_anim * 0.12) * 2.0))
+	if _espera_fala > 0:
+		return
+	estado = "indo"
+	_t = 0
+	Game.audio.play_sfx("swoop")
+	_soltar(p)
+
+
+func _passo_indo() -> void:
+	_t += 1
+	var k := clampf(float(_t) / SUBIDA, 0.0, 1.0)
+	position = parada.lerp(saida, k * k)
+	if k >= 1.0:
+		estado = "fim"
+		visible = false
+
+
+func _passo_espera(p: Player) -> void:
+	if _pisando_no_gatilho(p):
+		_comeca(p)
 
 
 func _pisando_no_gatilho(p: Player) -> bool:
@@ -113,16 +133,16 @@ func _comeca(p: Player) -> void:
 	_t = 0
 	position = entrada
 	Game.audio.musica_tensa(true)
-	var cam := get_viewport().get_camera_2d()
-	if cam != null and cam.has_method("mostrar"):
+	var cam := get_viewport().get_camera_2d() as CameraJogo
+	if cam != null:
 		cam.mostrar(ponto_camera, CAMERA_IDA)
 	p.caminhada.conduzir(p.position.x, SEGURA)
 
 
 ## O Rei vai embora: a camera volta para o pato e ele volta a obedecer.
 func _soltar(p: Player) -> void:
-	var cam := get_viewport().get_camera_2d()
-	if cam != null and cam.has_method("soltar_mostrar"):
+	var cam := get_viewport().get_camera_2d() as CameraJogo
+	if cam != null:
 		cam.soltar_mostrar(CAMERA_VOLTA)
 	if p.corpo.player_state == "auto":
 		p.caminhada.conduzir(p.position.x)  # destino = onde esta: volta a "alive" no proximo quadro

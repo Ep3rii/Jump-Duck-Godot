@@ -10,9 +10,8 @@ const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 const TemasParallax := preload("res://scripts/cenario/parallax/temas_parallax.gd")
 
 
-static func criar_tema_seguinte(script_parallax: GDScript, tema: int) -> Node2D:
-	var filho := _filho_do_tema(script_parallax, tema, "TemaSeguinte")
-	filho.set("_eh_seguinte", true)
+static func criar_tema_seguinte(tema: int) -> ParallaxFase:
+	var filho := _filho_do_tema(tema, "TemaSeguinte", "seguinte", -1.0)
 	filho.material = PixelFx.material_dither()
 	filho.modulate.a = 0.0
 	filho.visible = false
@@ -20,31 +19,25 @@ static func criar_tema_seguinte(script_parallax: GDScript, tema: int) -> Node2D:
 
 
 ## O recorte, com o filho "TemaAnterior" ja dentro dele.
-static func criar_recorte_anterior(script_parallax: GDScript, tema: int, fachada_x: float) -> Node2D:
-	var recorte: Node2D = script_parallax.new()
-	recorte.set("_eh_recorte", true)
-	recorte.set("_fachada_x", fachada_x)
+static func criar_recorte_anterior(tema: int, fachada_x: float) -> ParallaxFase:
+	var recorte := ParallaxFase.new()
+	recorte.preparar_filho("recorte", [], Color(0, 0, 0, 0), fachada_x)
 	recorte.name = "RecorteAnterior"
 	recorte.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-	var anterior := _filho_do_tema(script_parallax, tema, "TemaAnterior")
-	anterior.set("_eh_anterior", true)
-	anterior.set("_fachada_x", fachada_x)
-	recorte.add_child(anterior)
+	recorte.add_child(_filho_do_tema(tema, "TemaAnterior", "anterior", fachada_x))
 	return recorte
 
 
-## Filho que desenha o tema (TEMAS) com o script do Parallax.
-static func _filho_do_tema(script_parallax: GDScript, tema: int, nome: String) -> Node2D:
+## Filho que desenha o tema (TemasParallax.TEMAS) com o script do Parallax.
+static func _filho_do_tema(tema: int, nome: String, papel: String, fachada_x: float) -> ParallaxFase:
 	var t: Dictionary = TemasParallax.TEMAS[tema]
-	var filho: Node2D = script_parallax.new()
+	var filho := ParallaxFase.new()
 	filho.name = nome
-	filho.set("cenario", t["cenario"])
-	filho.set("hora", t["hora"])
-	filho.set("mostrar_torre", t["torre"])
-	filho.set("torre_distancia", t["dist"])
-	filho.set("andar", t["andar"])
-	filho.set("mostrar_celeiro", false)
-	filho.set("_pecas", TemasParallax.pecas_do_tema(tema))
-	if t.has("luz"):
-		filho.set("_luz_tema", t["luz"])
+	filho.cenario = t["cenario"]
+	filho.hora = t["hora"]
+	filho.mostrar_torre = t["torre"]
+	filho.torre_distancia = t["dist"]
+	filho.andar = t["andar"]
+	filho.mostrar_celeiro = false
+	filho.preparar_filho(papel, TemasParallax.pecas_do_tema(tema), t.get("luz", Color(0, 0, 0, 0)), fachada_x)
 	return filho

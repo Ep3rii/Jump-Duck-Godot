@@ -36,25 +36,42 @@ static func hits(snap: Array, r: Rect2, exclude: Array = []) -> bool:
 	return false
 
 
+## Algum corpo ocupa r? Contrato: todo no dos grupos "weight" (pato, caixa) e "enemy" implementa
+## get_mask() -> Rect2. Portas e plataformas que voltam a ser solidas esperam o lugar ficar livre.
+static func corpo_em(tree: SceneTree, r: Rect2) -> bool:
+	for n in tree.get_nodes_in_group("weight") + tree.get_nodes_in_group("enemy"):
+		if not n.is_queued_for_deletion() and r.intersects(n.get_mask()):
+			return true
+	return false
+
+
+## Celulas da camada que r cobre, linha a linha (y por fora, x por dentro). Recuo minimo no fim
+## do retangulo: encostar na borda do tile nao conta.
+static func _celulas_sob(layer: TileMapLayer, r: Rect2) -> Array[Vector2i]:
+	var a := layer.local_to_map(layer.to_local(r.position))
+	var b := layer.local_to_map(layer.to_local(r.end - Vector2(0.01, 0.01)))
+	var celulas: Array[Vector2i] = []
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			celulas.append(Vector2i(x, y))
+	return celulas
+
+
 static func _layer_hits(layer: TileMapLayer, r: Rect2) -> bool:
 	var ts := layer.tile_set
 	if ts == null or ts.get_custom_data_layer_by_name("solid") < 0:
 		return false
-	# Recuo minimo no fim do retangulo: encostar na borda do tile nao conta.
-	var a := layer.local_to_map(layer.to_local(r.position))
-	var b := layer.local_to_map(layer.to_local(r.end - Vector2(0.01, 0.01)))
 	var tem_rampa := ts.get_custom_data_layer_by_name("rampa") >= 0
 	var tem_fino := ts.get_custom_data_layer_by_name("fino") >= 0
-	for y in range(a.y, b.y + 1):
-		for x in range(a.x, b.x + 1):
-			var data := layer.get_cell_tile_data(Vector2i(x, y))
-			if data == null or not data.get_custom_data("solid"):
-				continue
-			if tem_fino and data.get_custom_data("fino"):
-				continue  # degrau fino: so conta pisando por cima (fino_em)
-			var rampa: int = data.get_custom_data("rampa") if tem_rampa else 0
-			if rampa == 0 or _escada_hits(layer, Vector2i(x, y), rampa, r):
-				return true
+	for cell in _celulas_sob(layer, r):
+		var tile := layer.get_cell_tile_data(cell)
+		if tile == null or not tile.get_custom_data("solid"):
+			continue
+		if tem_fino and tile.get_custom_data("fino"):
+			continue  # degrau fino: so conta pisando por cima (fino_em)
+		var rampa: int = tile.get_custom_data("rampa") if tem_rampa else 0
+		if rampa == 0 or _escada_hits(layer, cell, rampa, r):
+			return true
 	return false
 
 
@@ -84,25 +101,29 @@ static func hits_pe(snap: Array, r: Rect2, pe: float, exclude: Array = [],
 ## 'sobe' (1/-1), so contam os lances que sobem para aquele lado (e os patamares).
 static func fino_em(snap: Array, r: Rect2, pe: float, camada: TileMapLayer = null, sobe := 0) -> Dictionary:
 	for layer: TileMapLayer in snap[1]:
-		var ts := layer.tile_set
-		if ts == null or ts.get_custom_data_layer_by_name("fino") < 0:
+		var achado := _fino_na_camada(layer, r, pe, camada, sobe)
+		if not achado.is_empty():
+			return achado
+	return {}
+
+
+## fino_em() numa camada so.
+static func _fino_na_camada(layer: TileMapLayer, r: Rect2, pe: float, camada: TileMapLayer,
+		sobe: int) -> Dictionary:
+	var ts := layer.tile_set
+	if ts == null or ts.get_custom_data_layer_by_name("fino") < 0:
+		return {}
+	var tem_rampa := ts.get_custom_data_layer_by_name("rampa") >= 0
+	for cell in _celulas_sob(layer, r):
+		var tile := layer.get_cell_tile_data(cell)
+		if tile == null or not tile.get_custom_data("fino"):
 			continue
-		var tem_rampa := ts.get_custom_data_layer_by_name("rampa") >= 0
-		var a := layer.local_to_map(layer.to_local(r.position))
-		var b := layer.local_to_map(layer.to_local(r.end - Vector2(0.01, 0.01)))
-		for y in range(a.y, b.y + 1):
-			for x in range(a.x, b.x + 1):
-				var data := layer.get_cell_tile_data(Vector2i(x, y))
-				if data == null or not data.get_custom_data("fino"):
-					continue
-				var rampa: int = data.get_custom_data("rampa") if tem_rampa else 0
-				if camada != null and layer != camada and rampa != 0:
-					continue
-				if sobe != 0 and rampa != 0 and rampa != sobe:
-					continue
-				var topo := _fino_topo(layer, Vector2i(x, y), rampa, r, pe)
-				if not is_nan(topo):
-					return {"camada": layer, "rampa": rampa, "topo": topo}
+		var rampa: int = tile.get_custom_data("rampa") if tem_rampa else 0
+		if rampa != 0 and ((camada != null and layer != camada) or (sobe != 0 and rampa != sobe)):
+			continue
+		var topo := _fino_topo(layer, cell, rampa, r, pe)
+		if not is_nan(topo):
+			return {"camada": layer, "rampa": rampa, "topo": topo}
 	return {}
 
 
@@ -129,12 +150,24 @@ static func escada_perto(snap: Array, p: Vector2, alcance := 6.0) -> bool:
 		var ts := layer.tile_set
 		if ts == null or ts.get_custom_data_layer_by_name("rampa") < 0:
 			continue
-		for dy in [0.0, alcance]:
-			for dx in [-16.0, -8.0, 0.0, 8.0, 16.0]:
-				var c := layer.local_to_map(layer.to_local(p + Vector2(dx, dy)))
-				var data := layer.get_cell_tile_data(c)
-				if data != null and data.get_custom_data("rampa") != 0:
-					return true
+		if _escada_na_camada(layer, p, alcance):
+			return true
+	return false
+
+
+static func _escada_na_camada(layer: TileMapLayer, p: Vector2, alcance: float) -> bool:
+	for dy in [0.0, alcance]:
+		if _escada_na_linha(layer, p + Vector2(0.0, dy)):
+			return true
+	return false
+
+
+## Algum bloco de escada (custom data "rampa") em ate 16 px para cada lado de p?
+static func _escada_na_linha(layer: TileMapLayer, p: Vector2) -> bool:
+	for dx in [-16.0, -8.0, 0.0, 8.0, 16.0]:
+		var tile := layer.get_cell_tile_data(layer.local_to_map(layer.to_local(p + Vector2(dx, 0.0))))
+		if tile != null and tile.get_custom_data("rampa") != 0:
+			return true
 	return false
 
 

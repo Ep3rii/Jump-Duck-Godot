@@ -111,5 +111,12 @@ static func _bloco_de_miolo(celulas: Dictionary, c: Vector2i, linhas: int, esq: 
 		return 11  # canto interno: a grama do chao mais baixo faz a curva
 	if not _cheia(celulas, c + Vector2i(1, -1), linhas):
 		return 24
+	return terra_do_miolo(c)
+
+
+## Bloco de terra cheia da celula c: o liso (13) ou, em TERRA_VARIADA_ATE % das celulas, uma das
+## variantes com pedrinhas (sempre a mesma para a mesma celula). A cortina da arena
+## (cortina_arena.gd) usa a mesma escolha na parede de terra.
+static func terra_do_miolo(c: Vector2i) -> int:
 	var h := hash_grama(c.x, c.y, 7)
 	return GRASS_DIRT_VARIANTS[h % 4] if h < TERRA_VARIADA_ATE else 13

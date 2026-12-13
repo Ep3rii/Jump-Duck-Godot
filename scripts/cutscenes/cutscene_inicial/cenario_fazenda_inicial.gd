@@ -4,7 +4,6 @@ extends RefCounted
 ## gaviao bem longe) e, na frente dele, o celeiro, a arvore, a cerca e o chao de grama.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
-const ParallaxScript := preload("res://scripts/cenario/parallax.gd")
 const Roteiro := preload("res://scripts/cutscenes/cutscene_inicial/roteiro_inicial.gd")
 
 const CELEIRO_X := 8.0
@@ -21,8 +20,8 @@ func _init(relogio: RelogioCutscene) -> void:
 
 
 ## O fundo e um no proprio (desenha relativo a camera), atras de tudo.
-static func criar_fundo() -> Node2D:
-	var fundo := ParallaxScript.new()
+static func criar_fundo() -> ParallaxFase:
+	var fundo := ParallaxFase.new()
 	fundo.hora = 0
 	fundo.mostrar_torre = true
 	fundo.torre_distancia = 0

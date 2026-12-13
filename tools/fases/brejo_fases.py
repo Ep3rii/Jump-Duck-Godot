@@ -42,7 +42,7 @@ import cena_util as cu  # noqa: E402
 import mescla_fim  # noqa: E402
 
 T = 16
-QUEDA_DANO = 96   # player.gd FALL_DAMAGE_HEIGHT
+QUEDA_DANO = 96   # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
 # pulo do pato (spd_pulo -3.75, pedido 2026-11-28d; tools/fases/alcance_pulo.py)
 PULO_APICE = int(ap.altura_simples())     # 30 px: o simples sobe 1 bloco
 PULO_DUPLO = int(ap.altura_dupla()[0])    # 60 px: o duplo sobe 3 blocos (4 = 64 nao)

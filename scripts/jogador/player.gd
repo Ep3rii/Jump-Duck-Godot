@@ -13,7 +13,6 @@ extends Node2D
 ## com outros objetos (get_mask, carry_by, luzes, sombra_largura).
 
 const Solids := preload("res://scripts/nucleo/solids.gd")
-const Vento := preload("res://scripts/objetos/vento.gd")
 const Particulas := preload("res://scripts/cenario/particulas.gd")
 const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 
@@ -146,7 +145,7 @@ func _emitir_particulas(tipo: String, onde: Vector2, quantidade: int) -> void:
 
 
 func _vento_em(mascara: Rect2) -> Vector2:
-	return Vento.total(get_tree(), mascara)
+	return AreaVento.total(get_tree(), mascara)
 
 
 func _coletar(item: Node) -> void:

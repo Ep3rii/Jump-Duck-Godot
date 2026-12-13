@@ -73,6 +73,8 @@ func _perigos(m: Rect2) -> bool:
 	return false
 
 
+## Contrato do grupo "exit" (saida.gd e portao_topo.gd, sem classe em comum): get_mask(),
+## liberada() e sentido().
 func _saidas(m: Rect2) -> void:
 	for saida: Node in _listar_grupo.call(&"exit"):
 		if _estado.game_state != "playing" or not m.intersects(saida.get_mask()):

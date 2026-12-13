@@ -38,45 +38,63 @@ static func _semitom(base: float, s: int) -> float:
 static func _gera() -> AudioStreamWAV:
 	var batida := 60.0 / BPM
 	var total := int(round(batida * 4.0 * COMPASSOS * RATE))
-	var colcheia := batida * 0.5
 	var mix := PackedFloat32Array()
 	mix.resize(total)
-	# baixo (triangulo), nota a nota
+	_baixo(mix, batida)
+	_melodia(mix, batida)
+	_percussao(mix, batida)
+	return _para_wav(mix)
+
+
+## Baixo (triangulo), nota a nota, em colcheias; a fase continua de uma nota para a outra.
+static func _baixo(mix: PackedFloat32Array, batida: float) -> void:
+	var colcheia := batida * 0.5
 	var fase := 0.0
 	for c in COMPASSOS:
 		for k in 8:
-			var f := _semitom(73.42, BAIXO[c][k])
 			var i0 := int((c * 8 + k) * colcheia * RATE)
-			var n := int(colcheia * RATE)
-			for j in n:
-				if i0 + j >= total:
-					break
-				var t := float(j) / RATE
-				var env := minf(1.0, t / 0.004) * (1.0 - 0.35 * float(j) / n)
-				env *= minf(1.0, (colcheia - t) / 0.02)
-				fase = fmod(fase + f / RATE, 1.0)
-				var tri := 4.0 * absf(fase - 0.5) - 1.0
-				mix[i0 + j] += tri * env * 0.42
-	# melodia (quadrada 25% com vibrato), notas ligadas
+			fase = _nota_baixo(mix, i0, _semitom(73.42, BAIXO[c][k]), colcheia, fase)
+
+
+## Uma colcheia do baixo a partir da amostra i0; devolve a fase do triangulo no fim dela.
+static func _nota_baixo(mix: PackedFloat32Array, i0: int, f: float, colcheia: float, fase: float) -> float:
+	var n := int(colcheia * RATE)
+	for j in mini(n, mix.size() - i0):
+		var t := float(j) / RATE
+		var env := minf(1.0, t / 0.004) * (1.0 - 0.35 * float(j) / n)
+		env *= minf(1.0, (colcheia - t) / 0.02)
+		fase = fmod(fase + f / RATE, 1.0)
+		var tri := 4.0 * absf(fase - 0.5) - 1.0
+		mix[i0 + j] += tri * env * 0.42
+	return fase
+
+
+## Melodia (quadrada 25% com vibrato), notas ligadas (a fase continua entre elas).
+static func _melodia(mix: PackedFloat32Array, batida: float) -> void:
 	var b0 := 0.0
-	var fase2 := 0.0
+	var fase := 0.0
 	for nota: Array in MELODIA:
-		var f2 := _semitom(587.33, nota[0])
 		var dur: float = nota[1] * batida
-		var i1 := int(b0 * batida * RATE)
-		var n2 := int(dur * RATE)
-		for j in n2:
-			if i1 + j >= total:
-				break
-			var t2 := float(j) / RATE
-			var vib := 1.0 + 0.006 * sin(TAU * 5.5 * t2) * minf(1.0, t2 / 0.4)
-			fase2 = fmod(fase2 + f2 * vib / RATE, 1.0)
-			var q := 1.0 if fase2 < 0.25 else -1.0
-			var env2 := minf(1.0, t2 / 0.03) * minf(1.0, (dur - t2) / 0.06)
-			env2 *= 0.8 + 0.2 * sin(TAU * 3.0 * t2)  # tremulo leve
-			mix[i1 + j] += q * env2 * 0.075
+		fase = _nota_melodia(mix, int(b0 * batida * RATE), _semitom(587.33, nota[0]), dur, fase)
 		b0 += float(nota[1])
-	# percussao
+
+
+## Uma nota da melodia a partir da amostra i1; devolve a fase da onda no fim dela.
+static func _nota_melodia(mix: PackedFloat32Array, i1: int, f2: float, dur: float, fase: float) -> float:
+	for j in mini(int(dur * RATE), mix.size() - i1):
+		var t2 := float(j) / RATE
+		var vib := 1.0 + 0.006 * sin(TAU * 5.5 * t2) * minf(1.0, t2 / 0.4)
+		fase = fmod(fase + f2 * vib / RATE, 1.0)
+		var q := 1.0 if fase < 0.25 else -1.0
+		var env2 := minf(1.0, t2 / 0.03) * minf(1.0, (dur - t2) / 0.06)
+		env2 *= 0.8 + 0.2 * sin(TAU * 3.0 * t2)  # tremulo leve
+		mix[i1 + j] += q * env2 * 0.075
+	return fase
+
+
+## Bumbo de "coracao" (tum-tum) no 1 e no "e" do 2, caixa no 2 e no 4, chimbal nos contratempos.
+static func _percussao(mix: PackedFloat32Array, batida: float) -> void:
+	var colcheia := batida * 0.5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1977
 	for b in 4 * COMPASSOS:
@@ -91,15 +109,20 @@ static func _gera() -> AudioStreamWAV:
 			_caixa(mix, ib, rng)
 		# chimbal bem baixinho nos contratempos
 		_chimbal(mix, ib + int(colcheia * RATE), rng)
-	var data := PackedByteArray()
-	data.resize(total * 2)
+
+
+## Mistura -> PCM de 16 bits em laco.
+static func _para_wav(mix: PackedFloat32Array) -> AudioStreamWAV:
+	var total := mix.size()
+	var pcm := PackedByteArray()
+	pcm.resize(total * 2)
 	for i in total:
-		data.encode_s16(i * 2, int(clampf(mix[i] * VOLUME, -1.0, 1.0) * 32767.0))
+		pcm.encode_s16(i * 2, int(clampf(mix[i] * VOLUME, -1.0, 1.0) * 32767.0))
 	var s := AudioStreamWAV.new()
 	s.format = AudioStreamWAV.FORMAT_16_BITS
 	s.mix_rate = RATE
 	s.stereo = false
-	s.data = data
+	s.data = pcm
 	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	s.loop_begin = 0
 	s.loop_end = total

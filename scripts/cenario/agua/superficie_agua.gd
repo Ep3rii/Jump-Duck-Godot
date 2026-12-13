@@ -43,9 +43,10 @@ static func _folhas(canvas: CanvasItem, tiles: Vector2i, tempo: float, x_mundo: 
 	var fq := int(tempo * FOLHAS_FPS)
 	for i in tiles.x:
 		var col := col0 + i
-		if posmod(col * 7 + 3, FOLHAS_A_CADA) == 0:
-			Sprites.draw_art(canvas, EstiloAgua.FOLHAS, i * BLOCO, -h - FOLHA_LINHA_AGUA,
-				posmod(fq + col * 5, 16), 16)
+		if posmod(col * 7 + 3, FOLHAS_A_CADA) != 0:
+			continue
+		Sprites.draw_art(canvas, EstiloAgua.FOLHAS, i * BLOCO, -h - FOLHA_LINHA_AGUA,
+			posmod(fq + col * 5, 16), 16)
 
 
 ## Reserva (arte antiga): brilhinho i, opaco e da paleta; no pico, a cruzinha.

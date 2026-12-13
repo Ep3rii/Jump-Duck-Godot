@@ -1,4 +1,5 @@
 @tool
+class_name AreaVento
 extends Node2D
 ## Vento (fase6, fase7 e fase8.tscn): area que empurra o pato (e as caixas paradas) numa direcao.
 ## - Direita / Esquerda: soma na velocidade horizontal do pato, mas com SUAVIDADE: o empurrao
@@ -125,7 +126,7 @@ func push_for(r: Rect2) -> Vector2:
 ## Soma o vento de todas as areas sobre o retangulo r (horizontal limitada a LIMITE_H).
 static func total(tree: SceneTree, r: Rect2) -> Vector2:
 	var sum := Vector2.ZERO
-	for v in tree.get_nodes_in_group("vento"):
+	for v: AreaVento in tree.get_nodes_in_group("vento"):
 		sum += v.push_for(r)
 	sum.x = clampf(sum.x, -LIMITE_H, LIMITE_H)
 	return sum
@@ -137,34 +138,45 @@ func _physics_process(_delta: float) -> void:
 	var was := is_blowing()
 	_t += 1
 	_anim += 1.0
-	var p := get_tree().get_first_node_in_group("player")
-	if rajada and is_blowing() and not was:
-		if p != null and get_rect().grow(96.0).has_point(p.position):
-			Game.audio.play_sfx("wind")
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if rajada and is_blowing() and not was and p != null and get_rect().grow(96.0).has_point(p.position):
+		Game.audio.play_sfx("wind")
 	if direcao != 2:
-		# empurrao no pato: sobe aos poucos ate forca com ele dentro e soprando; senao cai aos
-		# poucos (e zera de vez se ele esta longe)
-		var dentro := false
-		var longe := true
-		if p != null:
-			var m: Rect2 = p.get_mask()
-			dentro = m.intersects(get_rect())
-			longe = not m.intersects(get_rect().grow(SOBRA))
-		var alvo := forca_h() if dentro and is_blowing() else 0.0
-		_empurra = 0.0 if longe else move_toward(_empurra, alvo, aceleracao)
-	# caixas paradas no chao sao arrastadas pelo vento horizontal
-	if direcao != 2 and is_blowing():
-		var dx := forca_h() if direcao == 0 else -forca_h()
-		for box: Caixa in get_tree().get_nodes_in_group("caixa"):
-			if box.corpo.state != "idle" or not get_rect().intersects(box.get_rect()):
-				continue
-			# nao empurra a caixa para dentro do pato
-			var moved: Rect2 = box.get_rect()
-			moved.position.x += signf(dx) * ceilf(absf(dx))
-			if p != null and moved.intersects(p.get_mask()):
-				continue
-			box.push(dx)
+		_atualiza_empurrao(p)
+		_arrasta_caixas(p)
 	queue_redraw()
+
+
+## Empurrao no pato: sobe aos poucos ate forca com ele dentro e soprando; senao cai aos poucos
+## (e zera de vez se ele esta longe).
+func _atualiza_empurrao(p: Player) -> void:
+	var dentro := false
+	var longe := true
+	if p != null:
+		var m: Rect2 = p.get_mask()
+		dentro = m.intersects(get_rect())
+		longe = not m.intersects(get_rect().grow(SOBRA))
+	var alvo := forca_h() if dentro and is_blowing() else 0.0
+	_empurra = 0.0 if longe else move_toward(_empurra, alvo, aceleracao)
+
+
+## Caixas paradas no chao sao arrastadas pelo vento horizontal.
+func _arrasta_caixas(p: Player) -> void:
+	if not is_blowing():
+		return
+	var dx := forca_h() if direcao == 0 else -forca_h()
+	for box: Caixa in get_tree().get_nodes_in_group("caixa"):
+		if _pode_arrastar(box, dx, p):
+			box.push(dx)
+
+
+## Caixa parada dentro da area, que o vento nao empurraria para dentro do pato.
+func _pode_arrastar(box: Caixa, dx: float, p: Player) -> bool:
+	if box.corpo.state != "idle" or not get_rect().intersects(box.get_rect()):
+		return false
+	var moved: Rect2 = box.get_rect()
+	moved.position.x += signf(dx) * ceilf(absf(dx))
+	return p == null or not moved.intersects(p.get_mask())
 
 
 func _process(_delta: float) -> void:
@@ -185,35 +197,45 @@ func _draw() -> void:
 	# volta so 1 risco a cada 3, mais apagado e devagar.
 	if not is_blowing() and not is_warning():
 		return
-	var soprando := is_blowing()
-	var speed := VEL_RISCO if soprando else VEL_AVISO
-	var cor := Color(1, 1, 1, ALFA if soprando else ALFA_AVISO)
 	var vertical := direcao == 2
 	var lado := w if vertical else h  # largura das faixas lado a lado
 	var comp := h if vertical else w  # comprimento de cada faixa
 	var faixas := maxi(1, int(lado / FAIXA))
+	for f in faixas:
+		_riscos_da_faixa(f, floorf((f + 0.5) * lado / faixas), comp, w)
+
+
+## Riscos da faixa f (centrada em 'centro'), espacados por igual ao longo de 'comp'.
+func _riscos_da_faixa(f: int, centro: float, comp: float, w: float) -> void:
+	var soprando := is_blowing()
+	var speed := VEL_RISCO if soprando else VEL_AVISO
+	var cor := Color(1, 1, 1, ALFA if soprando else ALFA_AVISO)
 	var por_faixa := maxi(1, roundi(comp / ESPACO))
 	var passo := comp / por_faixa
+	# cada faixa comeca num ponto diferente (sem formar colunas de riscos)
+	var inicio := fposmod(f * 53.0 + f * f * 29.0, passo)
+	for k in por_faixa:
+		if not soprando and (f + k) % 3 != 0:
+			continue
+		var d := floorf(fposmod(_anim * speed + inicio + k * passo, comp))
+		var q := clampi(int(d / comp * RISCO_QUADROS), 0, RISCO_QUADROS - 1)
+		_risco_no_sentido(centro, d, q, cor, w)
+
+
+## Risco a d px do comeco da faixa, apontando no sentido do vento.
+func _risco_no_sentido(centro: float, d: float, q: int, cor: Color, w: float) -> void:
 	var r := _tam_risco()
-	for f in faixas:
-		var centro := floorf((f + 0.5) * lado / faixas)
-		# cada faixa comeca num ponto diferente (sem formar colunas de riscos)
-		var inicio := fposmod(f * 53.0 + f * f * 29.0, passo)
-		for k in por_faixa:
-			if not soprando and (f + k) % 3 != 0:
-				continue
-			var d := floorf(fposmod(_anim * speed + inicio + k * passo, comp))
-			var q := clampi(int(d / comp * RISCO_QUADROS), 0, RISCO_QUADROS - 1)
-			if vertical:
-				_risco(centro - r * 0.5, -d - r, q, true, cor)
-			elif direcao == 1:
-				# para a esquerda: o quadro horizontal aponta para a direita, entao e espelhado
-				# (o risco fica no mesmo lugar, centrado em x)
-				draw_set_transform(Vector2(w - d, 0.0), 0.0, Vector2(-1, 1))
-				_risco(-r * 0.5, -centro - r * 0.5, q, false, cor)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			else:
-				_risco(d - r * 0.5, -centro - r * 0.5, q, false, cor)
+	if direcao == 2:
+		_risco(centro - r * 0.5, -d - r, q, true, cor)
+		return
+	if direcao == 0:
+		_risco(d - r * 0.5, -centro - r * 0.5, q, false, cor)
+		return
+	# para a esquerda: o quadro horizontal aponta para a direita, entao e espelhado (o risco fica
+	# no mesmo lugar, centrado em x)
+	draw_set_transform(Vector2(w - d, 0.0), 0.0, Vector2(-1, 1))
+	_risco(-r * 0.5, -centro - r * 0.5, q, false, cor)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Lado do quadro do risco: 16 na arte fina, 12 na antiga.

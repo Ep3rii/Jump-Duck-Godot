@@ -42,38 +42,48 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Agua funda: corpo animado (arte) ou chapado com tracinhos (reserva), espuma por cima.
+func _draw_agua() -> void:
+	var h := 16.0 * tiles_h
+	if Sprites.has_art(CORPO):
+		_draw_corpo_agua(h)
+	else:
+		_draw_fundo_reserva(h)
+	var fe := int(_time * ESPUMA_FPS)
+	for i in tiles_w:
+		Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -h, 16.0, 16.0), posmod(fe + i * 4, 16))
+
+
+## Tiles do corpo da agua abaixo da espuma, cada um num quadro (sem formar colunas iguais).
+func _draw_corpo_agua(h: float) -> void:
+	var fc := int(_time * CORPO_FPS)
+	for j in range(1, tiles_h):
+		for i in tiles_w:
+			var quadro := posmod(fc + i * 5 + j * 3, 16)
+			Sprites.draw_frame(self, CORPO, Rect2(i * 16.0, -h + j * 16.0, 16.0, 16.0), quadro)
+
+
+## Sem a arte: cor funda com tracinhos horizontais parados no fundo (presos ao tile), para nao
+## ficar chapado.
+func _draw_fundo_reserva(h: float) -> void:
+	draw_rect(Rect2(0, -h, 16.0 * tiles_w, h), COL_WATER_DEEP)
+	var linha := 0
+	var y := -h + 22.0
+	while y < -1.0:
+		for i in tiles_w:
+			draw_rect(Rect2(i * 16.0 + float((i * 7 + linha * 3) % 13), y, 3.0, 1.0), COL_WATER_LINE)
+		y += 8.0
+		linha += 1
+
+
 func get_rect() -> Rect2:
 	return Rect2(global_position.x, global_position.y - 16.0 * tiles_h,
 		16.0 * tiles_w, 16.0 * tiles_h)
 
 
 func _draw() -> void:
-	if aparencia == 1 and Sprites.has_art(CORPO):
-		var hh := 16.0 * tiles_h
-		var fc := int(_time * CORPO_FPS)
-		for j in range(1, tiles_h):
-			for i in tiles_w:
-				Sprites.draw_frame(self, CORPO, Rect2(i * 16.0, -hh + j * 16.0, 16.0, 16.0),
-					posmod(fc + i * 5 + j * 3, 16))
-		var fe := int(_time * ESPUMA_FPS)
-		for i in tiles_w:
-			Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -hh, 16.0, 16.0), posmod(fe + i * 4, 16))
-		return
 	if aparencia == 1:
-		var h := 16.0 * tiles_h
-		draw_rect(Rect2(0, -h, 16.0 * tiles_w, h), COL_WATER_DEEP)
-		# tracinhos horizontais parados no fundo (presos ao tile), para nao ficar chapado
-		var linha := 0
-		var y := -h + 22.0
-		while y < -1.0:
-			for i in tiles_w:
-				var x := float((i * 7 + linha * 3) % 13)
-				draw_rect(Rect2(i * 16.0 + x, y, 3.0, 1.0), COL_WATER_LINE)
-			y += 8.0
-			linha += 1
-		var frame := int(_time * ESPUMA_FPS)
-		for i in tiles_w:
-			Sprites.draw_frame(self, "agua", Rect2(i * 16.0, -h, 16.0, 16.0), posmod(frame + i * 4, 16))
+		_draw_agua()
 		return
 	if Engine.is_editor_hint():
 		var r := Rect2(0.0, -16.0 * tiles_h, 16.0 * tiles_w, 16.0 * tiles_h)

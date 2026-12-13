@@ -62,13 +62,17 @@ static func montar(estado: String, contexto: Dictionary) -> Array:
 		"settings":
 			return _opcoes()
 		"pause":
-			return [ui_rect(76, 150, 18, "CONTINUAR"), ui_rect(98, 150, 18, "RECOMEÇAR"),
-				ui_rect(120, 150, 18, "OPÇÕES"), ui_rect(142, 150, 18, "MENU")]
+			return _pausa()
 		"complete":
 			return _fase_concluida(contexto)
 		"gameover":
 			return [ui_rect(118, 150, 20, "TENTAR DE NOVO"), ui_rect(142, 150, 20, "MENU")]
 	return []
+
+
+static func _pausa() -> Array:
+	return [ui_rect(76, 150, 18, "CONTINUAR"), ui_rect(98, 150, 18, "RECOMEÇAR"),
+		ui_rect(120, 150, 18, "OPÇÕES"), ui_rect(142, 150, 18, "MENU")]
 
 
 ## Instalacao nova: JOGAR, OPCOES, SAIR. Com progresso: CONTINUAR, NOVO JOGO (apaga tudo, com

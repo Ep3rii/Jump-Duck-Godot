@@ -23,6 +23,7 @@ const EfeitoScene := preload("res://scenes/efeito.tscn")
 const Particulas := preload("res://scripts/cenario/particulas.gd")
 ## (nome proprio: as aves ja tem a constante Solids e GDScript nao deixa repetir a do pai)
 const SolidosDerrota := preload("res://scripts/nucleo/solids.gd")
+const AlvosAcionados := preload("res://scripts/nucleo/alvos_acionados.gd")
 
 ## Golpes para derrotar (pisao e arremesso tiram 1 cada).
 @export var max_hp := 1
@@ -138,10 +139,7 @@ func derrota_inicio() -> int:
 func defeat() -> void:
 	hp = 0
 	Game.audio.play_sfx("stomp")
-	for path in alvos_ao_derrotar:
-		var target := get_node_or_null(path)
-		if target != null and target.has_method("set_active"):
-			target.set_active(true)
+	AlvosAcionados.acionar(self, alvos_ao_derrotar, true)
 	var fx := EfeitoScene.instantiate()
 	fx.position = position + effect_offset
 	get_parent().add_child(fx)

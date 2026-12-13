@@ -34,8 +34,8 @@ func desenha(layout: Array, sel: int, now: int) -> int:
 		var ty: float = (r["y1"] + r["y2"]) / 2.0
 		_botao.desenha(r, on, now)
 		if r.has("room"):  # laboratorio (so em debug)
-			_pincel.texto_liso(r["x1"] + 10, ty + 1, r["label"] + " (TESTE)",
-				CoresUi.COL_YELLOW_DARK if on else CoresUi.COL_HINT, PixelFont.LEFT)
+			var cor_teste := CoresUi.COL_YELLOW_DARK if on else CoresUi.COL_HINT
+			_pincel.texto_liso(r["x1"] + 10, ty + 1, r["label"] + " (TESTE)", cor_teste, PixelFont.LEFT)
 			continue
 		var unlocked: bool = _progresso.fase_liberada(r["level"])
 		var fg := CoresUi.COL_YELLOW_DARK if on else (Color.WHITE if unlocked else CoresUi.COL_DIM)

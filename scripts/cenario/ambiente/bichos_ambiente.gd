@@ -58,14 +58,19 @@ func tipo_em(p: Vector2) -> TipoAmbiente.Tipo:
 func atualizar(vista: Rect2) -> void:
 	for b in lista:
 		b[FASE] += PASSO_FASE
-		var pos: Vector2 = b[POS]
-		if not vista.grow(MARGEM_VISTA).has_point(pos):
-			pos = _lugar_no_ar(vista, b[FASE])
-			b[POS] = pos
-			if pos.x < -9999.0:
-				continue
-			b[TIPO] = tipo_em(pos)
-		_voar(b, pos)
+		_atualiza_bicho(b, vista)
+
+
+## Fora da vista, o bicho volta perto da camera (num lugar de ar, com o tipo de la); depois voa.
+func _atualiza_bicho(b: Array, vista: Rect2) -> void:
+	var pos: Vector2 = b[POS]
+	if not vista.grow(MARGEM_VISTA).has_point(pos):
+		pos = _lugar_no_ar(vista, b[FASE])
+		b[POS] = pos
+		if pos.x < -9999.0:
+			return
+		b[TIPO] = tipo_em(pos)
+	_voar(b, pos)
 
 
 ## Entra de novo perto da camera, so num lugar de ar (ate TENTATIVAS_NO_AR); FORA se nao achar.

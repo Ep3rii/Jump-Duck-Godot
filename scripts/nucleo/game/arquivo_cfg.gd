@@ -8,15 +8,15 @@ extends RefCounted
 ## Grava sem risco de perder o arquivo: primeiro em <caminho>.tmp e, se deu certo, troca pelo
 ## arquivo final (o antigo fica copiado em <caminho>.bak).
 static func gravar(cfg: ConfigFile, path: String) -> void:
-	var tmp := path + ".tmp"
-	var err := cfg.save(tmp)
+	var provisorio := path + ".tmp"
+	var err := cfg.save(provisorio)
 	if err != OK:
 		Registro.aviso("cfg_nao_gravado", {"arquivo": path, "erro": err, "esperado": OK})
 		return
 	var final_abs := ProjectSettings.globalize_path(path)
 	if FileAccess.file_exists(path):
 		_tirar_antigo_do_caminho(path, final_abs)
-	err = DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), final_abs)
+	err = DirAccess.rename_absolute(ProjectSettings.globalize_path(provisorio), final_abs)
 	if err != OK:
 		Registro.aviso("cfg_nao_trocado", {"arquivo": path, "erro": err, "esperado": OK})
 

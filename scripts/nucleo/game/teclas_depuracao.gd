@@ -17,6 +17,9 @@ func _init(partida: Partida, ao_recomecar_fase: Callable, ao_concluir_fase: Call
 
 ## jogando: o jogo esta no estado "playing" (F4 so conclui a fase jogando).
 func apertou(code: Key, jogando: bool) -> void:
+	if code == KEY_F4 and jogando:
+		_ao_concluir_fase.call()
+		return
 	match code:
 		KEY_F1:
 			_partida.debug_invincible = not _partida.debug_invincible
@@ -24,6 +27,3 @@ func apertou(code: Key, jogando: bool) -> void:
 			_partida.player_lives = mini(_partida.max_lives, _partida.player_lives + 1)
 		KEY_F3:
 			_ao_recomecar_fase.call()
-		KEY_F4:
-			if jogando:
-				_ao_concluir_fase.call()

@@ -1,3 +1,4 @@
+class_name ParallaxFase
 extends Node2D
 ## Fundo das fases em camadas (parallax), arte de assets/sprites/arte/fundo/ (tools/arte/fundos.py),
 ## desenhado relativo ao canto superior esquerdo da camera (Game.sala.cam_pos). Este no le o
@@ -18,7 +19,6 @@ const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 const Vista := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 const TemasParallax := preload("res://scripts/cenario/parallax/temas_parallax.gd")
 const HorasCeu := preload("res://scripts/cenario/parallax/horas_ceu.gd")
-const CamadasMorro := preload("res://scripts/cenario/parallax/camadas_morro.gd")
 const CeuAberto := preload("res://scripts/cenario/parallax/ceu_aberto.gd")
 const TorreEnorme := preload("res://scripts/cenario/parallax/torre_enorme.gd")
 const TorrePorDentro := preload("res://scripts/cenario/parallax/torre_por_dentro.gd")
@@ -26,17 +26,6 @@ const TerrenoFixo := preload("res://scripts/cenario/parallax/terreno_fixo.gd")
 const EnfeitesTorre := preload("res://scripts/cenario/parallax/enfeites_torre.gd")
 const CeleiroFundo := preload("res://scripts/cenario/parallax/celeiro_fundo.gd")
 const TransicaoTema := preload("res://scripts/cenario/parallax/transicao_tema.gd")
-
-# Constantes lidas de fora (cenas, testes e scripts de fase) pelo no do Parallax.
-const TEMAS := TemasParallax.TEMAS
-const TEMA_BREJO := TemasParallax.TEMA_BREJO
-const TEMA_BREJO_FUNDO := TemasParallax.TEMA_BREJO_FUNDO
-const TEMA_BASE_DA_TORRE := TemasParallax.TEMA_BASE_DA_TORRE
-const TRANSICAO_PERTO := TransicaoTema.TRANSICAO_PERTO
-const HORAS := HorasCeu.HORAS
-const MONTANHAS := CamadasMorro.MONTANHAS
-const COLINAS_LONGE := CamadasMorro.COLINAS_LONGE
-const COLINAS_PERTO := CamadasMorro.COLINAS_PERTO
 
 ## Torre do gaviao ao fundo (fases do caminho ate a torre).
 @export var mostrar_torre := false
@@ -85,16 +74,16 @@ var progresso_tema := 0.0
 var _time_ms := 0.0
 ## Pecas extras em uso (do 'tema', ou do tema seguinte no filho).
 var _pecas: Array = []
-## Luz ambiente propria do tema (campo "luz" de TEMAS; alfa 0 = usa a da hora).
+## Luz ambiente propria do tema (campo "luz" de TemasParallax.TEMAS; alfa 0 = usa a da hora).
 var _luz_tema := Color(0, 0, 0, 0)
 ## Este no e o filho que desenha o tema seguinte (nao cria outro filho nem ilumina).
 var _eh_seguinte := false
-var _seguinte = null  # (sem tipo: os metodos sao deste script)
+var _seguinte: ParallaxFase = null
 ## TEMA ANTERIOR: os filhos "RecorteAnterior" e "TemaAnterior" (este mesmo script; filhos_tema.gd)
 ## desenham o tema anterior a esquerda da fachada.
 var _eh_anterior := false
 var _eh_recorte := false
-var _anterior = null  # (sem tipo: os metodos sao deste script)
+var _anterior: ParallaxFase = null
 var _recorte: Node2D = null
 ## X do mundo da fachada, no filho TemaAnterior e no RecorteAnterior.
 var _fachada_x := -1.0
@@ -117,14 +106,24 @@ func _ready() -> void:
 	add_to_group("luz")
 	if TemasParallax.tema_valido(tema):
 		_pecas = TemasParallax.pecas_do_tema(tema)
-	var script_parallax := get_script() as GDScript
 	if TemasParallax.tema_valido(tema_seguinte) and transicao > 0.0:
-		_seguinte = FilhosTema.criar_tema_seguinte(script_parallax, tema_seguinte)
+		_seguinte = FilhosTema.criar_tema_seguinte(tema_seguinte)
 		add_child(_seguinte)
 	if TemasParallax.tema_valido(tema_anterior) and anterior_ate > 0.0:
-		_recorte = FilhosTema.criar_recorte_anterior(script_parallax, tema_anterior, anterior_ate)
-		_anterior = _recorte.get_node("TemaAnterior")
+		_recorte = FilhosTema.criar_recorte_anterior(tema_anterior, anterior_ate)
+		_anterior = _recorte.get_node("TemaAnterior") as ParallaxFase
 		add_child(_recorte)
+
+
+## Filho criado por filhos_tema.gd: so desenha ('papel' = "seguinte", "anterior" ou "recorte"),
+## com as pecas e a luz do tema dele; nao cria outros filhos nem entra no grupo "luz".
+func preparar_filho(papel: String, pecas: Array, luz_tema: Color, fachada_x := -1.0) -> void:
+	_eh_seguinte = papel == "seguinte"
+	_eh_anterior = papel == "anterior"
+	_eh_recorte = papel == "recorte"
+	_pecas = pecas
+	_luz_tema = luz_tema
+	_fachada_x = fachada_x
 
 
 func _process(delta: float) -> void:
@@ -171,7 +170,7 @@ func _progresso_da_transicao() -> float:
 ## perguntam "brejo" para escolher os detalhes e o tileset.)
 func tem_peca(nome: String) -> bool:
 	if _pecas.is_empty() and TemasParallax.tema_valido(tema) and not _eh_seguinte:
-		return nome in (TEMAS[tema]["pecas"] as Array)
+		return nome in (TemasParallax.TEMAS[tema]["pecas"] as Array)
 	return nome in _pecas
 
 
@@ -240,8 +239,8 @@ func _draw() -> void:
 ## Beira da parede enorme: no filho do tema seguinte entra com o quadriculado; nos outros fica a
 ## uma fracao da distancia ate a placa (ou ate a fachada, no TemaAnterior).
 func _beira_torre_enorme(v: Vista) -> float:
-	var pai := get_parent()
-	if _eh_seguinte and pai != null and "progresso_tema" in pai:
+	var pai := get_parent() as ParallaxFase
+	if _eh_seguinte and pai != null:
 		return TorreEnorme.beira_entrando(v, pai.progresso_tema, _comeco_seguinte())
 	var meio_x := v.x + v.largura * 0.5
 	if _eh_anterior:
@@ -264,10 +263,8 @@ func _placa_de_saida() -> Node2D:
 func _comeco_seguinte() -> float:
 	if not _eh_seguinte:
 		return -1.0
-	var pai := get_parent()
-	if pai == null or not ("comeco_seguinte" in pai):
-		return -1.0
-	return float(pai.get("comeco_seguinte"))
+	var pai := get_parent() as ParallaxFase
+	return pai.comeco_seguinte if pai != null else -1.0
 
 
 ## Lugar do celeiro desta fase ([] = nenhum). Escolhido uma vez, quando o terreno ja existe.
@@ -284,15 +281,6 @@ func celeiro_lugar() -> Array:
 ## Faixas [de, ate] do X da camera presa numa arena de chefe (o celeiro nunca aparece nelas).
 func celeiro_faixas_proibidas() -> Array:
 	return _celeiro.faixas_proibidas(Game.sala.view_size.x)
-
-
-static func _celeiro_na_arena(c: float, alcance: float, faixas: Array) -> bool:
-	return CeleiroFundo.na_arena(c, alcance, faixas)
-
-
-## Y da base de uma camada (vista_parallax.gd base_da_camada), com a altura da sala atual.
-func _layer_base(vy: float, vh: float, fator_y: float, acima: float) -> float:
-	return Vista.base_da_camada_em(vy, vh, float(Game.sala.room_height), fator_y, acima)
 
 
 ## Arvore da cena para o terreno e o celeiro (null fora dela: a fase ainda nao carregou).

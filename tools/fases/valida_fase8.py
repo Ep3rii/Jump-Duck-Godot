@@ -11,7 +11,7 @@ contra o pato); tambem roda com a rajada desligada. Vento a favor (VentoFavor): 
 sem ele (o vao tem de passar das duas formas).
 Pedras que caem (plataforma_cai.gd): depois do primeiro toque o pato tem tempo_tremendo (30)
 quadros para sair; ficar mais conta como falha.
-Quedas: aponta qualquer pouso de mais de 96 px (FALL_DAMAGE_HEIGHT do player.gd).
+Quedas: aponta qualquer pouso de mais de 96 px (FALL_DAMAGE_HEIGHT do player/andar_pular_pato.gd).
 Fora do porte: as correntes para cima (o pato boia ate o topo; ali a queda e de 32 px).
 
 Uso: python tools/fases/valida_fase8.py [--antigo]

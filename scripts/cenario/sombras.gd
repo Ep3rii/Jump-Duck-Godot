@@ -37,18 +37,23 @@ func chao_abaixo(x: float, y: float, exclude: Array) -> float:
 	var d := 0.0
 	while d < ALCANCE:
 		if Solids.hits(_snap, Rect2(x - 1.0, y + d, 2.0, passo), exclude):
-			var fino := 0.0
-			while fino < passo and not Solids.hits(_snap, Rect2(x - 1.0, y + d + fino, 2.0, 1.0), exclude):
-				fino += 1.0
-			return floorf(y + d + fino)
+			return _chao_no_pixel(x, y + d, passo, exclude)
 		d += passo
 	return -1.0
+
+
+## Dentro do trecho [topo, topo + passo) que ja colide: o primeiro pixel solido.
+func _chao_no_pixel(x: float, topo: float, passo: float, exclude: Array) -> float:
+	var fino := 0.0
+	while fino < passo and not Solids.hits(_snap, Rect2(x - 1.0, topo + fino, 2.0, 1.0), exclude):
+		fino += 1.0
+	return floorf(topo + fino)
 
 
 func _draw() -> void:
 	_snap = Solids.snapshot(get_tree())
 	var cam := Rect2(Game.sala.cam_pos - Vector2(48, 48), Game.sala.view_size + Vector2(96, 96))
-	for node in get_tree().get_nodes_in_group("sombra_cenario"):
+	for node: Decoracao in get_tree().get_nodes_in_group("sombra_cenario"):
 		var faixa: Rect2 = node.sombra_chao()
 		if faixa.size.x > 0.0 and cam.intersects(Rect2(faixa.position.x, faixa.position.y - 4.0, faixa.size.x, 8.0)):
 			_draw_strip(faixa)

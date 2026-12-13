@@ -44,23 +44,28 @@ func get_rect() -> Rect2:
 		16.0 * tiles_w, 16.0 * tiles_h)
 
 
+## Marca em cob as colunas cobertas pelo retangulo 'o' (outro bloco logo em cima); true se alguma.
+func _marca_colunas_cobertas(o: Rect2, cob: PackedByteArray) -> bool:
+	var r := get_rect()
+	var algum := false
+	for i in tiles_w:
+		if Rect2(r.position.x + 16.0 * i + 1.0, r.position.y - 1.0, 14.0, 1.0).intersects(o):
+			cob[i] = 1
+			algum = true
+	return algum
+
+
 ## Marca as colunas que tem outro bloco (block.gd) logo em cima, encostado no topo.
 func _checar_cobertura() -> void:
 	if not is_inside_tree():
 		return
-	var r := get_rect()
 	var cob := PackedByteArray()
 	cob.resize(tiles_w)
 	var algum := false
 	for n in get_tree().get_nodes_in_group("solid"):
 		if n == self or n.get_script() != get_script() or not n.visivel:
 			continue  # bloco invisivel em cima nao tira a grama do topo
-		var o: Rect2 = n.get_rect()
-		for i in tiles_w:
-			var faixa := Rect2(r.position.x + 16.0 * i + 1.0, r.position.y - 1.0, 14.0, 1.0)
-			if faixa.intersects(o):
-				cob[i] = 1
-				algum = true
+		algum = _marca_colunas_cobertas(n.get_rect(), cob) or algum
 	_coberto = cob if algum else PackedByteArray()
 	queue_redraw()
 
@@ -72,17 +77,21 @@ func _draw() -> void:
 		return
 	# bloco de 16 px repetido na area (a arte e 32 px, reduzida pela metade); grama so no topo
 	for j in tiles_h:
-		var y := -16.0 * (j + 1)
 		for i in tiles_w:
-			var topo := j == tiles_h - 1 and not (i < _coberto.size() and _coberto[i] == 1)
-			if topo:
-				if j == 0:
-					draw_texture_rect(TEX, Rect2(i * 16.0, y, 16.0, 16.0), false)
-				else:  # grama e terra; embaixo continua a terra da celula de baixo
-					_faixa(i, y, 0.0, 0.0, 14.0)
-					_faixa(i, y, 14.0, TERRA_Y, 2.0)
-			else:
-				_terra(i, y, j == 0)
+			_celula(i, j)
+
+
+## Celula (i, j) da pilha (j = 0 embaixo): grama so no topo, onde nao ha outro bloco em cima.
+func _celula(i: int, j: int) -> void:
+	var y := -16.0 * (j + 1)
+	var topo := j == tiles_h - 1 and not (i < _coberto.size() and _coberto[i] == 1)
+	if not topo:
+		_terra(i, y, j == 0)
+	elif j == 0:
+		draw_texture_rect(TEX, Rect2(i * 16.0, y, 16.0, 16.0), false)
+	else:  # grama e terra; embaixo continua a terra da celula de baixo
+		_faixa(i, y, 0.0, 0.0, 14.0)
+		_faixa(i, y, 14.0, TERRA_Y, 2.0)
 
 
 ## Celula so de terra; a de baixo da pilha fecha com a faixa escura e o contorno.
