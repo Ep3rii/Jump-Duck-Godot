@@ -762,7 +762,7 @@ func _test_levels() -> void:
 		await frames(1)
 		if i == 2:
 			key_event(KEY_SPACE, false)
-		anims[player()._anim] = art.visible
+		anims[player().arte.anim] = art.visible
 	check(anims.has("jump") and anims.has("apex") and anims.has("fall"),
 		"um pulo passa por subida, apice e queda (%s)" % [anims.keys()])
 	check(anims.values().all(func(v): return v), "todas com a arte nova")
@@ -796,7 +796,7 @@ func _test_levels() -> void:
 	await frames(20)
 	check(dica2.aberta and dica2.is_showing(), "CIMA abre o texto da placa")
 	check(CaixaTexto.tema_da_cena(get_tree()) == CaixaTexto.MADEIRA, "na fazenda a caixa de texto e de madeira")
-	check(player()._art.animation != "look_up", "perto da placa CIMA nao vira olhar")
+	check(player().arte.sprite.animation != "look_up", "perto da placa CIMA nao vira olhar")
 	await frames(120)
 	check(dica2._letras >= 1.0 and int(dica2._letras) == CaixaTexto.total_letras(dica2._lines()),
 		"o texto e escrito letra a letra ate o fim (%d)" % int(dica2._letras))
@@ -1655,7 +1655,7 @@ func _test_fase4() -> void:
 	var no_ar := 0
 	for i in 70:
 		await frames(1)
-		if not p._place_meeting(p.position.x, p.position.y + 1.0):
+		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
 			no_ar += 1
 	Input.action_release("right")
 	check(p.position.y == 192.0 and no_ar == 0, "escada: sobe 3 blocos andando, sem sair do chao (%s, %d no ar)" % [p.position, no_ar])
@@ -1664,7 +1664,7 @@ func _test_fase4() -> void:
 	no_ar = 0
 	for i in 70:
 		await frames(1)
-		if not p._place_meeting(p.position.x, p.position.y + 1.0):
+		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
 			no_ar += 1
 	Input.action_release("right")
 	check(p.position.y == 240.0 and no_ar == 0, "e desce do outro lado sem cair (%s, %d no ar)" % [p.position, no_ar])
@@ -1718,7 +1718,7 @@ func _test_fase4() -> void:
 		quadros_saida += 1
 		if Game.estado.game_state == "complete":
 			break
-	check(quadros_saida >= p.SAIDA_MIN and quadros_saida <= p.SAIDA_MAX + 5,
+	check(quadros_saida >= CaminhadaPato.SAIDA_MIN and quadros_saida <= CaminhadaPato.SAIDA_MAX + 5,
 		"a saida dura entre SAIDA_MIN e SAIDA_MAX quadros (%d)" % quadros_saida)
 	check(Game.estado.game_state == "complete" and Game.progresso.best.has("fase4"), "ele sai da tela e a fase termina")
 	check(absf(Game.partida.level_elapsed_seconds - t_saida) < 0.05, "o relogio da fase para durante a caminhada")
@@ -2003,11 +2003,11 @@ func andar_ate(key: Key, cond: Callable, n: int) -> Dictionary:
 	key_event(key, true)
 	for i in n:
 		await frames(1)
-		if not p._place_meeting(p.position.x, p.position.y + 1.0):
+		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
 			r["no_ar"] += 1
-		if p._fino_camada != null:
-			r["camadas"][String(p._fino_camada.name)] = true
-		r["frente"] = r["frente"] or p._na_frente
+		if p.colisao.fino_camada != null:
+			r["camadas"][String(p.colisao.fino_camada.name)] = true
+		r["frente"] = r["frente"] or p.colisao.na_frente
 		r["min_y"] = minf(r["min_y"], p.position.y)
 		if cond.call():
 			break
@@ -2017,11 +2017,11 @@ func andar_ate(key: Key, cond: Callable, n: int) -> Dictionary:
 	return r
 
 
-## BAIXO + PULO (segura BAIXO, toca PULO) e espera n quadros. Devolve _fino_ignora logo depois.
+## BAIXO + PULO (segura BAIXO, toca PULO) e espera n quadros. Devolve colisao.fino_ignora logo depois.
 func baixo_pulo(n: int) -> int:
 	key_event(KEY_DOWN, true)
 	await press_key(KEY_SPACE)
-	var ignora: int = player()._fino_ignora
+	var ignora: int = player().colisao.fino_ignora
 	await frames(n)
 	key_event(KEY_DOWN, false)
 	await get_tree().process_frame
@@ -2109,7 +2109,7 @@ func _test_fase6() -> void:
 	print("-- BAIXO + PULO desce pelos degraus finos")
 	reset_player(Vector2(568, 1060))
 	await frames(30)
-	check(p.position.y == 1088.0 and p._place_meeting(p.position.x, p.position.y + 1.0),
+	check(p.position.y == 1088.0 and p.colisao.place_meeting(p.position.x, p.position.y + 1.0),
 		"caindo de cima o pato pousa no degrau fino do 2o lance (y=%.0f)" % p.position.y)
 	var ignora := await baixo_pulo(50)
 	check(ignora > 0 and p.position.y == 1136.0 and Game.partida.player_lives == vidas,
@@ -2216,7 +2216,7 @@ func _test_fase7() -> void:
 	check(p.position.y < 992.0, "a corrente levanta o pato acima do patamar da torre D (y=%.0f)" % p.position.y)
 	await hold(KEY_RIGHT, 30)
 	await frames(30)
-	check(p.position.y <= 992.0 and p.position.y >= 930.0 and p._place_meeting(p.position.x, p.position.y + 1.0)
+	check(p.position.y <= 992.0 and p.position.y >= 930.0 and p.colisao.place_meeting(p.position.x, p.position.y + 1.0)
 		and Game.partida.player_lives == vidas,
 		"sai da corrente no patamar (ou no lance logo acima) sem se machucar (%s)" % [p.position])
 
@@ -2242,7 +2242,7 @@ func _test_fase7() -> void:
 	check(p.position.y < 400.0, "a corrente 2 levanta o pato acima do patamar 25 (y=%.0f)" % p.position.y)
 	await hold(KEY_LEFT, 30)
 	await frames(20)
-	check(p.position.y <= 400.0 and p.position.y > 340.0 and p._place_meeting(p.position.x, p.position.y + 1.0)
+	check(p.position.y <= 400.0 and p.position.y > 340.0 and p.colisao.place_meeting(p.position.x, p.position.y + 1.0)
 		and Game.partida.player_lives == vidas,
 		"sai da corrente no patamar de cima (ou no lance logo acima) (y=%.0f)" % p.position.y)
 	set_gust("Mecanicas/Rajada4", false)
@@ -3260,7 +3260,7 @@ func _test_olhar() -> void:
 	var pos0 := p.position
 	Input.action_press("up")
 	await frames(6)
-	check(p._art.animation == "look_up" and Game.sala.camera_olhar == 0.0, "segurar CIMA parado: o pato olha para cima")
+	check(p.arte.sprite.animation == "look_up" and Game.sala.camera_olhar == 0.0, "segurar CIMA parado: o pato olha para cima")
 	await frames(60)
 	check(Game.sala.camera_olhar < 0.0 and Game.sala.cam_pos.y < y0 - 20.0,
 		"segurando um pouco, a camera sobe (%.0f -> %.0f)" % [y0, Game.sala.cam_pos.y])
@@ -3272,18 +3272,18 @@ func _test_olhar() -> void:
 	await frames(70)
 	# no fundo da sala a camera ja esta no limite de baixo: ela desce so ate onde a sala deixa
 	var limite_baixo := float(Game.sala.room_height) - Game.sala.view_size.y
-	check(p._art.animation == "look_down" and Game.sala.camera_olhar > 0.0
+	check(p.arte.sprite.animation == "look_down" and Game.sala.camera_olhar > 0.0
 		and (Game.sala.cam_pos.y > y0 or absf(Game.sala.cam_pos.y - limite_baixo) <= 1.0) and p.position == pos0,
 		"segurar BAIXO: olha para baixo e a camera desce (%s, %.0f, %.0f -> %.0f, %s)"
-		% [p._art.animation, Game.sala.camera_olhar, y0, Game.sala.cam_pos.y, p.position])
+		% [p.arte.sprite.animation, Game.sala.camera_olhar, y0, Game.sala.cam_pos.y, p.position])
 	Input.action_press("right")
 	await frames(3)
-	check(Game.sala.camera_olhar == 0.0 and p._art.animation != "look_down", "andando nao olha")
+	check(Game.sala.camera_olhar == 0.0 and p.arte.sprite.animation != "look_down", "andando nao olha")
 	Input.action_release("right")
 	Input.action_release("down")
 	await frames(30)
-	check(p._art.sprite_frames.get_frame_count("look_up") == 16
-		and p._art.sprite_frames.get_frame_count("look_down") == 16, "olhar: 16 quadros cada")
+	check(p.arte.sprite.sprite_frames.get_frame_count("look_up") == 16
+		and p.arte.sprite.sprite_frames.get_frame_count("look_down") == 16, "olhar: 16 quadros cada")
 
 
 func _test_teclas() -> void:
@@ -3456,7 +3456,7 @@ func _test_fazenda() -> void:
 	await frames(15)
 	check(vaca.fala_atual == 0 and vaca.is_showing() and vaca._lines()[0].begins_with("MUUU"),
 		"CIMA conversa: primeira fala no balao")
-	check(player()._art.animation != "look_up", "perto do animal CIMA nao vira olhar")
+	check(player().arte.sprite.animation != "look_up", "perto do animal CIMA nao vira olhar")
 	await press_key(KEY_UP)
 	await frames(5)
 	check(vaca.fala_atual == 1, "CIMA de novo: proxima fala")

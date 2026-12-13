@@ -7,7 +7,7 @@ extends Node2D
 ##   varias areas juntas tambem tem teto (LIMITE_H). Caixas no chao sao arrastadas.
 ## - Cima: corrente de ar que levanta o pato (sobe ate o topo da area e fica "boiando" ali);
 ##   dentro dela cair nao machuca. Use para subir de um andar para outro. A corrente pega na
-##   hora (sem rampa) e o player.gd limita a subida a LIFT_MAX.
+##   hora (sem rampa) e o pato limita a subida a LIFT_MAX (andar_pular_pato.gd).
 ## Com "rajada" liga e desliga (no intervalo nao ha riscos; um pouco antes da rajada voltam
 ## poucos riscos bem apagados, avisando). Origem no canto INFERIOR esquerdo, tamanho em tiles
 ## de 16 px.

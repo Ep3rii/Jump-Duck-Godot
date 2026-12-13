@@ -198,7 +198,7 @@ func aberto() -> bool:
 
 
 # ------------------------------------------------------------- saida (grupo exit)
-## Sentido em que o pato sai (player.gd _comeca_saida).
+## Sentido em que o pato sai (caminhada_pato.gd comecar_saida).
 func sentido() -> int:
 	return 1 if direcao >= 0 else -1
 
