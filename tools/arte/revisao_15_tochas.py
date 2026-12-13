@@ -8,7 +8,7 @@ Peca (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
                                     cima e uma lingua que se solta da ponta). O ferro e a madeira
                                     ficam parados; so a chama muda. Contorno de 1 px 3e2731
                                     (pixelkit.CONTORNO: familia dos objetos) em volta de tudo.
-                                    Origem no jogo (scripts/decoracao.gd, tipo "Tocha"): o ponto
+                                    Origem no jogo (scripts/cenario/decoracao.gd, tipo "Tocha"): o ponto
                                     de fixacao na parede = pixel (4, 13) do quadro, o meio da
                                     placa (o quadro e desenhado em x - 4, y - 13).
 

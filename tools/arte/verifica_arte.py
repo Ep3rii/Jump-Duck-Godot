@@ -60,7 +60,7 @@ H, B, F, P = "heroi", "bicho", "folha", "pedra"
 
 # nome: (largura do quadro, altura do quadro, familia, tipo[, quadros por linha])
 # quadros por linha (opcional): largura da tira / largura do quadro tem de dar exatamente isso
-# (o mesmo QUADROS do script do jogo; ex.: scripts/jacare.gd, scripts/gaviao_chefe.gd).
+# (o mesmo QUADROS do script do jogo; ex.: scripts/inimigos/jacare.gd, scripts/chefes/gaviao_chefe.gd).
 # tipo: 'anim' = laco de 16 (confere distintos); 'estatico' = quadros soltos (estados, pecas);
 #       'anim+1' = quadro 0 a parte (ex.: apagado) e o resto em blocos de 16.
 CATALOGO = {

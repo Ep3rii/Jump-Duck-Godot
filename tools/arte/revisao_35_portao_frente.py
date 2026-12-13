@@ -1,6 +1,6 @@
 """Revisao de arte, lote 35: o PORTAO DO TOPO em PRIMEIRO PLANO (o pato ADENTRA o portao).
 
-O portao fica em duas camadas (scripts/portao_topo.gd):
+O portao fica em duas camadas (scripts/objetos/portao_topo.gd):
   FUNDO   portao_topo.png (tools/arte/revisao_30_portao.py), atras do pato: a moldura inteira,
           as folhas e o corredor com profundidade (tunel com ponto de fuga, tapete e a portinha
           acesa la no fundo).

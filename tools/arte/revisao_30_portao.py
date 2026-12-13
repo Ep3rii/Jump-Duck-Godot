@@ -10,7 +10,7 @@ Peca (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255, luz de cima/esq
                    preso em duas argolas). O retangulo inteiro e pedra fora do arco (emenda com
                    a parede de cima). Contorno de 1 px 181425 (familia da pedra) em volta; a
                    madeira tem as linhas 3e2731 da familia dela.
-                   Quadros (scripts/portao_topo.gd):
+                   Quadros (scripts/objetos/portao_topo.gd):
                      0-3   FECHADO com brilho: um reflexo corre pelo brasao, um brilho gira na
                            borda da fechadura e o rubi pulsa (laco de 4 enquanto espera a chave);
                      4-7   DESTRANCANDO: 4 a chave de prata na fechadura, 5 a chave gira (estalo),

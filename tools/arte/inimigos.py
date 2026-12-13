@@ -594,7 +594,7 @@ def aguia_presa(i):
 # aguia em mergulho, desenhada direto em pixels do jogo (31x26, o mesmo quadro do voo): o corpo
 # inclinado uns 40 graus com a cabeca e o bico a frente e embaixo, a cauda em cima e atras, as
 # asas fechadas coladas nas costas (a ponta passa da cauda) e as garras abertas a frente,
-# apontando para o alvo. O meio do corpo fica em (14, 13), o PIVO de scripts/aguia.gd.
+# apontando para o alvo. O meio do corpo fica em (14, 13), o PIVO de scripts/inimigos/aguia.gd.
 def aguia_mergulho(i):
     d = Desenho(31, 26)
     rabo = (0, 0, 1, 1, 0, 0, -1, -1)[i % 8]  # as penas da cauda tremem com o vento
@@ -674,8 +674,8 @@ def presa16(fn):
 
 
 # Os quadros de grito so entram nas folhas com COM_GRITO = True. ATENCAO: ligar muda o numero
-# de quadros das folhas, entao tem de ser gravado JUNTO com os scripts: scripts/gaviaozinho.gd
-# QUADROS := 48 (grito 32..47) e scripts/aguia.gd QUADROS := 64 (grito 48..63), cada um usando
+# de quadros das folhas, entao tem de ser gravado JUNTO com os scripts: scripts/inimigos/gaviaozinho.gd
+# QUADROS := 48 (grito 32..47) e scripts/inimigos/aguia.gd QUADROS := 64 (grito 48..63), cada um usando
 # esses quadros no estado "aviso". Com os scripts antigos a folha maior sai espremida no jogo.
 COM_GRITO = False
 

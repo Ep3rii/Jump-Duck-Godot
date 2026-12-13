@@ -3,7 +3,7 @@ grossos e cantos arredondados, largura proporcional (I estreito, M largo) e acen
 letra inteira (a letra acentuada tem o mesmo tamanho das outras).
 Celula do atlas: 8 x 12 (3 linhas para o acento, 7 da letra, 2 abaixo para virgula e cedilha).
 Uso: python tools/arte/fonte.py [--salvar]
-  --salvar grava assets/sprites/arte/fonte.png e scripts/fonte_meta.gd (largura de cada letra)."""
+  --salvar grava assets/sprites/arte/fonte.png e scripts/interface/fonte_meta.gd (largura de cada letra)."""
 import os
 import sys
 
@@ -169,7 +169,7 @@ def save_atlas():
         lines.append("\t%s: [%d, %d]," % (key, i, w))
     lines.append("}")
     open(os.path.join(ROOT, "scripts", "fonte_meta.gd"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
-    print("salvo: assets/sprites/arte/fonte.png e scripts/fonte_meta.gd")
+    print("salvo: assets/sprites/arte/fonte.png e scripts/interface/fonte_meta.gd")
 
 
 def sample():

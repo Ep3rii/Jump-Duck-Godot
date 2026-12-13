@@ -1,5 +1,5 @@
 """Revalida os pulos obrigatorios das fases feitas a mao (fazenda e brejo) com a fisica do pato
-(porte de scripts/player.gd em tools/fases/alcance_pulo.py, mais agua, escadas e cipos).
+(porte de scripts/jogador/player.gd em tools/fases/alcance_pulo.py, mais agua, escadas e cipos).
 
 Monta o mundo a partir da cena (.tscn): celulas das camadas "solid_tiles" (escadas = 4 degraus
 de 4 px, igual a solids.gd), agua (nos filhos de Agua), troncos boiando, raizes de mangue,

@@ -1,7 +1,7 @@
 """Revisao 13: tiles novos do tileset de PEDRA (linhas 10 e 11).
 
   linha 10 - DEGRAUS FINOS (escada de mao unica: so se pisa por cima, por baixo e pelos lados o
-             pato atravessa; colisao em scripts/solids.gd, custom data "fino" = true):
+             pato atravessa; colisao em scripts/nucleo/solids.gd, custom data "fino" = true):
     bloco 40 (0,10): sobe para a DIREITA  (/)  -> rampa = 1
     bloco 41 (1,10): sobe para a ESQUERDA (\\) -> rampa = -1
     bloco 42 (2,10): patamar fino (laje reta de 4 px no topo do bloco)

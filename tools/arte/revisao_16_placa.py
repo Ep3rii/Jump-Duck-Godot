@@ -13,7 +13,7 @@ Peca (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
                     fica parado. Contorno de 1 px 3e2731 (pixelkit.CONTORNO:
                     familia dos objetos de madeira) em volta de tudo; a seta pintada tambem e
                     3e2731.
-                    Origem no jogo (scripts/saida.gd): o pe do poste = pixel (10, 24) do quadro
+                    Origem no jogo (scripts/objetos/saida.gd): o pe do poste = pixel (10, 24) do quadro
                     (o quadro e desenhado em x - 10, y - 24). Para a saida para a esquerda o
                     jogo espelha o quadro (a seta passa a apontar para a esquerda).
 

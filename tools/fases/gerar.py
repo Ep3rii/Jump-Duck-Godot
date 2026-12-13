@@ -396,12 +396,12 @@ class Fase:
         def add_ext(kind, path, key):
             ids[key] = "%d_%s" % (len(ext) + 1, key)
             ext.append('[ext_resource type="%s" path="%s" id="%s"]' % (kind, path, ids[key]))
-        add_ext("Script", "res://scripts/level.gd", "level")
-        add_ext("Script", "res://scripts/parallax.gd", "parallax")
+        add_ext("Script", "res://scripts/nucleo/level.gd", "level")
+        add_ext("Script", "res://scripts/cenario/parallax.gd", "parallax")
         add_ext("TileSet", "res://assets/tilesets/%s.tres" % self.tileset, "tileset")
         for ts in sorted({e[2] for e in self.extras}):
             add_ext("TileSet", "res://assets/tilesets/%s.tres" % ts, "ts_" + ts)
-        add_ext("Script", "res://scripts/camera.gd", "camera")
+        add_ext("Script", "res://scripts/nucleo/camera.gd", "camera")
         for t in tipos:
             add_ext("PackedScene", "res://scenes/%s.tscn" % CENAS[t], t)
         out = ["[gd_scene format=4]", ""] + ext + [""]

@@ -359,7 +359,7 @@ def brilho(q):
 
 
 # ---------------------------------------------------------------- portoes das arenas de chefe
-# Barreiras que fecham a entrada e a saida da arena (scripts/arena_chefe.gd). Cada uma: 16
+# Barreiras que fecham a entrada e a saida da arena (scripts/chefes/arena_chefe.gd). Cada uma: 16
 # quadros de 16x48 (pixels do jogo), entregues 2x (32x96 na grade de 32; sem entrada em QUADRO_32
 # o reduz2 trata a tira como um quadro so e, como e 2x exato, so amostra). Quadro 0 = aberto (so
 # um indicio do portao), 15 = fechado. A arena toca 0 -> 15 para fechar e 15 -> 0 para abrir.

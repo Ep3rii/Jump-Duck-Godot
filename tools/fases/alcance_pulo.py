@@ -1,4 +1,4 @@
-"""Alcance do pulo do pato: porte fiel da fisica de scripts/player.gd (_step_alive, _move_x,
+"""Alcance do pulo do pato: porte fiel da fisica de scripts/jogador/player.gd (_step_alive, _move_x,
 _move_y, _mask, buffer de pulo, pulo duplo) num mundo de blocos de 16 px, para os geradores
 de fase revalidarem os pulos obrigatorios sem abrir o Godot.
 

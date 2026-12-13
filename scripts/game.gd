@@ -1,5 +1,5 @@
 extends Node
-const PixelFx := preload("res://scripts/pixelfx.gd")
+const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 ## Equivalente ao obj_game_manager do GameMaker (autoload "Game").
 ## Guarda o estado global, cuida de menus, pausa, pontuacao, progresso salvo,
 ## configuracoes de tela/volume, musica e efeitos sonoros. O desenho fica em ui.gd.
@@ -8,11 +8,11 @@ const PixelFx := preload("res://scripts/pixelfx.gd")
 ## (get_tree().paused). O Game e a UI rodam com PROCESS_MODE_ALWAYS; jogador, inimigos,
 ## itens, efeitos e paralaxe param sozinhos. Durante o fade entre cenas tambem.
 
-const UIScript := preload("res://scripts/ui.gd")
-const Sfx := preload("res://scripts/sfx.gd")
-const ToqueScript := preload("res://scripts/toque.gd")
-const CaixaTexto := preload("res://scripts/caixa_texto.gd")
-const MusicaTensa := preload("res://scripts/musica_tensa.gd")
+const UIScript := preload("res://scripts/interface/ui.gd")
+const Sfx := preload("res://scripts/nucleo/sfx.gd")
+const ToqueScript := preload("res://scripts/interface/toque.gd")
+const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
+const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 
 ## Tela do jogo: 384x216 pixels do jogo (o mundo visivel), ampliada por um fator INTEIRO
 ## (Window.CONTENT_SCALE_STRETCH_INTEGER): 3x com faixas pretas em 1280x720, 5x em 1920x1080,
@@ -222,7 +222,7 @@ var _mouse_prev := false
 var _prev_state := ""
 var _prev_selection := -1
 var _music: AudioStreamPlayer
-## Musica tensa (scripts/musica_tensa.gd, sintetizada): toca no lugar da normal no climax do fim
+## Musica tensa (scripts/nucleo/musica_tensa.gd, sintetizada): toca no lugar da normal no climax do fim
 ## da fase 9 (rei_passagem.gd liga; o portao do topo, morrer e comecar uma fase desligam).
 var musica_tensa_ligada := false
 var _music_tensa: AudioStreamPlayer

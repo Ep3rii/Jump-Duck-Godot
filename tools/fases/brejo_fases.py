@@ -102,12 +102,12 @@ F1_DECOR = [
     ("Mangue1", MANGUE, 2344, {"tiles_h": 3}),
 ]
 F1_CAIXA2 = (872, 224)  # no planalto, 2 blocos antes do muro
-# Guardas de caixa (scripts/guarda_caixas.gd). A caixa arremessada no pulo duplo voa ~13 px
+# Guardas de caixa (scripts/objetos/guarda_caixas.gd). A caixa arremessada no pulo duplo voa ~13 px
 # acima do que o pato sobe de cima dela, entao todo degrau que se sobe com caixa + pulo duplo
 # tambem deixa a caixa parar la em cima (ou do outro lado), onde o pato nao chega. A guarda
 # devolve a caixa ao inicio quando ela fica parada fora de 'alcance' e o pato esta em 'lado'.
 # (no, caixas, alcance (x, y, w, h), lado (x, y, w, h))
-GUARDA = "res://scripts/guarda_caixas.gd"
+GUARDA = "res://scripts/objetos/guarda_caixas.gd"
 F1_GUARDAS = [
     # paredao do comeco (coluna 40, planalto em y=224): a Caixa1 serve no chao baixo (x < 633)
     ("GuardaCaixa1", ["Caixa1"], (0, 240, 633, 200), (0, 200, 640, 200)),

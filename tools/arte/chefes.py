@@ -34,7 +34,7 @@ ESTRELA, OLHO, PUPILA = hexc("fee761"), hexc("fee761"), hexc("181425")
 CURATIVO, CURATIVO_ESC, CURATIVO_CONT = hexc("e4a672"), hexc("b86f50"), hexc("3e2731")
 CONT_ESTRELA = hexc("181425")
 PINGO, PINGO_LUZ = hexc("2ce8f5"), hexc("ffffff")
-JG_BARRIGA = 28  # linha da barriga no quadro de 32 (PIVO.y em scripts/jacare_chefe.gd)
+JG_BARRIGA = 28  # linha da barriga no quadro de 32 (PIVO.y em scripts/chefes/jacare_chefe.gd)
 JG_W = 72  # largura do quadro do jacare gigante em px do jogo (grade de 144; PIVO.x = JG_W / 2)
 JG_H = 32  # altura de cada linha (estagio de dano) da tira, em px do jogo
 JG_ESTAGIOS = 5  # linhas da tira: 0 = inteiro, 1..4 = golpes levados (dano acumulado, sem barra)
@@ -394,8 +394,8 @@ def _inclina(cv, s, cx):
 # Desenhado DIRETO em 48x48 (1 px = 1 px do jogo) e ampliado 2x para a grade de 96: o reduz2 ve
 # blocos 2x2 de uma cor so e apenas amostra (com QUADRO_32 de 64 ou de 96, tanto faz).
 # Gordo e robusto: peito cheio, corpo redondo em degraus, asas largas com as penas em escada.
-G_LADO = 48                    # lado do quadro em px do jogo (QUADRO em scripts/gaviao_chefe.gd)
-G_PIVO = (24, 29)              # centro do corpo / origem do no (PIVO em scripts/gaviao_chefe.gd)
+G_LADO = 48                    # lado do quadro em px do jogo (QUADRO em scripts/chefes/gaviao_chefe.gd)
+G_PIVO = (24, 29)              # centro do corpo / origem do no (PIVO em scripts/chefes/gaviao_chefe.gd)
 G_CORPO, G_ASA, G_ASA_LONGE = hexc("b86f50"), hexc("733e39"), hexc("3e2731")
 G_BARRIGA, G_BICO = hexc("ead4aa"), hexc("fee761")
 G_CAUDA_COR, G_CAUDA_MEIO = hexc("733e39"), hexc("be4a2f")
@@ -403,7 +403,7 @@ G_LUZ = hexc("e4a672")         # luz no alto da cabeca, das costas e na ponta da
 G_CONT, G_CONT_DENTRO = hexc("181425"), hexc("3e2731")
 G_PATA, G_PATA_CONT = hexc("feae34"), hexc("be4a2f")
 G_BOCA = hexc("e43b44")
-# dano acumulativo (scripts/gaviao_chefe.gd desce uma linha da tira a cada 2 golpes)
+# dano acumulativo (scripts/chefes/gaviao_chefe.gd desce uma linha da tira a cada 2 golpes)
 G_ROXO, G_ROXO_L = hexc("68386c"), hexc("b55088")   # olho inchado
 G_PELE = hexc("e8b796")                               # pele sem pena (falha no pescoco)
 # com 5+ golpes as cores ficam apagadas (mesmas rampas, tons mais cinzentos da Endesga 32)

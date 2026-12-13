@@ -13,7 +13,7 @@ JG_ESTAGIOS). Os quadros 0..95 (tools/arte/revisao_05_chefes.py) ficam EXATAMENT
                      dois lados, os olhos reviram, a cabeca tomba na agua com respingo, a lingua
                      cai para fora e as estrelinhas se juntam em cima da cabeca
   128..143 desmaiado laco: boiando de bruços no lugar (o dorso achatado e a plataforma em que o
-                     pato anda, scripts/jacare_chefe.gd), olhos em X, lingua balancando, 3
+                     pato anda, scripts/chefes/jacare_chefe.gd), olhos em X, lingua balancando, 3
                      estrelas em orbita, bolhinha saindo da narina e a ponta da cauda boiando.
                      O tronco (colunas 22..50, linhas 16..27) fica parado nos 16 quadros: o pato
                      em cima nao "flutua" com o desenho.
@@ -47,7 +47,7 @@ JV, JV_L, JV_ESC = r5.JV, r5.JV_L, r5.JV_ESC
 H = JW - 19  # x onde comeca a cabeca (o mesmo de jac_pose)
 QUADROS_ANTES = 96
 BLOCOS_NOVOS = ("dano", "desmaio", "desmaiado")
-QUADROS = QUADROS_ANTES + 16 * len(BLOCOS_NOVOS)  # 144 (QUADROS em scripts/jacare_chefe.gd)
+QUADROS = QUADROS_ANTES + 16 * len(BLOCOS_NOVOS)  # 144 (QUADROS em scripts/chefes/jacare_chefe.gd)
 BRANCO, AMARELO, OURO = hexc("ffffff"), hexc("fee761"), hexc("feae34")
 CIANO, AZUL, AZUL_ESC = hexc("2ce8f5"), hexc("0099db"), hexc("124e89")
 ROSA, ROSA_ESC = ch.BOCHECHA, ch.BOCHECHA_ESC

@@ -19,7 +19,7 @@ def hash2(x, y, salt=0):
 
 
 def tile_for(cells, x, y, rows):
-    """Mesma regra do jogo (scripts/level.gd): devolve o indice do bloco (linha*4 + coluna)."""
+    """Mesma regra do jogo (scripts/nucleo/level.gd): devolve o indice do bloco (linha*4 + coluna)."""
     def has(cx, cy):
         if cy >= rows:
             return True  # abaixo da sala conta como cheio

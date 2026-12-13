@@ -13,7 +13,7 @@ Peca (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
                       afogada em 265c42 e contorno de baixo 193c3e). Contorno de cima e das pontas
                       3e2731 (madeira). O que mexe: a nata 3e8948 batendo na linha d'agua (anda
                       1 px por quadro, periodo 16), a marola saindo das pontas e o fiapo de musgo.
-                      O balanco e o afundar (1-2 px) sao do script (scripts/tronco_boiando.gd).
+                      O balanco e o afundar (1-2 px) sao do script (scripts/objetos/tronco_boiando.gd).
 
 Uso: python tools/arte/revisao_21_brejo_tronco.py [--salvar]
   sem argumento: previa ampliada em tools/arte/saida/revisao_21_brejo_tronco.png

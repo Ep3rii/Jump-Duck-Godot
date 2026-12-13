@@ -1,4 +1,4 @@
-"""Revisao de arte, lote 24 (BREJO): camadas do parallax do brejo (scripts/parallax.gd, peca
+"""Revisao de arte, lote 24 (BREJO): camadas do parallax do brejo (scripts/cenario/parallax.gd, peca
 "brejo" dos temas Brejo e Base da torre).
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255; tiras que emendam na

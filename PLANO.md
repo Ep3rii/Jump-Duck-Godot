@@ -49,25 +49,25 @@ Base: resumo do Notion (`jump-duck-resumo.md`) + leitura completa do código atu
 
 | # | Bug | Onde | Correção proposta |
 |---|---|---|---|
-| B1 | **Despausar com ESPAÇO faz o pato pular.** ESPAÇO é `confirm` e `jump` ao mesmo tempo; o `Game` muda para `playing` e o jogador lê o mesmo "acabou de apertar" no mesmo frame | [game.gd:15](scripts/game.gd:15), [game.gd:369](scripts/game.gd:369), [player.gd:157](scripts/player.gd:157) | Ignorar o pulo até a tecla ser solta depois de qualquer troca de estado |
-| B2 | **Pato congela no ar ao levar dano** (30 frames sem gravidade) | [player.gd:106-107](scripts/player.gd:106) | Manter gravidade no estado `hurt` e aplicar um pequeno recuo (knockback) |
+| B1 | **Despausar com ESPAÇO faz o pato pular.** ESPAÇO é `confirm` e `jump` ao mesmo tempo; o `Game` muda para `playing` e o jogador lê o mesmo "acabou de apertar" no mesmo frame | [game.gd:15](scripts/game.gd:15), [game.gd:369](scripts/game.gd:369), [player.gd:157](scripts/jogador/player.gd:157) | Ignorar o pulo até a tecla ser solta depois de qualquer troca de estado |
+| B2 | **Pato congela no ar ao levar dano** (30 frames sem gravidade) | [player.gd:106-107](scripts/jogador/player.gd:106) | Manter gravidade no estado `hurt` e aplicar um pequeno recuo (knockback) |
 | B3 | **Pausa não pausa tudo:** animações do pato, flores, brilho e nuvens continuam | `_step()` de cada script testa `game_state` à mão | Usar `get_tree().paused` + `process_mode` (UI e Game com `ALWAYS`) |
-| B4 | **Dano de queda ignora o pulo duplo:** `fall_start_y` não é zerado ao pular no ar, então cair 80 px, pular e cair mais 30 px dá dano | [player.gd:152](scripts/player.gd:152), [player.gd:158](scripts/player.gd:158) | Zerar `fall_start_y` ao pular (o pulo duplo "amortece" a queda) |
-| B5 | **Raposa ignora o terreno:** patrulha ±64 px sem olhar parede nem borda; em outra posição ela anda no ar ou atravessa blocos | [raposa.gd:36-40](scripts/raposa.gd:36) | Virar ao encontrar parede ou ao chegar na beirada |
+| B4 | **Dano de queda ignora o pulo duplo:** `fall_start_y` não é zerado ao pular no ar, então cair 80 px, pular e cair mais 30 px dá dano | [player.gd:152](scripts/jogador/player.gd:152), [player.gd:158](scripts/jogador/player.gd:158) | Zerar `fall_start_y` ao pular (o pulo duplo "amortece" a queda) |
+| B5 | **Raposa ignora o terreno:** patrulha ±64 px sem olhar parede nem borda; em outra posição ela anda no ar ou atravessa blocos | [raposa.gd:36-40](scripts/inimigos/raposa.gd:36) | Virar ao encontrar parede ou ao chegar na beirada |
 | B6 | **Tela cheia exclusiva** (`EXCLUSIVE_FULLSCREEN`) dá problemas de alt-tab no Windows e abre em tela cheia toda vez que roda pelo editor | [game.gd:187](scripts/game.gd:187) | `WINDOW_MODE_FULLSCREEN`; no editor, abrir em janela |
 
 ### Problemas de estrutura (impedem crescer o jogo)
 
 | # | Problema | Onde | Correção proposta |
 |---|---|---|---|
-| E1 | **Nome da fase fixo no código.** Timer, pausa (ESC) e HUD só funcionam se a sala se chamar `tutorial_fase1`. Uma fase nova não teria pausa nem HUD | [game.gd:99](scripts/game.gd:99), [game.gd:249](scripts/game.gd:249), [game.gd:260](scripts/game.gd:260), [ui.gd:113](scripts/ui.gd:113), [level.gd:14](scripts/level.gd:14) | `level.gd` vira script base com `@export` (id, tamanho, próxima fase) e avisa o `Game` (`Game.begin_level(self)`); `Game` testa "estou numa fase", não o nome |
+| E1 | **Nome da fase fixo no código.** Timer, pausa (ESC) e HUD só funcionam se a sala se chamar `tutorial_fase1`. Uma fase nova não teria pausa nem HUD | [game.gd:99](scripts/game.gd:99), [game.gd:249](scripts/game.gd:249), [game.gd:260](scripts/game.gd:260), [ui.gd:113](scripts/interface/ui.gd:113), [level.gd:14](scripts/nucleo/level.gd:14) | `level.gd` vira script base com `@export` (id, tamanho, próxima fase) e avisa o `Game` (`Game.begin_level(self)`); `Game` testa "estou numa fase", não o nome |
 | E2 | **Contagem de flores frágil:** o `Game` conta as flores no 1º frame "playing", e ao reiniciar de dentro da fase pode contar a cena antiga antes da nova carregar | [game.gd:249-256](scripts/game.gd:249) | A própria fase informa o total no `_ready` (junto com E1) |
-| E3 | **Pontuação pensada para uma fase só:** "TOTAL: x / 100" e estrelas usam a soma de todas as fases | [ui.gd:215-232](scripts/ui.gd:215) | Estrelas e total por fase; total geral separado |
-| E4 | **Fim de fase = pegar todas as flores.** Sem saída/bandeira, flores não podem ser opcionais | [player.gd:230](scripts/player.gd:230) | Objeto "saída"; flores viram pontuação (ver decisão D4) |
+| E3 | **Pontuação pensada para uma fase só:** "TOTAL: x / 100" e estrelas usam a soma de todas as fases | [ui.gd:215-232](scripts/interface/ui.gd:215) | Estrelas e total por fase; total geral separado |
+| E4 | **Fim de fase = pegar todas as flores.** Sem saída/bandeira, flores não podem ser opcionais | [player.gd:230](scripts/jogador/player.gd:230) | Objeto "saída"; flores viram pontuação (ver decisão D4) |
 | E5 | **"Tentar novamente" reinicia o jogo inteiro** (vidas, pontos, volta à 1ª fase) | [game.gd:91-99](scripts/game.gd:91) | Reiniciar a fase atual / checkpoint (ver decisão D3) |
-| E6 | **Colisão só com nós `Block`.** Cada pedaço de chão é um nó posicionado à mão; os tiles são só desenho | [player.gd:59](scripts/player.gd:59), [block.gd](scripts/block.gd) | Também tratar como sólido o tile com *custom data* `solid` num `TileMapLayer`, para desenhar fases no editor do Godot |
-| E7 | Código morto: `is_aiming` (botão direito), `var_flor01`; `efeito.gd` altera o recurso compartilhado `spr_brilho.tres` em tempo de execução | [player.gd:24-25](scripts/player.gd:24), [player.gd:183](scripts/player.gd:183), [efeito.gd:8](scripts/efeito.gd:8) | Remover / marcar `loop = false` no próprio `.tres` |
-| E8 | HUD desenha sempre 3 corações | [ui.gd:122](scripts/ui.gd:122) | Desenhar `max_lives` (prepara vida extra) |
+| E6 | **Colisão só com nós `Block`.** Cada pedaço de chão é um nó posicionado à mão; os tiles são só desenho | [player.gd:59](scripts/jogador/player.gd:59), [block.gd](scripts/objetos/block.gd) | Também tratar como sólido o tile com *custom data* `solid` num `TileMapLayer`, para desenhar fases no editor do Godot |
+| E7 | Código morto: `is_aiming` (botão direito), `var_flor01`; `efeito.gd` altera o recurso compartilhado `spr_brilho.tres` em tempo de execução | [player.gd:24-25](scripts/jogador/player.gd:24), [player.gd:183](scripts/jogador/player.gd:183), [efeito.gd:8](scripts/cenario/efeito.gd:8) | Remover / marcar `loop = false` no próprio `.tres` |
+| E8 | HUD desenha sempre 3 corações | [ui.gd:122](scripts/interface/ui.gd:122) | Desenhar `max_lives` (prepara vida extra) |
 
 ---
 

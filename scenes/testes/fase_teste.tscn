@@ -1,12 +1,12 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://scripts/levels/fase_teste.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/parallax.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/fases/fase_teste.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/block.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/flor.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/raposa.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="6"]
-[ext_resource type="Script" path="res://scripts/camera.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="9"]
 

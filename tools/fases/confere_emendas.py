@@ -4,7 +4,7 @@ o COMECO da seguinte). Nao mexe em nada; so le as cenas.
 Para cada par (fase A -> fase B):
   - paisagem: o tema_seguinte de A e o tema de B (ou o tema_anterior de B, se B comeca ao ar
     livre); a hora, o cenario, o andar, a torre e a distancia dela no Parallax de B batem com o
-    tema (TEMAS de scripts/parallax.gd); se B comeca ao ar livre, A tem comeco_seguinte = x na
+    tema (TEMAS de scripts/cenario/parallax.gd); se B comeca ao ar livre, A tem comeco_seguinte = x na
     tela da fachada de B no 1o quadro (parallax.gd);
   - chao: o que forma o chao junto da borda (tileset de cada camada solida, estrada por cima,
     tapete) nas 2 ultimas colunas de A e nas 2 primeiras de B (linha do chao e as 2 de baixo);

@@ -24,7 +24,7 @@ trocadas em **OPÇÕES → CONTROLES** (PADRÃO volta às de fábrica). ESC (pau
 | Menus | Setas/W/S, Enter, Espaço ou K, mouse; Esc volta | direcional, A ou Start |
 
 No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa em cima;
-`scripts/toque.gd`).
+`scripts/interface/toque.gd`).
 
 ### Teclas de depuração (só rodando pelo editor / build de debug)
 
@@ -102,7 +102,7 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 |---|---|---|
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | abre o jogo novo (JOGAR / NOVO JOGO): manhã na fazenda, o pato dá uma flor à Pata, o Rei Gavião a leva para a torre e o pato parte atrás dela (~38 s; Enter, Espaço ou Esc pulam). Termina no tutorial |
 | 1 | A FAZENDA (`scenes/tutorial.tscn`) | fazenda longa (5120 px, `tools/fases/fase1_longa.py`), 10 placas (2 da história e 1 por mecânica nova; perto aparece só uma setinha; CIMA abre o texto): andar, pulo e pulo duplo (murinho de 1 bloco), queda alta + cipó, feno até o paredão de 4, laguinho raso (nadar, mergulhar), pisar na raposa, subir pelo cipó, carregar a caixa por cima do murinho e pousar, caixa + pulo duplo no paredão de 4, arremessar na raposa do cercado, flor alta de cima da caixa, duas caixas empilhadas no paredão de 5, águia; 8 flores, sem placa de pressão, porta nem chave (só na torre) |
-| 2 | O CAMINHO (`scenes/fase1.tscn`) | transição gradual da fazenda para o brejo: começa na estrada de terra em que a fase 1 termina e o chão vai de grama a grama úmida e a lama do brejo (camadas `TerrenoUmido`/`TerrenoSeguinte`), com o fundo indo do caminho ao brejo; sem placa; raposa entre buracos, caixa empurrada pelo ressalto até encostar no paredão para subir nele, muro de 4 blocos no planalto que só se sobe com a caixa + pulo duplo (as duas caixas têm uma guarda, `scripts/guarda_caixas.gd`, que as devolve ao início se forem parar onde o pato não alcança), arremesso na raposa do patamar, plataforma móvel |
+| 2 | O CAMINHO (`scenes/fase1.tscn`) | transição gradual da fazenda para o brejo: começa na estrada de terra em que a fase 1 termina e o chão vai de grama a grama úmida e a lama do brejo (camadas `TerrenoUmido`/`TerrenoSeguinte`), com o fundo indo do caminho ao brejo; sem placa; raposa entre buracos, caixa empurrada pelo ressalto até encostar no paredão para subir nele, muro de 4 blocos no planalto que só se sobe com a caixa + pulo duplo (as duas caixas têm uma guarda, `scripts/objetos/guarda_caixas.gd`, que as devolve ao início se forem parar onde o pato não alcança), arremesso na raposa do patamar, plataforma móvel |
 | 3 | O BREJO (`scenes/fase2.tscn`) | o **brejo** (tileset do brejo, água turva, taboas, árvores mortas, vitórias-régias, troncos boiando): nadar e mergulhar (flor no fundo), caixa que boia empurrada até virar degrau, jacarés, raízes de mangue que só se passam mergulhando por baixo |
 | 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | brejo com jacarés e raízes de mangue submersas, depois a arena do **jacaré gigante** (mini-chefe), aberta (barreira invisível, sem paredes de terra) e com três troncos boiando na superfície: bolhas avisam o salto; o bote é no pato em cima de um tronco: quem fica no tronco leva a mordida, quem pula fora (para o tronco vizinho, sem levar dano) faz a boca **cravar na madeira** e ele fica preso se debatendo, com estrelinhas (não machuca), a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre; no fim o chão passa para a pedra da torre |
 | 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: começa na lama do brejo (camada `TerrenoBrejo`, névoa e a paisagem do brejo com a parede da torre entrando pela direita) e o pato entra na torre e segue o corredor real (piso com tapete, estandartes, tochas de parede) até a placa da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
@@ -292,10 +292,10 @@ godot --path . res://tests/screenshots.tscn
    TileSet `assets/tilesets/pedra_solida.tres` (mesma grade do de grama).
    Alturas de referência: pulo simples sobe ~34 px (2 tiles), pulo duplo ~68 px (4 tiles);
    5 tiles só com uma caixa embaixo; queda de 6 tiles (96 px) ou mais machuca.
-6. Inimigo novo: script com `extends Enemy` (`scripts/enemy.gd` explica o contrato).
+6. Inimigo novo: script com `extends Enemy` (`scripts/inimigos/enemy.gd` explica o contrato).
 7. A câmera mostra 384x216 do mundo (um pouco mais afastada que os 320x180 do original;
-   `ZOOM` em `scripts/camera.gd`). Detalhes do chão, bichinhos e partículas entram sozinhos
-   (`scripts/ambiente.gd` e `scripts/particulas.gd`). A câmera olha 50 px para cima do pato
+   `ZOOM` em `scripts/nucleo/camera.gd`). Detalhes do chão, bichinhos e partículas entram sozinhos
+   (`scripts/cenario/ambiente.gd` e `scripts/cenario/particulas.gd`). A câmera olha 50 px para cima do pato
    (como no original; `camera_offset_y` no nó raiz da fase muda isso, as fases de lago usam 0):
    perigos muito abaixo de uma plataforma ficam fora da tela.
 
@@ -311,17 +311,17 @@ godot --path . res://tests/screenshots.tscn
 | GameMaker | Godot |
 |---|---|
 | `obj_game_manager` (estado, menus, pontuação, ini) | `scripts/game.gd` (autoload `Game`) |
-| `Draw_64` do manager (menus e HUD) | `scripts/ui.gd` (desenha em código, grade 320x180) |
-| `obj_player` | `scenes/player.tscn` + `scripts/player.gd` |
-| `obj_raposa` | `scenes/raposa.tscn` + `scripts/raposa.gd` (herda de `scripts/enemy.gd`) |
+| `Draw_64` do manager (menus e HUD) | `scripts/interface/ui.gd` (desenha em código, grade 320x180) |
+| `obj_player` | `scenes/player.tscn` + `scripts/jogador/player.gd` |
+| `obj_raposa` | `scenes/raposa.tscn` + `scripts/inimigos/raposa.gd` (herda de `scripts/inimigos/enemy.gd`) |
 | `obj_flor01` / `obj_efeito` | `scenes/flor.tscn` / `scenes/efeito.tscn` |
 | `obj_blocoPiso01` | `scenes/block.tscn` (`tiles_w` / `tiles_h` = image_xscale/yscale) |
-| `obj_camera` | `scripts/camera.gd` (Camera2D) |
-| `obj_parallax` | `scripts/parallax.gd` |
+| `obj_camera` | `scripts/nucleo/camera.gd` (Camera2D) |
+| `obj_parallax` | `scripts/cenario/parallax.gd` |
 | rooms `menu`, `tutorial_fase1` | `scenes/menu.tscn`, `scenes/testes/fase_teste.tscn` (o tutorial original; hoje só serve aos testes) |
-| `place_meeting` contra sólidos | `scripts/solids.gd` (blocos + tiles com custom data `solid`) |
+| `place_meeting` contra sólidos | `scripts/nucleo/solids.gd` (blocos + tiles com custom data `solid`) |
 | sprites | `assets/sprites/arte/*.png` (arte nova em 1:1, tiras horizontais; geradores em `tools/arte/`) |
-| tilemaps `Tiles_1` / `Tiles_2` | `scripts/tile_data.gd` → `TileMapLayer` montado em `levels/fase_teste.gd` |
+| tilemaps `Tiles_1` / `Tiles_2` | `scripts/nucleo/tile_data.gd` → `TileMapLayer` montado em `levels/fase_teste.gd` |
 | `ini_*` (jump_duck_settings.ini) | `ConfigFile` em `user://jump_duck_settings.cfg` |
 
 ## Decisões da conversão
@@ -332,7 +332,7 @@ godot --path . res://tests/screenshots.tscn
   `CharacterBody2D`, para manter a mesma sensação.
 - **Ordem de desenho** (`depth` do GameMaker) virou `z_index = -depth` nos nós de cada camada.
 - **Tile 0** do GameMaker é o tile "vazio" e não é desenhado (as células com índice 0 foram omitidas).
-- A fonte pixel é a nova (`assets/sprites/arte/fonte.png`, gerada por `tools/arte/fonte.py`), desenhada por `scripts/pixel_font.gd`.
+- A fonte pixel é a nova (`assets/sprites/arte/fonte.png`, gerada por `tools/arte/fonte.py`), desenhada por `scripts/interface/pixel_font.gd`.
 - O jogo exportado abre em **tela cheia** (modo sem borda do sistema, alt-tab funciona); rodando pelo editor abre em janela. Muda em Configurações → TELA.
 - **Pausa real:** fora do estado "playing" a árvore é pausada (`get_tree().paused`); `Game` e a UI rodam com `PROCESS_MODE_ALWAYS`.
 - `obj_blocoAgua01`, `obj_lago01`, `obj_piso01` e `obj_florVazia01` existem no GameMaker, mas não são

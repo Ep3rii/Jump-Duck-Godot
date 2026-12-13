@@ -1,7 +1,7 @@
 """Revisao de arte, lote 34: DECORACAO DA TORRE (enche a Escadaria e o Vento Forte, fase6/fase7).
 
 Pecas novas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255; as animadas tem 16
-quadros DISTINTOS). Nada colide: e tudo enfeite de scripts/decoracao.gd (tipos 24..36). Ancora:
+quadros DISTINTOS). Nada colide: e tudo enfeite de scripts/cenario/decoracao.gd (tipos 24..36). Ancora:
 CHAO = origem no meio da base (a ultima linha, o contorno, assenta no chao); PAREDE/TETO = origem
 no meio da borda de cima (o ponto onde a peca fica presa); TEIA = origem no canto de cima.
 

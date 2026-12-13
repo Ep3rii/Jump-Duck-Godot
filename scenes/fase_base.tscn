@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/level.gd" id="1_m1meq"]
-[ext_resource type="Script" path="res://scripts/parallax.gd" id="2_h4eg1"]
+[ext_resource type="Script" path="res://scripts/nucleo/level.gd" id="1_m1meq"]
+[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2_h4eg1"]
 [ext_resource type="PackedScene" path="res://scenes/block.tscn" id="3_ibgko"]
-[ext_resource type="Script" path="res://scripts/block.gd" id="4_oj0bq"]
+[ext_resource type="Script" path="res://scripts/objetos/block.gd" id="4_oj0bq"]
 [ext_resource type="TileSet" path="res://assets/tilesets/grama_solida.tres" id="5_77jo8"]
 [ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="6_fdvey"]
-[ext_resource type="Script" path="res://scripts/saida.gd" id="7_rwdo1"]
+[ext_resource type="Script" path="res://scripts/objetos/saida.gd" id="7_rwdo1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="8_uule2"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="9_scxua"]
-[ext_resource type="Script" path="res://scripts/camera.gd" id="10_ohayb"]
+[ext_resource type="Script" path="res://scripts/jogador/player.gd" id="9_scxua"]
+[ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="10_ohayb"]
 
 [node name="Level" type="Node2D" unique_id=720693007]
 script = ExtResource("1_m1meq")

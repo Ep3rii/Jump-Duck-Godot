@@ -9,10 +9,10 @@ extends Node
 const BlockScene := preload("res://scenes/block.tscn")
 const PerigoScene := preload("res://scenes/perigo.tscn")
 const VidaScene := preload("res://scenes/vida.tscn")
-const Sfx := preload("res://scripts/sfx.gd")
-const Solids := preload("res://scripts/solids.gd")
+const Sfx := preload("res://scripts/nucleo/sfx.gd")
+const Solids := preload("res://scripts/nucleo/solids.gd")
 const CaixaScene := preload("res://scenes/caixa.tscn")
-const CaixaTexto := preload("res://scripts/caixa_texto.gd")
+const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
 
 const TEST_SAVE := "user://test_save.cfg"
 const TEST_SETTINGS := "user://test_settings.cfg"
@@ -680,7 +680,7 @@ func _test_levels() -> void:
 	check(sem_torre, "fazenda sem placa de pressao, porta ou chave")
 
 	print("-- cenario na escala do pato, parallax e luz (ceu aberto)")
-	var spr = load("res://scripts/sprites.gd")
+	var spr = load("res://scripts/nucleo/sprites.gd")
 	for peca in ["cenario/arvore_copa", "cenario/arvore_tronco", "cenario/arvore_jovem_copa",
 			"cenario/arbusto", "cenario/cerca", "cenario/celeiro", "cenario/moinho_corpo",
 			"cenario/moinho_pas", "fundo/montanhas", "fundo/colinas_longe", "fundo/colinas_perto",
@@ -702,7 +702,7 @@ func _test_levels() -> void:
 	check(not par0.usa_luzes() and par0.luzes().is_empty(), "ao ar livre nao ha fontes de luz")
 	check(player().is_in_group("sombra"), "o pato faz sombra")
 	var som: Node2D = node("Sombras")
-	som._snap = load("res://scripts/solids.gd").snapshot(get_tree())
+	som._snap = load("res://scripts/nucleo/solids.gd").snapshot(get_tree())
 	var chao_y: float = som.chao_abaixo(player().position.x, player().position.y - 2.0, [player()])
 	check(absf(chao_y - player().position.y) <= 1.0, "sombra do pato cai no chao embaixo dele (y %.0f)" % chao_y)
 	check(som.chao_abaixo(player().position.x, player().position.y - 300.0, []) < 0.0,
@@ -755,7 +755,7 @@ func _test_levels() -> void:
 	check(anims.values().all(func(v): return v), "todas com a arte nova")
 	# cada tira do pato (ART_ANIMS, EXTRA_ANIMS e o mergulho) existe e entrou no sprite com 16
 	# quadros: sem o PNG a animacao some calada e o pato usa a reserva
-	var PlayerScript = load("res://scripts/player.gd")
+	var PlayerScript = load("res://scripts/jogador/player.gd")
 	var tiras: Dictionary = (PlayerScript.ART_ANIMS as Dictionary).duplicate()
 	tiras.merge(PlayerScript.EXTRA_ANIMS)
 	tiras["dive"] = PlayerScript.DIVE_ANIM
@@ -1104,7 +1104,7 @@ func _test_fase1() -> void:
 
 	print("-- fase 2: transicao gradual da fazenda para o brejo")
 	var amb: Node = node("Ambiente")
-	var AmbScript = load("res://scripts/ambiente.gd")
+	var AmbScript = load("res://scripts/cenario/ambiente.gd")
 	check(amb.tipo != AmbScript.Tipo.BREJO, "a fase 2 nao vira brejo inteira (tipo %d)" % amb.tipo)
 	check(node("TerrenoUmido") != null and node("TerrenoSeguinte") != null
 		and (node("TerrenoSeguinte") as TileMapLayer).tile_set.resource_path.ends_with("brejo_solida.tres"),
@@ -1130,7 +1130,7 @@ func _test_fase2() -> void:
 	print("-- fase 3 (o brejo)")
 	check(Game.current_level_name == "fase2" and Game.total_collectibles == 4, "fase 3 carregada com 4 flores")
 	check(Game.levels[Game.level_index("fase2")]["name"] == "O BREJO", "a fase 3 se chama O BREJO")
-	var AmbB = load("res://scripts/ambiente.gd")
+	var AmbB = load("res://scripts/cenario/ambiente.gd")
 	check(node("Ambiente").tipo == AmbB.Tipo.BREJO and node("Parallax").tema == 12,
 		"brejo inteiro: vaga-lumes, nevoa e a paisagem do brejo")
 	check(get_tree().get_nodes_in_group("agua").all(func(a): return a.estilo == "brejo"), "agua turva do brejo")
@@ -1254,7 +1254,7 @@ func _test_fase3() -> void:
 	check(Game.current_level_name == "fase3" and Game.total_collectibles == 4, "fase 3 carregada com 4 flores")
 	check(node("Parallax").hora == 5 and node("Parallax").torre_distancia == 3 and node("Parallax").tema == 13,
 		"fase 4: brejo fundo, torre perto")
-	check(node("Ambiente").tipo == load("res://scripts/ambiente.gd").Tipo.BREJO, "a arena do jacare e brejo (vaga-lumes, nevoa)")
+	check(node("Ambiente").tipo == load("res://scripts/cenario/ambiente.gd").Tipo.BREJO, "a arena do jacare e brejo (vaga-lumes, nevoa)")
 	check(get_tree().get_nodes_in_group("tronco_boiando").size() == 3, "tres troncos boiando na arena (no lugar das plataformas)")
 	check(not node("Parallax").mostrar_celeiro and node("Parallax").celeiro_lugar().is_empty(),
 		"pantano do jacare sem celeiro de fundo (ele boiaria atras da agua)")
@@ -1332,7 +1332,7 @@ func _test_fase3() -> void:
 	check(seen.has("aviso") and seen.has("salto") and seen.has("mordida_aviso") and seen.has("mordida")
 		and seen.has("preso") and not seen.has("dor"),
 		"ciclo: bolhas, salto, aviso do bote e mordida presa no tronco, sem dor de dente (%s)" % [seen.keys()])
-	var arte_j: Texture2D = load("res://scripts/sprites.gd").art("chefe_jacare")
+	var arte_j: Texture2D = load("res://scripts/nucleo/sprites.gd").art("chefe_jacare")
 	check(arte_j != null and arte_j.get_width() == 88 * boss.QUADROS and arte_j.get_height() == 36 * 5
 		and boss.QUADROS == 112, "arte nova do jacare: quadros de 88x36 (boca longa), 7 estados de 16 e 5 linhas de dano")
 
@@ -1554,7 +1554,7 @@ func _test_gaviaozinho(gv: Node2D, chao: float) -> void:
 			e.position = Vector2(-500, -500)
 	check(gv.cruise_y == chao - gv.altura_voo and gv.altura_voo == 20.0 and gv.velocidade < 0.5
 		and gv.tempo_avistar >= 30, "patrulha baixa (y=%.0f, 20 px acima do chao) e lenta (%.2f px/quadro)" % [gv.cruise_y, gv.velocidade])
-	check(load("res://scripts/sprites.gd").has_art(gv.ARTE_ATAQUE), "arte nova do ataque (gaviaozinho_ataque.png)")
+	check(load("res://scripts/nucleo/sprites.gd").has_art(gv.ARTE_ATAQUE), "arte nova do ataque (gaviaozinho_ataque.png)")
 	Game.debug_invincible = true
 	gv.position = Vector2(gv.start_x, gv.cruise_y)
 	gv.dir = 1
@@ -1959,7 +1959,7 @@ func _confere_torre() -> void:
 ## Decoracao nova da torre (tipos 24..36 de decoracao.gd, revisao_34): cenario cheio, nada
 ## colide, as velas/candelabros/janelas acendem e toda peca tem a arte.
 func _confere_decor_torre(minimo: int) -> void:
-	var Spr = load("res://scripts/sprites.gd")
+	var Spr = load("res://scripts/nucleo/sprites.gd")
 	var decor := get_tree().current_scene.get_node("Decoracao").find_children("*", "Node2D", true, false).filter(
 		func(n): return "tipo" in n and n.tipo >= 24)
 	var tipos := {}
@@ -3033,7 +3033,7 @@ func _test_arena() -> void:
 		"portao fechando ja e solido")
 	check(entrada.get_rect() == Rect2(16, 288, 16, 47),
 		"caixa do portao da torre = desenho (sem a linha vazia de baixo): %s" % [entrada.get_rect()])
-	var pf: Node2D = preload("res://scripts/arena_chefe.gd").Portao.new("fazenda", Vector2(0, 100))
+	var pf: Node2D = preload("res://scripts/chefes/arena_chefe.gd").Portao.new("fazenda", Vector2(0, 100))
 	check(pf.get_rect() == Rect2(0, 56, 16, 44),
 		"caixa do portao da fazenda sem os juncos do topo: %s" % [pf.get_rect()])
 	pf.free()
@@ -3379,7 +3379,7 @@ func _test_teclas() -> void:
 
 func _test_flores_no_chao() -> void:
 	print("-- flores sempre no chao (nenhuma flutuando)")
-	var Solids = load("res://scripts/solids.gd")
+	var Solids = load("res://scripts/nucleo/solids.gd")
 	var no_ar := []
 	var reais: Array = Game.levels
 	for lv in ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase5", "fase6", "fase7", "fase8",
@@ -3539,7 +3539,7 @@ func _test_migracao() -> void:
 ## Pecas novas do fim de fase e da torre: tocha de parede, placa, estrada e paisagem que muda.
 func _test_fim_de_fase() -> void:
 	print("-- arte nova: placa, estrada e tocha")
-	var spr = load("res://scripts/sprites.gd")
+	var spr = load("res://scripts/nucleo/sprites.gd")
 	var seta: Texture2D = spr.art("seta")
 	check(seta != null and seta.get_width() == 320 and seta.get_height() == 24, "seta.png: 16 quadros de 20x24")
 	if seta != null:
@@ -3627,7 +3627,7 @@ func _test_fim_de_fase() -> void:
 	var tocha: Node2D = load("res://scenes/decoracao.tscn").instantiate() if ResourceLoader.exists("res://scenes/decoracao.tscn") else null
 	if tocha == null:
 		tocha = Node2D.new()
-		tocha.set_script(load("res://scripts/decoracao.gd"))
+		tocha.set_script(load("res://scripts/cenario/decoracao.gd"))
 	tocha.tipo = 16
 	tocha.position = ex.position + Vector2(-40, -40)
 	get_tree().current_scene.add_child(tocha)

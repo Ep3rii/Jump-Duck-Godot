@@ -1,0 +1,40 @@
+# Jump Duck — regras do projeto
+
+Jogo de plataforma 2D em pixel art, Godot 4.7.2 (GDScript). Responda sempre em português do Brasil.
+
+## Regras fixas do dono
+
+- Nunca edite nem faça commit de `project.godot`.
+- Commit local primeiro; antes de qualquer push, pergunte "Enviar agora?". Push só para `Ep3rii/Jump-Duck-Godot` (origin/main).
+- Arte: pixel art 1:1, paleta Endesga 32, contorno de 1 px por família, toda animação com 16 quadros distintos. Peças novas em scripts novos `tools/arte/revisao_NN_*.py`, conferidas com `python tools/arte/verifica_arte.py`.
+- Fases geradas não se editam à mão: `tools/fases/gerar.py` + `fases_torre.py` (fase4–7, fase_final), `fase1_longa.py` (tutorial), `brejo_fases.py` + `mescla_fim.py` (fase1–3), `portao_fase8.py` (fase8).
+
+## Comandos
+
+```bash
+G="/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe"
+"$G" --headless --path . --import                                   # importar
+"$G" --headless --path . res://tests/test_runner.tscn               # testes (~10 min)
+"$G" --headless --path . res://tests/test_runner.tscn -- --so=fase3 # só um trecho
+"$G" --path . res://tests/screenshots.tscn                          # capturas
+```
+
+A bateria inteira tem de terminar com `0 falha(s)` antes de qualquer commit.
+
+## Política de Clean Code (obrigatória)
+
+Vale para todo código novo ou editado: scripts do jogo, testes e ferramentas Python.
+
+1. **Tamanho.** Arquivos de até 200–300 linhas. Uma função deve caber numa leitura rápida e ter um objetivo só (meta: até ~40 linhas).
+2. **Responsabilidade única.** Um script por responsabilidade. Nada de `class` interna agrupando várias classes num arquivo: cada classe auxiliar vai para o seu próprio `.gd` (com `class_name` ou `preload`).
+3. **Nomes buscáveis.** Nomes específicos, fáceis de achar com `grep`. Proibidos nomes genéricos (`data`, `helper`, `utils`, `handle`, `temp`, `aux`) e abreviações ambíguas.
+4. **Comentários de contexto.** Explique o *porquê* (regra de jogo, limitação do Godot, decisão do dono), nunca o que o código já diz. Nos `.gd`, comentários em português sem acento, como no resto do projeto.
+5. **Tipagem explícita.** Tipos estáticos em parâmetros, retornos, `var` públicas, `@export` e constantes de estrutura. Evite `Variant` implícito nas bordas; use `Array[T]` e `Dictionary` tipados quando der.
+6. **DRY sem abstração prematura.** Extraia comportamento ou regra que se repete de verdade; não crie camada para um caso único.
+7. **TDD.** Para recurso novo ou bug: primeiro o teste em `tests/test_runner.gd` (ou no módulo de testes do domínio), falhando pelo motivo esperado; depois o código mínimo; depois refatorar com os testes verdes. Refatoração pura não muda comportamento: os testes existentes são a rede de segurança.
+8. **Pastas previsíveis.** Scripts organizados por domínio em subpastas de `scripts/`: `nucleo/` (fase, colisão, sprites, som, câmera), `jogador/`, `inimigos/`, `chefes/`, `cenario/` (paralaxe, ambiente, decoração, água, luz), `objetos/` (caixas, portas, plataformas, itens, placas), `interface/` (UI, menus, fonte, toque), `cutscenes/`, `fases/`. Partes extraídas de um script grande ficam numa subpasta com o nome dele (ex.: `scripts/jogador/player/`). Arquivo novo vai para a pasta do seu papel. Exceção: `scripts/game.gd` fica na raiz porque o autoload `Game` aponta para esse caminho no `project.godot`, que não pode ser editado; as partes dele vão para `scripts/nucleo/game/`.
+9. **Injeção de dependência.** Componentes auxiliares (`RefCounted`/nós filhos) recebem o que usam por parâmetro, `_init(...)`, `setup(...)` ou `@export`, em vez de buscar o autoload `Game`, a árvore ou o relógio por conta própria. O acesso ao autoload fica nas bordas (o script do nó principal).
+10. **Pouco aninhamento.** *Guard clauses* e retornos antecipados; no máximo 2 níveis de aninhamento; sem `else` depois de `return`.
+11. **Erros com contexto.** `push_error`/`push_warning`/`assert` dizem o que estava sendo feito, o valor recebido (quando seguro) e o esperado. Ex.: `push_error("fase sem Saida: %s (esperado um no do grupo 'saida')" % level_id)`.
+12. **Formatação.** Siga o estilo do projeto: tabs, `snake_case` para funções e variáveis, `PascalCase` para classes e nós, `UPPER_SNAKE` para constantes, ordem do guia de estilo do GDScript (sinais, enums, constantes, `@export`, variáveis, `_ready`, `_process`, públicas, privadas). Python segue PEP 8.
+13. **Logs estruturados.** Nada de `print` com texto concatenado no jogo: use o registrador do núcleo com evento e campos (`Registro.info("fase_concluida", {"fase": id, "tempo": t})`). Nunca registre dados pessoais nem segredos.

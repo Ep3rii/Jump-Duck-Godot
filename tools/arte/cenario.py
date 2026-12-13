@@ -378,7 +378,7 @@ def celeiro16(d=None):
 # ------------------------------------------------------------------ celeiro de fundo
 def celeiro_fundo():
     """O mesmo celeiro, menor (cerca de 2/3: 104x76 px do jogo) e com menos detalhe, para a
-    camada de parallax mais perto da tela (scripts/parallax.gd). Desenhado de novo nesta
+    camada de parallax mais perto da tela (scripts/cenario/parallax.gd). Desenhado de novo nesta
     medida (nada de reduzir a peca grande): tabuas, friso, portao com X e janela do sotao."""
     W, H = 208, 152
     d = Desenho(W, H)

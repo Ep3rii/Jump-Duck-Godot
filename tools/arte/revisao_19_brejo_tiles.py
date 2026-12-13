@@ -2,7 +2,7 @@
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255), com o MESMO arranjo de
 blocos do tileset_grama.png (4 colunas x 10 linhas de 16x16, os mesmos indices que o auto-tile
-de scripts/level.gd _retile_grass escolhe e o mesmo custom data solid/rampa do .tres):
+de scripts/nucleo/level.gd _retile_grass escolhe e o mesmo custom data solid/rampa do .tres):
   tileset_brejo.png        lama encharcada escura (733e39 com grumos 3e2731) e musgo ralo no
                            topo (3e8948/265c42, contorno 193c3e): so a primeira linha de musgo e
                            continua, embaixo dela ficam fiapos de musgo pendurados em ~40% das

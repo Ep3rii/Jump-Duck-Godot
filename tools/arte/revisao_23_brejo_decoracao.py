@@ -1,7 +1,7 @@
 """Revisao de arte, lote 23 (BREJO): decoracao do brejo e detalhes do ambiente.
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255; laco de 16 quadros distintos
-nas animadas). Origem de cada uma em scripts/decoracao.gd (tipos novos 17..23):
+nas animadas). Origem de cada uma em scripts/cenario/decoracao.gd (tipos novos 17..23):
   cenario/arvore_morta.png   48x64 x16  arvore seca retorcida (madeira 3e2731/733e39/b86f50) com
                              barba-de-velho (musgo pendurado 3e8948/265c42) balancando nos galhos.
                              Pe no meio da base do quadro.
@@ -12,9 +12,9 @@ nas animadas). Origem de cada uma em scripts/decoracao.gd (tipos novos 17..23):
   cenario/toco.png           24x16 x2   toco cortado com aneis e musgo (2 variacoes, estaticas).
   cenario/vitoria_regia.png  32x8  x16  folha redonda boiando com borda virada e uma flor rosa que
                              abre e fecha; a linha 5 do quadro e a linha d'agua (origem na
-                             superficie, scripts/decoracao.gd).
+                             superficie, scripts/cenario/decoracao.gd).
   folhas_agua.png            16x6  x16  duas folhinhas boiando que giram devagar e balancam com a
-                             agua (scripts/agua.gd espalha em alguns tiles do brejo; a linha 3 do
+                             agua (scripts/cenario/agua.gd espalha em alguns tiles do brejo; a linha 3 do
                              quadro e a linha d'agua).
   ambiente/decalques_brejo.png  8x8, 16 por linha (como decalques_chao.png):
                              linha 0 capim ralo do brejo (base em (4,7)), linha 1 broto de junco,

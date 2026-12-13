@@ -1,10 +1,10 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
-[ext_resource type="Script" path="res://scripts/parallax.gd" id="2_parallax"]
+[ext_resource type="Script" path="res://scripts/nucleo/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2_parallax"]
 [ext_resource type="TileSet" path="res://assets/tilesets/pedra_solida.tres" id="3_tileset"]
 [ext_resource type="TileSet" path="res://assets/tilesets/brejo_solida.tres" id="4_ts_brejo_solida"]
-[ext_resource type="Script" path="res://scripts/camera.gd" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="5_camera"]
 [ext_resource type="PackedScene" path="res://scenes/block.tscn" id="6_block"]
 [ext_resource type="PackedScene" path="res://scenes/caixa.tscn" id="7_caixa"]
 [ext_resource type="PackedScene" path="res://scenes/chave.tscn" id="8_chave"]

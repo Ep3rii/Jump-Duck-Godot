@@ -1,7 +1,7 @@
 """Revisao de arte, lote 20 (BREJO): agua turva do brejo (variante da agua do lago, lote 7).
 
 Pecas (16x16 por quadro, 16 quadros em tira de 256x16, 1 px do arquivo = 1 px do jogo; o mesmo
-formato de agua.png / agua_corpo.png, para scripts/agua.gd trocar so o nome):
+formato de agua.png / agua_corpo.png, para scripts/cenario/agua.gd trocar so o nome):
   agua_brejo.png        superficie parada e turva: onda baixa (o topo varia so entre as linhas
                         0 e 1), linha de nata 3e8948 em cima, verde-oliva 265c42 embaixo e a
                         passagem em dither para o 193c3e do corpo nas linhas 10-15 (a linha 15 e

@@ -4,7 +4,7 @@ Tudo em pixels do jogo (1 px do arquivo = 1 px do jogo), so Endesga 32, alfa 0/2
 cima/esquerda. Pecas (assets/sprites/arte/ui/):
 
   ui/caixa_texto.png  150x25, celulas de 25x25 lado a lado (tabela PECAS abaixo, copiada em
-                      scripts/caixa_texto.gd PECAS):
+                      scripts/interface/caixa_texto.gd PECAS):
                         0 caixa de MADEIRA (fazenda/brejo): moldura de tabuas pregadas, contorno
                           3e2731 (familia da madeira), miolo marrom escuro rebaixado;
                         1 caixa de PEDRA (torre): moldura de blocos de pedra com rebites dourados,
@@ -27,12 +27,12 @@ cima/esquerda. Pecas (assets/sprites/arte/ui/):
                       largura na maioria; M e W 5, N 4), acentos de 2 linhas em cima (1 linha
                       de folga) e cedilha/virgula 2 linhas abaixo. Celula de 6x10 (letra da
                       linha 3 a 7), uma linha so, branca (o jogo tinge). As larguras vao para
-                      scripts/pixel_font.gd (bloco "FONTE PEQUENA", reescrito pelo --salvar).
+                      scripts/interface/pixel_font.gd (bloco "FONTE PEQUENA", reescrito pelo --salvar).
 
 Uso: python tools/arte/revisao_17_caixa.py [--salvar]
   previa: tools/arte/saida/revisao_17.png (folha ampliada) e GIFs revisao_17_*.gif
   --salvar: grava os PNG 1:1 (so se paleta e quadros passarem) e atualiza o bloco da fonte
-            pequena em scripts/pixel_font.gd
+            pequena em scripts/interface/pixel_font.gd
 """
 import os
 import re
@@ -270,7 +270,7 @@ def folha_caixas():
 
 
 def nove(folha, peca, w, h):
-    """Simula o 9-slice ladrilhado do jogo (scripts/caixa_texto.gd) para a previa."""
+    """Simula o 9-slice ladrilhado do jogo (scripts/interface/caixa_texto.gd) para a previa."""
     x0, y0, pw, ph, ml, mt, mr, mb = PECAS[peca]
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sx = [x0, x0 + ml, x0 + pw - mr, x0 + pw]
@@ -517,7 +517,7 @@ def escreve(im, larguras, texto, cor=BRANCO, esc=1):
 
 
 # ------------------------------------------------------------------ previa
-# Medidas iguais as de scripts/caixa_texto.gd e scripts/ui.gd (a previa mostra o que o jogo desenha).
+# Medidas iguais as de scripts/interface/caixa_texto.gd e scripts/interface/ui.gd (a previa mostra o que o jogo desenha).
 LINHA, PAD_X, PAD_Y, PAD_BAIXO = 9, 8, 8, 9
 LEGENDA_LARGURA, LEGENDA_LARG_MIN = 264, 160  # Game.LEGENDA_LARGURA, ui.gd LEGENDA_LARG_MIN
 LARGURA_BALAO = 200  # dica.gd
@@ -669,7 +669,7 @@ def main():
         with open(PIXEL_FONT_GD, "w", encoding="utf-8", newline="\n") as f:
             f.write(txt)
         print("gravados ui/caixa_texto.png, ui/icone_ler.png, ui/seta_avancar.png, "
-              "ui/fonte_pequena.png e o bloco FONTE PEQUENA de scripts/pixel_font.gd")
+              "ui/fonte_pequena.png e o bloco FONTE PEQUENA de scripts/interface/pixel_font.gd")
 
 
 if __name__ == "__main__":

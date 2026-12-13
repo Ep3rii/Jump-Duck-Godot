@@ -118,7 +118,7 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   bloco e as quedas se somavam (do muro ao chão baixo dava 128 px, com dano); agora cai no
   patamar e do patamar no chão (64 px cada). De cima da caixa faltam 64 px e o pulo duplo vai a
   no máximo 68 (o 2º pulo perto do ápice do 1º): é o único valor que a grade de 16 px permite
-  (sem a caixa, 80 > 68). **Guarda de caixas** (`scripts/guarda_caixas.gd`, nós
+  (sem a caixa, 80 > 68). **Guarda de caixas** (`scripts/objetos/guarda_caixas.gd`, nós
   `Mecanicas/GuardaCaixa1` e `GuardaCaixa2`): arremessada no pulo duplo, a caixa voa ~13 px
   acima do que o pato sobe de cima dela, então podia parar em cima do paredão ou do muro (ou do
   outro lado) e a fase travava. A guarda devolve a caixa ao ponto de partida quando ela fica
@@ -399,7 +399,7 @@ chefes) é desenhado com ela, para sair igual ao pato e ao tileset.
 | Chefes | `chefe_jacare.png` (11 quadros de 64x64: nadando, saltando, mordida em 3 aberturas, dor de dente), `chefe_gaviao.png` (13 quadros: voo, grito, mergulho, investida, atordoado) (`tools/arte/chefes.py`) | 2 blocos no jogo (32 px); o gavião usa a mesma construção das aves comuns; a cor de raiva da etapa 2 e o piscar do aviso vêm do código (tinta por cima da arte) |
 | Cutscene | `pata.png` (11 quadros: parada, andando, feliz), `ninho.png` (`tools/arte/cutscene_arte.py`) | a Pata é o pato aprovado com laço rosa, cílios e bochecha; topo da torre montado com o tileset de pedra; sol, montanhas e nuvens dos fundos; corações com a arte do HUD |
 | Objetos | `porta.png`, `placa.png`, `saida.png`, `checkpoint.png`, `cipo.png`, `pedra_cai.png`, `vento.png`, `dica.png`, `seta.png`, `junco.png`, `brilho.png` (`tools/arte/objetos.py`) | porta em peças (topo, meio, base) com fechadura por cima; placa de pressão solta/apertada; bandeiras tremulando; cipó em trechos; pedra inteira/rachada; lufadas de vento; placas de madeira; juncos; brilho de coletar. O pilar dos lagos usa o tileset de pedra |
-| Fonte | `assets/sprites/arte/fonte.png` + `scripts/fonte_meta.gd` (gerados por `tools/arte/fonte.py`) | maiúsculas de 7 px, traço grosso e arredondado, largura proporcional; acentos em cima da letra inteira (a letra acentuada tem o mesmo tamanho das outras). Usada em todos os textos (`scripts/pixel_font.gd`) |
+| Fonte | `assets/sprites/arte/fonte.png` + `scripts/interface/fonte_meta.gd` (gerados por `tools/arte/fonte.py`) | maiúsculas de 7 px, traço grosso e arredondado, largura proporcional; acentos em cima da letra inteira (a letra acentuada tem o mesmo tamanho das outras). Usada em todos os textos (`scripts/interface/pixel_font.gd`) |
 
 **Geradores atuais:** `tools/arte/revisao_NN_*.py` (01 pato, 02 inimigos, 03 itens, 04
 decoração, 05 chefes, 06 mecanismos, 07 água, 08 cutscenes e Pata, 09 bichos da fazenda, 10 UI,

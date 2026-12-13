@@ -3,7 +3,7 @@ de pedra de nadar por baixo da fase 3 (fase2.tscn). Mesmo desafio: o mangue e so
 superficie para cima (e um pouco para baixo d'agua) e aberto embaixo, para passar mergulhando.
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255), todas com 48 px de largura:
-o MIOLO solido tem 32 px (x 8..39 do quadro = os 2 blocos de colisao de scripts/raizes_mangue.gd)
+o MIOLO solido tem 32 px (x 8..39 do quadro = os 2 blocos de colisao de scripts/objetos/raizes_mangue.gd)
 e 8 px de cada lado sao raizes finas que se abrem para fora (enfeite, nao colidem).
   cenario/mangue_tronco.png  48x16, 2 quadros (variacoes que emendam na vertical): tronco
                              retorcido com casca 733e39/b86f50, luz c28569 do lado esquerdo,
@@ -317,7 +317,7 @@ def distintos(qs):
 
 
 def montagem(t, b, r, p, f, acima=4, fundo_px=48, vao=32):
-    """O mangue como scripts/raizes_mangue.gd monta: tronco ate o topo, base na linha d'agua,
+    """O mangue como scripts/objetos/raizes_mangue.gd monta: tronco ate o topo, base na linha d'agua,
     emaranhado ate fundo_px abaixo da superficie e as pontas logo embaixo, numa agua do brejo."""
     sup_y = acima * 16 + 16
     H = sup_y + fundo_px + vao + 16

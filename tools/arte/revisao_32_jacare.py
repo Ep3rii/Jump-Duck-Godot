@@ -7,11 +7,11 @@ depois deste, eles gravariam a tira antiga por cima).
 Quadro de 88x36 (era 72x32): focinho comprido de jacare de verdade (cranio de 12 px + focinho de
 16 px, afinando ate a ponta, com a narina em calombo e o 4o dente de baixo aparecendo por fora
 da boca fechada) e 4 linhas livres em cima e embaixo para nada sair do quadro (salto inclinado,
-estrelas, cauda batendo). Barriga na linha 30 (PIVO = (44, 30) em scripts/jacare_chefe.gd) em
+estrelas, cauda batendo). Barriga na linha 30 (PIVO = (44, 30) em scripts/chefes/jacare_chefe.gd) em
 TODOS os quadros do corpo parado: nado, mordida, preso e desmaiado nao sobem nem descem o corpo.
 O desenho vai da coluna 2 a 85 (2 px de folga dos lados para o recuo do dano).
 
-112 quadros por linha, 16 por estado (QUADROS em scripts/jacare_chefe.gd):
+112 quadros por linha, 16 por estado (QUADROS em scripts/chefes/jacare_chefe.gd):
     0..15 nado      uma onda corre pela cauda (amplitude crescendo ate a ponta), cristas
                     subindo e descendo cada uma na sua fase, patas remando em fase oposta,
                     cabeca respirando 1 px, pisca 1 vez; marola na ponta da cauda
@@ -66,7 +66,7 @@ OUT = os.path.join(HERE, "saida")
 os.makedirs(OUT, exist_ok=True)
 
 # ----------------------------------------------------------------------------- medidas
-W, H = 88, 36          # quadro (QUADRO_W / LINHA_H em scripts/jacare_chefe.gd)
+W, H = 88, 36          # quadro (QUADRO_W / LINHA_H em scripts/chefes/jacare_chefe.gd)
 B = 30                 # linha da barriga (PIVO.y); o contorno de baixo do corpo fica em B - 1
 PX = W // 2            # pivo em x (centro do quadro)
 HX = 60                # dobradica da boca (atras do olho)

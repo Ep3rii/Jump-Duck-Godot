@@ -7,7 +7,7 @@ Pecas (assets/sprites/arte/):
   ui/logo.png          16 quadros de 128x32: "JUMP DUCK" (JUMP branco, DUCK amarelo), cada letra
                        balancando 1 px com fase propria e um brilho diagonal passando; laco.
   ui/kit_ui.png        pecas de 9-slice lado a lado (fendas de 24 px; tamanho e margens de cada
-                       uma em KIT, copiado em scripts/ui.gd KIT_PECAS): painel, botao, botao
+                       uma em KIT, copiado em scripts/interface/ui.gd KIT_PECAS): painel, botao, botao
                        selecionado, botao pequeno (normal e selecionado), placa de titulo, trilho
                        do volume (normal e selecionado), campo de tecla (normal e escolhido) e os
                        segmentos da barra de volume (vazio e cheio, 6x8, sem 9-slice).
@@ -16,7 +16,7 @@ Pecas (assets/sprites/arte/):
   fonte_grande.png     fonte grande 1:1 dos titulos (QUACK!, botao grande): letras de 10 px de
                        altura com contorno 181425 e sombra embaixo, ja coloridas: linha 0 branca,
                        linha 1 amarela, linha 2 marrom (texto de botao selecionado, sem contorno).
-                       Celula de 12x18; a largura de cada letra vai para scripts/pixel_font.gd
+                       Celula de 12x18; a largura de cada letra vai para scripts/interface/pixel_font.gd
                        (bloco "FONTE GRANDE", reescrito pelo --salvar).
   ui/bolha_ar.png      128x16, quadros de 8x8. Linha 0: bolha de folego balancando com reflexo
                        (16 desenhos, laco). Linha 1: estouro em 16 quadros, o ultimo e o anel
@@ -1022,7 +1022,7 @@ def main():
             im.save(os.path.join(ARTE, nome))
             print("salvo:", nome)
         grava_meta(meta)
-        print("atualizado: scripts/pixel_font.gd (bloco FONTE GRANDE)")
+        print("atualizado: scripts/interface/pixel_font.gd (bloco FONTE GRANDE)")
 
 
 if __name__ == "__main__":
