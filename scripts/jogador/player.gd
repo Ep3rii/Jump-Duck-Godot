@@ -1,3 +1,4 @@
+class_name Player
 extends Node2D
 ## obj_player do GameMaker. A logica de movimento e colisao foi portada passo a passo
 ## (60 passos por segundo = _physics_process) para manter exatamente a mesma sensacao:
@@ -7,21 +8,14 @@ extends Node2D
 ##
 ## Este no e a borda com o autoload Game e a arvore: monta os modulos de
 ## scripts/jogador/player/, injeta em cada um so o que ele usa e chama um por quadro. O estado
-## fisico fica em CorpoPato; os campos lidos de fora (cenas, inimigos, chefes, objetos, camera e
-## testes) continuam aqui com os nomes de sempre (spdv, player_state, swim...).
+## fisico fica em CorpoPato. Quem esta de fora usa o modulo direto (p.corpo.player_state,
+## p.dano.tomar_dano(x), p.caminhada.conduzir(x)); aqui ficam so a interface que o pato divide
+## com outros objetos (get_mask, carry_by, luzes, sombra_largura).
 
 const Solids := preload("res://scripts/nucleo/solids.gd")
 const Vento := preload("res://scripts/objetos/vento.gd")
 const Particulas := preload("res://scripts/cenario/particulas.gd")
 const CameraJogo := preload("res://scripts/nucleo/camera.gd")
-
-# Lidas de fora: o menu e as cutscenes montam o pato com estas tiras (PlayerScript.anims()).
-const ART_ANIMS := ArtePato.ART_ANIMS
-const EXTRA_ANIMS := ArtePato.EXTRA_ANIMS
-const DIVE_ANIM := ArtePato.DIVE_ANIM
-const APEX_SPEED := ArtePato.APEX_SPEED
-const ART_ORIGIN := ArtePato.ART_ORIGIN
-const AIR_MAX := CorpoPato.AIR_MAX
 
 var corpo: CorpoPato
 var entrada := EntradaPato.new()
@@ -36,69 +30,6 @@ var dano: DanoPato
 var caminhada: CaminhadaPato
 var olhar: OlharPato
 var toques: ToquesPato
-
-# --- campos do corpo com os nomes que cenas, inimigos e testes usam ---------------------------
-var player_state: String:  # alive | hurt | dead | saindo (fim da fase) | auto | chegando
-	get:
-		return corpo.player_state
-	set(valor):
-		corpo.player_state = valor
-var spdh: float:
-	get:
-		return corpo.spdh
-	set(valor):
-		corpo.spdh = valor
-var spdv: float:
-	get:
-		return corpo.spdv
-	set(valor):
-		corpo.spdv = valor
-var pulos: int:
-	get:
-		return corpo.pulos
-	set(valor):
-		corpo.pulos = valor
-var fall_start_y: float:
-	get:
-		return corpo.fall_start_y
-	set(valor):
-		corpo.fall_start_y = valor
-var invulnerability_timer: int:
-	get:
-		return corpo.invulnerability_timer
-	set(valor):
-		corpo.invulnerability_timer = valor
-var xscale: int:  # 1 = olhando p/ direita, -1 = esquerda
-	get:
-		return corpo.xscale
-	set(valor):
-		corpo.xscale = valor
-var carrying: Node2D:  # caixa acima da cabeca
-	get:
-		return corpo.carrying
-	set(valor):
-		corpo.carrying = valor
-var climbing: bool:
-	get:
-		return corpo.climbing
-	set(valor):
-		corpo.climbing = valor
-var swim: String:  # none | surface (boiando) | dive (mergulhado)
-	get:
-		return corpo.swim
-	set(valor):
-		corpo.swim = valor
-var air: int:
-	get:
-		return corpo.air
-	set(valor):
-		corpo.air = valor
-## X que a camera usa no lugar do pato na entrada andando (camera.gd). NAN = segue o pato.
-var camera_x_fixa: float:
-	get:
-		return caminhada.camera_x_fixa
-	set(valor):
-		caminhada.camera_x_fixa = valor
 
 
 func _init() -> void:
@@ -155,11 +86,6 @@ func _physics_process(_delta: float) -> void:
 	_atualizar_desenho()
 
 
-## ART_ANIMS mais as tiras novas que ja existem (menu e cenas montam o pato com isto).
-static func anims() -> Dictionary:
-	return ArtePato.anims()
-
-
 ## Sombra no chao (some quando o pato esta dentro d'agua).
 func sombra_largura() -> float:
 	return 0.0 if corpo.swim != "none" else 13.0
@@ -178,31 +104,6 @@ func get_mask() -> Rect2:
 ## Levado por uma plataforma movel (plataforma.gd chama depois de se mover).
 func carry_by(d: Vector2, platform: Node) -> void:
 	movimento.levar_por(d, platform, Solids.snapshot(get_tree()))
-
-
-## source_x: posicao x de quem causou o dano (para o recuo). NAN = sem recuo (queda etc.).
-func take_damage(source_x: float = NAN) -> void:
-	dano.tomar_dano(source_x)
-
-
-## Volta ao ultimo checkpoint (ou ao inicio). Com lose_life, custa 1 vida (perigos, sair do mapa).
-func respawn(lose_life: bool) -> void:
-	dano.reaparecer(lose_life)
-
-
-## Tira o controle e leva o pato a pe ate x (a porta grande do topo, a entrada da fase).
-func conduzir(x: float, espera: int = 0) -> void:
-	caminhada.conduzir(x, espera)
-
-
-## Comeco da fase: entra andando pela borda da tela (lado -1/1) ate o ponto inicial (level.gd).
-func entrar_andando(lado: int) -> void:
-	caminhada.entrar_andando(lado)
-
-
-## Onde o pato fica parado no comeco da fase (parallax.gd mede dali a paisagem que muda).
-func ponto_inicial() -> Vector2:
-	return caminhada.ponto_inicial()
 
 
 ## Fim da fase, entrada andando e cenas: o pato anda sozinho. Devolve se tratou o quadro.

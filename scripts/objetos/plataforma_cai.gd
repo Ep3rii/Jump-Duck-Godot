@@ -60,7 +60,7 @@ func _stepped_on() -> bool:
 			var m: Rect2 = n.get_mask()
 			var feet := Rect2(m.position.x, m.end.y, m.size.x, 1.0)
 			if absf(m.end.y - r.position.y) < 0.6 and feet.intersects(r):
-				if n.is_in_group("player") and n.player_state == "dead":
+				if n is Player and (n as Player).corpo.player_state == "dead":
 					continue
 				return true
 	return false

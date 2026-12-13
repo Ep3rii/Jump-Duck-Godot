@@ -11,7 +11,6 @@ extends Node2D
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
-const PlayerScript := preload("res://scripts/jogador/player.gd")
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 const ParallaxScript := preload("res://scripts/cenario/parallax.gd")
 const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
@@ -115,10 +114,10 @@ func _ready() -> void:
 	fundo.z_index = -10
 	add_child(fundo)
 	# anims() traz as poses de cutscene (scared, offer, pick) quando as tiras existem
-	var anims := PlayerScript.anims()
+	var anims := ArtePato.anims()
 	if not anims.has("coragem"):
 		anims["coragem"] = ["res://assets/sprites/arte/pato_coragem.png", 16, 12.0, false]
-	_duck = Sprites.make_art_sprite(Sprites.art_frames(anims), PlayerScript.ART_ORIGIN)
+	_duck = Sprites.make_art_sprite(Sprites.art_frames(anims), ArtePato.ART_ORIGIN)
 	_duck.position = Vector2(DUCK_START, FLOOR_Y)
 	_duck.z_index = 5
 	_duck.play("run")

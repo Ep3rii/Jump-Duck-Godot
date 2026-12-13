@@ -108,8 +108,8 @@ func _riders() -> Array:
 	var r := get_rect()
 	var probe := Rect2(r.position.x, r.position.y - 1.0, r.size.x, 1.0)
 	var out := []
-	for p in get_tree().get_nodes_in_group("player"):
-		if p.player_state != "dead" and probe.intersects(p.get_mask()) and not r.intersects(p.get_mask()):
+	for p: Player in get_tree().get_nodes_in_group("player"):
+		if p.corpo.player_state != "dead" and probe.intersects(p.get_mask()) and not r.intersects(p.get_mask()):
 			out.append(p)
 	for c in get_tree().get_nodes_in_group("caixa"):
 		if c.state == "idle" and probe.intersects(c.get_rect()) and not r.intersects(c.get_rect()):

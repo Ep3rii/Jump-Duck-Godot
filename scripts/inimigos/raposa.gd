@@ -18,7 +18,7 @@ const QUADROS := 16  # trote
 const QUADRO_W := 23.0  # largura de um quadro da tira (px)
 const DERROTA := 16  # derrota 16..31
 ## Pes da raposa no quadro (px do jogo): a ultima linha (o contorno das patas) fica SOBRE a
-## borda do chao, como o pato (Player.ART_ORIGIN); com y = 17 ela parecia flutuar 1 px.
+## borda do chao, como o pato (ArtePato.ART_ORIGIN); com y = 17 ela parecia flutuar 1 px.
 const PIVO := Vector2(12, 16)
 
 var _t := 0.0

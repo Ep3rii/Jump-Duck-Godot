@@ -74,13 +74,13 @@ func _ready() -> void:
 func _entrada_andando() -> void:
 	if not entrada_andando and portal_inicio.is_empty():
 		return
-	var p := get_tree().get_first_node_in_group("player")
-	if p == null or not is_ancestor_of(p) or not p.has_method("entrar_andando"):
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if p == null or not is_ancestor_of(p):
 		return
 	var lado := -1
 	if entrada_lado == 2 or (entrada_lado == 0 and p.position.x > room_size.x * 0.5):
 		lado = 1
-	p.entrar_andando(lado)
+	p.caminhada.entrar_andando(lado)
 
 
 ## Fim de fase ao ar livre: a camada de enfeite "ChaoSeguinte" (tools/fases/mescla_fim.py, por

@@ -11,7 +11,6 @@ extends Node2D
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
-const PlayerScript := preload("res://scripts/jogador/player.gd")
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 const CaixaTexto := preload("res://scripts/interface/caixa_texto.gd")
 ## O por do sol escurece o cenario em degraus (PASSOS_LUZ tons), nao num degrade continuo.
@@ -59,7 +58,7 @@ var t := 0.0
 var _done := false
 var _letras_legenda := 0  # letras visiveis da legenda no quadro anterior (blip ao escrever)
 var _duck: AnimatedSprite2D
-var _anims := {}  # PlayerScript.anims() (lido uma vez, no _ready)
+var _anims := {}  # ArtePato.anims() (lido uma vez, no _ready)
 var _duck_luz := ""  # arte do pato com versao do poente (desenhada no _draw), ou ""
 var _overlay: Node2D
 var _sfx_heart := false
@@ -93,8 +92,8 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	# o pato com a arte nova: as animacoes do jogador e as poses de cutscene (give) que existirem
-	_anims = PlayerScript.anims()
-	_duck = Sprites.make_art_sprite(Sprites.art_frames(_anims), PlayerScript.ART_ORIGIN)
+	_anims = ArtePato.anims()
+	_duck = Sprites.make_art_sprite(Sprites.art_frames(_anims), ArtePato.ART_ORIGIN)
 	_duck.position = Vector2(-16, FLOOR_Y)
 	_duck.play("run")
 	add_child(_duck)
@@ -278,7 +277,7 @@ func _draw_duck(d: int) -> void:
 	if _duck_luz == "" or not Sprites.has_art(_duck_luz):
 		return
 	var n := _duck.sprite_frames.get_frame_count(_duck.animation)
-	_tira_luz(_duck_luz, _duck.frame, n, PlayerScript.ART_ORIGIN, _duck.flip_h, _duck.position, d)
+	_tira_luz(_duck_luz, _duck.frame, n, ArtePato.ART_ORIGIN, _duck.flip_h, _duck.position, d)
 
 
 ## Onde fica o buque: na frente do pato ate ele entregar (7,4 s a 8,2 s), depois com a Pata

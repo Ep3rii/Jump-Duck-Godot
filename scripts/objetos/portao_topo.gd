@@ -7,7 +7,7 @@ extends Node2D
 ## 8 fechado e destrancado, 9-15 as folhas abrindo para dentro.
 ##
 ## modo SAIDA (fase 9): fechado ele e solido e nao ha rota por fora (a fase fecha a parede ate o
-## teto em cima dele). O pato chega na frente com uma chave (Game.partida.keys): ele para (player.conduzir),
+## teto em cima dele). O pato chega na frente com uma chave (Game.partida.keys): ele para (player.caminhada.conduzir),
 ## a chave sai do bolso, sobe acima da cabeca e voa girando ate a fechadura (desenhada aqui); o
 ## portao destranca, abre, a musica tensa volta ao normal e o pato atravessa andando sozinho ate o
 ## meio do vao. Ali o portao conta como a saida da fase (grupo "exit", como a placa de saida.gd):
@@ -198,7 +198,7 @@ func aberto() -> bool:
 
 
 # ------------------------------------------------------------- saida (grupo exit)
-## Sentido em que o pato sai (caminhada_pato.gd comecar_saida).
+## Sentido em que o pato sai (CaminhadaPato.comecar_saida).
 func sentido() -> int:
 	return 1 if direcao >= 0 else -1
 
@@ -234,7 +234,7 @@ func abrir(na_hora := false) -> void:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
-	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var p := get_tree().get_first_node_in_group("player") as Player
 	match estado:
 		"fechado":
 			if modo == 0:
@@ -283,8 +283,8 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Fechado (fase 9): com chave o pato para e a chave voa ate a fechadura; sem chave, aviso.
-func _espera_a_chave(p: Node2D) -> void:
-	if p == null or p.player_state != "alive":
+func _espera_a_chave(p: Player) -> void:
+	if p == null or p.corpo.player_state != "alive":
 		return
 	var face := position.x - LARGURA * 0.5 if sentido() > 0 else position.x + LARGURA * 0.5
 	var dx: float = (face - p.position.x) * sentido()
@@ -301,7 +301,7 @@ func _espera_a_chave(p: Node2D) -> void:
 		# o pato fica parado ate o portao abrir (depois anda sozinho para dentro)
 		var total := CHAVE_SOBE + CHAVE_VOA + (Q_FECHADO - Q_DESTRANCA + 1) * PASSO_DESTRANCA \
 			+ (QUADROS - Q_ABRE) * PASSO_ABRE + 30
-		p.conduzir(p.position.x, total)
+		p.caminhada.conduzir(p.position.x, total)
 	elif Engine.get_physics_frames() > _aviso_ate:
 		_aviso_ate = Engine.get_physics_frames() + 240
 		Game.audio.play_sfx("denied")
@@ -315,15 +315,15 @@ func _comeca_destrancar() -> void:
 
 
 ## Aberto (fase 9): o pato anda sozinho ate o meio do vao; ali a saida (get_mask) o leva embora.
-func _atravessa(p: Node2D) -> void:
-	if p != null and (p.player_state == "auto" or p.player_state == "alive"):
-		p.conduzir(position.x + 2.0 * sentido())
+func _atravessa(p: Player) -> void:
+	if p != null and (p.corpo.player_state == "auto" or p.corpo.player_state == "alive"):
+		p.caminhada.conduzir(position.x + 2.0 * sentido())
 
 
 ## Aberto (fase 10): fecha so depois da chegada (pato "alive", com o controle) e com o pato ja
 ## fora do vao, do lado da sala.
-func _espera_passar(p: Node2D) -> void:
-	if p == null or p.player_state != "alive":
+func _espera_passar(p: Player) -> void:
+	if p == null or p.corpo.player_state != "alive":
 		return
 	_ja_chegou = true
 	var alem: float = (p.position.x - position.x) * sentido()

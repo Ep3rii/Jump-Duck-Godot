@@ -5,7 +5,7 @@ extends Node2D
 ## Fechada, e solida e a camera nao passa dela (Game.sala.camera_limit = o corredor ate a porta):
 ## o que ha do outro lado so aparece quando ela abre. Abre quando o pato chega nela com a
 ## chave dourada do Rei (Game.progresso.chave_rei, ganha na Sala do Trono): a fechadura gira, as folhas
-## abrem, a camera e solta e o pato entra sozinho (player.conduzir) ate 'entrar_ate' px depois
+## abrem, a camera e solta e o pato entra sozinho (player.caminhada.conduzir) ate 'entrar_ate' px depois
 ## da porta, onde a arena do chefe final fecha. Sem a chave, uma legenda avisa.
 ## Origem = centro de baixo (a soleira, no chao).
 
@@ -86,10 +86,10 @@ func _physics_process(_delta: float) -> void:
 		# corredor ate a porta (a fase mede o resto); begin_level ja zerou o limite antes
 		_camera_presa = true
 		Game.sala.camera_limit = Rect2(0, 0, position.x + LARGURA_SOLIDA * 0.5, Game.sala.room_height)
-	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var p := get_tree().get_first_node_in_group("player") as Player
 	match estado:
 		"fechada":
-			if p == null or p.player_state != "alive":
+			if p == null or p.corpo.player_state != "alive":
 				return
 			var perto: bool = absf(p.position.y - position.y) < 8.0 and p.position.x < position.x \
 				and p.position.x > position.x - LARGURA_SOLIDA * 0.5 - ALCANCE
@@ -97,7 +97,7 @@ func _physics_process(_delta: float) -> void:
 				return
 			if Game.progresso.chave_rei:
 				abrir()
-				p.conduzir(p.position.x, ABRIR_QUADROS + 30)  # para o pato enquanto a porta abre
+				p.caminhada.conduzir(p.position.x, ABRIR_QUADROS + 30)  # para o pato enquanto a porta abre
 			elif Engine.get_physics_frames() > _aviso_ate:
 				_aviso_ate = Engine.get_physics_frames() + 240
 				Game.audio.play_sfx("denied")
@@ -112,7 +112,7 @@ func _physics_process(_delta: float) -> void:
 				estado = "aberta"
 				_soltar_camera()
 				if p != null:
-					p.conduzir(position.x + entrar_ate)
+					p.caminhada.conduzir(position.x + entrar_ate)
 
 
 func _process(delta: float) -> void:

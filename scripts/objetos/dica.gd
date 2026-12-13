@@ -92,9 +92,8 @@ func _lines() -> PackedStringArray:
 
 
 ## O pato pode abrir a placa agora? (vivo, no chao e nao agarrado em cipo/escada nem nadando)
-func _pode_ler(p: Node) -> bool:
-	return p.get("player_state") == "alive" and not bool(p.get("climbing")) \
-		and p.get("swim") in [null, "none"]
+func _pode_ler(p: Player) -> bool:
+	return p.corpo.player_state == "alive" and not p.corpo.climbing and p.corpo.swim == "none"
 
 
 func _process(delta: float) -> void:
@@ -104,7 +103,7 @@ func _process(delta: float) -> void:
 		aberta = true
 		_letras = 1e9
 	else:
-		var p := get_tree().get_first_node_in_group("player")
+		var p := get_tree().get_first_node_in_group("player") as Player
 		perto = p != null and Game.estado.game_state == "playing" \
 			and absf(p.position.x - position.x) < alcance \
 			and absf(p.position.y - position.y) < ALTURA_LER

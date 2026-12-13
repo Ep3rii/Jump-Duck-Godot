@@ -270,16 +270,16 @@ func _portoes() -> Array:
 	return _entrada + _saida
 
 
-func _player() -> Node2D:
-	var p = get_tree().get_first_node_in_group("player")
+func _player() -> Player:
+	var p := get_tree().get_first_node_in_group("player") as Player
 	if p == null or p.is_queued_for_deletion():
 		return null
 	return p
 
 
 ## Pato vivo inteiro dentro do retangulo e fora dos portoes.
-func _pato_dentro(p: Node2D) -> bool:
-	if p == null or ("player_state" in p and p.player_state == "dead"):
+func _pato_dentro(p: Player) -> bool:
+	if p == null or p.corpo.player_state == "dead":
 		return false
 	var m: Rect2 = p.get_mask()
 	if not retangulo.encloses(m):
@@ -292,8 +292,8 @@ func _pato_dentro(p: Node2D) -> bool:
 
 ## O pato reapareceu fora da arena (checkpoint) com ela fechada: esta fora do retangulo e
 ## teleportou neste quadro (respawn) ou esta alem das bordas laterais (atras de um portao).
-func _pato_fora(p: Node2D) -> bool:
-	if p == null or ("player_state" in p and p.player_state == "dead"):
+func _pato_fora(p: Player) -> bool:
+	if p == null or p.corpo.player_state == "dead":
 		return false
 	var pos := p.global_position
 	if retangulo.grow(2.0).has_point(pos):  # folga: os pes podem estar na borda de baixo

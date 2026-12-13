@@ -5,7 +5,6 @@ extends Node2D
 ## selecao do menu muda.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
-const PlayerScript := preload("res://scripts/jogador/player.gd")
 const DecoScene := preload("res://scenes/decoracao.tscn")
 const GrassTiles := preload("res://assets/tilesets/grama_solida.tres")
 
@@ -60,7 +59,7 @@ func _ready() -> void:
 	sombras.z_index = -690
 	sombras.set_script(preload("res://scripts/cenario/sombras.gd"))
 	add_child(sombras)
-	_duck = Sprites.make_art_sprite(Sprites.art_frames(PlayerScript.anims()), PlayerScript.ART_ORIGIN)
+	_duck = Sprites.make_art_sprite(Sprites.art_frames(ArtePato.anims()), ArtePato.ART_ORIGIN)
 	_duck.name = "Pato"
 	_duck.z_index = 5
 	add_child(_duck)
@@ -128,7 +127,7 @@ func _update_duck() -> void:
 	var andar := "walk" if _duck.sprite_frames.has_animation("walk") else "run"
 	var anim := "idle" if _pause > 0.0 else andar
 	if _y < 0.0:
-		anim = "jump" if _vy < -PlayerScript.APEX_SPEED else ("fall" if _vy > PlayerScript.APEX_SPEED else "apex")
+		anim = "jump" if _vy < -ArtePato.APEX_SPEED else ("fall" if _vy > ArtePato.APEX_SPEED else "apex")
 	if _duck.animation != anim:
 		_duck.play(anim)
 	_duck.speed_scale = 0.6 if anim == "run" else 1.0  # "walk" ja tem o ritmo certo (12 fps)

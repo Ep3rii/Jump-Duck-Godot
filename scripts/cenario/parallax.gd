@@ -156,10 +156,10 @@ func _progresso_da_transicao() -> float:
 	var ajuste := Vector2(0.0, Game.sala.camera_offset_y)
 	var alvo := TransicaoTema.meio_da_tela_em(ex.global_position + ajuste, tela, sala)
 	if not _transicao.tem_alcance():
-		var p = get_tree().get_first_node_in_group("player")  # (sem tipo: metodo do player.gd)
+		var p := get_tree().get_first_node_in_group("player") as Player
 		if p == null:
 			return 0.0
-		var ini: Vector2 = p.ponto_inicial() if p.has_method("ponto_inicial") else p.global_position
+		var ini: Vector2 = p.caminhada.ponto_inicial()
 		# meio da tela no comeco (a camera centra o pato, presa nos limites da sala)
 		var d0 := TransicaoTema.meio_da_tela_em(ini + ajuste, tela, sala).distance_to(alvo)
 		_transicao.medir_alcance(transicao, d0)

@@ -3,7 +3,7 @@ extends Node2D
 ## area 'gatilho'), a musica fica tensa (Game.audio.musica_tensa), a camera desliza ate o portao do topo
 ## (camera.gd mostrar) e o REI GAVIAO desce voando pela claraboia do teto, para no alto da sala,
 ## provoca o pato com uma fala curta (Game.legendas.legendar) e some de novo para o alto. O pato fica
-## parado so durante a passagem (player.conduzir); quando o Rei vai embora, a camera volta e o
+## parado so durante a passagem (player.caminhada.conduzir); quando o Rei vai embora, a camera volta e o
 ## controle tambem. Acontece uma vez por fase carregada.
 ## A musica tensa desliga quando o pato morre ou sai do alto (e religa quando ele volta para a
 ## 'zona_tensa') e quando o portao abre (portao_topo.gd); comecar a fase de novo tambem desliga
@@ -60,7 +60,7 @@ func _physics_process(_delta: float) -> void:
 	if Game.estado.game_state != "playing":
 		return
 	_anim += 1.0
-	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var p := get_tree().get_first_node_in_group("player") as Player
 	if p == null:
 		return
 	match estado:
@@ -103,14 +103,13 @@ func _physics_process(_delta: float) -> void:
 			_musica_depois(p)
 
 
-func _pisando_no_gatilho(p: Node2D) -> bool:
-	if p.player_state != "alive":
+func _pisando_no_gatilho(p: Player) -> bool:
+	if p.corpo.player_state != "alive":
 		return false
-	var spdv: float = p.get("spdv") if p.get("spdv") != null else 0.0
-	return gatilho.has_point(p.position) and spdv == 0.0
+	return gatilho.has_point(p.position) and p.corpo.spdv == 0.0
 
 
-func _comeca(p: Node2D) -> void:
+func _comeca(p: Player) -> void:
 	estado = "chegando"
 	_t = 0
 	position = entrada
@@ -118,22 +117,22 @@ func _comeca(p: Node2D) -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam != null and cam.has_method("mostrar"):
 		cam.mostrar(ponto_camera, CAMERA_IDA)
-	p.conduzir(p.position.x, SEGURA)
+	p.caminhada.conduzir(p.position.x, SEGURA)
 
 
 ## O Rei vai embora: a camera volta para o pato e ele volta a obedecer.
-func _soltar(p: Node2D) -> void:
+func _soltar(p: Player) -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam != null and cam.has_method("soltar_mostrar"):
 		cam.soltar_mostrar(CAMERA_VOLTA)
-	if p.player_state == "auto":
-		p.conduzir(p.position.x)  # destino = onde esta: volta a "alive" no proximo quadro
+	if p.corpo.player_state == "auto":
+		p.caminhada.conduzir(p.position.x)  # destino = onde esta: volta a "alive" no proximo quadro
 
 
 ## Depois da passagem: morreu (ou desceu do alto), a musica volta ao normal; de volta ao alto,
 ## fica tensa de novo (ate o portao abrir).
-func _musica_depois(p: Node2D) -> void:
-	var st: String = p.player_state
+func _musica_depois(p: Player) -> void:
+	var st: String = p.corpo.player_state
 	var quer := Game.audio.musica_tensa_ligada
 	if st == "dead" or st == "hurt":
 		quer = false

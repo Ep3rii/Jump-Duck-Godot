@@ -28,7 +28,7 @@ const DIVE_ANIM := ["res://assets/sprites/arte/pato_mergulhando.png", 16, 16.0]
 ## Tiras novas (revisao de arte, lote 1). Cada uma so entra se o PNG ja foi importado; sem ela
 ## o pato usa a animacao reserva de sempre (ver escolher_animacao). As de cutscene e tela de
 ## resultado (scared, offer, pick, give, cheer, dizzy) so ficam registradas aqui: quem as toca
-## sao as cenas, montando o pato com PlayerScript.anims().
+## sao as cenas, montando o pato com ArtePato.anims().
 const EXTRA_ANIMS := {
 	"walk": ["res://assets/sprites/arte/pato_andando.png", 16, 12.0],
 	"swim": ["res://assets/sprites/arte/pato_nadando.png", 16, 16.0],

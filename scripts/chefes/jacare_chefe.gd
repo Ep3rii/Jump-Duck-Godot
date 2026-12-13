@@ -336,8 +336,7 @@ func get_rect() -> Rect2:
 func _atualiza_plataforma() -> void:
 	var p := _player()
 	var por_cima := false
-	if p != null and not p.is_queued_for_deletion() and p.has_method("get_mask") \
-			and not ("player_state" in p and p.player_state == "dead"):
+	if p != null and not p.is_queued_for_deletion() and p.corpo.player_state != "dead":
 		var m: Rect2 = p.get_mask()
 		por_cima = m.end.y <= get_rect().position.y + 0.01
 	if por_cima and not is_in_group("solid"):
@@ -371,8 +370,8 @@ func force_state(s: String, frames := 999) -> void:
 		_timer = frames
 
 
-func _player() -> Node2D:
-	return get_tree().get_first_node_in_group("player")
+func _player() -> Player:
+	return get_tree().get_first_node_in_group("player") as Player
 
 
 func _clamp_x(x: float) -> float:
@@ -506,11 +505,10 @@ func _physics_process(_delta: float) -> void:
 
 ## Fim do bote: a boca fecha na ponta do tronco. Pegou o pato (ainda no tronco ou encostado na
 ## bocarra): dano normal e ele solta. Senao crava na madeira e fica preso.
-func _fecha_boca(p: Node2D) -> void:
+func _fecha_boca(p: Player) -> void:
 	position.x = _bite_x
 	var pegou := false
-	if p != null and is_instance_valid(p) and p.has_method("get_mask") \
-			and "player_state" in p and p.player_state == "alive":
+	if p != null and is_instance_valid(p) and p.corpo.player_state == "alive":
 		if _tronco != null and is_instance_valid(_tronco) and _tronco.has_method("pato_em_cima") \
 				and _tronco.pato_em_cima():
 			pegou = true
@@ -521,8 +519,7 @@ func _fecha_boca(p: Node2D) -> void:
 		_acertou = true
 		_timer = MORDEU_TIME
 		_mouth = 0.0
-		if p.has_method("take_damage"):
-			p.take_damage(position.x)
+		p.dano.tomar_dano(position.x)
 		return
 	state = "preso"
 	_prende()

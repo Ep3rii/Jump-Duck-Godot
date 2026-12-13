@@ -77,8 +77,8 @@ func set_active(on: bool) -> void:
 
 ## Trancada: o pato encostado de lado (1 px) com uma chave abre a porta.
 func _try_unlock() -> void:
-	var p := get_tree().get_first_node_in_group("player")
-	if p == null or p.player_state == "dead":
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if p == null or p.corpo.player_state == "dead":
 		_touching = false
 		return
 	var touching: bool = p.get_mask().grow_individual(1, 0, 1, 0).intersects(get_rect())

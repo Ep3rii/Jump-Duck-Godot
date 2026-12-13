@@ -11,7 +11,7 @@ extends Camera2D
 ## limite volta a ficar vazio, a camera tambem nao pula:
 ## faz uma transicao suave (Game.sala.camera_soltar_quadros quadros, ou SOLTAR_QUADROS) do ultimo
 ## enquadramento preso ate voltar a seguir o pato normalmente.
-## Entrada da fase: com player.camera_x_fixa (nao NAN) a camera usa esse X no lugar do pato.
+## Entrada da fase: com player.caminhada.camera_x_fixa (nao NAN) a camera usa esse X no lugar do pato.
 ## Mostrar um ponto (mostrar / soltar_mostrar, ex.: o portao do topo no fim da fase 9,
 ## rei_passagem.gd): a camera desliza (smoothstep) ate centrar o ponto (preso na sala e no
 ## limite), fica ali e, ao soltar, volta deslizando ate seguir o pato. O seguir normal continua
@@ -137,12 +137,12 @@ static func preso(pos: Vector2, lim: Rect2, view: Vector2) -> Vector2:
 
 
 ## Enquadramento normal (sem limite temporario): a sala toda.
-func _alvo_livre(player: Node2D, view: Vector2) -> Vector2:
-	# entrada andando (player.gd "chegando"): a camera ja fica no ponto inicial e o pato entra
+func _alvo_livre(player: Player, view: Vector2) -> Vector2:
+	# entrada andando (CaminhadaPato, estado "chegando"): a camera ja fica no ponto inicial e o pato entra
 	# pela borda; no fim da fase ela so segue ate o limite da sala e o pato sai da tela
 	var px: float = player.position.x
-	var fixa: Variant = player.get("camera_x_fixa")
-	if fixa is float and not is_nan(fixa):
+	var fixa := player.caminhada.camera_x_fixa
+	if not is_nan(fixa):
 		px = fixa
 	var t := Vector2(
 		(px + OFF_X) - view.x / 2.0,
@@ -154,7 +154,7 @@ func _alvo_livre(player: Node2D, view: Vector2) -> Vector2:
 
 
 func _update_camera() -> void:
-	var player = get_tree().get_first_node_in_group("player")
+	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or player.is_queued_for_deletion():
 		return
 	var view := view_size()

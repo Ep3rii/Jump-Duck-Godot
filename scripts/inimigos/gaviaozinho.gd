@@ -172,7 +172,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	_anim += 1.0
 	_cooldown -= 1
-	var p := get_tree().get_first_node_in_group("player") as Node2D
+	var p := get_tree().get_first_node_in_group("player") as Player
 	match state:
 		"voo":
 			_patrulha(p)
@@ -313,8 +313,8 @@ func _parede_a_frente(passo: float) -> bool:
 
 
 ## O pato esta no campo de visao: a frente, perto e sem parede no meio.
-func _sees(p: Node2D) -> bool:
-	if p == null or p.player_state != "alive":
+func _sees(p: Player) -> bool:
+	if p == null or p.corpo.player_state != "alive":
 		return false
 	var meio := p.position + Vector2(0.0, -8.0)
 	var dx: float = (meio.x - position.x) * dir
