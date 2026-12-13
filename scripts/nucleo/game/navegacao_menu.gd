@@ -6,6 +6,9 @@ extends RefCounted
 ## menus, configuracoes, espera de tecla e som); as teclas apertadas chegam em 'entrada'.
 
 ## Em CONTROLES as caixas das 2 teclas comecam em x 149 e 214: clicar antes daqui e a 1a coluna.
+## Telas em que ESQUERDA/DIREITA tambem andam entre os botoes: a fileira do menu principal e os
+## marcos do mapa da aventura (FASES).
+const TELAS_DE_LADO: Array[String] = ["main", "levels"]
 const X_SEGUNDA_COLUNA := 212.0
 
 var _estado: EstadoJogo
@@ -62,7 +65,9 @@ func passo(entrada: Dictionary) -> void:
 	var pedido := {"left": entrada["left"], "right": entrada["right"], "action": -1}
 	var layout := _layout.atual()
 	if not layout.is_empty():
-		_mover_com_setas(layout.size(), entrada["up"], entrada["down"])
+		var lados := _estado.game_state in TELAS_DE_LADO
+		_mover_com_setas(layout.size(), entrada["up"] or (lados and entrada["left"]),
+			entrada["down"] or (lados and entrada["right"]))
 		for i in layout.size():
 			_mouse_no_botao(i, layout[i], mouse, mouse_moved, clique, pedido)
 		if entrada["confirm"]:

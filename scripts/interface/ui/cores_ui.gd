@@ -3,10 +3,12 @@ extends RefCounted
 ## Cores dos menus e do HUD, todas da paleta Endesga 32 (a mesma da arte; ver
 ## tools/arte/pixelkit.py).
 
-const COL_DARK := Color("193c3e")  # fundo dos paineis e do HUD, sombra do texto
-const COL_MID := Color("3e8948")  # botao, moldura dos paineis (o verde do cenario)
-const COL_LIGHT := Color("63c74d")  # brilho do botao (a grama)
-const COL_HI := Color("63c74d")  # borda de fora dos paineis
+## Madeira e pergaminho (menu do mapa da aventura, 2026-12-13; o kit_ui.png tem as mesmas cores,
+## tools/arte/revisao_41_kit_madeira.py).
+const COL_DARK := Color("3e2731")  # fundo dos paineis e do HUD, sombra do texto
+const COL_MID := Color("b86f50")  # botao, moldura dos paineis (madeira)
+const COL_LIGHT := Color("e4a672")  # brilho do botao
+const COL_HI := Color("e4a672")  # borda de fora dos paineis
 const COL_YELLOW := Color("fee761")
 const COL_YELLOW_DARK := Color("733e39")
 const COL_DIM := Color("8b9bb4")

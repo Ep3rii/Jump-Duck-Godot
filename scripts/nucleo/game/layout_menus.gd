@@ -11,6 +11,8 @@ extends RefCounted
 ## "debug": bool}
 
 const CENTRO_X := 160
+const FILEIRA_Y := 166  # meio da fileira de botoes do menu principal (faixa de baixo do mapa)
+const FILEIRA_VAO := 8
 
 var _estado: EstadoJogo
 var _lista_fases: ListaFases
@@ -31,6 +33,15 @@ func atual() -> Array:
 		"zerado": _progresso.zerado, "proxima_fase": _lista_fases.proxima(nome_da_fase),
 		"na_fase_final": nome_da_fase == ListaFases.FASE_FINAL,
 		"laboratorio": ListaFases.LABORATORIO, "debug": OS.is_debug_build()})
+
+
+## Botao centrado em (cx, cy).
+static func ui_caixa(cx: int, cy: int, w: int, h: int, label: String, extra: Dictionary = {}) -> Dictionary:
+	var r := ui_rect(cy, w, h, label, extra)
+	var desloc := cx - CENTRO_X
+	r["x1"] += desloc
+	r["x2"] += desloc
+	return r
 
 
 static func ui_rect(cy: int, w: int, h: int, label: String, extra: Dictionary = {}) -> Dictionary:
@@ -77,33 +88,48 @@ static func _pausa() -> Array:
 
 ## Instalacao nova: JOGAR, OPCOES, SAIR. Com progresso: CONTINUAR, NOVO JOGO (apaga tudo, com
 ## confirmacao), OPCOES, SAIR. FASES so depois de zerar o jogo (ver a cutscene final). Creditos
-## ficam em OPCOES.
+## ficam em OPCOES. Menu do mapa da aventura: uma fileira na faixa de baixo do mapa.
 static func _principal(contexto: Dictionary) -> Array:
 	var tem_progresso: bool = contexto["tem_progresso"]
-	var nomes: Array[String] = ["OPÇÕES", "SAIR"]
+	var nomes: Array[String] = ["CONTINUAR" if tem_progresso else "JOGAR"]
 	if tem_progresso and contexto["zerado"]:
-		nomes = ["NOVO JOGO", "FASES", "OPÇÕES", "SAIR"]
+		nomes.append_array(["NOVO JOGO", "FASES"])
 	elif tem_progresso:
-		nomes = ["NOVO JOGO", "OPÇÕES", "SAIR"]
-	var out := [ui_rect(70, 164, 24, "CONTINUAR" if tem_progresso else "JOGAR", {"big": true})]
-	var passo := 18 if nomes.size() > 3 else 20
+		nomes.append("NOVO JOGO")
+	nomes.append_array(["OPÇÕES", "SAIR"])
+	return _fileira(nomes, FILEIRA_Y, 16)
+
+
+## Botoes lado a lado, centrados na grade, cada um da largura do proprio texto.
+static func _fileira(nomes: Array[String], cy: int, h: int) -> Array:
+	var larguras: Array[int] = []
+	var total := FILEIRA_VAO * (nomes.size() - 1)
+	for n in nomes:
+		larguras.append(n.length() * 6 + 14)
+		total += larguras[-1]
+	var x := CENTRO_X - total / 2
+	var out := []
 	for i in nomes.size():
-		out.append(ui_rect(97 + i * passo, 112, 16, nomes[i]))
+		out.append(ui_caixa(x + larguras[i] / 2, cy, larguras[i], h, nomes[i]))
+		x += larguras[i] + FILEIRA_VAO
 	return out
 
 
-## Linhas compactas: cabem as 10 fases + o laboratorio (so em debug) acima do VOLTAR.
+## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug) e o
+## VOLTAR ficam na faixa de baixo, a direita da legenda da fase.
 static func _fases(contexto: Dictionary) -> Array:
 	var levels: Array = contexto["levels"]
 	var liberadas: int = contexto["liberadas"]
+	var pontos := PontosMapa.pontos()
+	var lado := PontosMapa.LADO_MARCO + 2
 	var out := []
 	for i in levels.size():
 		var label: String = levels[i]["name"] if i < liberadas else "BLOQUEADA"
-		out.append(ui_rect(35 + i * 12, 220, 11, label, {"level": i}))
+		var p: Vector2 = pontos[i] if i < pontos.size() else Vector2(20 + i * 30, 100)
+		out.append(ui_caixa(int(p.x), int(p.y), lado, lado, label, {"level": i}))
 	if contexto["debug"]:
-		out.append(ui_rect(35 + levels.size() * 12, 220, 11, "LABORATÓRIO",
-			{"room": contexto["laboratorio"]}))
-	out.append(ui_rect(169, 120, 12, "VOLTAR"))
+		out.append(ui_caixa(268, 155, 88, 12, "LABORATÓRIO", {"room": contexto["laboratorio"]}))
+	out.append(ui_caixa(294, 170, 44, 12, "VOLTAR"))
 	return out
 
 

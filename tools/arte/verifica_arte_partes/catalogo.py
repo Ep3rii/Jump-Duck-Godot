@@ -112,6 +112,13 @@ CATALOGO.update({
     "portao_topo_frente": (48, 64, None, "anim", 16),
     # revisao_36_icones_fases.py: icones da tela FASES (10 fases e o cadeado), contorno 181425
     "ui/icones_fases": (9, 9, None, "estatico"), "ui/medalha": (9, 9, None, "estatico"),
+    # revisao_38_mapa_aventura.py: o mapa do menu e os marcos das fases
+    "ui/mapa_aventura": (320, 180, P, "estatico"), "ui/mapa_marcos": (16, 16, P, "estatico"),
+    # revisao_40_ideias.py: bichos-dica, inimigos novos, pena dourada e o chapeu do pato
+    "sapo": (16, 16, B, "anim"), "sapo_fala": (16, 16, B, "anim"),
+    "coruja": (16, 16, B, "anim"), "coruja_fala": (16, 16, B, "anim"),
+    "cobra": (23, 17, B, "anim", 48), "corvo": (26, 27, B, "anim", 48),
+    "pena_dourada": (16, 16, None, "anim", 16), "chapeu_pato": (10, 6, None, "estatico"),
     # revisao_39_ameia.py: ameia do terraco (2 desenhos parados), contorno 262b44
     "cenario/ameia": (16, 24, None, "estatico"),
     "portao_topo_frente_esq": (48, 64, None, "anim", 16),

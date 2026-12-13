@@ -87,6 +87,13 @@ func _fases_depois_de_zerar() -> void:
 	Game.progresso.zerado = true
 	var labels := Game.layout_menus.atual().map(func(r): return r["label"])
 	verifica.check(labels == ["CONTINUAR", "NOVO JOGO", "FASES", "OPÇÕES", "SAIR"], "depois de zerar aparece FASES (%s)" % [labels])
+	# menu do MAPA DA AVENTURA (pedido 2026-12-13): os botoes do principal numa fileira na faixa
+	# de baixo do mapa, sem sair da grade de 320x180 nem se encostar
+	var principal: Array = Game.layout_menus.atual()
+	var fileira := principal.all(func(r): return r["y1"] >= 150 and r["y2"] <= 179 and r["x1"] >= 0 and r["x2"] <= 319)
+	for i in range(1, principal.size()):
+		fileira = fileira and principal[i]["x1"] > principal[i - 1]["x2"]
+	verifica.check(fileira, "menu principal: botoes em fileira na faixa de baixo do mapa")
 	Game.acoes_menu.executar("FASES")
 	verifica.check(Game.estado.game_state == "levels", "FASES abre a selecao")
 	var icones: Texture2D = load("res://scripts/nucleo/sprites.gd").art(TelaFasesUi.ICONES)
@@ -97,6 +104,10 @@ func _fases_depois_de_zerar() -> void:
 	var extra := 1 if OS.is_debug_build() else 0  # LABORATÓRIO
 	verifica.check(lv.size() == Game.fases.lista.size() + 1 + extra and lv[0]["label"] == "TUTORIAL",
 		"lista de fases (+ laboratorio em debug) + VOLTAR")
+	var pontos := PontosMapa.pontos()
+	verifica.check(pontos.size() == ListaFases.new().lista.size()
+		and Rect2(lv[0]["x1"], lv[0]["y1"], lv[0]["x2"] - lv[0]["x1"], lv[0]["y2"] - lv[0]["y1"]).has_point(pontos[0]),
+		"FASES no mapa da aventura: cada fase e um marco no mapa (%d pontos)" % pontos.size())
 	Game.acoes_menu.voltar()
 	verifica.check(Game.estado.game_state == "main", "ESC na selecao volta ao menu")
 

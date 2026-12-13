@@ -2,11 +2,16 @@ class_name MenusUi
 extends RefCounted
 ## Telas de menu na grade de 320x180 (quem chama ja centrou a grade na tela): escolhe a tela do
 ## game_state e desenha, depois dela, os botoes comuns do layout (Game.layout_menus.atual()).
-## Cada tela com conteudo proprio fica no seu modulo (TelaFasesUi, TelaControlesUi...).
+## Cada tela com conteudo proprio fica no seu modulo (TelaFasesUi, TelaControlesUi...). Fora da
+## fase, as telas do menu ficam sobre o MAPA DA AVENTURA (MapaAventuraUi, pedido 2026-12-13).
 
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
 const CENTRO_X := 160.0
+## Logo no canto de cima a esquerda do mapa (o desenho deixa x 8..136, y 6..38 livres).
+const LOGO_CENTRO := Vector2(72, 22)
+## Telas do menu (fora da fase) desenhadas sobre o mapa.
+const TELAS_NO_MAPA: Array[String] = ["main", "levels", "confirmar_novo", "credits", "controls", "settings"]
 
 var botao: BotaoUi
 var moldura: MolduraMenuUi
@@ -17,6 +22,7 @@ var opcoes: TelaOpcoesUi
 var resultado: TelaResultadoUi
 var fim_de_jogo: TelaFimDeJogoUi
 var creditos: TelaCreditosUi
+var mapa: MapaAventuraUi
 
 var _pincel: PincelUi
 var _estado: EstadoJogo
@@ -36,7 +42,8 @@ func _init(ci: CanvasItem, pincel: PincelUi, estado: EstadoJogo, layout_menus: L
 ## Liga as telas que leem outros modulos do Game (cada uma recebe so o que usa).
 func ligar_telas(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, lista_fases: ListaFases,
 		config: Configuracoes, espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas) -> void:
-	fases = TelaFasesUi.new(ci, _pincel, botao, moldura, progresso, lista_fases)
+	mapa = MapaAventuraUi.new(ci, progresso, lista_fases)
+	fases = TelaFasesUi.new(ci, _pincel, botao, progresso, lista_fases, mapa)
 	controles = TelaControlesUi.new(_pincel, botao, moldura, espera_tecla, mapa_teclas)
 	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, config)
 	resultado = TelaResultadoUi.new(ci, _pincel, moldura, partida)
@@ -48,6 +55,8 @@ func ligar_telas(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, li
 func desenha(state: String, now: int, inicio_estado_ms: int) -> void:
 	var layout: Array = _layout_menus.atual()
 	var sel: int = _estado.ui_selection
+	if not _estado.in_level and state in TELAS_NO_MAPA:
+		mapa.desenha_fundo()
 	var generic_from := _desenha_tela(state, layout, sel, now, inicio_estado_ms)
 	for i in range(generic_from, layout.size()):
 		botao.desenha_com_texto(layout[i], sel == i, now)
@@ -57,8 +66,9 @@ func desenha(state: String, now: int, inicio_estado_ms: int) -> void:
 func _desenha_tela(state: String, layout: Array, sel: int, now: int, inicio_estado_ms: int) -> int:
 	match state:
 		"main":
-			# o cenario (chao, pato andando, moinho) e da cena do menu (menu.gd)
-			logo.desenha(CENTRO_X, 28, now)
+			mapa.desenha_marcos(-1)
+			mapa.desenha_pato(mapa.fase_atual(), now)
+			logo.desenha(LOGO_CENTRO.x, LOGO_CENTRO.y, now)
 		"levels":
 			return fases.desenha(layout, sel, now)
 		"confirmar_novo":

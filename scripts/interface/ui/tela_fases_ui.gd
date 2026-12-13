@@ -1,8 +1,10 @@
 class_name TelaFasesUi
 extends RefCounted
-## Menu FASES: uma linha por fase com o icone, o numero, o nome, o recorde e as estrelas (as
-## fases trancadas ficam apagadas, com o cadeado no lugar do icone). O ultimo botao do layout
-## (VOLTAR) e desenhado pelo MenusUi.
+## Menu FASES no MAPA DA AVENTURA (pedido 2026-12-13): cada fase e um marco do mapa
+## (MapaAventuraUi); a escolhida ganha o anel e o pato anda ate ela pela trilha. Na faixa de
+## baixo, a legenda da fase escolhida: icone, numero e nome, e o recorde (pontos, medalha de
+## tempo e estrelas) ou BLOQUEADA. O laboratorio (debug) e o VOLTAR sao botoes comuns,
+## desenhados pelo MenusUi.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
@@ -11,47 +13,42 @@ const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 const ICONES := "ui/icones_fases"
 const ICONE_TRANCADA := 10
 const MEDALHA := "ui/medalha"  # medalha de tempo (9x9), ao lado dos pontos
+## Legenda da fase escolhida, na faixa de baixo do mapa (o mapa deixa y 150..180 so de papel).
+const LEGENDA := Rect2(6, 152, 186, 24)
 
 var _ci: CanvasItem
 var _pincel: PincelUi
 var _botao: BotaoUi
-var _moldura: MolduraMenuUi
 var _progresso: ProgressoSalvo
 var _fases: ListaFases
+var _mapa: MapaAventuraUi
+var _ultima := 0  # ultima fase escolhida (o pato fica nela quando o VOLTAR esta selecionado)
 
 
-func _init(ci: CanvasItem, pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi,
-		progresso: ProgressoSalvo, fases: ListaFases) -> void:
+func _init(ci: CanvasItem, pincel: PincelUi, botao: BotaoUi, progresso: ProgressoSalvo,
+		fases: ListaFases, mapa: MapaAventuraUi) -> void:
 	_ci = ci
 	_pincel = pincel
 	_botao = botao
-	_moldura = moldura
 	_progresso = progresso
 	_fases = fases
+	_mapa = mapa
 
 
-## Desenha o painel e as linhas das fases; devolve a partir de qual botao o laco generico segue.
+## Marcos, pato e legenda; devolve a partir de qual botao o laco generico segue (o primeiro que
+## nao e fase: laboratorio e VOLTAR).
 func desenha(layout: Array, sel: int, now: int) -> int:
-	_moldura.painel(30, 2, 290, 178)
-	_moldura.titulo(2, "FASES")
-	for i in layout.size() - 1:
-		var r: Dictionary = layout[i]
-		var on := sel == i
-		var ty: float = (r["y1"] + r["y2"]) / 2.0
-		_botao.desenha(r, on, now)
-		if r.has("room"):  # laboratorio (so em debug)
-			var cor_teste := CoresUi.COL_YELLOW_DARK if on else CoresUi.COL_HINT
-			_pincel.texto_liso(r["x1"] + 10, ty + 1, r["label"] + " (TESTE)", cor_teste, PixelFont.LEFT)
-			continue
-		var unlocked: bool = _progresso.fase_liberada(r["level"])
-		var fg := CoresUi.COL_YELLOW_DARK if on else (Color.WHITE if unlocked else CoresUi.COL_DIM)
-		var icone := Rect2(floorf(r["x1"] + 5.0), floorf(ty - 4.0), 9.0, 9.0)
-		Sprites.draw_frame(_ci, ICONES, icone, icone_da_fase(r["level"], unlocked))
-		_pincel.texto_liso(r["x1"] + 18, ty + 1, "%d. %s" % [i + 1, r["label"]], fg, PixelFont.LEFT)
-		var rec: Dictionary = _progresso.best.get(_fases.lista[r["level"]]["id"], {})
-		if not rec.is_empty():
-			_desenha_recorde(r, ty, on, fg, rec)
-	return layout.size() - 1
+	var primeiro_botao := layout.size()
+	for i in layout.size():
+		if not layout[i].has("level"):
+			primeiro_botao = i
+			break
+	if sel < primeiro_botao:
+		_ultima = sel
+	_mapa.desenha_marcos(sel if sel < primeiro_botao else -1)
+	_mapa.desenha_pato(_ultima, now)
+	_desenha_legenda(layout[_ultima] if _ultima < primeiro_botao else {}, _ultima)
+	return primeiro_botao
 
 
 ## Quadro da tira de icones: o da propria fase, ou o cadeado se ela ainda esta trancada.
@@ -59,21 +56,32 @@ static func icone_da_fase(indice: int, liberada: bool) -> int:
 	return indice if liberada else ICONE_TRANCADA
 
 
-## Pontos e estrelas pequenas (9x9, estrela_mini) de 11 em 11 px (2 px de folga): cabem dentro
-## da linha de 11 px, entre a borda de cima e a de baixo do botao. Na linha selecionada
-## (amarela) elas ganham uma plaquinha escura atras: o miolo da estrela cheia e do mesmo amarelo
-## e sumiria no fundo.
-func _desenha_recorde(r: Dictionary, ty: float, on: bool, fg: Color, rec: Dictionary) -> void:
-	_pincel.texto_liso(r["x2"] - 40, ty + 1, str(rec["score"]), fg, PixelFont.RIGHT)
+func _desenha_legenda(r: Dictionary, i: int) -> void:
+	if r.is_empty():
+		return
+	var x := LEGENDA.position.x
+	var y := LEGENDA.position.y
+	_pincel.arredondado(x, y, LEGENDA.end.x, LEGENDA.end.y, CoresUi.COL_DARK, 2)
+	var liberada := _progresso.fase_liberada(i)
+	Sprites.draw_frame(_ci, ICONES, Rect2(x + 4, y + 3, 9, 9), icone_da_fase(i, liberada))
+	var cor := Color.WHITE if liberada else CoresUi.COL_DIM
+	_pincel.texto_liso(x + 17, y + 8, "%d. %s" % [i + 1, r["label"]], cor, PixelFont.LEFT)
+	var rec: Dictionary = _progresso.best.get(_fases.lista[i]["id"], {})
+	if not liberada or rec.is_empty():
+		var aviso := "BLOQUEADA" if not liberada else "AINDA NÃO JOGADA"
+		_pincel.texto_liso(x + 17, y + 18, aviso, CoresUi.COL_HINT, PixelFont.LEFT)
+		return
+	_desenha_recorde(x + 17, y + 18, rec)
+
+
+## Pontos, medalha de tempo e as estrelas pequenas (9x9, estrela_mini) na segunda linha.
+func _desenha_recorde(x: float, y: float, rec: Dictionary) -> void:
+	var pontos := "RECORDE: %d" % int(rec.get("score", 0))
+	_pincel.texto_liso(x, y, pontos, CoresUi.COL_YELLOW, PixelFont.LEFT)
+	var sx := x + PixelFont.width(pontos) + 6.0
 	if rec.get("medalha", false):
-		var mx: float = r["x2"] - 40.0 - PixelFont.width(str(rec["score"])) - 12.0
-		Sprites.draw_frame(_ci, MEDALHA, Rect2(floorf(mx), floorf(ty - 4.0), 9.0, 9.0))
-	if on:
-		_pincel.arredondado(r["x2"] - 38.0, ty - 4.0, r["x2"] - 4.0, ty + 4.0, CoresUi.COL_DARK, 1)
+		Sprites.draw_frame(_ci, MEDALHA, Rect2(floorf(sx), floorf(y - 5.0), 9.0, 9.0))
+		sx += 12.0
 	for s in 3:
-		_estrela_mini(r["x2"] - 36.0 + s * 11.0, ty - 4.0, s < int(rec["stars"]))
-
-
-## Estrela pequena com o canto em (x, y), em pixels inteiros.
-func _estrela_mini(x: float, y: float, cheia: bool) -> void:
-	Sprites.draw_frame(_ci, "estrela_mini", Rect2(floorf(x), floorf(y), 9.0, 9.0), 0 if cheia else 1)
+		var cheia := s < int(rec.get("stars", 0))
+		Sprites.draw_frame(_ci, "estrela_mini", Rect2(floorf(sx + s * 11.0), floorf(y - 5.0), 9.0, 9.0), 0 if cheia else 1)
