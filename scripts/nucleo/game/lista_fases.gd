@@ -14,6 +14,11 @@ const MUSICAS := {"tutorial": "fazenda", "fase1": "caminho", "fase2": "brejo", "
 	"fase4": "torre", "fase5": "torre", "fase6": "torre", "fase7": "torre", "fase8": "poco",
 	"fase_final": "poco"}
 const MUSICA_FORA_DA_LISTA := "fazenda"
+## Som ambiente de cada fase (assets/audio/ambiente/<nome>.wav, tools/audio/ambiente.py). Fora
+## da lista: nenhum.
+const AMBIENTES := {"tutorial": "fazenda", "fase1": "fazenda", "fase2": "brejo", "fase3": "brejo",
+	"fase4": "torre", "fase5": "torre", "fase6": "torre", "fase7": "vento", "fase8": "vento",
+	"fase_final": "vento"}
 
 ## "id" = caminho da cena a partir de res://scenes/ (sem .tscn); "name" = nome nas telas.
 ## (E "var" so para os testes trocarem pela fase de testes.)
@@ -34,6 +39,10 @@ var lista: Array = [
 
 static func musica_da_fase(id: String) -> String:
 	return MUSICAS.get(id, MUSICA_FORA_DA_LISTA)
+
+
+static func ambiente_da_fase(id: String) -> String:
+	return AMBIENTES.get(id, "")
 
 
 ## Indice da fase na lista (-1 = fora dela: laboratorio, fase de testes).

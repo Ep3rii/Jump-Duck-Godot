@@ -1,9 +1,11 @@
 extends RefCounted
-## Efeitos sonoros sintetizados em codigo (estilo 8-bit). Servem de placeholder ate existirem
-## arquivos de som de verdade: para trocar, basta fazer get_stream() carregar um .wav/.ogg.
+## Efeitos sonoros: o WAV de assets/audio/efeitos/<nome>.wav (tools/audio/efeitos.py, em camadas)
+## quando existe; senao a sintese simples daqui (RECEITAS), que fica de reserva. Um som gravado
+## a mao com o mesmo nome substitui o gerado.
 ## Uso: Game.audio.play_sfx("jump")
 
 const RATE := 22050
+const EFEITOS_DIR := "res://assets/audio/efeitos/%s.wav"
 
 ## Todos os sons que _make sabe fazer (aquecer() sintetiza cada um). Cada som: [trechos, onda,
 ## volume]; cada trecho e [freq_inicial, freq_final, duracao_s].
@@ -52,7 +54,14 @@ static func get_stream(sfx_name: String) -> AudioStreamWAV:
 	return _cache[sfx_name]
 
 
+static func caminho_do_efeito(sfx_name: String) -> String:
+	return EFEITOS_DIR % sfx_name
+
+
 static func _make(sfx_name: String) -> AudioStreamWAV:
+	var caminho := caminho_do_efeito(sfx_name)
+	if ResourceLoader.exists(caminho):
+		return load(caminho) as AudioStreamWAV
 	if not RECEITAS.has(sfx_name):
 		push_warning("Sfx: som desconhecido '%s' (esperado uma chave de RECEITAS)" % sfx_name)
 		return _build([[440.0, 440.0, 0.05]], "square", 0.1)

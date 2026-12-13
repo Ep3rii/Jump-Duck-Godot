@@ -13,6 +13,9 @@ const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 const MUSICAS_DIR := "res://assets/audio/musica/%s.wav"
 const MUSICA_INICIAL := "menu"
 const MUSICA_FADE_S := 0.5  # segundos para sair a trilha velha (e outro tanto para entrar a nova)
+## Som ambiente (tools/audio/ambiente.py): fazenda, brejo, torre e vento, baixinho no SFX.
+const AMBIENTES_DIR := "res://assets/audio/ambiente/%s.wav"
+const AMBIENTE_VOLUME := 0.45
 const MUSICA_VOLUME := 0.6
 const MUSICA_TROCA_S := 0.8  # segundos da troca entre as duas musicas
 ## Efeitos que podem tocar ao mesmo tempo (cada play_sfx usa o proximo tocador da roda).
@@ -25,6 +28,8 @@ const PITCH_VOZ_GRAVE := 0.75
 var musica_tensa_ligada := false
 ## Trilha pedida por ultimo (tocar_musica); "" antes da primeira.
 var musica_atual := ""
+## Som ambiente tocando ("" = nenhum: menu e cutscenes).
+var ambiente_atual := ""
 
 var _music: AudioStreamPlayer
 var _music_tensa: AudioStreamPlayer
@@ -35,6 +40,7 @@ var _fade_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
 var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (BlipLetras)
+var _ambiente: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -45,6 +51,8 @@ func _ready() -> void:
 		_sfx_players.append(_novo_tocador("SFX"))
 	_blip = _novo_tocador("SFX")
 	_blip.stream = BlipLetras.stream()
+	_ambiente = _novo_tocador("SFX")
+	_ambiente.volume_db = linear_to_db(AMBIENTE_VOLUME)
 
 
 ## Cria os barramentos Music e SFX (se ainda nao existem), mandando para o Master.
@@ -75,6 +83,31 @@ func play_sfx(sfx_name: String) -> void:
 
 static func caminho_da_musica(nome: String) -> String:
 	return MUSICAS_DIR % nome
+
+
+static func caminho_do_ambiente(nome: String) -> String:
+	return AMBIENTES_DIR % nome
+
+
+## Musica e som ambiente da fase 'id' (ListaFases): chamado quando a fase comeca.
+func som_da_fase(id: String) -> void:
+	tocar_musica(ListaFases.musica_da_fase(id))
+	tocar_ambiente(ListaFases.ambiente_da_fase(id))
+
+
+## Troca o som ambiente ("" para). O mesmo que ja toca continua de onde estava.
+func tocar_ambiente(nome: String) -> void:
+	if nome == ambiente_atual:
+		return
+	ambiente_atual = nome
+	_ambiente.stop()
+	if nome.is_empty():
+		return
+	var stream := _laco_wav(caminho_do_ambiente(nome))
+	if stream == null:
+		return
+	_ambiente.stream = stream
+	_ambiente.play()
 
 
 ## Troca a trilha de fundo por 'nome': a velha some em MUSICA_FADE_S e a nova entra do comeco no
@@ -129,12 +162,15 @@ func musica_tensa(ligar: bool, na_hora := false) -> void:
 	_musica_tween.tween_method(_aplica_mix_musica, _musica_mix, alvo, MUSICA_TROCA_S)
 
 
-## A trilha em laco do comeco ao fim (o WAV ja emenda: tools/audio/musica_partes/render.py).
 func _carregar_musica(nome: String) -> AudioStreamWAV:
-	var caminho := caminho_da_musica(nome)
+	return _laco_wav(caminho_da_musica(nome))
+
+
+## WAV em laco do comeco ao fim (os de tools/audio ja emendam: o laco e o arquivo inteiro).
+func _laco_wav(caminho: String) -> AudioStreamWAV:
 	var stream := load(caminho) as AudioStreamWAV if ResourceLoader.exists(caminho) else null
 	if stream == null:
-		push_warning("musica nao encontrada: %s (esperado um WAV gerado por tools/audio/musica.py)" % caminho)
+		push_warning("som em laco nao encontrado: %s (esperado um WAV gerado por tools/audio/)" % caminho)
 		return null
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_begin = 0

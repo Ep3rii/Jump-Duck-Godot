@@ -36,6 +36,19 @@ func _menu_com_progresso() -> void:
 		if nome.is_empty() or not ResourceLoader.exists(AudioJogo.caminho_da_musica(nome)):
 			sem_musica.append(f["id"])
 	verifica.check(sem_musica.is_empty(), "cada fase tem a sua musica gravada (sem: %s)" % [sem_musica])
+	verifica.check(Game.audio.ambiente_atual.is_empty(), "no menu nao ha som ambiente (%s)" % Game.audio.ambiente_atual)
+	var sem_ambiente: Array = []
+	for f: Dictionary in ListaFases.new().lista:
+		var amb := ListaFases.ambiente_da_fase(f["id"])
+		if amb.is_empty() or not ResourceLoader.exists(AudioJogo.caminho_do_ambiente(amb)):
+			sem_ambiente.append(f["id"])
+	verifica.check(sem_ambiente.is_empty(), "cada fase tem o seu som ambiente gravado (sem: %s)" % [sem_ambiente])
+	var Sfx := load("res://scripts/nucleo/sfx.gd")
+	var sem_arquivo: Array = []
+	for nome: String in Sfx.RECEITAS:
+		if Sfx.get_stream(nome).resource_path != Sfx.caminho_do_efeito(nome):
+			sem_arquivo.append(nome)
+	verifica.check(sem_arquivo.is_empty(), "os efeitos vem dos WAV gravados (sintetizados: %s)" % [sem_arquivo])
 	var labels := Game.layout_menus.atual().map(func(r): return r["label"])
 	verifica.check(labels == ["CONTINUAR", "NOVO JOGO", "OPÇÕES", "SAIR"],
 		"com progresso: CONTINUAR e NOVO JOGO, sem FASES antes de zerar (%s)" % [labels])

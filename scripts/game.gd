@@ -226,6 +226,7 @@ func leave_level() -> void:
 	estado.in_level = false
 	estado.level_started = false
 	audio.musica_tensa(false, true)
+	audio.tocar_ambiente("")
 	estado.atualizar_pausa()
 
 
@@ -238,7 +239,7 @@ func begin_level(level: Level) -> void:
 	sala.zerar_camera()
 	legendas.limpar()
 	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
-	audio.tocar_musica(ListaFases.musica_da_fase(level.level_id))
+	audio.som_da_fase(level.level_id)
 	var flores := get_tree().get_nodes_in_group("flor").filter(level.is_ancestor_of)
 	partida.total_collectibles = maxi(1, flores.size())
 	estado.level_started = true
