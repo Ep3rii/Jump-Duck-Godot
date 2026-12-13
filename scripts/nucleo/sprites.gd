@@ -18,8 +18,10 @@ const ART_FILTER := CanvasItem.TEXTURE_FILTER_NEAREST
 const GRID_SCALE := 1.0
 
 ## Pecas cujo quadro nao e de 16 px (lado do quadro, em px do jogo). estrela_mini: 2 quadros
-## de 9x9 (cheia e vazia), a estrela pequena do menu de fases (tools/arte/itens.py).
-const QUADRO_DE := {"estrela_mini": 9}
+## de 9x9 (cheia e vazia), a estrela pequena do menu de fases (tools/arte/itens.py);
+## ui/icones_fases: 11 quadros de 9x9, um icone por fase e o cadeado
+## (tools/arte/revisao_36_icones_fases.py).
+const QUADRO_DE := {"estrela_mini": 9, "ui/icones_fases": 9}
 
 ## Portoes das arenas de chefe (tools/arte/objetos.py, usados por scripts/chefes/arena_chefe.gd):
 ## tipo do portao -> peca. Tiras de PORTAO_QUADROS quadros de PORTAO_TAM px; quadro 0 = aberto

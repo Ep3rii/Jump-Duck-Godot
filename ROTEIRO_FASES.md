@@ -33,7 +33,7 @@ mudou na reforma (ver "Reforma da torre").
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: sala do trono | duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, ~6 telas) | **escadas vai-e-volta** (degraus finos numa camada só, BAIXO + PULO desce), **pedras que caem** (novas) nas passarelas e patamares | gaviõezinhos + águia |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, ~7 telas) | escadas vai-e-volta com **vento** (novo) soprando nos lances, correntes de ar entre as torres, pedras que caem | gaviõezinhos + 2 águias |
-| 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | vento, pedras que caem, chaves, correntes de ar; o Rei passa e provoca; **portão do topo** que só abre com a chave | gaviõezinhos + águia |
+| 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | redesenhada (13/12/2026): quatro andares ligados por correntes de ar, pedras de 3 blocos, rajada, pilar do pulo duplo, chaves; o Rei passa e provoca; **portão do topo** que só abre com a chave | gaviõezinhos + águias |
 | 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Do portão do topo, pelo corredor até a porta grande e a arena | porta grande que só abre com a chave dourada; luta contra o gavião em 2 etapas | gaviões, águia + **gavião (chefe)** |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | Topo da torre | o pato encontra a **Pata** e os dois olham o pôr do sol | — |
 
@@ -219,6 +219,31 @@ Sala do Trono, fase6/fase7 = A Escadaria/Vento Forte, fase8 = O Poço Alto, fina
   meio-bloco, a hora do pisão (que continua sendo o golpe). Depois de um atordoamento por caixa,
   outra caixa só o derruba quando ele voltar a atacar.
 - **Save versão 5:** recordes de todas as fases menos o brejo (`fase2`) descartados.
+
+## Pulo, falas, jacaré, Rei e o poço alto (13/12/2026)
+
+- **Pulo:** a altura continua 30 px (simples) e 60 px (duplo); no pico o pato fica **0,2 s
+  parado no ar** (`CorpoPato.PICO_QUADROS`), andando a metade nesse tempo (`PICO_ANDAR`): o pulo
+  correndo ganha ~12 px. Qualquer impulso na pausa (pulo duplo, quique, corrente) a cancela.
+  `tools/fases/alcance_pulo.py` acompanha.
+- **Cutscenes:** sem a dica "ENTER: PULAR"; só o **ESPAÇO** (a tecla de pular) avança, fala a
+  fala (o relógio vai ao começo da próxima legenda; os sons do trecho saltado não tocam).
+- **Jacaré gigante:** todo salto que erra o pato o deixa **tonto 2 s** na superfície (sem
+  machucar, pisável); depois ele segue para os saltos que faltam. O bote que erra continua
+  cravando no tronco (preso).
+- **Rei Gavião na Sala do Trono (fase 6):** checkpoint logo antes da sala; ele **entra voando**
+  do alto, pousa e grita antes das falas; depois do último pisão **sobe ao centro da sala** e só
+  então desafia o pato e larga a chave.
+- **Vento Forte (`fase7.tscn`):** o gaviãozinho do pé da primeira escada foi para o salão de baixo
+  da torre D, entre a vida e a flor.
+- **Fase 9 (O Poço Alto):** redesenho completo, agora gerado (`fases_torre_partes/poco_alto.py`):
+  quatro andares e a sala do portão (ver a tabela das fases). Saíram `portao_fase8.py` e
+  `valida_fase8.py`; a fase8 também saiu do `mescla_fim.py`, do `estender.py` e do
+  `inimigos_extra.py`.
+- **Tela FASES:** ícone de 9x9 de cada fase e o cadeado nas trancadas
+  (`tools/arte/revisao_36_icones_fases.py` → `ui/icones_fases.png`).
+- **C3:** ainda virão novos chefes. **C4:** sim — a torre é infestada de aves caçadoras a serviço
+  do Rei Gavião (gaviõezinhos e águias).
 
 ## Como cada coisa nova funciona (decidido)
 
@@ -588,5 +613,5 @@ Cada fase vira uma entrega jogável, com a mecânica dela feita logo antes:
 |---|---|
 | C1 | ✅ Sem fôlego: perde 1 coração e volta à superfície (ou ao checkpoint, se houver parede em cima). |
 | C2 | ✅ Jacaré comum: pode ser pisado na superfície; mergulhado, não. |
-| C3 | "5 hits em cada mini-boss": existe outro mini-chefe além do jacaré, ou é só ele? (por enquanto, só ele) |
-| C4 | Aves da torre: gaviãozinho e águia (feitos nas Fases 4 e 5) servem? |
+| C3 | ✅ "5 hits em cada mini-boss": por enquanto só o jacaré; ainda virão novos chefes. |
+| C4 | ✅ Aves da torre: gaviãozinho e águia servem — a torre é infestada de aves caçadoras a serviço do Rei Gavião. |

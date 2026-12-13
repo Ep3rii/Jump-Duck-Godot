@@ -24,7 +24,10 @@ func _init(contexto: ContextoTeste) -> void:
 
 
 func rodar() -> void:
-	await _vaos_e_correntes()
+	await _andar_a()
+	await _andar_b()
+	await _andar_c()
+	await _andar_d()
 	await _rei_provoca()
 	await _chave2_e_portao()
 	await _musica_tensa()
@@ -32,40 +35,69 @@ func rodar() -> void:
 	await _portao_abre()
 
 
-func _vaos_e_correntes() -> void:
-	print("-- fase 9 (o poco alto: tudo junto e o portao do topo)")
-	verifica.check(Game.estado.current_level_name == "fase8" and Game.partida.total_collectibles == 4, "fase 9 carregada com 4 flores")
+## Corrente de ar: o pato boia ate o andar de cima e sai para o lado (lado = tecla).
+func _sobe_na_corrente(x: float, y: float, lado: Key) -> void:
+	mundo.reset_player(Vector2(x, y))
+	await comandos.frames(150)
+	await comandos.hold(lado, 30)
+	await comandos.frames(40)
+
+
+func _andar_a() -> void:
+	print("-- fase 9 (o poco alto redesenhado: quatro andares e o portao do topo)")
+	verifica.check(Game.estado.current_level_name == "fase8" and Game.partida.total_collectibles == 6, "fase 9 carregada com 6 flores")
+	verifica.check(Game.sala.room_height == 1152 and Game.sala.room_width == 768, "o poco alto e uma sala alta (768x1152)")
+	var pedras := arvore.get_nodes_in_group("plataforma_cai")
+	verifica.check(pedras.size() == 8 and pedras.all(func(p): return p.tiles_w == 3),
+		"pedras que caem sempre de 3 blocos (%d pedras)" % pedras.size())
 	mundo.park_birds()
 	await comandos.frames(5)
-	mundo.set_gust("Mecanicas/Rajada1", false)
-	mundo.reset_player(Vector2(120, 576))
-	await percurso.run_and_hop(KEY_RIGHT, 125, 370.0)
-	verifica.check(Game.partida.keys == 1 and mundo.player().position.y == 576.0, "vaos na calmaria e chave 1 (x=%.0f)" % mundo.player().position.x)
-	await comandos.hold(KEY_RIGHT, 50)
+	mundo.reset_player(Vector2(56, 1088))
+	await percurso.run_and_hop(KEY_RIGHT, 220, 440.0)
+	verifica.check(Game.partida.keys == 1 and mundo.player().position.y == 1088.0, "andar A: chave 1 (x=%.0f)" % mundo.player().position.x)
+	await comandos.hold(KEY_RIGHT, 80)
 	verifica.check(mundo.node("Mecanicas/Porta1").is_open, "chave 1 abre a porta 1")
-	mundo.reset_player(Vector2(440, 576))
-	await percurso.run_and_hop(KEY_RIGHT, 110, 672.0)
-	verifica.check(mundo.player().position.x >= 660.0 and mundo.player().position.y == 576.0, "pedras sobre o poco (%s)" % mundo.player().position)
-	mundo.reset_player(Vector2(712, 576))
-	await comandos.frames(120)
-	await comandos.hold(KEY_LEFT, 25)
-	await comandos.frames(10)
-	verifica.check(mundo.player().position.y == 384.0, "corrente 1 leva ao andar 1")
-	mundo.set_gust("Mecanicas/Rajada2", false)
-	mundo.reset_player(Vector2(520, 384))
-	await percurso.run_and_hop(KEY_LEFT, 150, 280.0)
-	verifica.check(mundo.player().position.x < 290.0 and mundo.player().position.y == 384.0, "pedras com a rajada calma (%s)" % mundo.player().position)
+	await _sobe_na_corrente(728.0, 1088.0, KEY_LEFT)
+	verifica.check(mundo.player().position.y == 864.0, "corrente A leva ao andar B (%s)" % mundo.player().position)
+
+
+func _andar_b() -> void:
+	mundo.set_gust("Mecanicas/Rajada1", false)
+	mundo.reset_player(Vector2(648, 864))
+	await percurso.run_and_hop(KEY_LEFT, 260, 200.0, 4.0)
+	verifica.check(mundo.player().position.x < 240.0 and mundo.player().position.y == 864.0,
+		"andar B: ponte de 3 pedras na calmaria (%s)" % mundo.player().position)
+	await _sobe_na_corrente(40.0, 864.0, KEY_RIGHT)
+	verifica.check(mundo.player().position.y == 640.0, "corrente B leva ao andar C (%s)" % mundo.player().position)
+
+
+func _andar_c() -> void:
+	var flores := Game.partida.current_collectibles
+	mundo.reset_player(Vector2(150, 640))
+	await percurso.hop_to(208.0, 592.0, 90)
+	verifica.check(mundo.player().position.y == 592.0 and Game.partida.current_collectibles == flores + 1,
+		"andar C: pulo duplo no pilar alto pega a flor (%s)" % mundo.player().position)
+	mundo.reset_player(Vector2(360, 640))
+	await percurso.run_and_hop(KEY_RIGHT, 120, 520.0)
+	verifica.check(mundo.player().position.x >= 520.0 and mundo.player().position.y == 640.0,
+		"andar C: pula o buraco (%s)" % mundo.player().position)
+	await _sobe_na_corrente(728.0, 640.0, KEY_LEFT)
+	verifica.check(mundo.player().position.y == 416.0, "corrente C leva ao andar D (%s)" % mundo.player().position)
+
+
+func _andar_d() -> void:
+	mundo.reset_player(Vector2(648, 416))
+	await percurso.run_and_hop(KEY_LEFT, 220, 300.0, 4.0)
+	verifica.check(mundo.player().position.x < 310.0 and mundo.player().position.y == 416.0,
+		"andar D: pedras sobre o vao (%s)" % mundo.player().position)
 
 
 func _rei_provoca() -> void:
 	print("-- o Rei passa e provoca (climax)")
 	_rei_passagem = mundo.node("Entidades/ReiPassagem")
 	verifica.check(_rei_passagem.estado == "espera" and not Game.audio.musica_tensa_ligada, "antes do alto o Rei espera e a musica e a normal")
-	mundo.reset_player(Vector2(40, 384))
-	await comandos.frames(120)
-	await comandos.hold(KEY_RIGHT, 30)
-	await comandos.frames(40)
-	verifica.check(mundo.player().position.y == 192.0, "corrente 2 leva ao alto (%s)" % mundo.player().position)
+	await _sobe_na_corrente(40.0, 416.0, KEY_RIGHT)
+	verifica.check(mundo.player().position.y == 192.0, "corrente D leva ao alto (%s)" % mundo.player().position)
 	for i in 60:
 		if _rei_passagem.estado != "espera":
 			break
@@ -96,8 +128,8 @@ func _chave2_e_portao() -> void:
 	verifica.check(parede and _portao.is_in_group("solid") and _portao.get_rect().has_area(),
 		"o portao fechado e solido e a parede vai ate o teto: nao ha rota por cima")
 	mundo.reset_player(Vector2(180, 192))
-	await percurso.run_and_hop(KEY_RIGHT, 160, 572.0)
-	verifica.check(mundo.player().position.x > 560.0 and mundo.player().position.y == 192.0, "vento a favor: pedras sobre o vao enorme (%s)" % mundo.player().position)
+	await percurso.run_and_hop(KEY_RIGHT, 230, 572.0, 4.0)  # (pula na beirada: com a pausa no pico o pulo vai mais longe)
+	verifica.check(mundo.player().position.x > 560.0 and mundo.player().position.y == 192.0, "alto: 3 pedras sobre o vao ate o portao (%s)" % mundo.player().position)
 	Game.partida.keys = 0
 	mundo.reset_player(_portao.position + Vector2(-40, 0))
 	await comandos.hold(KEY_RIGHT, 40)
@@ -132,8 +164,7 @@ func _portao_em_primeiro_plano() -> void:
 	verifica.check(fundo9 != null and fundo9.z_index < mundo.player().get_parent().z_index
 		and Rect2(fundo9.polygon[0], Vector2.ZERO).expand(fundo9.polygon[2]) == Rect2(736, 128, 32, 64),
 		"atras do portao o fundo e escuro ate a borda da sala")
-	verifica.check(is_equal_approx(mundo.node("Mecanicas/Rajada1").forca, 0.5) and mundo.node("Entidades/GaviaoExtra3").altura_voo == 0.0,
-		"fase 9: rajada mais fraca e o gaviaozinho da saida da corrente fica no alto")
+	verifica.check(is_equal_approx(mundo.node("Mecanicas/Rajada1").forca, 0.5), "fase 9: rajada fraca (0,5) na ponte do andar B")
 
 
 func _portao_abre() -> void:

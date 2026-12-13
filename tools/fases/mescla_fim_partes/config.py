@@ -18,15 +18,9 @@ FASES = {
     "fase2": (True, 12, 13, ("nenhum", 0, 0), []),
     # lajes: fracao (col - 91) / 9 nas colunas 92..99 (0,11 .. 0,89); a fase4 continua com 0,75
     "fase3": (True, 13, 5, ("lajes", 91, 100), []),
-    # porta da esquerda com 3 blocos de altura (linhas 33..35), como a da direita da fase7
-    "fase8": (True, 10, 11, ("tapete", 38, 47),
-              [(0, 33), (0, 34), (0, 35), (47, 9), (47, 10), (47, 11)]),
 }
-# tipo "tapete": tapete tambem no chao do COMECO (colunas c0..c1 na linha do chao do pato): o fim
-# da fase anterior (fase7, fases_torre_partes.vento_forte) termina com o tapete ate a borda
-TAPETE_INICIO = {"fase8": (0, 8)}
-# piso com tapete (linha 11 do pedra_solida.tres), igual ao gerar.py (Mapa.tapete)
-TAPETE_ESQ, TAPETE_MEIO, TAPETE_DIR, TAPETE_LISO = (0, 11), (1, 11), (2, 11), (3, 11)
+# (a fase8 saiu daqui: desde 2026-12-13 ela e gerada por gerar.py + fases_torre_partes.poco_alto,
+# que ja faz o tapete do comeco e do fim)
 # tipo "lajes": fase seguinte (que comeca ao ar livre com tema_anterior) e a fracao de pedra da
 # coluna 0 dela (corredor_do_rei._pedra_na_lama(0)), para conferir a emenda
 LAJES_SEGUINTE = {"fase3": ("fase4", 0.75)}
@@ -49,8 +43,7 @@ BREJO_ID = "mescla_brejo"
 # Bayer 4x4 (16 degraus) para o quadriculado celula a celula
 BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 # alcance da paisagem que muda (parallax.gd 'transicao'), quando o padrao (768) nao serve:
-# a fase8 e uma sala de 768x640 que sobe; com 768 a mudanca ja comecaria no ponto inicial
 # fase1: campo -> brejo ao longo de quase toda a fase; fase3: a parede da torre so comeca a
 # aparecer depois da arena do jacare (o meio da arena fica a 416 px do ponto onde a camera para
 # na placa), para nao cobrir a luta de quadriculado
-TRANSICAO = {"fase8": 300, "fase1": 1600, "fase3": 400}
+TRANSICAO = {"fase1": 1600, "fase3": 400}

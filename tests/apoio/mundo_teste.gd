@@ -76,6 +76,16 @@ func wait_room(room_name: String) -> void:
 	_verifica.check(false, "tempo esgotado: a sala %s nao abriu (sala atual %s)" % [room_name, Game.sala.room])
 
 
+## Passa uma cutscene fala a fala com ESPACO (a unica tecla que avanca) ate a sala mudar.
+func pular_cutscene() -> void:
+	var sala_da_cena := Game.sala.room
+	for i in 30:
+		if Game.sala.room != sala_da_cena or Game.estado.transitioning:
+			return
+		await _comandos.press_key(KEY_SPACE)
+	_verifica.check(false, "tempo esgotado: ESPACO nao terminou a cutscene %s" % sala_da_cena)
+
+
 ## Solta a caixa que o pato estiver carregando (para um trecho nao herdar a do anterior).
 func larga_caixa() -> void:
 	var p := player()

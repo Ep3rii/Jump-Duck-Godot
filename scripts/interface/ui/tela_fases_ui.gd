@@ -1,10 +1,15 @@
 class_name TelaFasesUi
 extends RefCounted
-## Menu FASES: uma linha por fase com o numero, o nome, o recorde e as estrelas (as fases
-## trancadas ficam apagadas). O ultimo botao do layout (VOLTAR) e desenhado pelo MenusUi.
+## Menu FASES: uma linha por fase com o icone, o numero, o nome, o recorde e as estrelas (as
+## fases trancadas ficam apagadas, com o cadeado no lugar do icone). O ultimo botao do layout
+## (VOLTAR) e desenhado pelo MenusUi.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
+## Tira de icones de 9x9 (tools/arte/revisao_36_icones_fases.py): quadro i = fase i da lista
+## (lista_fases.gd), o ultimo = cadeado.
+const ICONES := "ui/icones_fases"
+const ICONE_TRANCADA := 10
 
 var _ci: CanvasItem
 var _pincel: PincelUi
@@ -39,11 +44,18 @@ func desenha(layout: Array, sel: int, now: int) -> int:
 			continue
 		var unlocked: bool = _progresso.fase_liberada(r["level"])
 		var fg := CoresUi.COL_YELLOW_DARK if on else (Color.WHITE if unlocked else CoresUi.COL_DIM)
-		_pincel.texto_liso(r["x1"] + 10, ty + 1, "%d. %s" % [i + 1, r["label"]], fg, PixelFont.LEFT)
+		var icone := Rect2(floorf(r["x1"] + 5.0), floorf(ty - 4.0), 9.0, 9.0)
+		Sprites.draw_frame(_ci, ICONES, icone, icone_da_fase(r["level"], unlocked))
+		_pincel.texto_liso(r["x1"] + 18, ty + 1, "%d. %s" % [i + 1, r["label"]], fg, PixelFont.LEFT)
 		var rec: Dictionary = _progresso.best.get(_fases.lista[r["level"]]["id"], {})
 		if not rec.is_empty():
 			_desenha_recorde(r, ty, on, fg, rec)
 	return layout.size() - 1
+
+
+## Quadro da tira de icones: o da propria fase, ou o cadeado se ela ainda esta trancada.
+static func icone_da_fase(indice: int, liberada: bool) -> int:
+	return indice if liberada else ICONE_TRANCADA
 
 
 ## Pontos e estrelas pequenas (9x9, estrela_mini) de 11 em 11 px (2 px de folga): cabem dentro

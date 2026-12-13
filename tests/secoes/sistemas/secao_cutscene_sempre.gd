@@ -31,8 +31,8 @@ func _fazenda_pelo_menu() -> void:
 	await mundo.wait_room("cutscene_inicial")
 	verifica.check(Game.sala.room == "cutscene_inicial" and Game.estado.game_state == "cutscene", "FASES > fazenda abre a cutscene inicial")
 	await comandos.frames(10)
-	arvore.current_scene.relogio.t = 1.0  # (so pula depois de 0,5 s de cutscene)
-	await comandos.press_key(KEY_ENTER)
+	arvore.current_scene.relogio.t = 1.0  # (so avanca depois de 0,5 s de cutscene)
+	await mundo.pular_cutscene()
 	await mundo.wait_level()
 	verifica.check(Game.estado.current_level_name == "tutorial", "pulando a cutscene entra na fazenda")
 	Game.estado.game_state = "pause"

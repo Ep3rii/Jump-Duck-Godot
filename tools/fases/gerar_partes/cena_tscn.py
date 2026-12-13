@@ -65,6 +65,16 @@ def _moldura(ids, largura, altura):
     return out
 
 
+def _poligonos(fase):
+    """Polygon2D lisos (ex.: o fundo escuro atras do portao do topo, fase 9)."""
+    out = []
+    for nome, z, cor, pts in fase.poligonos:
+        lista = ", ".join("%d, %d" % p for p in pts)
+        out += ['[node name="%s" type="Polygon2D" parent="."]' % nome, "z_index = %d" % z,
+                "color = Color(%s)" % cor, "polygon = PackedVector2Array(%s)" % lista, ""]
+    return out
+
+
 def _camada_tiles(nome, z, mapa, id_tileset):
     return ['[node name="%s" type="TileMapLayer" parent="." groups=["solid_tiles"]]' % nome,
             "z_index = %d" % z, 'tile_map_data = PackedByteArray("%s")' % mapa.dados(),
@@ -105,6 +115,7 @@ def tscn(fase):
     out += _no_level(fase, ids, largura, altura)
     out += _no_parallax(fase, ids)
     out += _moldura(ids, largura, altura)
+    out += _poligonos(fase)
     out += _camadas(fase, ids)
     out += _grupos(fase, ids)
     out += ['[node name="Camera" type="Camera2D" parent="."]', "anchor_mode = 0",

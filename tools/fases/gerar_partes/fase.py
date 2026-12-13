@@ -28,6 +28,7 @@ class Fase:
         self.objs = []  # (tipo, nome, pos, props)
         self.contador_nomes = {}  # base do nome -> ultimo numero usado (Flor1, Flor2...)
         self.sem_enfeite = []  # retangulos (x0, y0, x1, y1) px onde a decoracao da torre nao vai
+        self.poligonos = []  # (nome, z, cor "r, g, b, a", [(x, y), ...]): Polygon2D lisos
 
     def camada(self, nome, tileset):
         """Outra camada solida de blocos de 16 (grupo solid_tiles, z do Terreno) com outro

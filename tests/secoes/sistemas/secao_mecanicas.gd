@@ -29,10 +29,37 @@ func rodar() -> void:
 	await _porta_fechada_bloqueia()
 	await _pegar_e_arremessar()
 	await _pousar_e_teto_baixo()
+	_pausa_no_pico()
 	await _cipo()
 	await _plataforma_movel()
 	await _agua_leva_ao_checkpoint()
 	await _laboratorio_nao_salva()
+
+
+## Pedido 2026-12-13: 0,2 s parado no pico do pulo, sem mudar a altura (30 px); um impulso
+## durante a pausa (pulo duplo) a cancela.
+func _pausa_no_pico() -> void:
+	var no := Node2D.new()
+	var corpo := CorpoPato.new(no)
+	corpo.spdv = CorpoPato.SPD_PULO
+	var subida := 0.0
+	var parado := 0
+	for i in 60:
+		if corpo.spdv < 0.0:
+			subida -= corpo.spdv
+		corpo.cair_com_pico()
+		parado += 1 if corpo.spdv == 0.0 else 0
+		if corpo.spdv > 0.0:
+			break
+	verifica.check(subida == 30.0 and parado == CorpoPato.PICO_QUADROS + 1,
+		"pausa de 0,2 s no pico, altura de 30 px (subiu %.1f, parado %d quadros)" % [subida, parado])
+	corpo.spdv = CorpoPato.SPD_PULO
+	for i in 16:
+		corpo.cair_com_pico()
+	corpo.spdv = CorpoPato.SPD_PULO  # pulo duplo no meio da pausa
+	corpo.cair_com_pico()
+	verifica.check(corpo.spdv < 0.0 and corpo.pico_restante == 0, "o pulo duplo cancela a pausa do pico")
+	no.free()
 
 
 func _laboratorio_carregado() -> void:

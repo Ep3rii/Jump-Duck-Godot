@@ -17,6 +17,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	await _jogo_novo_abre_a_cutscene()
+	await _espaco_avanca_as_falas()
 	await _fase_ativa_depois_do_fade()
 
 
@@ -51,8 +52,24 @@ func _jogo_novo_abre_a_cutscene() -> void:
 		"o pato toma coragem (animacao de 16 quadros)")
 
 
-func _fase_ativa_depois_do_fade() -> void:
+## ESPACO leva o relogio ao comeco da proxima fala; ENTER e ESC nao pulam mais a cena.
+func _espaco_avanca_as_falas() -> void:
+	var intro: Node2D = arvore.current_scene
+	var falas := RoteiroInicial.falas()
+	intro.relogio.t = falas[0].inicio + 0.5
 	await comandos.press_key(KEY_ENTER)
+	await comandos.press_key(KEY_ESCAPE)
+	verifica.check(Game.sala.room == "cutscene_inicial" and intro.relogio.t < falas[1].inicio,
+		"ENTER e ESC nao pulam a cutscene")
+	await comandos.press_key(KEY_SPACE)
+	verifica.check(Game.sala.room == "cutscene_inicial" and absf(intro.relogio.t - falas[1].inicio) < 0.1,
+		"ESPACO avanca para a proxima fala (t=%.2f, esperado %.2f)" % [intro.relogio.t, falas[1].inicio])
+	verifica.check(not ClassDB.class_exists("DicaPularCutscene") and not ResourceLoader.exists("res://scripts/cutscenes/comum/dica_pular_cutscene.gd"),
+		"sem a dica ENTER: PULAR no canto da tela")
+
+
+func _fase_ativa_depois_do_fade() -> void:
+	await mundo.pular_cutscene()
 	await mundo.wait_level()
 	verifica.check(Game.estado.in_level and not Game.estado.transitioning, "fase ativa depois do fade")
 	verifica.check(Game.estado.current_level_name == ArquivosTeste.FIXTURE, "nome da fase vem da cena")

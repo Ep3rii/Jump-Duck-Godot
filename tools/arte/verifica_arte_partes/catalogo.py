@@ -110,6 +110,8 @@ CATALOGO.update({
     "portao_topo": (48, 64, (P, B), "anim", 16),
     # revisao_35_portao_frente.py: camada da frente do portao do topo (cobre o pato) e o muro
     "portao_topo_frente": (48, 64, None, "anim", 16),
+    # revisao_36_icones_fases.py: icones da tela FASES (10 fases e o cadeado), contorno 181425
+    "ui/icones_fases": (9, 9, None, "estatico"),
     "portao_topo_frente_esq": (48, 64, None, "anim", 16),
     "portao_topo_muro": (16, 64, None, "estatico"),
 })

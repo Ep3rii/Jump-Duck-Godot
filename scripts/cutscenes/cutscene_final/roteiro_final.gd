@@ -37,7 +37,6 @@ const PATA_STOP_X := 168.0
 const CAM_POS := Vector2(-32, -36)
 const ESQ := -32.0  # borda esquerda da tela, no mundo
 const DIR := 352.0  # borda direita
-const CANTO_DE_BAIXO := Vector2(DIR, 180.0)  # canto de baixo/direita da tela, no mundo
 const LEGENDA_CENTRO := Vector2(160, 160)
 
 ## O que o pato traz para a Pata (Pontuacao.buque_nivel, pelas flores colhidas): 0 nada, 1 uma

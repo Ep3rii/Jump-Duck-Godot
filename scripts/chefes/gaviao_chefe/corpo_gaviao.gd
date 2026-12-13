@@ -49,6 +49,14 @@ func _init(no_do_chefe: Enemy, esq: float, dir_arena: float, chao_arena: float, 
 	pos_inicial = no_do_chefe.position
 
 
+## Onde ele espera a luta: no duelo fica fora da sala, no alto (a luta abre com a entrada voando,
+## FalasGaviao.comecar_entrada); na luta final, no proprio lugar.
+func posicao_de_espera() -> Vector2:
+	if duelo:
+		return pos_inicial + Vector2(48.0, -200.0)
+	return pos_inicial
+
+
 ## Golpes levados (0..9).
 func golpes() -> int:
 	return clampi(max_hp - hp, 0, max_hp)

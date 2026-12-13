@@ -16,7 +16,7 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 const HURT_TIME := 40
 const DUELO_HP := 5
 ## Estados em que encostar nele nao machuca (fora da luta, falas, fuga, caido ou na transicao).
-const ESTADOS_SEM_DANO: Array[String] = ["espera", "fala", "fuga", "caindo", "atordoado", "transicao"]
+const ESTADOS_SEM_DANO: Array[String] = ["espera", "entrada", "fala", "fuga", "caindo", "atordoado", "transicao"]
 
 ## Paredes e chao da arena (px). A investida termina batendo numa das paredes.
 @export var limite_esq := 208.0
@@ -55,6 +55,7 @@ func _enemy_ready() -> void:
 	particula_derrota = "pena"
 	particulas_qtd = 48
 	_montar_modulos()
+	position = corpo.posicao_de_espera()
 
 
 func _physics_process(_delta: float) -> void:
@@ -149,7 +150,7 @@ func _montar_modulos() -> void:
 	falas.ligar(tocar_som, _emitir_particulas, _adicionar_ao_pai, queue_free)
 	ciclo = CicloGaviao.new(corpo, ritmo, voo, mergulho, investida, vida)
 	ciclo.ligar(queda_caixa, falas, Game.partida, tocar_som, _emitir_particulas, _achar_pato, _tem_arena)
-	desenho = DesenhoGaviao.new(corpo, vida, mergulho)
+	desenho = DesenhoGaviao.new(corpo, vida, mergulho, falas)
 
 
 ## Com a derrota pintada solta, o poof generico do enemy.defeat() (Efeito e particulas no centro)

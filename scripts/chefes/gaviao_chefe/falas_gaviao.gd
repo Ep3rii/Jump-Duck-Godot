@@ -1,12 +1,17 @@
 class_name FalasGaviao
 extends RefCounted
-## Falas do Rei Gaviao e o fim do duelo da Sala do Trono (Fase 6).
+## Falas do Rei Gaviao e a coreografia do duelo da Sala do Trono (Fase 6).
 ##
 ## Antes da luta ele fala (legendas automaticas, FilaLegendas.legendar) e so ataca depois. No
-## duelo, com DUELO_HP golpes ele nao cai: sobe, desafia o pato (falas_fim), deixa cair a chave
-## dourada (chave_rei.tscn) e voa para o topo da torre.
+## duelo (pedido 2026-12-13: cada fala so depois da animacao) ele primeiro ENTRA voando do alto,
+## pousa no lugar e grita; so entao fala. Com DUELO_HP golpes ele nao cai: sobe ate o centro da
+## sala, SO ENTAO desafia o pato (falas_fim), deixa cair a chave dourada (chave_rei.tscn) e voa
+## para o topo da torre.
 
 const FALA_SEG := 2.8  # segundos de cada legenda das falas
+const VEL_ENTRADA := 2.5  # px por quadro descendo ate o lugar dele
+const POSE_ENTRADA := 40  # quadros gritando depois de pousar, antes da primeira fala
+const VEL_FUGA := 2.0  # px por quadro subindo ate o centro da sala
 const ChaveReiScene := preload("res://scenes/chave_rei.tscn")
 
 var _corpo: CorpoGaviao
@@ -19,6 +24,8 @@ var _tocar_som: Callable  # (nome: String) -> void
 var _emitir_particulas: Callable  # (tipo: String, pos: Vector2, qtd: int, dir: Vector2) -> void
 var _adicionar_ao_pai: Callable  # (no: Node) -> void: poe a chave ao lado do chefe
 var _remover_chefe: Callable  # () -> void: ele sumiu no alto da torre
+var _pousou := false  # entrada: ja chegou ao lugar (fazendo a pose)
+var _desafiou := false  # fuga: ja chegou ao centro e comecou as falas_fim
 
 
 func _init(corpo: CorpoGaviao, falas_inicio: PackedStringArray, falas_fim: PackedStringArray,
@@ -39,6 +46,43 @@ func ligar(tocar_som: Callable, emitir_particulas: Callable, adicionar_ao_pai: C
 	_remover_chefe = remover_chefe
 
 
+## Duelo: comeca a entrada voando. Devolve false fora do duelo (sem entrada).
+func comecar_entrada() -> bool:
+	if not _corpo.duelo:
+		return false
+	_corpo.state = "entrada"
+	_corpo.timer = 9999  # descendo: o tempo so conta depois de pousar
+	_pousou = false
+	_tocar_som.call("swoop")
+	return true
+
+
+## Desce ate o lugar dele e grita. Devolve true quando acaba a pose (hora das falas).
+func passo_entrada(p: Node2D) -> bool:
+	_corpo.olhar_para(p)
+	if _pousou:
+		return _corpo.timer <= 0
+	_corpo.posicao = _corpo.posicao.move_toward(_corpo.pos_inicial, VEL_ENTRADA)
+	if _corpo.posicao != _corpo.pos_inicial:
+		return false
+	_pousou = true
+	_corpo.timer = POSE_ENTRADA
+	_tocar_som.call("screech")
+	_emitir_particulas.call("pena", _corpo.posicao + Vector2(0, 6), 6, Vector2.ZERO)
+	return false
+
+
+## Pousado, gritando (o desenho troca o voo pelo grito).
+func fazendo_pose() -> bool:
+	return _corpo.state == "entrada" and _pousou
+
+
+## O pato reapareceu fora da arena: a entrada e o desafio voltam a acontecer.
+func reiniciar() -> void:
+	_pousou = false
+	_desafiou = false
+
+
 ## Comeca as falas de antes da luta. Devolve false se nao ha falas (a luta comeca na hora).
 func comecar_falas() -> bool:
 	if _falas_inicio.is_empty():
@@ -56,15 +100,22 @@ func fugir() -> void:
 	_tocar_som.call("screech")
 	_emitir_particulas.call("pena", _corpo.posicao + Vector2(0, -8), 14, Vector2.ZERO)
 	_corpo.state = "fuga"
-	_corpo.timer = roundi(_legendas.legendar(Array(_falas_fim), FALA_SEG) * 60.0)
+	_corpo.timer = 9999  # subindo: as falas so comecam no centro
+	_desafiou = false
 
 
-## Fugindo: paira no meio da arena enquanto fala; depois solta a chave e some no alto.
+## Fugindo: sobe ate o centro da sala, desafia o pato (falas_fim); depois solta a chave e some
+## no alto.
 func passo_fuga(p: Node2D) -> void:
 	var meio := Vector2(_corpo.meio_da_arena(), _corpo.altura_voo)
+	_corpo.olhar_para(p)
+	if not _desafiou:
+		_corpo.posicao = _corpo.posicao.move_toward(meio, VEL_FUGA)
+		if _corpo.posicao == meio:
+			_desafiou = true
+			_corpo.timer = roundi(_legendas.legendar(Array(_falas_fim), FALA_SEG) * 60.0)
+		return
 	if _corpo.timer > 0:
-		_corpo.posicao = _corpo.posicao.move_toward(meio, 2.0)
-		_corpo.olhar_para(p)
 		return
 	if not _corpo.chave_solta:
 		_soltar_chave()

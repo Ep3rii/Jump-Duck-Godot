@@ -64,7 +64,7 @@ func passo() -> void:
 func comecar_luta() -> void:
 	if _corpo.state != "espera":
 		return
-	if _falas.comecar_falas():
+	if _falas.comecar_entrada() or _falas.comecar_falas():
 		return
 	comecar_ataques()
 
@@ -88,7 +88,8 @@ func reiniciar() -> void:
 	_corpo.dives_left = _ritmo.dives()
 	_corpo.timer = 0
 	_corpo.vel = Vector2.ZERO
-	_corpo.posicao = _corpo.pos_inicial
+	_corpo.posicao = _corpo.posicao_de_espera()
+	_falas.reiniciar()
 	_vida.tirar_coracao()
 	_partida.clear_boss()
 
@@ -112,6 +113,8 @@ func _perder_penas() -> void:
 
 func _passo_estado(p: Player) -> void:
 	match _corpo.state:
+		"entrada":
+			_passo_entrada(p)
 		"fala":
 			_passo_fala(p)
 		"fuga":
@@ -140,6 +143,13 @@ func _passo_estado(p: Player) -> void:
 			_passo_atordoado()
 		"transicao":
 			_voo.passo_transicao()
+
+
+func _passo_entrada(p: Player) -> void:
+	if not _falas.passo_entrada(p):
+		return
+	if not _falas.comecar_falas():
+		comecar_ataques()
 
 
 func _passo_fala(p: Player) -> void:

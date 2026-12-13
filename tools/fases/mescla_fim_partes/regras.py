@@ -1,5 +1,5 @@
 """Regras de mescla do mescla_fim.py: em que celula/coluna o chao da proxima fase entra."""
-from mescla_fim_partes.config import BAYER, BAYER4, TAPETE_DIR, TAPETE_ESQ, TAPETE_LISO, TAPETE_MEIO
+from mescla_fim_partes.config import BAYER, BAYER4
 
 
 def entra_celula(col, lin, c0, c1):
@@ -52,15 +52,6 @@ def entra_laje(col, lin, c0, c1):
     """Mesma regra da fase4 (fases_torre_partes.corredor_do_rei): BAYER4[lin % 4][col % 4] / 16 abaixo
     da fracao. Com a largura da sala multipla de 4 as fases ficam em fase no Bayer."""
     return BAYER4[lin % 4][col % 4] / 16.0 < fracao_lajes(col, c0, c1)
-
-
-def tapete_em(x, x0, x1, ponta_esq=True, ponta_dir=True):
-    """Bloco do tapete na coluna x (como gerar_partes.mapa.Mapa.tapete)."""
-    if x == x0 and ponta_esq:
-        return TAPETE_ESQ
-    if x == x1 and ponta_dir:
-        return TAPETE_DIR
-    return TAPETE_LISO if x % 5 == 3 else TAPETE_MEIO
 
 
 def entra(col, c0, c1):

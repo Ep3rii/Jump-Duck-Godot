@@ -1,6 +1,6 @@
 class_name SecaoCutsceneFinal
 extends RefCounted
-## Cutscene final: encontro com a Pata, buque pelas flores, creditos com FIM e ENTER que pula.
+## Cutscene final: encontro com a Pata, buque pelas flores, creditos com FIM e ESPACO que avanca fala a fala.
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -17,7 +17,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	await _cutscene_e_creditos()
-	await _enter_pula()
+	await _espaco_avanca_ate_os_creditos()
 
 
 func _cutscene_e_creditos() -> void:
@@ -50,14 +50,15 @@ func _cutscene_e_creditos() -> void:
 	verifica.check(Game.estado.game_state == "main" and not Game.estado.credits_after_ending, "ESC volta ao menu principal")
 
 
-func _enter_pula() -> void:
-	# pular com ENTER
+func _espaco_avanca_ate_os_creditos() -> void:
 	Game.play_ending()
 	await mundo.wait_room("cutscene_final")
 	await comandos.frames(45)
 	await comandos.press_key(KEY_ENTER)
+	verifica.check(Game.sala.room == "cutscene_final", "ENTER nao pula a cutscene final")
+	await mundo.pular_cutscene()
 	await mundo.wait_room("menu")
 	await comandos.frames(3)
-	verifica.check(Game.estado.game_state == "credits", "ENTER pula a cutscene")
+	verifica.check(Game.estado.game_state == "credits", "ESPACO, fala a fala, leva aos creditos")
 	Game.estado.game_state = "main"
 	Game.estado.credits_after_ending = false

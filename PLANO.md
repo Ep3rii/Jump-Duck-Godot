@@ -169,8 +169,6 @@ Roteiro completo em [ROTEIRO_FASES.md](ROTEIRO_FASES.md): Tutorial (fazenda/moin
 - **Música:** só existe uma (`assets/audio/MP3_SND_Grasslands.mp3`), tocando no jogo inteiro;
   faltam as de menu, fazenda, lago, torre, chefes e final/créditos.
 - **Efeitos sonoros** ainda sintetizados em código (provisórios) e **som ambiente** inexistente.
-- **Interface:** ícone de cada fase na seleção de fases.
-- **Perguntas abertas** C3 e C4 do [ROTEIRO_FASES.md](ROTEIRO_FASES.md#ainda-para-confirmar).
 - **Cuidados de manutenção:** os `tools/arte/revisao_*.py` gravam sem a proteção do
   `gerados.json` (fazer commit antes de rodá-los); subir `version/code` em `export_presets.cfg`
   a cada build publicada; nunca fazer commit do `project.godot` só por fim de linha (ver o

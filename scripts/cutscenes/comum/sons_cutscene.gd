@@ -17,6 +17,14 @@ func _init(tabela: Array, tocar_som: Callable) -> void:
 	_tocar_som = tocar_som
 
 
+## Marca como ja tocados, sem tocar, os sons antes de t: ao avancar para a proxima fala os
+## efeitos do trecho saltado nao saem todos juntos no mesmo quadro.
+func calar_ate(t: float) -> void:
+	for i in _tabela.size():
+		if t >= float(_tabela[i][SEGUNDO]):
+			_tocados[i] = true
+
+
 func tocar_ate(t: float) -> void:
 	for i in _tabela.size():
 		if t < float(_tabela[i][SEGUNDO]) or _tocados.has(i):

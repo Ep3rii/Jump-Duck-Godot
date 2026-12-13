@@ -3,11 +3,11 @@ extends Node2D
 ## entre os bichos e ele da uma flor para ela. Uma sombra cruza o ceu e assusta os bichos; o
 ## Rei Gaviao mergulha, agarra a Pata (a flor cai), provoca o pato e voa para a torre. O pato
 ## guarda a flor, toma coragem e parte para salva-la. Abre o jogo novo (Game.start_new_game) e
-## termina no tutorial (Game.finish_intro). ENTER / ESPACO / ESC pulam.
+## termina no tutorial (Game.finish_intro). ESPACO avanca para a proxima fala.
 ##
 ## Este no e a borda com o autoload Game: monta os modulos de scripts/cutscenes/cutscene_inicial/
 ## (o roteiro em RoteiroInicial; cenario, bichos, sombra, pato, Pata, flor, Rei Gaviao e o susto)
-## e os comuns de scripts/cutscenes/comum/ (relogio, legendas, sons, dica), e os desenha em ordem.
+## e os comuns de scripts/cutscenes/comum/ (relogio, legendas, sons), e os desenha em ordem.
 ## Quem esta de fora usa o modulo direto (intro.relogio.t, intro.pato.animacao(),
 ## intro.flor.posicao()...).
 
@@ -49,16 +49,19 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	relogio.avancar(delta)
+	if PalcoCutscene.pediu_avancar(relogio.t):
+		relogio.t = legendas.inicio_da_proxima(relogio.t, RoteiroInicial.DURATION)
+		sons.calar_ate(relogio.t)
 	pato.atualizar()
 	sons.tocar_ate(relogio.t)
-	if relogio.t >= RoteiroInicial.DURATION or PalcoCutscene.pediu_pular(relogio.t):
+	if relogio.t >= RoteiroInicial.DURATION:
 		encerrar()
 		return
 	queue_redraw()
 	_camada_de_cima.queue_redraw()
 
 
-## Fim da cena (ou pulou): vai para o tutorial.
+## Fim da cena: vai para o tutorial.
 func encerrar() -> void:
 	if _done:
 		return
@@ -78,7 +81,6 @@ func _draw() -> void:
 func _desenhar_camada_de_cima() -> void:
 	susto_coracao.desenhar(_camada_de_cima)
 	legendas.desenhar(_camada_de_cima)
-	DicaPularCutscene.desenhar(_camada_de_cima, Vector2(TelaJanela.TELA), relogio.t)
 
 
 func _montar_modulos() -> void:

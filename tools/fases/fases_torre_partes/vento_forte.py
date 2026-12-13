@@ -65,7 +65,9 @@ def _objetos(f):
     # Faixas com a mascara de +-8 px (conferir_gavioezinhos): G3 no patamar fino 38 (x 320..384,
     # o lance desce na coluna 24) com alcance 24 -> mascara 320..384; G5 no patamar 15 (o lance
     # chega na coluna 10) em meio(14) com alcance 32 -> mascara 192..272.
-    f.add("gaviaozinho", meio(12), px(90) - 20, nome="Gaviaozinho1", alcance=40.0)  # chao de baixo
+    # o 1 saiu do pe da escada E (pedido 2026-12-13: atrapalhava a primeira subida) e guarda o
+    # salao opcional embaixo da torre D, entre a vida e a flor
+    f.add("gaviaozinho", meio(24), px(90) - 20, nome="Gaviaozinho1", alcance=40.0)  # salao de baixo da D
     f.add("aguia", meio(24), px(56) - 80)
     f.add("gaviaozinho", meio(21) + 8, px(38) - 20, nome="Gaviaozinho3", alcance=24.0)  # patamar 38
     f.add("gaviaozinho", meio(17), px(30), nome="Gaviaozinho4", alcance=16.0)

@@ -10,6 +10,8 @@ MAX_FALL = 6.0          # player/corpo_pato.gd QUEDA_MAX
 BUFFER = 6              # quadros do buffer de pulo
 QUIQUE = 0.8            # quique do pisao = spd_pulo * 0.8 (player/dano_pato.gd QUIQUE_DO_PISAO)
 QUEDA_DANO = 96         # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
+PICO_QUADROS = 12       # player/corpo_pato.gd PICO_QUADROS (pausa no pico, pedido 2026-12-13)
+PICO_ANDAR = 0.5        # player/corpo_pato.gd PICO_ANDAR (anda a metade na pausa)
 
 
 def bate_estrito(r, solidos):
@@ -38,6 +40,7 @@ class Pato:
         self.sol = solidos
         self.spd_pulo = SPD_PULO if spd_pulo is None else spd_pulo
         self.pulou = 0  # pulos que sairam de fato
+        self.pico = 0  # quadros que faltam da pausa no pico
 
     def mask(self, px, py):
         rx, ry = arredonda_godot(px), arredonda_godot(py)
@@ -72,14 +75,27 @@ class Pato:
             self.spdv = 0.0
         self.y += self.spdv
 
+    def _cair_com_pico(self):
+        """CorpoPato.cair_com_pico: parado PICO_QUADROS no ar quando para de subir."""
+        if self.pico > 0 and self.spdv == 0.0:
+            self.pico -= 1
+            return
+        self.pico = 0
+        subia = self.spdv < 0.0
+        self.spdv = min(self.spdv + GRAVIDADE, MAX_FALL)
+        if subia and self.spdv >= 0.0:
+            self.spdv = 0.0
+            self.pico = PICO_QUADROS
+
     def passo(self, move, aperta):
         """Um _physics_process de _step_alive (move -1/0/1, aperta = just_pressed do PULO)."""
-        self.spdh = move * SPD_PLAYER
+        self.spdh = move * SPD_PLAYER * (PICO_ANDAR if self.pico > 0 else 1.0)
         self._move_x()
         if self.no_chao():
             self.pulos = 2
+            self.pico = 0
         else:
-            self.spdv = min(self.spdv + GRAVIDADE, MAX_FALL)
+            self._cair_com_pico()
         self.buffer = BUFFER if aperta else max(0, self.buffer - 1)
         if self.buffer > 0 and self.pulos > 0:
             self.spdv = self.spd_pulo

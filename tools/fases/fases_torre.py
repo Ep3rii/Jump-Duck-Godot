@@ -42,9 +42,10 @@ O desenho de cada fase fica em tools/fases/fases_torre_partes/ (um modulo por fa
 escadas e as pecas comuns); aqui so o catalogo que o gerar.py usa."""
 from fases_torre_partes.corredor_do_rei import corredor_do_rei
 from fases_torre_partes.escadaria import escadaria
+from fases_torre_partes.poco_alto import poco_alto
 from fases_torre_partes.sala_do_trono import sala_do_trono
 from fases_torre_partes.topo_da_torre import topo_da_torre
 from fases_torre_partes.vento_forte import vento_forte
 
 FASES = {"fase4": corredor_do_rei, "fase5": sala_do_trono, "fase6": escadaria,
-         "fase7": vento_forte, "fase_final": topo_da_torre}
+         "fase7": vento_forte, "fase8": poco_alto, "fase_final": topo_da_torre}

@@ -69,6 +69,10 @@ func _fases_depois_de_zerar() -> void:
 	verifica.check(labels == ["CONTINUAR", "NOVO JOGO", "FASES", "OPÇÕES", "SAIR"], "depois de zerar aparece FASES (%s)" % [labels])
 	Game.acoes_menu.executar("FASES")
 	verifica.check(Game.estado.game_state == "levels", "FASES abre a selecao")
+	var icones: Texture2D = load("res://scripts/nucleo/sprites.gd").art(TelaFasesUi.ICONES)
+	verifica.check(icones != null and icones.get_width() == 9 * (TelaFasesUi.ICONE_TRANCADA + 1) and icones.get_height() == 9
+		and TelaFasesUi.icone_da_fase(3, true) == 3 and TelaFasesUi.icone_da_fase(3, false) == TelaFasesUi.ICONE_TRANCADA,
+		"cada fase tem o seu icone de 9x9 na selecao (e o cadeado nas trancadas)")
 	var lv: Array = Game.layout_menus.atual()
 	var extra := 1 if OS.is_debug_build() else 0  # LABORATÓRIO
 	verifica.check(lv.size() == Game.fases.lista.size() + 1 + extra and lv[0]["label"] == "TUTORIAL",
@@ -103,8 +107,8 @@ func _continuar_abre_a_cutscene() -> void:
 	await mundo.wait_room("cutscene_inicial")
 	verifica.check(Game.estado.game_state == "cutscene" and not Game.estado.in_level, "CONTINUAR na fase 1 abre a cutscene inicial")
 	await comandos.frames(10)
-	arvore.current_scene.relogio.t = 1.0  # (so pula depois de 0,5 s de cutscene)
-	await comandos.press_key(KEY_ENTER)  # pula a cutscene
+	arvore.current_scene.relogio.t = 1.0  # (so avanca depois de 0,5 s de cutscene)
+	await mundo.pular_cutscene()
 	await mundo.wait_level()
 	verifica.check(Game.estado.in_level and Game.estado.current_level_name == ArquivosTeste.FIXTURE, "CONTINUAR entra na fase depois da cutscene")
 	Game.go_to_menu()

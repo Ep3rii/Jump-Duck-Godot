@@ -79,7 +79,7 @@ func stomp_line_y() -> float:
 
 func harmful() -> bool:
 	return hp > 0 and not is_hurt() and corpo.carencia <= 0 \
-		and not (corpo.state in ["preso", "ferido", "espera", "desmaio", "desmaiado"])
+		and not (corpo.state in ["preso", "tonto", "ferido", "espera", "desmaio", "desmaiado"])
 
 
 func hit(damage: int = 1) -> void:

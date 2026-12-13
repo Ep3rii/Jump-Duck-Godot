@@ -81,7 +81,8 @@ func passo() -> void:
 
 
 func _andar(vento_x: float) -> void:
-	_corpo.spdh = _corpo.move * CorpoPato.SPD_ANDANDO + vento_x
+	var passo := CorpoPato.SPD_ANDANDO * (CorpoPato.PICO_ANDAR if _corpo.pico_restante > 0 else 1.0)
+	_corpo.spdh = _corpo.move * passo + vento_x
 	if _corpo.carrying == null and _corpo.move != 0 and _corpo.spdh != 0.0:
 		_carga.empurrar_caixas()
 	var no_chao := _colisao.no_chao()
@@ -93,11 +94,12 @@ func _cair_ou_pousar() -> void:
 	if _colisao.no_chao():
 		_pousar()
 		_corpo.pulos = 2
+		_corpo.pico_restante = 0
 		_poeira_correndo()
 		return
 	if _corpo.spdv >= 0.0 and _corpo.fall_start_y < 0.0:
 		_corpo.fall_start_y = _corpo.posicao.y
-	_corpo.cair_um_quadro()
+	_corpo.cair_com_pico()
 
 
 ## No chao depois de uma queda: dano se foi alta, poeira e "land" se passou de 10 px.

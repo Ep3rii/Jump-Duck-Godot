@@ -1,11 +1,11 @@
 class_name PalcoCutscene
 extends RefCounted
 ## Montagem comum das cutscenes (cutscene_inicial.gd e cutscene.gd): a camera parada, a camada de
-## cima (textos, coracoes e o "!") e o pedido de pular com ENTER / ESPACO / ESC.
+## cima (textos, coracoes e o "!") e o pedido de avancar para a proxima fala com ESPACO.
 
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
-## A tecla que abriu a cena (ENTER no menu) nao pode pula-la logo no primeiro quadro.
-const PULAR_DEPOIS_DE := 0.5
+## A tecla que abriu a cena nao pode avancar a primeira fala logo no primeiro quadro.
+const AVANCAR_DEPOIS_DE := 0.5
 
 
 ## Camera parada com o canto de cima/esquerda em 'canto' (px do mundo).
@@ -29,9 +29,9 @@ static func criar_camada_de_cima(pai: Node, z: int, ao_desenhar: Callable) -> No
 	return camada
 
 
-## O jogador pediu para pular a cena (depois de PULAR_DEPOIS_DE s).
-static func pediu_pular(t: float) -> bool:
-	if t <= PULAR_DEPOIS_DE:
+## O jogador pediu a proxima fala (depois de AVANCAR_DEPOIS_DE s). Decisao do dono: so a tecla
+## de pular (ESPACO) avanca, fala a fala; ENTER e ESC nao pulam a cena inteira.
+static func pediu_avancar(t: float) -> bool:
+	if t <= AVANCAR_DEPOIS_DE:
 		return false
-	return Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("pause") \
-		or Input.is_action_just_pressed("jump")
+	return Input.is_action_just_pressed("jump")

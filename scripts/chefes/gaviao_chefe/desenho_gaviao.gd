@@ -10,12 +10,14 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 var _corpo: CorpoGaviao
 var _vida: VidaGaviao
 var _mergulho: MergulhoGaviao
+var _falas: FalasGaviao
 
 
-func _init(corpo: CorpoGaviao, vida: VidaGaviao, mergulho: MergulhoGaviao) -> void:
+func _init(corpo: CorpoGaviao, vida: VidaGaviao, mergulho: MergulhoGaviao, falas: FalasGaviao) -> void:
 	_corpo = corpo
 	_vida = vida
 	_mergulho = mergulho
+	_falas = falas
 
 
 ## Quadro da arte para o estado atual.
@@ -30,6 +32,9 @@ func quadro() -> int:
 			return TiraGaviao.B_ATORDOADO + int(a / 2.0) % 16
 		"aviso":
 			return _quadro_grito()
+		"entrada":
+			if _falas.fazendo_pose():
+				return _quadro_grito()
 		"carga_aviso":
 			# pairando baixo e raspando as garras no chao (arte antiga: o bloco do grito)
 			return _bloco_ou(TiraGaviao.B_RASPAR, TiraGaviao.B_GRITO) + int(a) % 16

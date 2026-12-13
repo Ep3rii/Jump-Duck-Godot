@@ -98,7 +98,7 @@ func quadro() -> int:
 			q = Q_SALTO + clampi(int(remap(_corpo.vy, -v0, v0, 0.0, 15.0)), 0, 15)
 		"mordida_aviso", "mordida":
 			q = Q_MORDIDA + clampi(int(_corpo.mouth * 15.0), 0, 15)
-		"preso":
+		"preso", "tonto":  # tonto: se debate no vazio, com as estrelinhas do preso
 			q = Q_PRESO + int(a * PRESO_FPS / 60.0) % 16
 		"ferido":
 			# pisao: amassado com o POW, grita de olhos apertados, sacode a cabeca e volta (1 vez)

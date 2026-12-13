@@ -41,6 +41,12 @@ func _sala_do_trono() -> void:
 	_rei = mundo.node("Entidades/Gaviao")
 	_arena = mundo.node("Mecanicas/ArenaChefe")
 	verifica.check(_rei.duelo and _rei.max_hp == 5, "o duelo tem 5 golpes")
+	var portao_x: float = _arena.retangulo.position.x
+	var checkpoint_antes := false
+	for c in arvore.get_nodes_in_group("checkpoint"):
+		checkpoint_antes = checkpoint_antes or (c.position.x < portao_x and c.position.x > portao_x - 128.0)
+	verifica.check(checkpoint_antes, "checkpoint logo antes da sala do Rei (portao em x=%.0f)" % portao_x)
+	verifica.check(_rei.position.y < _arena.retangulo.position.y, "antes da luta o Rei esta fora da sala, no alto (y=%.0f)" % _rei.position.y)
 	await torre.confere_chegada(Vector2(72, 240))
 	mundo.parar_inimigos()
 	_saida_fase = mundo.node("Itens/Saida")
@@ -63,10 +69,16 @@ func _subida_ate_a_saida() -> void:
 func _falas_antes_do_duelo() -> void:
 	print("-- falas antes do duelo")
 	mundo.reset_player(Vector2(1260, 240))
-	for i in 150:
+	var viu_entrada := false
+	var falou_antes_de_pousar := false
+	for i in 400:
 		if _rei.corpo.state == "fala":
 			break
+		viu_entrada = viu_entrada or _rei.corpo.state == "entrada"
+		falou_antes_de_pousar = falou_antes_de_pousar or not Game.legendas.fila.is_empty()
 		await comandos.frames(1)
+	verifica.check(viu_entrada and not falou_antes_de_pousar and _rei.position == _rei.corpo.pos_inicial,
+		"o Rei entra voando e pousa antes de falar (%s)" % _rei.position)
 	var fala: String = Game.legendas.atual().get("texto", "")
 	verifica.check(_rei.corpo.state == "fala" and not _rei.harmful() and fala.begins_with("REI GAVIÃO"),
 		"o Rei fala antes do duelo, na caixa de texto (%s)" % fala)
@@ -121,8 +133,15 @@ func _pisao_no_mergulho() -> void:
 func _fuga_e_chave_dourada() -> void:
 	verifica.check(is_instance_valid(_rei) and _rei.corpo.state == "fuga" and _rei.hp == 0,
 		"5 golpes: o Rei desiste e foge (nao morre)")
+	verifica.check(Game.legendas.fila.is_empty(), "logo depois do ultimo pisao ainda nao ha fala")
+	var meio := Vector2(_rei.corpo.meio_da_arena(), _rei.corpo.altura_voo)
+	for i in 300:
+		if not Game.legendas.fila.is_empty():
+			break
+		await comandos.frames(1)
 	var fala: String = Game.legendas.atual().get("texto", "")
-	verifica.check(fala.begins_with("REI GAVIÃO"), "ele desafia o pato antes de ir (%s)" % fala)
+	verifica.check(fala.begins_with("REI GAVIÃO") and _rei.position == meio,
+		"ele sobe ao centro da sala e so entao desafia o pato (%s em %s)" % [fala, _rei.position])
 	var chave: Node2D = null
 	for i in 900:
 		if Game.estado.dialogo_congelado:

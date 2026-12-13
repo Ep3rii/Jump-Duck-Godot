@@ -5,9 +5,9 @@ import re
 
 import cena_util as cu
 from mescla_fim_partes.config import (BREJO_ID, BREJO_TRES, LAJES_SEGUINTE, MESCLA_BREJO,
-                                      PEDRA_ID, TAPETE_INICIO, TERRA, UMIDA_ID, UMIDA_TRES)
+                                      PEDRA_ID, TERRA, UMIDA_ID, UMIDA_TRES)
 from mescla_fim_partes.regras import (entra, entra_celula, entra_laje, entra_mancha, entra_par,
-                                      fracao_lajes, tapete_em)
+                                      fracao_lajes)
 from mescla_fim_partes.texto_cena import garante_ext, garante_ext_pedra, poe_camada
 
 BLOCO_CHEIO = (0, 1, 3, 0)  # bloco cheio; o auto-tile do level.gd escolhe o desenho
@@ -64,33 +64,6 @@ def chao_terra(s, fase, head, cells, c0, c1, cols, tset):
                       '[node name="ChaoSeguinte" type="TileMapLayer" parent="."]',
                       ["z_index = -799", 'tile_map_data = PackedByteArray("%s")' % cu.empacota(head, enfeite),
                        "tile_set = %s" % tset])
-
-
-def _tapete_do_comeco(s, fase, cells):
-    """Chao do pato no comeco: o tapete vem da borda (sem ponta na esquerda)."""
-    i0, i1 = TAPETE_INICIO[fase]
-    m_p = re.search(r'\[node name="Player"[^\n]*\]\nposition = (Vector2\([^)]*\))', s)
-    lin = int(cu.vec(m_p.group(1))[1] // 16)
-    for x in range(i0, i1 + 1):
-        assert (x, lin) in cells and (x, lin - 1) not in cells, "tapete do comeco sem chao"
-        ax, ay = tapete_em(x, i0, i1, ponta_esq=False)
-        cells[(x, lin)] = (0, ax, ay, 0)
-
-
-def chao_tapete(s, fase, head, cells, c0, c1, cols, tset):
-    """Tipo "tapete": o topo da plataforma da saida (e do comeco, com TAPETE_INICIO) vira tapete."""
-    topo_y = int(cu.vec(cu.prop(s, "Saida", "position"))[1] // 16)  # chao da placa
-    assert (c0, topo_y) in cells and (c0, topo_y - 1) not in cells, "plataforma do tapete?"
-    for x in range(c0, c1 + 1):
-        if (x, topo_y) in cells:
-            # a outra ponta sai da sala: so meio (como gerar_partes.mapa.Mapa.tapete com ponta_dir=False)
-            ax, ay = tapete_em(x, c0, c1, ponta_dir=False)
-            cells[(x, topo_y)] = (0, ax, ay, 0)
-    if fase in TAPETE_INICIO:
-        _tapete_do_comeco(s, fase, cells)
-    s = cu.troca_celulas(s, "Terreno", head, cells)
-    s = cu.tira_no(s, "TerrenoSeguinte")
-    return cu.tira_no(s, "ChaoSeguinte")
 
 
 def chao_nenhum(s, fase, head, cells, c0, c1, cols, tset):

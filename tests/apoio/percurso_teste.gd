@@ -21,9 +21,9 @@ func grounded() -> bool:
 	return Solids.hits(Solids.snapshot(_arvore), Rect2(p.position.x - 7.0, p.position.y, 15.0, 1.0))
 
 
-## Corre para um lado e pula sempre que o chao acaba logo a frente. Para ao passar de stop_x
-## (se dado) e espera pousar.
-func run_and_hop(key: Key, n: int, stop_x: float = NAN) -> void:
+## Corre para um lado e pula sempre que o chao acaba 'antecipa' px a frente. Para ao passar de
+## stop_x (se dado) e espera pousar.
+func run_and_hop(key: Key, n: int, stop_x: float = NAN, antecipa: float = 12.0) -> void:
 	var d := 1.0 if key == KEY_RIGHT else -1.0
 	_comandos.key_event(key, true)
 	for i in n:
@@ -31,7 +31,7 @@ func run_and_hop(key: Key, n: int, stop_x: float = NAN) -> void:
 		if not is_nan(stop_x) and (p.position.x - stop_x) * d >= 0.0:
 			break
 		var ahead := Solids.hits(Solids.snapshot(_arvore),
-			Rect2(p.position.x + d * 12.0, p.position.y, 2.0, 1.0))
+			Rect2(p.position.x + d * antecipa, p.position.y, 2.0, 1.0))
 		if grounded() and not ahead:
 			_comandos.key_event(KEY_SPACE, true)
 			await _comandos.frames(1)

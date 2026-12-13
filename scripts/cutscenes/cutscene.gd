@@ -1,12 +1,12 @@
 extends Node2D
 ## Cutscene final (cena "cutscene_final"): no topo da torre o pato encontra a Pata, entrega o que
 ## colheu na aventura e os dois olham o por do sol. O cenario e o casal escurecem em degraus de luz
-## (LuzPoente). ENTER / ESPACO / ESC pulam; no fim chama Game.finish_ending() (vai para os
+## (LuzPoente). ESPACO avanca para a proxima fala; no fim chama Game.finish_ending() (vai para os
 ## creditos).
 ##
 ## Este no e a borda com o autoload Game: monta os modulos de scripts/cutscenes/cutscene_final/
 ## (o roteiro em RoteiroFinal; ceu, topo da torre, pato, Pata, buque, casal, coracoes e o FIM) e
-## os comuns de scripts/cutscenes/comum/ (relogio, legendas, sons, dica), e os desenha em ordem.
+## os comuns de scripts/cutscenes/comum/ (relogio, legendas, sons), e os desenha em ordem.
 ## Quem esta de fora usa o modulo direto (cena.relogio.t, cena.pato.x(), cena.buque.nivel...).
 
 var relogio: RelogioCutscene
@@ -46,16 +46,19 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	relogio.avancar(delta)
+	if PalcoCutscene.pediu_avancar(relogio.t):
+		relogio.t = legendas.inicio_da_proxima(relogio.t, RoteiroFinal.DURATION)
+		sons.calar_ate(relogio.t)
 	pato.atualizar(casal.visivel())
 	sons.tocar_ate(relogio.t)
-	if relogio.t >= RoteiroFinal.DURATION or PalcoCutscene.pediu_pular(relogio.t):
+	if relogio.t >= RoteiroFinal.DURATION:
 		encerrar()
 		return
 	queue_redraw()
 	_camada_de_cima.queue_redraw()
 
 
-## Fim da cena (ou pulou): creditos com "FIM".
+## Fim da cena: creditos com "FIM".
 func encerrar() -> void:
 	if _done:
 		return
@@ -82,7 +85,6 @@ func _desenhar_camada_de_cima() -> void:
 	coracoes.desenhar(_camada_de_cima)
 	legendas.desenhar(_camada_de_cima)
 	LetreiroFimCutscene.desenhar(_camada_de_cima, relogio)
-	DicaPularCutscene.desenhar(_camada_de_cima, RoteiroFinal.CANTO_DE_BAIXO, relogio.t)
 
 
 func _montar_modulos(nivel_buque: int) -> void:

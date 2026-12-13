@@ -16,7 +16,6 @@ AJUSTES = {
     "fase3": (True, "portal_torre", "portal_pantano"),
     "fase6": (False, "portal_vento", "portal_escadaria"),
     "fase7": (False, "portal_poco", "portal_vento"),
-    "fase8": (False, "portal_topo", "portal_poco"),
 }
 
 def cells_of(s):

@@ -1,15 +1,14 @@
 """mescla(fase): placa de saida, entrada andando, paisagem e chao do fim de uma fase feita a mao
 (ver a docstring do mescla_fim.py)."""
 import cena_util as cu
-from mescla_fim_partes.chao import (chao_brejo, chao_lajes, chao_nenhum, chao_pedra, chao_tapete,
-                                    chao_terra)
+from mescla_fim_partes.chao import chao_brejo, chao_lajes, chao_nenhum, chao_pedra, chao_terra
 from mescla_fim_partes.config import (BREJO_ID, FASES, LAJES_SEGUINTE, PAISAGEM, PEDRA_ID,
                                       TRANSICAO, UMIDA_ID)
 from mescla_fim_partes.texto_cena import comeco_da_fase, tira_ext
 
 # tipo do chao -> funcao que refaz o chao do fim (mesma assinatura em mescla_fim_partes.chao)
 CHAO_POR_TIPO = {"pedra": chao_pedra, "lajes": chao_lajes, "terra": chao_terra,
-                 "tapete": chao_tapete, "brejo": chao_brejo, "nenhum": chao_nenhum}
+                 "brejo": chao_brejo, "nenhum": chao_nenhum}
 
 
 def _placa_e_entrada(s, entrada):

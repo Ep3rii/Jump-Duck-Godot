@@ -4,6 +4,7 @@ extends RefCounted
 ## 1. nadando: submerso, vai para baixo do pato (NadoJacare);
 ## 2. aviso: bolhas na superficie marcam o ponto; salto: pula da agua contra as plataformas
 ##    (de 2 a 4 saltos por ciclo, mais saltos com menos vida);
+##    um salto que erra o pato deixa ele tonto 2 s (MordidaJacare.atordoar) antes do proximo;
 ## 3. mordida presa no tronco (MordidaJacare): aviso do bote, bote e, se o pato escapou, preso.
 ## Pisado, mergulha ferido e o ciclo recomeca (VidaJacare); derrotado, desmaia (DesmaioJacare).
 ## A luta comeca pela arena (arena_chefe.gd, Mecanicas/ArenaChefe da fase 3): quando os portoes
@@ -19,6 +20,7 @@ var _desmaio: DesmaioJacare
 var _partida: Partida
 var _tocar_som: Callable  # (nome: String) -> void
 var _achar_pato: Callable  # () -> Player (null sem pato)
+var _salto_acertou := false  # o corpo do salto em curso encostou no pato
 
 
 func _init(corpo: CorpoJacare, nado: NadoJacare, mordida: MordidaJacare, vida: VidaJacare,
@@ -131,6 +133,8 @@ func _passo_estado(p: Player) -> void:
 			_passo_mordida(p)
 		"preso":
 			_passo_preso(p)
+		"tonto":
+			_passo_tonto(p)
 		"ferido":
 			_passo_ferido(p)
 
@@ -142,12 +146,27 @@ func _passo_nadando() -> void:
 
 func _passo_aviso(p: Player) -> void:
 	if _corpo.timer <= 0:
+		_salto_acertou = false
 		_nado.start_leap(p)
 
 
 func _passo_salto(p: Player) -> void:
-	if _nado.passo_salto():
-		_escolher_proximo_alvo(p)
+	if p != null and _corpo.mascara().intersects(p.get_mask()):
+		_salto_acertou = true
+	if not _nado.passo_salto():
+		return
+	if not _salto_acertou:
+		_mordida.atordoar()
+		return
+	_escolher_proximo_alvo(p)
+
+
+func _passo_tonto(p: Player) -> void:
+	if not _mordida.passo_tonto():
+		return
+	_corpo.state = "nadando"
+	_corpo.carencia = MordidaJacare.SOLTOU_TIME  # afundando: nao machuca quem pisou e ficou em cima
+	_escolher_proximo_alvo(p)
 
 
 func _passo_mordida(p: Player) -> void:

@@ -29,6 +29,7 @@ func rodar() -> void:
 	_lago_de_portao_a_portao()
 	await _entrada_fecha_a_arena()
 	await _ciclo_sozinho()
+	await _salto_errado_atordoa()
 	await _troncos_boiando()
 	await _pisao_e_mordida()
 	await _sem_canto_seguro()
@@ -125,12 +126,37 @@ func _ciclo_sozinho() -> void:
 		if seen.has("preso"):
 			break
 	Game.partida.debug_invincible = false
-	verifica.check(seen.has("aviso") and seen.has("salto") and seen.has("mordida_aviso") and seen.has("mordida")
-		and seen.has("preso") and not seen.has("dor"),
-		"ciclo: bolhas, salto, aviso do bote e mordida presa no tronco, sem dor de dente (%s)" % [seen.keys()])
+	# (os saltos acertam o pato invencivel: o tonto do salto errado fica em _salto_errado_atordoa)
+	verifica.check(seen.has("aviso") and seen.has("salto") and seen.has("mordida_aviso")
+		and seen.has("mordida") and seen.has("preso") and not seen.has("dor"),
+		"ciclo: bolhas, salto, aviso do bote e mordida presa no tronco (%s)" % [seen.keys()])
 	var arte_j: Texture2D = load("res://scripts/nucleo/sprites.gd").art("chefe_jacare")
 	verifica.check(arte_j != null and arte_j.get_width() == 88 * _jacare.desenho.QUADROS and arte_j.get_height() == 36 * 5
 		and _jacare.desenho.QUADROS == 112, "arte nova do jacare: quadros de 88x36 (boca longa), 7 estados de 16 e 5 linhas de dano")
+
+
+## Pedido 2026-12-13: todo ataque que erra o pato deixa o jacare atordoado (~2 s), sem machucar
+## e com o pisao valendo; depois ele volta a nadar e segue o ciclo (os saltos que faltam).
+func _salto_errado_atordoa() -> void:
+	print("-- salto errado: jacare atordoado")
+	mundo.reset_player(Vector2(842, 310))
+	_jacare.position = Vector2(1100, _jacare.position.y)
+	_jacare.corpo.target_x = 1100.0
+	_jacare.corpo.leaps_left = 2
+	_jacare.ciclo.force_state("aviso", 1)
+	var vidas := Game.partida.player_lives
+	var tonto_em := -1
+	for i in 120:
+		await comandos.frames(1)
+		if _jacare.corpo.state == "tonto":
+			tonto_em = i
+			break
+	await comandos.frames(2)
+	verifica.check(tonto_em >= 0 and Game.partida.player_lives == vidas and not _jacare.harmful()
+		and _jacare.vida.pode_levar_golpe(), "salto que erra: jacare atordoado, sem machucar e pisavel (%s)" % _jacare.corpo.state)
+	await comandos.frames(MordidaJacare.TONTO_TIME)
+	verifica.check(_jacare.corpo.state == "nadando" and _jacare.corpo.leaps_left == 1,
+		"passado o atordoamento ele volta a nadar para o proximo salto (%s, saltos %d)" % [_jacare.corpo.state, _jacare.corpo.leaps_left])
 
 
 func _troncos_boiando() -> void:

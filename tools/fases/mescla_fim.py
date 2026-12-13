@@ -1,5 +1,5 @@
-"""Fim de fase nas cenas feitas a mao (as que o gerar.py nao grava): tutorial, fase1, fase2,
-fase3 e fase8. Idempotente (pode rodar de novo).
+"""Fim de fase nas cenas feitas a mao (as que o gerar.py nao grava): tutorial, fase1, fase2 e
+fase3. Idempotente (pode rodar de novo).
 
 Para cada fase:
   - Saida vira a PLACA COM SETA (saida.gd): tira o "portal" antigo; some a decoracao SetaSaida
@@ -14,9 +14,6 @@ Para cada fase:
                 chao, em quadriculado; level.gd troca os blocos pelos de topo de terra batida
                 (cenario/estrada.png, tools/arte/revisao_16_estrada.py) e tira os tufos do
                 ambiente de cima dela;
-      "tapete": o topo da plataforma da saida vira piso com tapete (pedra, linha 11); com
-                TAPETE_INICIO, o chao do comeco tambem (o fim da fase anterior, fase7, termina
-                no tapete ate a borda);
       "lajes":  fim do brejo -> base da torre (fase3 -> fase4, que COMECA ao ar livre na lama
                 com lajes de pedra): lajes de pedra ("TerrenoSeguinte", pedra_solida.tres) na
                 lama, celula a celula no MESMO Bayer 4x4 da fase4 (corredor_do_rei._pedra_na_lama),

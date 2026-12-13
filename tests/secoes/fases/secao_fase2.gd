@@ -89,7 +89,7 @@ func _flor_e_folego() -> void:
 func _margem_e_caixa_boiando() -> void:
 	# sair da agua pulando para a margem
 	mundo.reset_player(Vector2(220, 310))
-	await comandos.play(40, [KEY_LEFT], {2: KEY_SPACE})
+	await comandos.play(55, [KEY_LEFT], {2: KEY_SPACE})  # (com a pausa de 0,2 s no pico)
 	verifica.check(mundo.player().corpo.swim == "none" and mundo.player().position.y == 304.0 and mundo.player().position.x < 208.0,
 		"ESPACO sai da agua para a margem (%s)" % [mundo.player().position])
 
