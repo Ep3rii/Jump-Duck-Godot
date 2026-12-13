@@ -139,6 +139,8 @@ def corredor_do_rei():
     _objetos(f, Y)
     # tochas so por dentro (do lado de fora nao ha parede atras delas)
     tochas_auto(f, evita=[(0, 0, px(FACHADA[1] + 1), px(F))])
-    pena_escondida(f)
+    # (15 = piso do corredor; da coluna 100 em diante: a segunda colina, perto do fim, longe da
+    # escada que o pato sobe no comeco)
+    pena_escondida(f, col_de=100, acima_de=15)
     return f
 

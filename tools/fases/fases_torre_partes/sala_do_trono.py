@@ -74,5 +74,5 @@ def sala_do_trono():
     saida(f, F - 3, exige_chave_rei=True)
     # nada de tocha dentro da arena (as grades e o trono ja enchem a tela)
     tochas_auto(f, evita=[(px(74), 0, px(98), px(F))])
-    pena_escondida(f, col_ate=70)  # fora da arena do duelo
+    pena_escondida(f, col_ate=70, acima_de=15)  # fora da arena do duelo e do piso do corredor
     return f

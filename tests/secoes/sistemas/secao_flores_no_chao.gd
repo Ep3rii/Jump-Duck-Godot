@@ -84,5 +84,14 @@ func _apoiada(snap: Array, n: Node2D) -> bool:
 		# na linha d'agua ou fincada na lama (a base ate 8 px abaixo da superficie)
 		var na_agua := arvore.get_nodes_in_group("agua").any(func(w): return absf(w.surface_y() - p.y) <= 8.0)
 		return na_agua or Solids.hits(snap, Rect2(p.x - 3.0, p.y - 8.0, 6.0, 16.0), [n])
-	var pe := Rect2(p.x - 3.0, p.y, 6.0, 2.0)
-	return Solids.hits_pe(snap, pe, p.y, [n])
+	# a base inteira tem de pisar em algo (um toco com metade no vazio nao conta como apoiado)
+	for dx: float in _pontos_da_base(n):
+		if not Solids.hits_pe(snap, Rect2(p.x + dx - 1.0, p.y, 2.0, 2.0), p.y, [n]):
+			return false
+	return true
+
+
+## Pontos (x relativo a origem) da base da peca que precisam de chao.
+func _pontos_da_base(n: Node2D) -> Array[float]:
+	var meia := 6.0 if n is Decoracao else 3.0
+	return [-meia, 0.0, meia]

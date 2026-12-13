@@ -69,7 +69,8 @@ def _erros_do_objeto(fase, tipo, nome, x, y, props):
     erros = []
     if tipo in EM_PE and not fase.apoio(x, y):
         erros.append("%s %s em (%s, %s) nao esta em cima de chao/degrau" % (tipo, nome, x, y))
-    if tipo in EM_PE and not fase.livre(x - 4, y - 12, x + 4, y, ignora_degraus=True):
+    # (a pena dourada fica num nicho da ParedeFalsa: as celulas dela so saem no jogo)
+    if tipo in EM_PE and tipo != "pena_dourada" and not fase.livre(x - 4, y - 12, x + 4, y, ignora_degraus=True):
         erros.append("%s %s em (%s, %s) esta dentro de um tile" % (tipo, nome, x, y))
     if tipo == "decoracao" and props.get("tipo") == TOCHA and not fase.livre(x - 4, y - 13, x + 4, y + 3):
         erros.append("tocha %s em (%s, %s) encosta num tile" % (nome, x, y))

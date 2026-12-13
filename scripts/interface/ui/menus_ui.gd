@@ -8,8 +8,10 @@ extends RefCounted
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
 const CENTRO_X := 160.0
-## Logo no canto de cima a esquerda do mapa (o desenho deixa x 8..136, y 6..38 livres).
-const LOGO_CENTRO := Vector2(72, 22)
+## Logo no alto do menu principal, centrado em cima dos botoes.
+const LOGO_CENTRO := Vector2(160, 40)
+## Painel atras dos botoes do menu principal (LayoutMenus._principal).
+const PAINEL_PRINCIPAL := Rect2(84, 80, 152, 98)
 ## Telas do menu (fora da fase) desenhadas sobre o mapa.
 const TELAS_NO_MAPA: Array[String] = ["main", "levels", "confirmar_novo", "credits", "controls", "settings"]
 
@@ -66,14 +68,16 @@ func desenha(state: String, now: int, inicio_estado_ms: int) -> void:
 func _desenha_tela(state: String, layout: Array, sel: int, now: int, inicio_estado_ms: int) -> int:
 	match state:
 		"main":
-			mapa.desenha_marcos(-1)
-			mapa.desenha_pato(mapa.fase_atual(), now)
+			# so o logo e os botoes (num painel, para nao embolar com o desenho do mapa); o mapa
+			# com os marcos e a tela do JOGAR (TelaFasesUi)
 			logo.desenha(LOGO_CENTRO.x, LOGO_CENTRO.y, now)
+			moldura.painel(PAINEL_PRINCIPAL.position.x, PAINEL_PRINCIPAL.position.y,
+				PAINEL_PRINCIPAL.end.x, PAINEL_PRINCIPAL.end.y)
 		"levels":
 			return fases.desenha(layout, sel, now)
 		"confirmar_novo":
 			moldura.painel(60, 48, 260, 156)
-			moldura.titulo(52, "NOVO JOGO")
+			moldura.titulo(52, "APAGAR PROGRESSO")
 			_pincel.texto(CENTRO_X, 84, "COMEÇAR DO ZERO?", Color.WHITE, PixelFont.CENTER)
 			_pincel.texto(CENTRO_X, 98, "O PROGRESSO SERÁ APAGADO", CoresUi.COL_YELLOW, PixelFont.CENTER)
 		"credits":

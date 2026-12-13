@@ -25,7 +25,7 @@ func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, config: Con
 
 ## Desenha a tela; devolve a partir de qual botao o laco generico segue.
 func desenha(layout: Array, sel: int, now: int) -> int:
-	_moldura.painel(30, 6, 290, 176)
+	_moldura.painel(30, 4, 290, 179)
 	_moldura.titulo(10, "OPÇÕES")
 	var valores: Array[String] = [_nome_modo(), _nome_resolucao()]
 	var volumes: Array[int] = [_config.music_volume, _config.sfx_volume]
@@ -40,9 +40,9 @@ func desenha(layout: Array, sel: int, now: int) -> int:
 			# a barra (8 linhas) fica no meio da area livre do botao, nao do texto
 			_barra_volume(mid - 39.0, floorf((r["y1"] + r["y2"]) / 2.0) + 1.0, volumes[i - 2], on)
 	if sel == 1 and _config.screen_mode == "fullscreen":
-		_pincel.texto_liso(CENTRO_X, 165, "O TAMANHO SÓ MUDA NO MODO JANELA", Color.WHITE, PixelFont.CENTER)
+		_pincel.texto_liso(CENTRO_X, 172, "O TAMANHO SÓ MUDA NO MODO JANELA", Color.WHITE, PixelFont.CENTER)
 	else:
-		_pincel.texto_liso(CENTRO_X, 165, "ESQUERDA E DIREITA MUDAM   ESC VOLTA", CoresUi.COL_HINT,
+		_pincel.texto_liso(CENTRO_X, 172, "ESQUERDA E DIREITA MUDAM   ESC VOLTA", CoresUi.COL_HINT,
 			PixelFont.CENTER)
 	return Configuracoes.SETTINGS_ADJUST_ROWS
 

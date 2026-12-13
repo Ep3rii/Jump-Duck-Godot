@@ -81,8 +81,8 @@ func passo() -> void:
 
 
 func _andar(vento_x: float) -> void:
-	var passo := CorpoPato.SPD_ANDANDO * (CorpoPato.PICO_ANDAR if _corpo.pico_restante > 0 else 1.0)
-	_corpo.spdh = _corpo.move * passo + vento_x
+	var velocidade := CorpoPato.SPD_ANDANDO * (CorpoPato.PICO_ANDAR if _corpo.pico_restante > 0 else 1.0)
+	_corpo.spdh = _corpo.move * velocidade + vento_x
 	if _corpo.carrying == null and _corpo.move != 0 and _corpo.spdh != 0.0:
 		_carga.empurrar_caixas()
 	var no_chao := _colisao.no_chao()

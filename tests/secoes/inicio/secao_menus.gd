@@ -50,33 +50,32 @@ func _menu_com_progresso() -> void:
 			sem_arquivo.append(nome)
 	verifica.check(sem_arquivo.is_empty(), "os efeitos vem dos WAV gravados (sintetizados: %s)" % [sem_arquivo])
 	var labels := Game.layout_menus.atual().map(func(r): return r["label"])
-	verifica.check(labels == ["CONTINUAR", "NOVO JOGO", "OPÇÕES", "SAIR"],
-		"com progresso: CONTINUAR e NOVO JOGO, sem FASES antes de zerar (%s)" % [labels])
+	verifica.check(labels == ["JOGAR", "OPÇÕES", "SAIR"],
+		"menu principal so com JOGAR, OPÇÕES e SAIR, mesmo com progresso (%s)" % [labels])
 
 
 func _novo_jogo_pede_confirmacao() -> void:
-	# NOVO JOGO pede confirmacao; NAO (ou ESC) volta sem apagar nada
-	Game.acoes_menu.executar("NOVO JOGO")
+	# APAGAR PROGRESSO (em OPÇÕES) pede confirmacao; NAO (ou ESC) volta sem apagar nada
+	Game.acoes_menu.executar("OPÇÕES")
+	Game.acoes_menu.executar("APAGAR PROGRESSO")
 	verifica.check(Game.estado.game_state == "confirmar_novo" and Game.estado.ui_selection == 0
-		and Game.layout_menus.atual()[0]["label"] == "NÃO", "NOVO JOGO pergunta antes de apagar (NÃO selecionado)")
+		and Game.layout_menus.atual()[0]["label"] == "NÃO", "APAGAR PROGRESSO pergunta antes (NÃO selecionado)")
 	await comandos.press_key(KEY_ESCAPE)
-	verifica.check(Game.estado.game_state == "main" and Game.estado.ui_selection == 1 and Game.progresso.tem_progresso(), "ESC: volta ao menu, nada apagado")
-	Game.acoes_menu.executar("NOVO JOGO")
+	verifica.check(Game.estado.game_state == "settings" and Game.layout_menus.atual()[Game.estado.ui_selection]["label"] == "APAGAR PROGRESSO"
+		and Game.progresso.tem_progresso(), "ESC: volta as opcoes, nada apagado")
+	Game.acoes_menu.executar("APAGAR PROGRESSO")
 	Game.acoes_menu.executar("NÃO")
-	verifica.check(Game.estado.game_state == "main" and Game.progresso.tem_progresso(), "NÃO: volta ao menu, nada apagado")
+	verifica.check(Game.estado.game_state == "settings" and Game.progresso.tem_progresso(), "NÃO: volta as opcoes, nada apagado")
 	var best_salvo: Dictionary = Game.progresso.best.duplicate(true)
 	var liberadas := Game.progresso.unlocked_count
-	Game.acoes_menu.executar("NOVO JOGO")
+	Game.acoes_menu.executar("APAGAR PROGRESSO")
 	Game.acoes_menu.executar("SIM")
-	verifica.check(not Game.progresso.tem_progresso() and not Game.progresso.zerado, "SIM: progresso apagado")
-	await mundo.wait_room("cutscene_inicial")
-	verifica.check(Game.sala.room == "cutscene_inicial", "NOVO JOGO comeca pela cutscene inicial")
+	verifica.check(not Game.progresso.tem_progresso() and not Game.progresso.zerado and Game.estado.game_state == "main",
+		"SIM: progresso apagado e volta ao menu")
 	var cfg_novo := ConfigFile.new()
 	cfg_novo.load(Game.progresso.save_path)
 	verifica.check(cfg_novo.get_value("progress", "unlocked", 0) == 1 and (cfg_novo.get_value("progress", "best", {}) as Dictionary).is_empty(),
 		"o save tambem foi zerado")
-	Game.go_to_menu()
-	await mundo.wait_room("menu")
 	Game.progresso.best = best_salvo
 	Game.progresso.unlocked_count = liberadas
 	Game.progresso.salvar()
@@ -86,16 +85,15 @@ func _fases_depois_de_zerar() -> void:
 	# FASES so depois de zerar o jogo
 	Game.progresso.zerado = true
 	var labels := Game.layout_menus.atual().map(func(r): return r["label"])
-	verifica.check(labels == ["CONTINUAR", "NOVO JOGO", "FASES", "OPÇÕES", "SAIR"], "depois de zerar aparece FASES (%s)" % [labels])
-	# menu do MAPA DA AVENTURA (pedido 2026-12-13): os botoes do principal numa fileira na faixa
-	# de baixo do mapa, sem sair da grade de 320x180 nem se encostar
+	verifica.check(labels == ["JOGAR", "OPÇÕES", "SAIR"], "depois de zerar o principal continua com JOGAR (%s)" % [labels])
+	# menu com folga (pedido 2026-12-13): pelo menos 6 px entre um botao e o outro, dentro da grade
 	var principal: Array = Game.layout_menus.atual()
-	var fileira := principal.all(func(r): return r["y1"] >= 150 and r["y2"] <= 179 and r["x1"] >= 0 and r["x2"] <= 319)
+	var folga := principal.all(func(r): return r["y1"] >= 0 and r["y2"] <= 179)
 	for i in range(1, principal.size()):
-		fileira = fileira and principal[i]["x1"] > principal[i - 1]["x2"]
-	verifica.check(fileira, "menu principal: botoes em fileira na faixa de baixo do mapa")
-	Game.acoes_menu.executar("FASES")
-	verifica.check(Game.estado.game_state == "levels", "FASES abre a selecao")
+		folga = folga and principal[i]["y1"] >= principal[i - 1]["y2"] + 6
+	verifica.check(folga, "menu principal: botoes em coluna com folga")
+	Game.acoes_menu.executar("JOGAR")
+	verifica.check(Game.estado.game_state == "levels", "JOGAR abre o mapa de fases")
 	var icones: Texture2D = load("res://scripts/nucleo/sprites.gd").art(TelaFasesUi.ICONES)
 	verifica.check(icones != null and icones.get_width() == 9 * (TelaFasesUi.ICONE_TRANCADA + 1) and icones.get_height() == 9
 		and TelaFasesUi.icone_da_fase(3, true) == 3 and TelaFasesUi.icone_da_fase(3, false) == TelaFasesUi.ICONE_TRANCADA,
@@ -115,7 +113,7 @@ func _fases_depois_de_zerar() -> void:
 func _opcoes_e_controles() -> void:
 	Game.acoes_menu.executar("OPÇÕES")
 	verifica.check(Game.layout_menus.atual().map(func(r): return r["label"]) == ["TELA", "TAMANHO", "MÚSICA", "SONS",
-		"CONTROLES", "CRÉDITOS", "VOLTAR"], "OPÇÕES: ajustes, CONTROLES, CRÉDITOS e VOLTAR")
+		"CONTROLES", "CRÉDITOS", "APAGAR PROGRESSO", "VOLTAR"], "OPÇÕES: ajustes, CONTROLES, CRÉDITOS, APAGAR PROGRESSO e VOLTAR")
 	Game.acoes_menu.executar("CONTROLES")
 	verifica.check(Game.estado.game_state == "controls", "CONTROLES abre pelas configuracoes")
 	Game.acoes_menu.voltar()
@@ -133,14 +131,15 @@ func _opcoes_e_controles() -> void:
 
 
 func _continuar_abre_a_cutscene() -> void:
-	# a fase atual e a primeira (indice 0, a fazenda): CONTINUAR passa pela cutscene inicial
-	Game.acoes_menu.executar("CONTINUAR")
+	# JOGAR abre o mapa; a primeira fase (indice 0, a fazenda) passa pela cutscene inicial
+	Game.acoes_menu.executar("JOGAR")
+	Game.acoes_menu.escolher(Game.layout_menus.atual()[0])
 	await mundo.wait_room("cutscene_inicial")
-	verifica.check(Game.estado.game_state == "cutscene" and not Game.estado.in_level, "CONTINUAR na fase 1 abre a cutscene inicial")
+	verifica.check(Game.estado.game_state == "cutscene" and not Game.estado.in_level, "JOGAR > fase 1 no mapa abre a cutscene inicial")
 	await comandos.frames(10)
 	arvore.current_scene.relogio.t = 1.0  # (so avanca depois de 0,5 s de cutscene)
 	await mundo.pular_cutscene()
 	await mundo.wait_level()
-	verifica.check(Game.estado.in_level and Game.estado.current_level_name == ArquivosTeste.FIXTURE, "CONTINUAR entra na fase depois da cutscene")
+	verifica.check(Game.estado.in_level and Game.estado.current_level_name == ArquivosTeste.FIXTURE, "depois da cutscene entra na fase")
 	Game.go_to_menu()
 	await mundo.wait_room("menu")

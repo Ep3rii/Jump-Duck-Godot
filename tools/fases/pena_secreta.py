@@ -28,11 +28,12 @@ def main():
     for fase in fases:
         colunas, linhas = FAIXAS[fase]
         s = cu.ler(fase)
+        s = cu.tira_no(s, "ParedeFalsa")  # (versao antiga: pilar de 3x3 sobre o chao)
         achado = lugar(s, colunas, linhas)
         if achado is None:
-            sys.exit("%s: sem lugar para o pilar falso (colunas %s, linhas %s)" % (fase, colunas, linhas))
+            sys.exit("%s: sem parede nem chao para a pena (colunas %s, linhas %s)" % (fase, colunas, linhas))
         cu.gravar(fase, poe_esconderijo(s, *achado))
-        print("%s: pena dourada em col %d, chao na linha %d" % (fase, achado[0], achado[1]))
+        print("%s: parede falsa %s, pena em %s" % (fase, achado[0], achado[1]))
 
 
 if __name__ == "__main__":

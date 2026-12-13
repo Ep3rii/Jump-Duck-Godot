@@ -50,7 +50,7 @@ F1_TIRA = ["Porta1", "Placa1", "Arbusto3", "Cerca2"]
 F1_DECOR = [
     ("Junco1", JUNCO, 1144, {}),
     ("Junco2", JUNCO, 1256, {}),
-    ("Toco1", TOCO, 1616, {}),
+    ("Toco1", TOCO, 1632, {}),  # (1616 ficava na quina da plataforma, meio no vazio)
     ("Taboa1", TABOA, 1712, {}),
     ("Cogumelos1", COGUMELOS, 1768, {}),
     ("ArvoreMorta1", ARVORE_MORTA, 1880, {}),

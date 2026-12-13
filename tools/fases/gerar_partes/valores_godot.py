@@ -11,6 +11,13 @@ class R2(tuple):
         return "Rect2(%s)" % ", ".join(_n(v) for v in self)
 
 
+class R2I(tuple):
+    """Rect2i (x, y, w, h) em celulas."""
+
+    def gd(self):
+        return "Rect2i(%d, %d, %d, %d)" % self
+
+
 class NP(str):
     def gd(self):
         return 'NodePath("%s")' % self

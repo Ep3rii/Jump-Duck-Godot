@@ -31,8 +31,8 @@
 [ext_resource type="PackedScene" path="res://scenes/aguia.tscn" id="29_aguia"]
 [ext_resource type="Script" path="res://scripts/inimigos/aguia.gd" id="30_aguia"]
 [ext_resource type="PackedScene" path="res://scenes/animal.tscn" id="90_animal"]
-[ext_resource type="Script" path="res://scripts/objetos/parede_falsa.gd" id="pena_parede_falsa"]
 [ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="pena_dourada"]
+[ext_resource type="PackedScene" path="res://scenes/parede_falsa.tscn" id="pena_parede_falsa_cena"]
 
 [node name="Level" type="Node2D" unique_id=1683359808]
 script = ExtResource("1_feaue")
@@ -247,6 +247,9 @@ script = ExtResource("9_mjrbb")
 tiles_h = 7
 encosto_x = 6
 
+[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
+celulas = Rect2i(258, 15, 1, 2)
+
 [node name="Itens" type="Node2D" parent="." unique_id=697024786]
 z_index = -700
 
@@ -324,7 +327,7 @@ position = Vector2(5000, 272)
 script = ExtResource("17_7muwt")
 
 [node name="PenaDourada" parent="Itens" instance=ExtResource("pena_dourada")]
-position = Vector2(4024, 272)
+position = Vector2(4136, 272)
 
 [node name="Entidades" type="Node2D" parent="." unique_id=157808104]
 z_index = -600
@@ -448,8 +451,3 @@ script = ExtResource("23_edwa4")
 anchor_mode = 0
 script = ExtResource("24_7artv")
 
-[node name="ParedeFalsa" type="TileMapLayer" parent="."]
-z_index = -470
-tile_map_data = PackedByteArray("AAD6ABAAAAABAAMAAAD6AA8AAAABAAMAAAD6AA4AAAABAAMAAAD7ABAAAAABAAMAAAD7AA8AAAABAAMAAAD7AA4AAAABAAMAAAD8ABAAAAABAAMAAAD8AA8AAAABAAMAAAD8AA4AAAABAAMAAAA=")
-tile_set = ExtResource("5_gxgfo")
-script = ExtResource("pena_parede_falsa")

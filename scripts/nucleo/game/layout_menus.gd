@@ -11,8 +11,8 @@ extends RefCounted
 ## "debug": bool}
 
 const CENTRO_X := 160
-const FILEIRA_Y := 166  # meio da fileira de botoes do menu principal (faixa de baixo do mapa)
-const FILEIRA_VAO := 8
+const RESULTADO_Y := 156  # meio da fileira de botoes da tela de fase concluida
+const RESULTADO_VAO := 10
 
 var _estado: EstadoJogo
 var _lista_fases: ListaFases
@@ -86,33 +86,11 @@ static func _pausa() -> Array:
 		ui_rect(120, 150, 18, "OPÇÕES"), ui_rect(142, 150, 18, "MENU")]
 
 
-## Instalacao nova: JOGAR, OPCOES, SAIR. Com progresso: CONTINUAR, NOVO JOGO (apaga tudo, com
-## confirmacao), OPCOES, SAIR. FASES so depois de zerar o jogo (ver a cutscene final). Creditos
-## ficam em OPCOES. Menu do mapa da aventura: uma fileira na faixa de baixo do mapa.
-static func _principal(contexto: Dictionary) -> Array:
-	var tem_progresso: bool = contexto["tem_progresso"]
-	var nomes: Array[String] = ["CONTINUAR" if tem_progresso else "JOGAR"]
-	if tem_progresso and contexto["zerado"]:
-		nomes.append_array(["NOVO JOGO", "FASES"])
-	elif tem_progresso:
-		nomes.append("NOVO JOGO")
-	nomes.append_array(["OPÇÕES", "SAIR"])
-	return _fileira(nomes, FILEIRA_Y, 16)
-
-
-## Botoes lado a lado, centrados na grade, cada um da largura do proprio texto.
-static func _fileira(nomes: Array[String], cy: int, h: int) -> Array:
-	var larguras: Array[int] = []
-	var total := FILEIRA_VAO * (nomes.size() - 1)
-	for n in nomes:
-		larguras.append(n.length() * 6 + 14)
-		total += larguras[-1]
-	var x := CENTRO_X - total / 2
-	var out := []
-	for i in nomes.size():
-		out.append(ui_caixa(x + larguras[i] / 2, cy, larguras[i], h, nomes[i]))
-		x += larguras[i] + FILEIRA_VAO
-	return out
+## Menu principal (pedido 2026-12-13): so JOGAR (abre o mapa de fases), OPCOES e SAIR, em
+## coluna embaixo do logo, com folga entre os botoes. Apagar o progresso fica em OPCOES.
+static func _principal(_contexto: Dictionary) -> Array:
+	return [ui_rect(104, 132, 24, "JOGAR", {"big": true}), ui_rect(136, 104, 18, "OPÇÕES"),
+		ui_rect(162, 104, 18, "SAIR")]
 
 
 ## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug) e o
@@ -144,20 +122,35 @@ static func _controles() -> Array:
 
 
 static func _opcoes() -> Array:
-	return [ui_rect(46, 220, 14, "TELA"),
-		ui_rect(62, 220, 14, "TAMANHO"),
-		ui_rect(78, 220, 14, "MÚSICA"),
-		ui_rect(94, 220, 14, "SONS"),
-		ui_rect(112, 120, 14, "CONTROLES"),
-		ui_rect(128, 120, 14, "CRÉDITOS"),
-		ui_rect(146, 120, 14, "VOLTAR")]
+	return [ui_rect(44, 220, 14, "TELA"),
+		ui_rect(60, 220, 14, "TAMANHO"),
+		ui_rect(76, 220, 14, "MÚSICA"),
+		ui_rect(92, 220, 14, "SONS"),
+		ui_rect(110, 150, 14, "CONTROLES"),
+		ui_rect(126, 150, 14, "CRÉDITOS"),
+		ui_rect(142, 150, 14, "APAGAR PROGRESSO"),
+		ui_rect(157, 150, 14, "VOLTAR")]
 
 
+## Fase concluida (2026-12-13: mais espaco): os botoes numa fileira na base do painel.
 static func _fase_concluida(contexto: Dictionary) -> Array:
 	if not String(contexto["proxima_fase"]).is_empty():
-		return [ui_rect(128, 150, 16, "PRÓXIMA FASE"), ui_rect(146, 150, 16, "JOGAR DE NOVO"),
-			ui_rect(164, 150, 16, "MENU")]
+		return _fileira_resultado(["PRÓXIMA FASE", "JOGAR DE NOVO", "MENU"])
 	if contexto["na_fase_final"]:
-		return [ui_rect(128, 150, 16, "VER O FINAL"), ui_rect(146, 150, 16, "JOGAR DE NOVO"),
-			ui_rect(164, 150, 16, "MENU")]
-	return [ui_rect(137, 150, 18, "MENU"), ui_rect(158, 150, 18, "JOGAR DE NOVO")]
+		return _fileira_resultado(["VER O FINAL", "JOGAR DE NOVO", "MENU"])
+	return _fileira_resultado(["MENU", "JOGAR DE NOVO"])
+
+
+## Botoes lado a lado (largura pelo texto, VAO px entre eles), centrados na grade.
+static func _fileira_resultado(nomes: Array) -> Array:
+	var larguras: Array[int] = []
+	var total := RESULTADO_VAO * (nomes.size() - 1)
+	for n: String in nomes:
+		larguras.append(n.length() * 6 + 16)
+		total += larguras[-1]
+	var x := CENTRO_X - total / 2
+	var out := []
+	for i in nomes.size():
+		out.append(ui_caixa(x + larguras[i] / 2, RESULTADO_Y, larguras[i], 18, nomes[i]))
+		x += larguras[i] + RESULTADO_VAO
+	return out

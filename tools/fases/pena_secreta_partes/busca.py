@@ -1,12 +1,12 @@
-"""Onde cabe o pilar falso da pena numa cena feita fora do gerar.py: 3 colunas de chao cheio com
-3 linhas livres em cima (em todas as camadas solidas) e nenhum objeto da cena no caminho."""
+"""Onde esconder a pena numa cena feita fora do gerar.py, com as mesmas regras do
+gerar_partes/esconderijo.py: um nicho de 1x2 numa parede ao lado do chao (bloco embaixo e atras)
+ou, sem parede, um chao falso de 1 bloco. Sem objeto da cena no caminho."""
 import itertools
 import re
 
 import cena_util as cu
 
-LADO = 3
-PIVOS_SEM_CONFLITO = ("Decoracao", "Animais")  # enfeites e bichos ficam atras do pilar
+PIVOS_SEM_CONFLITO = ("Decoracao", "Animais")  # enfeites e bichos ficam atras
 
 
 def solidos(s):
@@ -27,22 +27,38 @@ def objetos(s):
     return out
 
 
-def _cabe(ocupadas, col, linha):
-    for c in range(col, col + LADO):
-        if (c, linha) not in ocupadas or any((c, linha - k) in ocupadas for k in range(1, LADO + 1)):
-            return False
-    return True
+def _nicho(oc, col, linha, lado):
+    if (col, linha) not in oc or (col, linha - 1) in oc or (col, linha - 2) in oc:
+        return None
+    c = col + lado
+    cels = [(c, linha - 1), (c, linha - 2)]
+    precisa = cels + [(c, linha), (c + lado, linha - 1), (c + lado, linha - 2)]
+    return cels if all(p in oc for p in precisa) else None
 
 
-def _livre_de_objetos(objs, col, linha):
-    x0, x1, y0, y1 = col * 16 - 16, (col + LADO) * 16 + 16, (linha - LADO - 1) * 16, linha * 16 + 1
+def _bolso(oc, col, linha):
+    perto = [(col, linha), (col, linha + 1), (col - 1, linha), (col + 1, linha)]
+    if not all(p in oc for p in perto) or (col, linha - 1) in oc or (col, linha - 2) in oc:
+        return None
+    return [(col, linha)]
+
+
+def _livre(objs, cels):
+    x0 = min(c for c, _ in cels) * 16 - 16
+    x1 = (max(c for c, _ in cels) + 1) * 16 + 16
+    y0, y1 = min(r for _, r in cels) * 16 - 16, (max(r for _, r in cels) + 2) * 16
     return not any(x0 <= x < x1 and y0 <= y < y1 for x, y in objs)
 
 
 def lugar(s, colunas, linhas):
-    """(col, linha) do primeiro lugar que cabe, ou None."""
-    ocupadas, objs = solidos(s), objetos(s)
+    """(celulas da parede falsa, (x, y) da pena) do primeiro lugar que cabe, ou None."""
+    oc, objs = solidos(s), objetos(s)
+    for linha, col, lado in itertools.product(linhas, colunas, (1, -1)):
+        cels = _nicho(oc, col, linha, lado)
+        if cels and _livre(objs, cels):
+            return cels, ((col + lado) * 16 + 8, linha * 16)
     for linha, col in itertools.product(linhas, colunas):
-        if _cabe(ocupadas, col, linha) and _livre_de_objetos(objs, col, linha):
-            return col, linha
+        cels = _bolso(oc, col, linha)
+        if cels and _livre(objs, cels):
+            return cels, (col * 16 + 8, (linha + 1) * 16)
     return None

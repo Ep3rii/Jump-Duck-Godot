@@ -28,8 +28,8 @@
 [ext_resource type="TileSet" path="res://assets/tilesets/brejo_solida.tres" id="mescla_brejo"]
 [ext_resource type="Script" path="res://scripts/objetos/guarda_caixas.gd" id="brejo_guarda"]
 [ext_resource type="PackedScene" path="res://scenes/cobra.tscn" id="brejo_cobra"]
-[ext_resource type="Script" path="res://scripts/objetos/parede_falsa.gd" id="pena_parede_falsa"]
 [ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="pena_dourada"]
+[ext_resource type="PackedScene" path="res://scenes/parede_falsa.tscn" id="pena_parede_falsa_cena"]
 
 [ext_resource type="PackedScene" path="res://scenes/animal.tscn" id="90_animal"]
 [node name="Level" type="Node2D" unique_id=895344933]
@@ -148,7 +148,7 @@ position = Vector2(1256, 208)
 tipo = 6
 
 [node name="Toco1" parent="Decoracao" instance=ExtResource("6_5gslw")]
-position = Vector2(1616, 192)
+position = Vector2(1632, 192)
 tipo = 21
 
 [node name="Taboa1" parent="Decoracao" instance=ExtResource("6_5gslw")]
@@ -209,6 +209,9 @@ caixas = Array[NodePath]([NodePath("../../Itens/Caixa2")])
 alcance = Rect2(640, 0, 265, 232)
 lado = Rect2(640, 0, 272, 232)
 
+[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
+celulas = Rect2i(108, 14, 1, 2)
+
 [node name="Itens" type="Node2D" parent="." unique_id=1095238076]
 z_index = -700
 
@@ -257,7 +260,7 @@ position = Vector2(2280, 256)
 script = ExtResource("23_ypt26")
 
 [node name="PenaDourada" parent="Itens" instance=ExtResource("pena_dourada")]
-position = Vector2(1768, 256)
+position = Vector2(1736, 256)
 
 [node name="Entidades" type="Node2D" parent="." unique_id=823883413]
 z_index = -600
@@ -302,8 +305,3 @@ script = ExtResource("29_8t7cb")
 anchor_mode = 0
 script = ExtResource("30_2sutd")
 
-[node name="ParedeFalsa" type="TileMapLayer" parent="."]
-z_index = -470
-tile_map_data = PackedByteArray("AABtAA8AAAABAAMAAABtAA4AAAABAAMAAABtAA0AAAABAAMAAABuAA8AAAABAAMAAABuAA4AAAABAAMAAABuAA0AAAABAAMAAABvAA8AAAABAAMAAABvAA4AAAABAAMAAABvAA0AAAABAAMAAAA=")
-tile_set = ExtResource("5_ffl0d")
-script = ExtResource("pena_parede_falsa")

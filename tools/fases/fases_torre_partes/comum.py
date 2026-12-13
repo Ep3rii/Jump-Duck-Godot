@@ -21,12 +21,14 @@ def saida(f, chao, **props):
     return f.add("saida", f.mapa.cols * 16 - SAIDA_DA_BORDA, px(chao), nome="Saida", **props)
 
 
-def pena_escondida(f, col_de=None, col_ate=None):
+def pena_escondida(f, col_de=None, col_ate=None, acima_de=None):
     """Esconderijo da pena dourada (pilar falso, gerar_partes/esconderijo.py) entre as colunas
     col_de e col_ate (padrao: a fase toda), procurando do meio da faixa para o fim e de baixo
-    para cima, para nao ficar logo na entrada."""
-    a = 2 if col_de is None else col_de
-    b = f.mapa.cols - 5 if col_ate is None else col_ate
+    para cima, para nao ficar logo na entrada. acima_de: so linhas acima desta (corredores: fora do
+    piso principal, por onde o pato passa sempre)."""
+    a = 0 if col_de is None else col_de
+    b = f.mapa.cols if col_ate is None else col_ate
     meio_da_faixa = (a + b) // 2
     colunas = list(range(meio_da_faixa, b)) + list(range(a, meio_da_faixa))
-    return esconderijo(f, colunas, range(f.mapa.rows - 1, 1, -1))
+    ultima = f.mapa.rows - 1 if acima_de is None else acima_de - 1
+    return esconderijo(f, colunas, range(ultima, 1, -1))

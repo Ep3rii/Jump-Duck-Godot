@@ -6,8 +6,6 @@ extends RefCounted
 ## publicas (ligadas pelo Game antes do primeiro quadro), os passos do fluxo entre menus e fases.
 
 # --- fluxo do Game (Callables sem retorno) ----------------------------------
-var ao_novo_jogo: Callable  # () : cutscene inicial e tutorial
-var ao_continuar_jogo: Callable  # () : fase liberada mais adiante (ou a cutscene final)
 var ao_jogar_fase: Callable  # (indice: int, pelo_menu: bool) : fase da lista
 var ao_jogar_sala: Callable  # (sala: String) : partida nova numa sala fora da lista
 var ao_ir_ao_menu: Callable  # () : menu principal
@@ -38,8 +36,10 @@ func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
 	_espera = espera
 	_layout = layout
 	_acoes = {
-		"CONTINUAR": _continuar, "JOGAR": _novo_jogo, "NOVO JOGO": _pedir_novo_jogo,
-		"SIM": _confirmar_novo_jogo, "NÃO": voltar, "FASES": _abrir.bind("levels"),
+		# menu do mapa (pedido 2026-12-13): JOGAR abre o mapa de fases; apagar o progresso fica
+		# em OPCOES (com confirmacao)
+		"CONTINUAR": _continuar, "JOGAR": _abrir.bind("levels"), "APAGAR PROGRESSO": _pedir_novo_jogo,
+		"SIM": _confirmar_novo_jogo, "NÃO": voltar,
 		"CRÉDITOS": _abrir.bind("credits"), "OPÇÕES": _abrir_opcoes,
 		"CONFIGURAÇÕES": _abrir_opcoes, "CONTROLES": _abrir_controles,
 		"PADRÃO": _config.restaurar_teclas_padrao, "SAIR": _sair, "VOLTAR": voltar,
@@ -52,8 +52,8 @@ func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
 	_voltas = {
 		"pause": _mudar.bind("playing"), "settings": _voltar_das_opcoes,
 		"controls": _voltar_para.bind("settings", "CONTROLES"),
-		"levels": _voltar_para.bind("main", "FASES"),
-		"confirmar_novo": _voltar_para.bind("main", "NOVO JOGO"),
+		"levels": _voltar_para.bind("main", "JOGAR"),
+		"confirmar_novo": _voltar_para.bind("settings", "APAGAR PROGRESSO"),
 		"credits": _voltar_dos_creditos, "gameover": _ir_ao_menu, "complete": _ir_ao_menu,
 	}
 
@@ -110,15 +110,10 @@ func _escolher_fase(indice: int) -> void:
 	ao_jogar_fase.call(indice, true)
 
 
+## CONTINUAR da pausa.
 func _continuar() -> void:
 	if _estado.game_state == "pause":
 		_estado.game_state = "playing"
-		return
-	ao_continuar_jogo.call()
-
-
-func _novo_jogo() -> void:
-	ao_novo_jogo.call()
 
 
 ## NAO ja selecionado: apagar tudo pede um aperto a mais.
@@ -130,7 +125,7 @@ func _confirmar_novo_jogo() -> void:
 	if _estado.game_state != "confirmar_novo":
 		return
 	_progresso.apagar()
-	ao_novo_jogo.call()
+	_abrir("main")
 
 
 func _ir_ao_menu() -> void:

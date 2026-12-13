@@ -168,16 +168,6 @@ func play_level(index: int, pelo_menu := false) -> void:
 	jogar_sala(fases.lista[index]["id"])
 
 
-## Continua da fase liberada mais adiante. Se a ultima fase ja foi concluida mas a cutscene
-## final nao foi vista (saiu pelo MENU), vai direto para ela.
-func continue_game() -> void:
-	if progresso.final_concluido and not progresso.zerado:
-		partida.reiniciar()
-		play_ending()
-		return
-	play_level(clampi(progresso.unlocked_count - 1, 0, fases.lista.size() - 1), true)
-
-
 ## Fim de jogo -> TENTAR DE NOVO: o pato volta ao ultimo checkpoint (DanoPato); sem pato, recomeca.
 func continuar_do_checkpoint() -> void:
 	var p := get_tree().get_first_node_in_group("player") as Player
@@ -271,8 +261,6 @@ func finish_level() -> void:
 
 ## Os passos do fluxo que os botoes dos menus disparam.
 func _ligar_fluxo_dos_menus() -> void:
-	acoes_menu.ao_novo_jogo = start_new_game
-	acoes_menu.ao_continuar_jogo = continue_game
 	acoes_menu.ao_jogar_fase = play_level
 	acoes_menu.ao_jogar_sala = jogar_sala
 	acoes_menu.ao_ir_ao_menu = go_to_menu

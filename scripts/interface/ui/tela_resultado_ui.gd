@@ -28,7 +28,7 @@ func _init(ci: CanvasItem, pincel: PincelUi, moldura: MolduraMenuUi, partida: Pa
 
 ## 'inicio_ms' = quando a tela comecou (as estrelas acendem a partir dele).
 func desenha(layout: Array, now: int, inicio_ms: int) -> void:
-	_moldura.painel(50, 8, 270, 176 if layout.size() > 2 else 170)
+	_moldura.painel(26, 6, 294, 177)
 	_moldura.titulo(12, "VOCÊ CONSEGUIU!")
 	if _partida.level_history.size() <= 0:
 		return
@@ -54,7 +54,7 @@ func desenha(layout: Array, now: int, inicio_ms: int) -> void:
 ## 1:1 (16x16), de 24 em 24 px, centradas em cx, em pixels inteiros (sem pulo por seno): as
 ## ganhas acendem uma por vez (estrela_ganha) e assentam no ultimo quadro.
 func _desenha_estrela(s: int, stars: int, oy: float, desde_inicio_ms: int) -> void:
-	var dst := Rect2(floorf(CENTRO_X - 24.0 + s * 24.0 - 8.0), floorf(66.0 + oy - 8.0), 16.0, 16.0)
+	var dst := Rect2(floorf(CENTRO_X - 24.0 + s * 24.0 - 8.0), floorf(64.0 + oy - 8.0), 16.0, 16.0)
 	if s >= stars or not Sprites.has_art(ESTRELA_GANHA):
 		Sprites.draw_frame(_ci, "estrela", dst, 0 if s < stars else 1)
 		return
@@ -71,7 +71,7 @@ func _desenha_patos(oy: float, now: int) -> void:
 		return
 	var cx := CENTRO_X
 	var q := int(now / 1000.0 * 16.0) % 16
-	var py := floorf(66.0 + oy - 8.0)
+	var py := floorf(64.0 + oy - 8.0)
 	Sprites.draw_frame(_ci, "pato_comemora", Rect2(cx - 64.0, py, 16.0, 16.0), q)
 	_ci.draw_set_transform(TelaJanela.UI_OFS + Vector2(cx + 64.0, 0.0), 0.0, Vector2(-1, 1))
 	Sprites.draw_frame(_ci, "pato_comemora", Rect2(0.0, py, 16.0, 16.0), q)
@@ -81,15 +81,15 @@ func _desenha_patos(oy: float, now: int) -> void:
 func _desenha_pontos(resultado: Dictionary, oy: float) -> void:
 	var cx := CENTRO_X
 	var tempo := "TEMPO: %.1f S   +%d" % [resultado["time_seconds"], resultado["time_points"]]
-	_pincel.texto(cx, 86 + oy, tempo, Color.WHITE, PixelFont.CENTER)
+	_pincel.texto(cx, 90 + oy, tempo, Color.WHITE, PixelFont.CENTER)
 	if resultado.get("medalha", false):  # medalha de tempo: terminou ate o tempo-alvo
 		var mx := floorf(cx - PixelFont.width(tempo) * 0.5 - 13.0)
-		Sprites.draw_frame(_ci, MEDALHA, Rect2(mx, floorf(86.0 + oy - 5.0), 9.0, 9.0))
-	_pincel.texto(cx, 97 + oy, "FLORES: %d DE %d   +%d" % [resultado["collectibles"],
+		Sprites.draw_frame(_ci, MEDALHA, Rect2(mx, floorf(90.0 + oy - 5.0), 9.0, 9.0))
+	_pincel.texto(cx, 106 + oy, "FLORES: %d DE %d   +%d" % [resultado["collectibles"],
 		resultado["collectible_total"], resultado["collectible_points"]], Color.WHITE, PixelFont.CENTER)
 	# Pontos da fase (0..100); com mais de uma fase jogada, mostra tambem o total do jogo.
 	if _partida.level_history.size() > 1:
-		_pincel.texto(cx, 108 + oy, "PONTOS: %d DE 100   TOTAL: %d" % [resultado["score"], _partida.total_score],
+		_pincel.texto(cx, 122 + oy, "PONTOS: %d DE 100   TOTAL: %d" % [resultado["score"], _partida.total_score],
 			CoresUi.COL_YELLOW, PixelFont.CENTER)
 	else:
-		_pincel.texto(cx, 108 + oy, "PONTOS: %d DE 100" % resultado["score"], CoresUi.COL_YELLOW, PixelFont.CENTER)
+		_pincel.texto(cx, 122 + oy, "PONTOS: %d DE 100" % resultado["score"], CoresUi.COL_YELLOW, PixelFont.CENTER)
