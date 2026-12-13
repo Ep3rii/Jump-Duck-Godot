@@ -1,0 +1,188 @@
+class_name SecaoFase4
+extends RefCounted
+## Fase 5 do jogo (id fase4): o corredor do rei (escadas, chave, placa, saida pela placa).
+
+const Solids := preload("res://scripts/nucleo/solids.gd")
+
+var arvore: SceneTree
+var verifica: VerificacaoTeste
+var comandos: ComandosTeste
+var mundo: MundoTeste
+var torre: ConferenciaTorreTeste
+
+
+func _init(contexto: ContextoTeste) -> void:
+	arvore = contexto.arvore
+	verifica = contexto.verifica
+	comandos = contexto.comandos
+	mundo = contexto.mundo
+	torre = contexto.torre
+
+
+func rodar() -> void:
+	await _chegada_e_gaviaozinho()
+	_do_brejo_a_torre()
+	await _escadas()
+	await _chave_e_porta()
+	await _caixa_na_placa()
+	await _saida_pela_placa()
+	await _proxima_fase()
+
+
+func _chegada_e_gaviaozinho() -> void:
+	print("-- fase 5: o corredor do rei (escadas, chave, placa, saida pela placa)")
+	verifica.check(Game.estado.current_level_name == "fase4" and Game.partida.total_collectibles == 3, "corredor do rei carregado com 3 flores")
+	verifica.check(arvore.current_scene.get_node_or_null("PortalChegada") == null and arvore.current_scene.entrada_andando,
+		"sem portal de chegada: o pato entra andando pela borda")
+	await torre.confere_chegada(Vector2(72, 240))
+	await _gaviaozinho(mundo.node("Entidades/Gaviaozinho1"), 192.0)
+	mundo.parar_inimigos()
+
+
+func _do_brejo_a_torre() -> void:
+	print("-- fase 5: o comeco e a passagem do brejo para a entrada da torre")
+	var brejo4: TileMapLayer = mundo.node("TerrenoBrejo")
+	var col_max := -1
+	var col_min := 999
+	for c in brejo4.get_used_cells():
+		col_max = maxi(col_max, c.x)
+		col_min = mini(col_min, c.x)
+	verifica.check(brejo4.tile_set.resource_path.ends_with("brejo_solida.tres") and col_min == 0
+		and col_max * 16 < 400, "o corredor comeca na lama do brejo, so ate a entrada da torre (ate x=%d)" % (col_max * 16 + 16))
+	verifica.check(mundo.node("Parallax").tema_anterior >= 0 and mundo.node("Parallax").anterior_ate > 200.0,
+		"a paisagem do comeco ainda e a do brejo (a parede da torre entra pela direita)")
+
+
+func _escadas() -> void:
+	var p := mundo.player()
+	print("-- escadas (blocos diagonais)")
+	mundo.reset_player(Vector2(552, 240))
+	Input.action_press("right")
+	var no_ar := 0
+	for i in 70:
+		await comandos.frames(1)
+		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
+			no_ar += 1
+	Input.action_release("right")
+	verifica.check(p.position.y == 192.0 and no_ar == 0, "escada: sobe 3 blocos andando, sem sair do chao (%s, %d no ar)" % [p.position, no_ar])
+	mundo.reset_player(Vector2(772, 192))
+	Input.action_press("right")
+	no_ar = 0
+	for i in 70:
+		await comandos.frames(1)
+		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
+			no_ar += 1
+	Input.action_release("right")
+	verifica.check(p.position.y == 240.0 and no_ar == 0, "e desce do outro lado sem cair (%s, %d no ar)" % [p.position, no_ar])
+
+
+func _chave_e_porta() -> void:
+	print("-- chave e porta trancada")
+	var porta: Node2D = mundo.node("Mecanicas/Porta1")
+	verifica.check(Game.partida.keys == 0 and porta.trancada and not porta.is_open, "comeca sem chave e com a porta trancada")
+	mundo.reset_player(Vector2(984, 192))
+	await comandos.frames(3)
+	verifica.check(Game.partida.keys == 1, "pega a chave no ressalto")
+	mundo.reset_player(Vector2(1042, 240))
+	Input.action_press("right")
+	await comandos.frames(30)
+	Input.action_release("right")
+	await comandos.frames(30)
+	verifica.check(porta.is_open and Game.partida.keys == 0, "a chave abre a porta trancada")
+
+
+func _caixa_na_placa() -> void:
+	print("-- caixa na placa")
+	var porta_placa: Node2D = mundo.node("Mecanicas/PortaPlaca")
+	var caixa: Caixa = mundo.node("Itens/Caixa1")
+	verifica.check(not porta_placa.is_open, "porta da placa fechada")
+	caixa.position = Vector2(1480, 240)
+	await comandos.frames(40)
+	verifica.check(porta_placa.is_open, "a caixa na placa segura a porta aberta")
+
+
+func _saida_pela_placa() -> void:
+	var p := mundo.player()
+	print("-- fim da fase: a placa com seta")
+	var ex: Node2D = mundo.node("Itens/Saida")
+	verifica.check(ex.sentido() == 1 and ex.is_in_group("luz") and ex.luzes().size() == 1,
+		"a saida e a placa com seta para a direita, com luz propria")
+	mundo.reset_player(ex.position + Vector2(-24, 0))
+	Input.action_press("right")
+	for i in 30:
+		await comandos.frames(1)
+		if p.corpo.player_state == "saindo":
+			break
+	Input.action_release("right")
+	await comandos.frames(1)
+	var t_saida := Game.partida.level_elapsed_seconds
+	verifica.check(p.corpo.player_state == "saindo" and Game.partida.saindo, "passou da placa: o pato para de obedecer e segue sozinho")
+	var x_saida := p.position.x
+	var x_ant := x_saida
+	var nunca_volta := true
+	Input.action_press("left")
+	for i in 30:
+		await comandos.frames(1)
+		nunca_volta = nunca_volta and p.position.x >= x_ant
+		x_ant = p.position.x
+	Input.action_release("left")
+	verifica.check(nunca_volta and p.position.x > x_saida + 10.0,
+		"segurar ESQUERDA nao faz ele voltar: segue andando (x %.0f -> %.0f)" % [x_saida, p.position.x])
+	var quadros_saida := 30
+	for i in 400:
+		await comandos.frames(1)
+		quadros_saida += 1
+		if Game.estado.game_state == "complete":
+			break
+	verifica.check(quadros_saida >= CaminhadaPato.SAIDA_MIN and quadros_saida <= CaminhadaPato.SAIDA_MAX + 5,
+		"a saida dura entre SAIDA_MIN e SAIDA_MAX quadros (%d)" % quadros_saida)
+	verifica.check(Game.estado.game_state == "complete" and Game.progresso.best.has("fase4"), "ele sai da tela e a fase termina")
+	verifica.check(absf(Game.partida.level_elapsed_seconds - t_saida) < 0.05, "o relogio da fase para durante a caminhada")
+
+
+func _proxima_fase() -> void:
+	verifica.check(Game.layout_menus.atual()[0]["label"] == "PRÓXIMA FASE", "corredor leva a sala do trono")
+	Game.acoes_menu.executar("PRÓXIMA FASE")
+	await mundo.wait_level()
+
+
+## Gaviaozinho novo: patrulha baixa (altura_voo acima do chao reto) e lenta, demora a avistar o
+## pato e, avistou, a investida inteira (preparo, investida, recuperacao: cada parte com pelo
+## menos 16 quadros de fisica) sem nunca entrar em solido; depois volta para a patrulha.
+func _gaviaozinho(gv: Node2D, chao: float) -> void:
+	print("-- gaviaozinho: voa baixo e devagar, demora a avistar, investida inteira")
+	for e in arvore.get_nodes_in_group("enemy"):
+		if e != gv:
+			e.set_physics_process(false)
+			e.position = Vector2(-500, -500)
+	verifica.check(gv.corpo.cruise_y == chao - gv.altura_voo and gv.altura_voo == 20.0 and gv.velocidade < 0.5
+		and gv.tempo_avistar >= 30, "patrulha baixa (y=%.0f, 20 px acima do chao) e lenta (%.2f px/quadro)" % [gv.corpo.cruise_y, gv.velocidade])
+	verifica.check(load("res://scripts/nucleo/sprites.gd").has_art(DesenhoGaviaozinho.ARTE_ATAQUE), "arte nova do ataque (gaviaozinho_ataque.png)")
+	Game.partida.debug_invincible = true
+	gv.position = Vector2(gv.corpo.start_x, gv.corpo.cruise_y)
+	gv.corpo.dir = 1
+	gv.corpo.cooldown = 0
+	gv.corpo.avistar = 0.0
+	gv.corpo.state = "voo"
+	mundo.reset_player(Vector2(gv.corpo.start_x + 40.0, chao))
+	var ate_avistar := -1
+	for i in 120:
+		await comandos.frames(1)
+		if gv.corpo.state != "voo":
+			ate_avistar = i + 1
+			break
+	verifica.check(ate_avistar >= gv.tempo_avistar and ate_avistar <= gv.tempo_avistar + 10,
+		"so avista o pato depois de olhar um tempo (%d quadros)" % ate_avistar)
+	var dur := {}
+	var em_solido := 0
+	for i in 600:
+		await comandos.frames(1)
+		dur[gv.corpo.state] = int(dur.get(gv.corpo.state, 0)) + 1
+		if Solids.hits(Solids.snapshot(arvore), gv.get_mask()):
+			em_solido += 1
+		if gv.corpo.state == "voo":
+			break
+	Game.partida.debug_invincible = false
+	verifica.check(int(dur.get("preparo", 0)) + 1 >= 16 and int(dur.get("investida", 0)) >= 16 and int(dur.get("recuperacao", 0)) >= 16,
+		"avistou: investida na hora com a animacao inteira (%s)" % [dur])
+	verifica.check(gv.corpo.state == "voo" and em_solido == 0, "e volta para a patrulha sem entrar em parede (%d quadros dentro)" % em_solido)

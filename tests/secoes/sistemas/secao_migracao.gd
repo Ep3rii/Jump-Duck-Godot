@@ -1,0 +1,39 @@
+class_name SecaoMigracao
+extends RefCounted
+## Save de versao antiga: os recordes das fases refeitas depois dela somem, os outros ficam.
+
+var verifica: VerificacaoTeste
+
+
+func _init(contexto: ContextoTeste) -> void:
+	verifica = contexto.verifica
+
+
+func rodar() -> void:
+	_recordes_das_fases_refeitas()
+
+
+func _recordes_das_fases_refeitas() -> void:
+	print("-- save antigo: recordes das fases refeitas")
+	var rec := {"score": 80, "stars": 2, "time": 50.0}
+	# versao 5 refez tudo menos o brejo (fase2); a 4 ja tinha refeito o brejo
+	for caso in [[4, ["fase2"], ["fase1", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
+			[3, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
+			[1, [], ["fase1", "fase2", "fase4", "fase5", "fase_final", "fase6", "fase7"]]]:
+		var cfg := ConfigFile.new()
+		cfg.set_value("progress", "versao", caso[0])
+		cfg.set_value("progress", "unlocked", 9)
+		cfg.set_value("progress", "best", {"fase1": rec, "fase2": rec, "fase4": rec, "fase5": rec,
+			"fase6": rec, "fase7": rec, "fase_final": rec})
+		cfg.save(Game.progresso.save_path)
+		Game.progresso.best = {}
+		Game.progresso.carregar()
+		var ficou: bool = (caso[1] as Array).all(func(id): return Game.progresso.best.has(id))
+		var saiu: bool = (caso[2] as Array).all(func(id): return not Game.progresso.best.has(id))
+		var lido := ConfigFile.new()
+		lido.load(Game.progresso.save_path)
+		verifica.check(ficou and saiu and int(lido.get_value("progress", "versao", 0)) == ProgressoSalvo.SAVE_VERSAO,
+			"save versao %d: ficam %s, saem %s (%s)" % [caso[0], caso[1], caso[2], Game.progresso.best.keys()])
+	ArquivosTeste.apagar(ArquivosTeste.TEST_SAVE)
+	Game.progresso.best = {}
+	Game.progresso.carregar()
