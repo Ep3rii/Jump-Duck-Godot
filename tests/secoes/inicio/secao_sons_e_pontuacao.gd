@@ -22,7 +22,7 @@ func _sons_sintetizados() -> void:
 	var all_sfx := true
 	for s: String in ["jump", "flower", "stomp", "hurt", "death", "checkpoint", "life",
 			"complete", "select", "confirm", "denied", "key", "unlock", "screech", "swoop", "wind", "crack", "fall"]:
-		all_sfx = all_sfx and Sfx.get_stream(s).data.size() > 1000
+		all_sfx = all_sfx and Sfx.get_stream(s).get_length() >= 0.03  # (o WAV importado pode vir comprimido)
 	verifica.check(all_sfx, "todos os efeitos geram audio")
 	verifica.check(AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0,
 		"buses Music e SFX criados")
@@ -38,6 +38,13 @@ func _registro_e_pontuacao() -> void:
 	verifica.check(rapida["score"] == 100 and media["time_points"] == 25 and media["collectible_points"] == 0
 		and Pontuacao.resultado_fase("f", 400.0, 1, 2)["score"] == 25,
 		"pontuacao: 50 pelo tempo (cai de 30 s a 300 s) + 50 pelas flores")
+	var alvo_fazenda: float = Pontuacao.TEMPOS_ALVO["tutorial"]
+	verifica.check(Pontuacao.resultado_fase("tutorial", alvo_fazenda, 8, 8)["score"] == 100
+		and Pontuacao.resultado_fase("tutorial", alvo_fazenda * 2.0, 0, 8)["time_points"] == 25
+		and Pontuacao.resultado_fase("tutorial", alvo_fazenda * 3.0, 0, 8)["time_points"] == 0,
+		"cada fase tem o seu tempo-alvo: pontos cheios ate ele, zero em 3x (fazenda %.0f s)" % alvo_fazenda)
+	var sem_alvo: Array = ListaFases.new().lista.filter(func(f): return not Pontuacao.TEMPOS_ALVO.has(f["id"]))
+	verifica.check(sem_alvo.is_empty(), "todas as fases do jogo tem tempo-alvo (sem: %s)" % [sem_alvo])
 	verifica.check(Pontuacao.total([rapida, media]) == 125 and Pontuacao.stars_for(90) == 3
 		and Pontuacao.stars_for(89) == 2 and Pontuacao.stars_for(59) == 1,
 		"pontuacao: total da partida e estrelas")

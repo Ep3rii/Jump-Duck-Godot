@@ -3,10 +3,16 @@ extends RefCounted
 ## Regras de pontuacao: pontos de uma fase, estrelas, flores colhidas e o buque da cutscene final.
 ## So contas puras (sem estado): o Game guarda o historico e o progresso.
 
-## Ate este tempo a fase vale os 50 pontos de tempo inteiros; depois perde aos poucos e
-## chega a 0 em TEMPO_CHEIO_S + TEMPO_PERDA_S.
+## Fora da lista (fase de testes, laboratorio): ate TEMPO_CHEIO_S a fase vale os 50 pontos de
+## tempo inteiros; depois perde aos poucos e chega a 0 em TEMPO_CHEIO_S + TEMPO_PERDA_S.
 const TEMPO_CHEIO_S := 30.0
 const TEMPO_PERDA_S := 270.0
+## Tempo-alvo de cada fase (pedido 2026-12-13: os 30 s de antes eram impossiveis nas fases
+## longas): o tempo de quem joga bem, sem pressa e sem morrer. Pontos de tempo cheios ate ele;
+## depois caem ate 0 em 3x o alvo (perde em 2x o alvo).
+const TEMPOS_ALVO := {"tutorial": 200.0, "fase1": 100.0, "fase2": 110.0, "fase3": 120.0,
+	"fase4": 130.0, "fase5": 110.0, "fase6": 130.0, "fase7": 140.0, "fase8": 150.0,
+	"fase_final": 150.0}
 const PONTOS_TEMPO := 50.0
 const PONTOS_FLORES := 50.0
 
@@ -14,8 +20,9 @@ const PONTOS_FLORES := 50.0
 ## Resultado de uma fase concluida (uma entrada de Game.partida.level_history).
 static func resultado_fase(level_name: String, segundos: float, flores: int,
 		flores_total: int) -> Dictionary:
-	var time_points := roundi(clampf(
-		PONTOS_TEMPO * (1.0 - maxf(0.0, segundos - TEMPO_CHEIO_S) / TEMPO_PERDA_S),
+	var cheio: float = TEMPOS_ALVO.get(level_name, TEMPO_CHEIO_S)
+	var perda: float = cheio * 2.0 if TEMPOS_ALVO.has(level_name) else TEMPO_PERDA_S
+	var time_points := roundi(clampf(PONTOS_TEMPO * (1.0 - maxf(0.0, segundos - cheio) / perda),
 		0.0, PONTOS_TEMPO))
 	var collectible_points := floori(PONTOS_FLORES * flores / maxf(1.0, float(flores_total)))
 	return {

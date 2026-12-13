@@ -42,7 +42,8 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
   relógio para; ~2-3 s). A fase seguinte começa com ele entrando andando pela borda da tela até
   o ponto inicial. Perto do fim de cada fase a paisagem do fundo vai virando a da próxima e o
   chão das últimas colunas se mistura com o dela. As flores valem pontos (até 50); o tempo vale
-  o resto (até 50). 90+ = 3 estrelas, 60+ = 2.
+  o resto (até 50): cheio até o tempo-alvo da fase (`Pontuacao.TEMPOS_ALVO`, de 100 s no Caminho a
+  200 s na Fazenda) e zero em 3× o alvo. 90+ = 3 estrelas, 60+ = 2.
 - **Escadas** (blocos diagonais, linha 9 dos tilesets) sobem e descem andando, sem pular.
 - **Degraus finos** (torre, linha 10 do tileset de pedra) são de mão única: só seguram pisando
   por cima; por baixo e pelos lados o pato atravessa, e BAIXO + PULO em cima deles desce
@@ -185,6 +186,15 @@ A música de cada fase está em `ListaFases.MUSICAS`; a troca (com fade) é
 (`scripts/nucleo/musica_tensa.gd`). As partituras ficam em `tools/audio/musica_partes/trilhas_*.py`;
 `python tools/audio/musica.py [nome ...] --salvar` regrava. Para usar uma música composta à mão,
 grave um WAV com o mesmo nome por cima.
+
+**Efeitos** (`tools/audio/efeitos.py` → `assets/audio/efeitos/<nome>.wav`): os 26 sons do jogo
+em camadas (tom com curva, ruído filtrado, corpo grave nos impactos, brilho nos itens), com os
+mesmos nomes de `scripts/nucleo/sfx.gd`; sem o WAV, o jogo volta à síntese simples de lá.
+
+**Som ambiente** (`tools/audio/ambiente.py` → `assets/audio/ambiente/<nome>.wav`, laços de 24 s,
+baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, grilos, gotas),
+`torre` (vento oco e goteiras com eco) e `vento` (alto da torre). Cada fase tem o seu em
+`ListaFases.AMBIENTES`; menu e cutscenes ficam sem.
 
 ## Gerador de fases (`tools/fases/`)
 
