@@ -14,9 +14,13 @@ COLUNAS_NOVAS = 8
 COLUNA_CORTE = 62  # meio do lago da arena (x 992): daqui para a direita tudo anda
 CAMADAS = ("Terreno", "TerrenoSeguinte")
 DESLOCA = COLUNAS_NOVAS * T
+# Pedido 2026-12-13: a camera das fases ficou 0,25 mais longe (camera.gd: 480x270). A arena tem
+# a altura dessa tela, encostada no fundo da sala, para a camera presa nao mostrar faixas pretas.
+ALTURA_TELA_FASE = 270
 
 
 def alarga_arena(s):
+    s = _altura_da_tela(s)
     if _numeros(cu.prop(s, "ArenaChefe", "retangulo"))[2] != LARGURA_ANTIGA:
         return s
     for camada in CAMADAS:
@@ -74,3 +78,11 @@ def _num(v):
 def _numeros(txt):
     """Os numeros de um Rect2(...) ou PackedVector2Array(...) do .tscn."""
     return [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", txt.split("(", 1)[1])]
+
+
+def _altura_da_tela(s):
+    """Retangulo da arena com a altura da tela das fases, encostado no fundo da sala."""
+    x, y, w, h = _numeros(cu.prop(s, "ArenaChefe", "retangulo"))
+    fundo = y + h
+    return cu.poe_prop(s, "ArenaChefe", "retangulo", "Rect2(%s, %s, %s, %s)" % tuple(
+        _num(v) for v in (x, fundo - ALTURA_TELA_FASE, w, ALTURA_TELA_FASE)))

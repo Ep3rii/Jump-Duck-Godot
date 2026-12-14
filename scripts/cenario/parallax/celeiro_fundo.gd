@@ -13,7 +13,7 @@ const TerrenoFixo := preload("res://scripts/cenario/parallax/terreno_fixo.gd")
 const CELEIRO_ARTE := "cenario/celeiro_fundo"
 const CELEIRO_ARTE_RESERVA := "cenario/celeiro"
 ## Velocidade da camada do celeiro: entre as colinas de perto (0.45) e o mundo (1.0).
-const CELEIRO_FATOR := 0.78
+const CELEIRO_FATOR := 1.0  # sem parallax (2026-12-13): preso ao mundo como uma peca do cenario
 ## Px do pe do celeiro escondidos atras do chao, no ponto mais baixo do chao embaixo dele.
 const CELEIRO_AFUNDA := 4.0
 ## Fracao minima da altura do celeiro que precisa aparecer acima do chao.

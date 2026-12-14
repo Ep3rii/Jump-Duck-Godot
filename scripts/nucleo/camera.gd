@@ -19,12 +19,13 @@ extends Camera2D
 ## A posicao do canto superior esquerdo da view vai para Game.sala.cam_pos e o tamanho da area
 ## mostrada para Game.sala.view_size (paralaxe).
 ##
-## A tela do jogo ja tem 384x216 pixels (TelaJanela.TELA: 20% a mais que os 320x180 do original) e
-## e ampliada so por fatores inteiros, entao a camera nao afasta (ZOOM 1): cada pixel do jogo
-## vira sempre um quadrado inteiro de pixels da tela em qualquer resolucao (3x em 720p, 5x em
-## 1080p, 6x em 1440p). A posicao fica em pixels inteiros para a arte nao tremer.
+## A tela do jogo tem 384x216 pixels (TelaJanela.TELA), ampliada por fatores inteiros. Pedido
+## 2026-12-13: nas fases a camera fica 0,25 mais longe (ZOOM 0,8: mostra 480x270 do mundo). O modo
+## de escala e "canvas_items" (desenha na resolucao da janela), entao em 1080p cada pixel do jogo
+## continua um quadrado inteiro (5 x 0,8 = 4x). Menus e cutscenes nao usam esta camera. A posicao
+## fica em pixels inteiros para a arte nao tremer.
 
-const ZOOM := 1.0
+const ZOOM := 0.8
 const BASE := Vector2(384, 216)
 const OFF_X := 2.0
 ## Duracao padrao (quadros de fisica) da transicao ao soltar o limite.

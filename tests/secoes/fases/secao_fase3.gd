@@ -115,7 +115,7 @@ func _entrada_fecha_a_arena() -> void:
 	var x_ent := mundo.player().position.x
 	await comandos.hold(KEY_LEFT, 40)
 	verifica.check(mundo.player().position.x >= _portao_entrada.get_rect().end.x + 6.0, "a barreira invisivel segura o pato (x=%.0f)" % mundo.player().position.x)
-	verifica.check(Game.sala.cam_pos.x >= _arena.retangulo.position.x and Game.sala.cam_pos.x + 384.0 <= _arena.retangulo.end.x,
+	verifica.check(Game.sala.cam_pos.x >= _arena.retangulo.position.x and Game.sala.cam_pos.x + Game.sala.view_size.x <= _arena.retangulo.end.x,
 		"camera nao mostra nada fora da arena (x=%.0f)" % Game.sala.cam_pos.x)
 	verifica.check(_jacare.corpo.state != "espera" and Game.partida.boss_hp == 5, "portoes fechados: chefe acorda (%s)" % _jacare.corpo.state)
 	verifica.check(_jacare.corpo.dano() == 0, "chefe inteiro, sem marcas de dano")

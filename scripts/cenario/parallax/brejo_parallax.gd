@@ -28,7 +28,7 @@ static func desenhar_nevoa(v: Vista, faixa: Array, cor: Color) -> void:
 	var y := Vista.grade(meio - tam.y * 0.5)
 	if y > v.y + v.altura or y + tam.y < v.y:
 		return
-	var x := v.x - fposmod(v.x * float(faixa[0]) + v.tempo_ms * 0.001 * float(faixa[3]), tam.x)
+	var x := v.x - fposmod(v.rolagem_x(float(faixa[0])) + v.tempo_ms * 0.001 * float(faixa[3]), tam.x)
 	while x < v.x + v.largura:
 		Sprites.draw_art(v.canvas, NEVOA_ARTE, Vista.grade(x), y, 0, 1, cor)
 		x += tam.x
@@ -38,7 +38,7 @@ static func desenhar_nevoa(v: Vista, faixa: Array, cor: Color) -> void:
 ## bando = [fator x, fator y, de, ate, quantos por periodo].
 static func desenhar_vagalumes(v: Vista, bando: Array) -> void:
 	var base := v.base_da_camada(bando[1], 0.0)
-	var x0 := v.x - fposmod(v.x * float(bando[0]), VAGALUMES_PERIODO)
+	var x0 := v.x - fposmod(v.rolagem_x(float(bando[0])), VAGALUMES_PERIODO)
 	var quantos: int = bando[4]
 	while x0 < v.x + v.largura:
 		for i in quantos:

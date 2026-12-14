@@ -183,7 +183,7 @@ tiles_w = 9
 z_index = -750
 
 [node name="ArenaChefe" type="Node2D" parent="Mecanicas" unique_id=212667399 instance=ExtResource("29_arena")]
-retangulo = Rect2(800, 200, 512, 216)
+retangulo = Rect2(800, 146, 512, 270)
 portoes_entrada = PackedVector2Array(800, 304)
 portoes_saida = PackedVector2Array(1296, 304)
 chefe = NodePath("../../Entidades/JacareGigante")

@@ -22,7 +22,7 @@ static func desenhar_tira(v: Vista, camada: Array, cor: Color) -> void:
 	var arte: String = camada[0]
 	var tam := Sprites.art_size(arte)
 	var base := v.base_da_camada(camada[2], camada[3])
-	var x := v.x - fposmod(v.x * camada[1], tam.x)
+	var x := v.x - fposmod(v.rolagem_x(camada[1]), tam.x)
 	while x < v.x + v.largura:
 		Sprites.draw_art(v.canvas, arte, Vista.grade(x), Vista.grade(base - tam.y), 0, 1, cor)
 		x += tam.x

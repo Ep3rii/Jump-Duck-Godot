@@ -45,10 +45,12 @@ func _arena_comeca_aberta() -> void:
 	_chefe = _chefe_falso()
 	arvore.current_scene.add_child(_chefe)
 	_arena = preload("res://scenes/arena_chefe.tscn").instantiate()
-	_arena.retangulo = Rect2(16, 144, 384, 216)
+	# arena do tamanho da tela das fases (camera.gd: 480x270 desde 2026-12-13), no fundo do lab
+	var tela: Vector2 = preload("res://scripts/nucleo/camera.gd").view_size()
+	_arena.retangulo = Rect2(Vector2(16, 360.0 - tela.y), tela)
 	_arena.tipo_portao = "torre"
 	_arena.portoes_entrada = PackedVector2Array([Vector2(16, 336)])
-	_arena.portoes_saida = PackedVector2Array([Vector2(384, 336)])
+	_arena.portoes_saida = PackedVector2Array([Vector2(16.0 + tela.x - 16.0, 336)])
 	_arena.chefe = _chefe.get_path()
 	_arena.espera_saida = 10
 	mundo.reset_player(Vector2(600, 288))  # fora da arena
@@ -81,18 +83,20 @@ func _camera_desliza() -> void:
 	var so_diminui := true
 	var passo_max := 0.0
 	var cam_antes := Game.sala.cam_pos
+	var r: Rect2 = _arena.retangulo
+	var tela := Game.sala.view_size
 	for i in 32:
 		await comandos.frames(1)
 		var c := Game.sala.cam_pos
-		var fora := maxf(0.0, 16.0 - c.x) + maxf(0.0, c.x + 384.0 - 400.0)
-		fora += maxf(0.0, 144.0 - c.y) + maxf(0.0, c.y + 216.0 - 360.0)
+		var fora := maxf(0.0, r.position.x - c.x) + maxf(0.0, c.x + tela.x - r.end.x)
+		fora += maxf(0.0, r.position.y - c.y) + maxf(0.0, c.y + tela.y - r.end.y)
 		so_diminui = so_diminui and fora <= fora_antes and c == c.floor()
 		passo_max = maxf(passo_max, (c - cam_antes).length())
 		fora_antes = fora
 		cam_antes = c
 	verifica.check(so_diminui and passo_max < 24.0,
 		"camera desliza ao fechar sem mostrar mais do que mostrava (maior passo %.0f px)" % passo_max)
-	verifica.check(Game.sala.cam_pos == Vector2(16, 144), "fim do deslize: camera presa ao retangulo (%s)" % [Game.sala.cam_pos])
+	verifica.check(Game.sala.cam_pos == r.position, "fim do deslize: camera presa ao retangulo (%s)" % [Game.sala.cam_pos])
 	await comandos.frames(8)
 	verifica.check(_arena.ciclo.estado == "luta" and _entrada.fechado() and _saida.fechado() and _chefe.comecou == 1,
 		"portoes fechados (16 quadros) e o chefe avisado")
@@ -101,7 +105,8 @@ func _camera_desliza() -> void:
 	var preso := true
 	for i in 30:
 		await comandos.frames(1)
-		preso = preso and Game.sala.cam_pos.x >= 16.0 and Game.sala.cam_pos.x + 384.0 <= 400.0 and Game.sala.cam_pos.y >= 144.0
+		preso = preso and Game.sala.cam_pos.x >= r.position.x and Game.sala.cam_pos.x + tela.x <= r.end.x \
+			and Game.sala.cam_pos.y >= r.position.y
 	verifica.check(preso, "a camera nunca mostra nada fora da arena")
 
 
@@ -139,7 +144,8 @@ func _chefe_derrotado() -> void:
 	for i in range(1, xs.size()):
 		salto = maxf(salto, absf(xs[i] - xs[i - 1]))
 		inteiro = inteiro and xs[i] == floorf(xs[i])
-	verifica.check(xs.size() > 40 and salto <= 8.0 and inteiro and xs[-1] == 170.0,
+	# (no fim ela segue o pato em x=360 de novo: 122 com a tela de 480 px)
+	verifica.check(xs.size() > 40 and salto <= 8.0 and inteiro and xs[-1] == 122.0,
 		"transicao suave em pixels inteiros (maior passo %.0f px, fim x=%s)" % [salto, xs[-1] if xs.size() > 0 else -1])
 
 
@@ -167,7 +173,8 @@ func _arena_estreita() -> void:
 	mundo.reset_player(Vector2(200, 336))
 	arvore.current_scene.add_child(arena2)
 	await comandos.frames(45)
-	verifica.check(arena2.ciclo.estado == "luta" and Game.sala.cam_pos.x == 16.0,
+	var centrada := arena2.retangulo.get_center().x - Game.sala.view_size.x * 0.5
+	verifica.check(arena2.ciclo.estado == "luta" and Game.sala.cam_pos.x == centrada,
 		"arena estreita fecha com a camera centrada (x=%s)" % Game.sala.cam_pos.x)
 	verifica.check(arena2.cortina.visible, "a sobra da tela vira parede (cortina) com a arena estreita fechada")
 	mundo.reset_player(Vector2(200, 120))  # checkpoint logo acima da arena: teleporte para fora

@@ -11,7 +11,7 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const Vista := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 
 ## Fator da camada e onde fica a beira esquerda (fracao da tela) com o meio da tela na placa.
-const TORRE_ENORME_FATOR := 0.3
+const TORRE_ENORME_FATOR := 1.0  # sem parallax (2026-12-13): a beira fica presa ao mundo
 const TORRE_ENORME_BEIRA := 0.5
 ## A coluna da beira sobra 14 px a esquerda da parede.
 const COLUNA_SOBRA := 14.0
@@ -43,7 +43,7 @@ static func beira_na_tela(largura: float, falta: float) -> float:
 static func desenhar(v: Vista, beira: float, cor: Color) -> void:
 	if beira >= v.x + v.largura:
 		return
-	var y := v.y - fposmod(v.y * 0.5, BLOCO)
+	var y := v.y - fposmod(v.y, BLOCO)  # tijolos presos ao mundo
 	while y < v.y + v.altura:
 		var x := beira
 		while x < v.x + v.largura:

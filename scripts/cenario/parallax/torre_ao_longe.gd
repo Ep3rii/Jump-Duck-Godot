@@ -13,13 +13,15 @@ const TORRES: Array[String] = ["fundo/torre_muito_longe", "fundo/torre_longe", "
 const TORRE_BASE: Array[float] = [96.0, 92.0, 82.0, 62.0]
 
 
-## Perto da borda direita no inicio da fase, 90 px mais para o meio no fim.
+## Perto da borda direita, parada na tela.
+const TORRE_RECUO := 45.0  # px a mais da borda direita (antes ia de 0 a 90 ao longo da fase)
+
 static func desenhar(v: Vista, distancia: int, cor: Color) -> void:
 	var arte: String = TORRES[distancia]
 	if not Sprites.has_art(arte):
 		return
 	var tam := Sprites.art_size(arte)
-	var progresso := clampf(v.x / maxf(1.0, v.sala_largura - v.largura), 0.0, 1.0)
-	var cx := floorf(v.x + v.largura - 34.0 - 90.0 * progresso)
+	# sem parallax (pedido 2026-12-13): parada na tela, perto da borda direita
+	var cx := floorf(v.x + v.largura - 34.0 - TORRE_RECUO)
 	var base := v.base_da_camada(CamadasMorro.COLINAS_LONGE[2], TORRE_BASE[distancia])
 	Sprites.draw_art(v.canvas, arte, cx - tam.x * 0.5, Vista.grade(base - tam.y), 0, 1, cor)

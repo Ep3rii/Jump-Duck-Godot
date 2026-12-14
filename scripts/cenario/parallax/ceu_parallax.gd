@@ -69,7 +69,7 @@ static func _desenhar_nuvens(v: Vista, lista: Array, ritmo: Array, cor: Color) -
 	var fator: float = ritmo[0]
 	var vento: float = ritmo[1]
 	var periodo: float = ritmo[2]
-	var x0 := v.x - fposmod(v.x * fator + v.tempo_ms * vento, periodo) - periodo
+	var x0 := v.x - fposmod(v.rolagem_x(fator) + v.tempo_ms * vento, periodo) - periodo
 	while x0 < v.x + v.largura:
 		for nuvem: Array in lista:
 			Sprites.draw_art(v.canvas, nuvem[0], Vista.grade(x0 + nuvem[1]), v.y + nuvem[2], 0, 1, cor)

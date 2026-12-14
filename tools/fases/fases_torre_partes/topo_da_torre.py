@@ -30,6 +30,10 @@ ARENA_LARGURA = 576
 ARENA_COL0 = 92 + ARENA_ANDOU  # primeira coluna da arena (barreira da entrada)
 ARENA_COL_FIM = ARENA_COL0 + ARENA_LARGURA // 16  # coluna logo depois da barreira da saida
 COLUNAS_FASE = 144
+# Pedido 2026-12-13 (camera 0,25 mais longe: a tela das fases mostra 480x270): a sala precisa ter
+# pelo menos 270 px de altura; as linhas novas sao chao embaixo (o piso continua na linha 12).
+LINHAS_FASE = 17
+ALTURA_TELA_FASE = 270  # camera.gd: BASE / ZOOM
 
 
 def _terreno(f, m):
@@ -99,13 +103,13 @@ def _arena(f, Y):
           limite_dir=float(x_fim), chao=float(Y), altura_voo=66.0 + ARENA_OY,
           falas_inicio=PSA(["REI GAVIÃO: VOCÊ CHEGOU ATÉ AQUI?!",
                             "A PATA É MINHA! DESTA VEZ EU NÃO VOU FUGIR!"]))
-    f.add("arena_chefe", 0, 0, nome="ArenaChefe", retangulo=R2((x0, -24 + ARENA_OY, ARENA_LARGURA, 216)),
+    f.add("arena_chefe", 0, 0, nome="ArenaChefe", retangulo=R2((x0, LINHAS_FASE * 16 - ALTURA_TELA_FASE, ARENA_LARGURA, ALTURA_TELA_FASE)),
           tipo_portao="torre", portoes_invisiveis=True, portoes_entrada=PV2([(x0, Y)]),
           portoes_saida=PV2([(x_fim, Y)]), chefe=NP("../../Entidades/Gaviao"), reabrir_entrada=True)
 
 
 def topo_da_torre():
-    f = Fase("fase_final", COLUNAS_FASE, 14, hora=6, andar=4, tema=11, cenario=0,
+    f = Fase("fase_final", COLUNAS_FASE, LINHAS_FASE, hora=6, andar=4, tema=11, cenario=0,
              entrada_andando=False)
     m = f.mapa
     m.moldura()
