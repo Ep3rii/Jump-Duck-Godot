@@ -5,8 +5,8 @@ from revisao_32_jacare_partes.efeitos import gota, pingo
 from revisao_32_jacare_partes.medidas import B, H
 from revisao_32_jacare_partes.pixels import dentro
 
-# na superficie a barriga fica 8 px abaixo da linha d'agua (SURFACE_DEPTH em corpo_jacare.gd)
-LINHA_DAGUA = B - 8
+# na superficie a barriga fica 4 px abaixo da linha d'agua (SURFACE_DEPTH em corpo_jacare.gd)
+LINHA_DAGUA = B - 4
 PONTO_DA_BATIDA = 7          # coluna onde a ponta da cauda bate na agua
 GRAVIDADE = 0.55
 # gotas do espirro: (velocidade em x, velocidade para cima, gota grande?)

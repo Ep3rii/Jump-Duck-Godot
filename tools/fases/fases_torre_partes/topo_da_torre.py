@@ -1,8 +1,9 @@
 """Fase 10 (fase_final): O TOPO DA TORRE (ver a docstring do fases_torre.py). Desde o pedido de
 2026-12-13 e o TERRACO a ceu aberto: sem teto, com ameias (decoracao tipo 37) ao longo do
-caminho e da arena, numa TARDE SOMBRIA (parallax hora 6, ceu aberto). O pato chega andando pela
-porta da casinha da escada (a porta trancada do fim da fase 9). A arena do Rei e ABERTA como a do
-jacare (barreira invisivel, sem grades) e mais larga que ela. Nada pendurado no ar: sem
+caminho e da arena, numa TARDE SOMBRIA (parallax hora 6, ceu aberto). O pato comeca na porta da
+casinha da escada (sem entrar andando pela borda: atravessaria a parede da casinha). Sem a porta
+grande (pedido 2026-12-13: ela agora fecha o fim da fase 9): o corredor leva direto a arena do
+Rei, ABERTA como a do jacare (barreira invisivel, sem grades) e mais larga que ela. Nada pendurado no ar: sem
 estandartes nem tochas de parede (nao ha parede ao fundo), so no portal da porta grande."""
 import enfeites_torre as et
 from fases_torre_partes.comum import aberturas, pena_escondida, saida
@@ -48,8 +49,6 @@ def _terreno(f, m):
     m.bloco(50, 10, 52, 11)
     m.bloco(49, 11, 49, 11)
     m.chao(61, m.cols - 2, LINHA_CHAO)
-    # a porta grande (colunas 88..91) e a parede em cima dela; a arena depois e aberta (sem grade)
-    m.bloco(88, 2, 91, 5)
     # ressaltos finos (meio-bloco): perto da entrada, no meio e perto da saida
     for c in (ARENA_COL0 + 3, ARENA_COL0 + 16, ARENA_COL0 + 29):
         m.patamar(c, c + 2, 9)
@@ -71,20 +70,18 @@ def _ameias(f):
 
 def _objetos_do_corredor(f, Y):
     f.add("porta", px(CASINHA_ATE), Y, nome="PortaCasinha", abre_com_sinal=False)
-    f.add("player", 104, Y)
-    f.add("dica", meio(10), Y, texto="O TOPO DA TORRE!|A PATA ESTÁ ATRÁS DA PORTA GRANDE!")
+    f.add("player", meio(CASINHA_ATE), Y)
+    f.add("dica", meio(10), Y, texto="O TOPO DA TORRE!|O REI GAVIÃO ESPERA NA ARENA!")
     f.add("gaviaozinho", meio(21), 88)
     f.add("gaviaozinho", meio(33), 104)
     f.add("checkpoint", meio(38), Y)
     f.add("flor", meio(44), Y)
     f.add("aguia", meio(46), 72)
     f.add("flor", meio(51), px(10))
-    f.add("plataforma", px(57), px(12), tiles_w=2, deslocamento=V2((32, 0)))
+    f.add("plataforma", px(57), px(12), tiles_w=2, deslocamento=V2((32, 0)), tema=2)  # pedra da torre
     f.add("gaviaozinho", meio(66), 104)
     f.add("vida", meio(70), Y)
     f.add("checkpoint", meio(74), Y)
-    # entrar_ate: o pato entra sozinho ate 64 px dentro da arena (a antessala tem 3 blocos)
-    f.add("porta_trono", px(90), Y, nome="PortaGrande", entrar_ate=144.0)
 
 
 def _arena(f, Y):
@@ -108,7 +105,8 @@ def _arena(f, Y):
 
 
 def topo_da_torre():
-    f = Fase("fase_final", COLUNAS_FASE, 14, hora=6, andar=4, tema=11, cenario=0)
+    f = Fase("fase_final", COLUNAS_FASE, 14, hora=6, andar=4, tema=11, cenario=0,
+             entrada_andando=False)
     m = f.mapa
     m.moldura()
     Y = px(LINHA_CHAO)
@@ -116,7 +114,7 @@ def topo_da_torre():
     _objetos_do_corredor(f, Y)
     _arena(f, Y)
     saida(f, LINHA_CHAO)
-    pena_escondida(f, col_ate=86)  # antes da porta grande e da arena (e antes das ameias)
+    pena_escondida(f, col_ate=86)  # antes da arena (e antes das ameias)
     _ameias(f)
     return f
 

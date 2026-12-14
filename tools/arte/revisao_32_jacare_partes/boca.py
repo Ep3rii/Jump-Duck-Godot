@@ -2,10 +2,14 @@
 O dono achou que o vermelho chapado parecia um fundo e nao uma boca: agora o fundo e escuro
 (mais escuro ainda perto da dobradica, onde a garganta afunda) e so a lingua tem cor."""
 from revisao_32_jacare_partes.cores import GARGANTA, GARGANTA_FUNDA, LINGUA, LINGUA_ESC
-from revisao_32_jacare_partes.medidas import HX
+from revisao_32_jacare_partes.medidas import HX, PONTA
 from revisao_32_jacare_partes.pixels import coluna, poe
 
 FUNDO_ATE = HX + 2      # colunas da garganta funda (atras dos dentes de tras)
+# O dono: "o fundo da boca nao pode cobrir ate o nariz, no maximo ate o primeiro dente
+# superior". Os dentes de cima ficam nas colunas x % 3 == 2 (rosto.boca_aberta_dentes): o da
+# frente e PONTA - 2. Dali ate a ponta a maxila encosta na mandibula (labio fechado).
+MIOLO_ATE = PONTA - 2
 LINGUA_DESDE = HX + 2   # a lingua nasce no fundo da boca...
 LINGUA_ATE = 81         # ...e a ponta fica atras dos dentes da frente
 VAO_MINIMO_LINGUA_ALTA = 3   # com vao menor a lingua so tem a linha de baixo

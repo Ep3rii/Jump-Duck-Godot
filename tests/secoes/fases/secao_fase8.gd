@@ -116,25 +116,25 @@ func _rei_provoca() -> void:
 
 
 func _chave2_e_portao() -> void:
-	print("-- chave 2 e a porta do topo (sem rota por fora)")
+	print("-- a porta grande do topo (sem rota por fora)")
 	_portao = mundo.node("Mecanicas/PortaTopo")
-	mundo.reset_player(Vector2(152, 192))
-	await comandos.frames(3)
-	verifica.check(Game.partida.keys == 1, "chave 2 no alto, antes do portao")
+	verifica.check(arvore.get_nodes_in_group("chave").filter(func(c): return c.position.y < 300.0).is_empty(),
+		"sem chave comum no alto: a porta grande abre com a chave dourada do Rei")
 	var snap := Solids.snapshot(arvore)
 	var parede := true
 	for y in range(8, 128, 8):
 		parede = parede and Solids.hits(snap, Rect2(_portao.position.x - 2.0, y, 4, 4))
 	verifica.check(parede and _portao.is_in_group("solid") and _portao.get_rect().has_area(),
-		"a porta trancada e solida e a parede vai ate o teto: nao ha rota por cima")
+		"a porta grande e solida e a parede vai ate o teto: nao ha rota por cima")
 	mundo.reset_player(Vector2(180, 192))
 	await percurso.run_and_hop(KEY_RIGHT, 230, 572.0, 4.0)  # (pula na beirada: com a pausa no pico o pulo vai mais longe)
 	verifica.check(mundo.player().position.x > 560.0 and mundo.player().position.y == 192.0, "alto: 3 pedras sobre o vao ate o portao (%s)" % mundo.player().position)
-	Game.partida.keys = 0
+	Game.progresso.chave_rei = false
 	mundo.reset_player(_portao.position + Vector2(-40, 0))
 	await comandos.hold(KEY_RIGHT, 40)
-	verifica.check(not _portao.is_open and mundo.player().position.x < _portao.position.x
-		and Game.legendas.atual().get("texto", "").contains("TRANCADA"), "sem chave a porta nao abre (e avisa)")
+	verifica.check(not _portao.aberta() and mundo.player().position.x < _portao.position.x
+		and Game.legendas.atual().get("texto", "").contains("CHAVE DOURADA"),
+		"sem a chave dourada a porta nao abre (e avisa)")
 	Game.legendas.pular_todas()
 
 
@@ -152,30 +152,30 @@ func _musica_tensa() -> void:
 
 
 func _porta_do_topo() -> void:
-	print("-- porta do topo: a porta trancada comum, de frente na passagem (sem placa de saida visivel)")
+	print("-- porta do topo: a porta grande da chave dourada (sem placa de saida visivel)")
 	var saida9: Node2D = mundo.node("Itens/Saida")
 	verifica.check(saida9.invisivel and not saida9.is_in_group("luz") and saida9.is_in_group("exit")
 		and saida9.position.x > _portao.position.x + 16.0,
 		"a placa de saida da fase 9 fica escondida logo depois da porta")
-	verifica.check(_portao.trancada and _portao.tiles_h == 3 and arvore.current_scene.get_node_or_null("Mecanicas/PortaoTopo") == null
-		and arvore.current_scene.get_node_or_null("FundoPortao") == null, "a porta do topo e a mesma porta trancada das outras fases")
+	verifica.check(_portao.is_in_group("porta_trono") and arvore.current_scene.get_node_or_null("Mecanicas/PortaoTopo") == null,
+		"pedido 2026-12-13: o fim da fase 9 e a porta grande (porta_trono.gd)")
 	verifica.check(is_equal_approx(mundo.node("Mecanicas/Rajada1").forca, 0.5), "fase 9: rajada fraca (0,5) na ponte do andar B")
 
 
 func _portao_abre() -> void:
-	print("-- com a chave a porta abre e a fase termina logo depois dela")
-	Game.partida.keys = 1
+	print("-- com a chave dourada a porta abre e a fase termina logo depois dela")
+	Game.progresso.chave_rei = true
 	mundo.reset_player(_portao.position + Vector2(-40, 0))
 	var abriu := false
 	comandos.key_event(KEY_RIGHT, true)
 	for i in 600:
 		await comandos.frames(1)
-		abriu = abriu or _portao.is_open
+		abriu = abriu or _portao.estado != "fechada"
 		if Game.estado.game_state == "complete":
 			break
 	comandos.key_event(KEY_RIGHT, false)
-	verifica.check(abriu, "a chave destranca e a porta abre")
-	verifica.check(Game.partida.keys == 0 and not Game.audio.musica_tensa_ligada, "a chave foi usada e a musica voltou ao normal")
+	verifica.check(abriu, "a chave dourada abre a porta grande")
+	verifica.check(not Game.audio.musica_tensa_ligada, "porta aberta: a musica voltou ao normal")
 	verifica.check(Game.estado.game_state == "complete" and Game.progresso.best.has("fase8"), "o pato atravessa a porta e a fase 9 termina")
 	verifica.check(Game.layout_menus.atual()[0]["label"] == "PRÓXIMA FASE", "fase 9 leva a fase final")
 	Game.acoes_menu.executar("PRÓXIMA FASE")

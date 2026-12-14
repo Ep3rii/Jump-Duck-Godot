@@ -21,6 +21,7 @@ func rodar() -> void:
 	await _novo_jogo_pede_confirmacao()
 	_fases_depois_de_zerar()
 	_opcoes_e_controles()
+	_vao_entre_botoes()
 	await _continuar_abre_a_cutscene()
 
 
@@ -143,3 +144,26 @@ func _continuar_abre_a_cutscene() -> void:
 	verifica.check(Game.estado.in_level and Game.estado.current_level_name == ArquivosTeste.FIXTURE, "depois da cutscene entra na fase")
 	Game.go_to_menu()
 	await mundo.wait_room("menu")
+
+
+## Pedido 2026-12-13: espacamento correto entre os botoes. Em toda tela, botoes que dividem
+## colunas (uma faixa de x em comum) ficam a pelo menos 4 px um do outro, e lado a lado tambem.
+func _vao_entre_botoes() -> void:
+	var contexto := {"levels": ListaFases.new().lista, "liberadas": 1, "tem_progresso": true,
+		"zerado": true, "proxima_fase": "fase1", "na_fase_final": false,
+		"laboratorio": ListaFases.LABORATORIO, "debug": false}
+	var apertados: Array = []
+	for tela in ["main", "confirmar_novo", "credits", "controls", "settings", "pause", "complete", "gameover"]:
+		var botoes := LayoutMenus.montar(tela, contexto)
+		for i in botoes.size():
+			for j in range(i + 1, botoes.size()):
+				if _vao(botoes[i], botoes[j]) < 4.0:
+					apertados.append("%s: %s x %s" % [tela, botoes[i]["label"], botoes[j]["label"]])
+	verifica.check(apertados.is_empty(), "botoes com pelo menos 4 px de vao em todos os menus (%s)" % [apertados])
+
+
+## Vao entre dois botoes: o maior dos vaos em x e em y (negativo = se sobrepoem).
+func _vao(a: Dictionary, b: Dictionary) -> float:
+	var vao_x := maxf(b["x1"] - a["x2"], a["x1"] - b["x2"]) - 1.0
+	var vao_y := maxf(b["y1"] - a["y2"], a["y1"] - b["y2"]) - 1.0
+	return maxf(vao_x, vao_y)

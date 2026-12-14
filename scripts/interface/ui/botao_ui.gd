@@ -2,7 +2,7 @@ class_name BotaoUi
 extends RefCounted
 ## Botoes dos menus ("almofadinha" arredondada com sombra embaixo); o selecionado fica amarelo
 ## (sem a flor-cursor ao lado: pedido 2026-12-13). 'r' e o retangulo do botao de
-## Game.layout_menus.atual() ({"x1", "y1", "x2", "y2", "label", "big"?, "pequena"?}).
+## Game.layout_menus.atual() ({"x1", "y1", "x2", "y2", "label", "big"?}). Texto na fonte pequena (PincelUi)..
 
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
@@ -68,20 +68,9 @@ func desenha_com_texto(r: Dictionary, on: bool, now: int) -> void:
 		FonteGrande.desenha(_ci, tx, ty, r["label"],
 			FonteGrande.MARROM if on else FonteGrande.BRANCO, PixelFont.CENTER)
 		return
-	if r.get("pequena", false) and FontePequena.existe():
-		_texto_pequeno(tx, ty, r["label"], on)
-		return
 	var escala := 2.0 if big else 1.0
 	if on:
 		_pincel.texto_liso(tx, ty, r["label"], CoresUi.COL_YELLOW_DARK, PixelFont.CENTER, escala)
 	else:
 		_pincel.texto(tx, ty, r["label"], Color.WHITE, PixelFont.CENTER, escala)
 
-
-## Fonte pequena (botoes marcados com "pequena", como os do fim de fase): sombra de 1 px embaixo.
-func _texto_pequeno(tx: float, ty: float, texto: String, on: bool) -> void:
-	if on:
-		FontePequena.desenha(_ci, tx, ty, texto, CoresUi.COL_YELLOW_DARK, PixelFont.CENTER)
-		return
-	FontePequena.desenha(_ci, tx, ty + 1.0, texto, PixelFont.SHADOW, PixelFont.CENTER)
-	FontePequena.desenha(_ci, tx, ty, texto, Color.WHITE, PixelFont.CENTER)

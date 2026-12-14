@@ -8,7 +8,7 @@ from revisao_42_jacare_rabada_partes.respingo import LINHA_DAGUA, espirro, espum
 QUADRIL = 29          # a cauda dobra a partir daqui (como a onda do nado)
 COMPRIMENTO_CAUDA = 26.0
 # altura da ponta da cauda (px acima do desenho parado): sobe no preparo, desce de chicote ate
-# a linha d'agua (B - 8, onde o corpo boia) e balanca amortecida na volta
+# a linha d'agua (B - 4, onde o corpo boia) e balanca amortecida na volta
 ALTURA = (3, 7, 11, 15, 18, 20, 11, 4, 1, 0, 3, 1, 2, 0, 1, 0)
 CABECA_DY = (0, 0, 1, 1, 1, 1, -1, -1, 0, 0, 0, 0, -1, 0, 0, 0)
 # boca: rosna no preparo (entreaberta) e ruge na batida

@@ -7,7 +7,9 @@ extends CorpoChefe
 ## state: espera | nadando | aviso | salto | mordida_aviso | mordida | preso | rabada | mergulho |
 ## investida | tonto | ferido | desmaio | desmaiado
 
-const SURFACE_DEPTH := 8.0  # na superficie a barriga fica 8 px abaixo da linha d'agua
+## Na superficie a barriga fica SURFACE_DEPTH px abaixo da linha d'agua. Pedido 2026-12-13: com 8
+## so as costas apareciam (no verde do brejo ele sumia); com 4 a cabeca e os olhos ficam de fora.
+const SURFACE_DEPTH := 4.0
 const DEEP := 26.0  # submerso
 const HALF_W := 30.0  # 60 px de colisao (a arte tem 88: a ponta da cauda e o focinho ficam de fora)
 const HEIGHT := 16.0  # corpo de ~16 px acima da barriga (cabeca e cristas mais altas)

@@ -16,14 +16,16 @@ FASES = {
     # brejo, como o comeco da fase2 (antes 105..135 deixava grama umida na beira da tela)
     "fase1": (True, 2, 12, ("brejo", 100, 126), []),
     "fase2": (True, 12, 13, ("nenhum", 0, 0), []),
-    # lajes: fracao (col - 91) / 9 nas colunas 92..99 (0,11 .. 0,89); a fase4 continua com 0,75
-    "fase3": (True, 13, 5, ("lajes", 91, 100), []),
+    # lajes: pedido 2026-12-13 (transicao da entrada da torre): sem lajes de pedra salpicadas na
+    # lama; o fim do brejo e so lama (a mescla comeca depois da ultima coluna: fracao 0) e a fase4
+    # continua na lama ate a soleira de pedra da fachada
+    "fase3": (True, 13, 5, ("lajes", 108, 109), []),
 }
 # (a fase8 saiu daqui: desde 2026-12-13 ela e gerada por gerar.py + fases_torre_partes.poco_alto,
 # que ja faz o tapete do comeco e do fim)
 # tipo "lajes": fase seguinte (que comeca ao ar livre com tema_anterior) e a fracao de pedra da
 # coluna 0 dela (corredor_do_rei._pedra_na_lama(0)), para conferir a emenda
-LAJES_SEGUINTE = {"fase3": ("fase4", 0.75)}
+LAJES_SEGUINTE = {"fase3": ("fase4", 0.0)}
 # tamanho da tela e folga da camera (tela_janela.gd TELA, camera.gd OFF_X), para achar a camera do 1o quadro
 TELA_W = 384.0
 CAMERA_OFF_X = 2.0

@@ -244,8 +244,9 @@ func _beira_torre_enorme(v: Vista) -> float:
 		return TorreEnorme.beira_entrando(v, pai.progresso_tema, _comeco_seguinte())
 	var meio_x := v.x + v.largura * 0.5
 	if _eh_anterior:
-		# comeco da fase ao ar livre: a parede cresce atras da fachada (a torre onde o pato entra)
-		return TorreEnorme.beira_pela_falta(v, _fachada_x - meio_x)
+		# comeco da fase ao ar livre (pedido 2026-12-13): a parede da torre comeca NA fachada (a
+		# coluna da beira inclusive), presa ao mundo: nada de parede escura antes da entrada
+		return floorf(_fachada_x) + TorreEnorme.COLUNA_SOBRA
 	var ex := _placa_de_saida()
 	if ex == null:
 		return TorreEnorme.beira_pela_falta(v, 0.0)

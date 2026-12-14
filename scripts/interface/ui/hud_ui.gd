@@ -36,7 +36,7 @@ func _init(ci: CanvasItem, pincel: PincelUi, partida: Partida, progresso: Progre
 ## HUD nos cantos da tela inteira (w x h).
 func desenha(w: int, h: int, now: int) -> void:
 	if _partida.debug_invincible:
-		_pincel.texto(4, h - 8, "TESTE: INVENCÍVEL", CoresUi.COL_YELLOW, PixelFont.LEFT)
+		_pincel.texto_fonte_normal(4, h - 8, "TESTE: INVENCÍVEL", CoresUi.COL_YELLOW, PixelFont.LEFT)
 	coracoes.desenha(now)
 	_desenha_flores(w)
 	var row_y := _desenha_chave_do_rei(PRIMEIRA_LINHA_Y, now)
@@ -54,7 +54,7 @@ func _desenha_flores(w: int) -> void:
 	var tx := float(w) - 5.0 - tw
 	Sprites.draw_frame(_ci, "flor", Rect2(floorf(tx - 17.0), 3, 16, 16), 0)
 	var todas := _partida.current_collectibles >= _partida.total_collectibles
-	_pincel.texto(tx, 11, txt, CoresUi.COL_YELLOW if todas else Color.WHITE, PixelFont.LEFT)
+	_pincel.texto_fonte_normal(tx, 11, txt, CoresUi.COL_YELLOW if todas else Color.WHITE, PixelFont.LEFT)
 
 
 ## A chave dourada do Rei, guardada desde a Sala do Trono (so na fase final). Devolve a

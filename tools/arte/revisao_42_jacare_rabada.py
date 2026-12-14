@@ -5,7 +5,7 @@ rosto, boca, cores e marcas de dano), para o chefe casar pixel a pixel com chefe
 
 assets/sprites/arte/chefe_jacare_rabada.png  quadro 88x36, 16 por linha, 5 linhas (as mesmas
     marcas de dano de chefe_jacare.png), pivo (44, 30), olhando para a direita. Meio boiando
-    (a linha d'agua fica 8 px acima da barriga, B - 8):
+    (a linha d'agua fica 4 px acima da barriga, B - 4):
      0..5  preparo  a cauda sobe curvando do quadril ate a ponta ficar 17 px no alto, cabeca
                     baixa, patas firmando, boca rosnando entreaberta, agua pingando da cauda
      6..9  batida   a cauda desce de chicote ate a linha d'agua: espuma abrindo para os lados,

@@ -64,25 +64,15 @@ func _estrada_no_tutorial() -> void:
 	verifica.check(tufos.is_empty(), "nenhum tufo nem florzinha em cima da estrada (%d)" % tufos.size())
 
 
+## Pedido 2026-12-13 (transicao da entrada da torre): o fim do brejo e so lama, sem lajes de
+## pedra salpicadas (a pedra comeca inteira na soleira da fachada, no comeco da fase4).
 func _pedra_misturada() -> void:
-	print("-- fase 3: a pedra da torre entra misturada, bloco a bloco")
+	print("-- fase 3: o fim do brejo e so lama (sem tijolos salpicados)")
 	Game.room_goto("fase3")
 	await mundo.wait_level()
-	var grama: TileMapLayer = mundo.node("Terreno")
 	var pedra: TileMapLayer = mundo.node("TerrenoSeguinte")
-	var colunas := {}
-	for c in pedra.get_used_cells():
-		colunas[c.x] = true
-	var tem_grama := {}
-	for g in grama.get_used_cells():
-		tem_grama[g.x] = true
-	# coluna so de pedra com grama na seguinte = pilar de pedra solto no meio da grama
-	var pilares := colunas.keys().filter(func(x): return not tem_grama.has(x) and tem_grama.has(x + 1))
-	var mistas := colunas.keys().filter(func(x): return tem_grama.has(x))
-	verifica.check(colunas.size() > 0 and pilares.is_empty() and mistas.size() >= 4,
-		"pedra e grama misturadas bloco a bloco (%d colunas mistas), sem pilar de pedra solto (%s)" % [mistas.size(), pilares])
-	var c0: Vector2i = pedra.get_used_cells()[0]
-	verifica.check(Solids.hits(Solids.snapshot(arvore), Rect2(c0.x * 16 + 4, c0.y * 16 + 4, 8, 8)), "os blocos de pedra misturados sao solidos")
+	var blocos := 0 if pedra == null else pedra.get_used_cells().size()
+	verifica.check(blocos == 0, "sem blocos de pedra salpicados na lama do fim do brejo (%d)" % blocos)
 
 
 func _paisagem_vira_a_torre() -> void:
@@ -96,7 +86,7 @@ func _paisagem_vira_a_torre() -> void:
 
 
 func _poco_alto() -> void:
-	print("-- fase 8 (poco alto): luz da placa e paisagem que muda")
+	print("-- fase 8 (poco alto): luz da placa e fundo sem paisagem que muda")
 	Game.room_goto("fase8")
 	await mundo.wait_level()
 	for i in 200:
@@ -105,12 +95,14 @@ func _poco_alto() -> void:
 			break
 	await comandos.frames(5)
 	var par: Node = mundo.node("Parallax")
-	verifica.check(par.transicao == 300.0 and par.progresso_tema == 0.0,
-		"comeca no proprio tema (progresso %.2f, transicao %.0f)" % [par.progresso_tema, par.transicao])
+	# pedido 2026-12-13: dentro da torre so a parede de fundo; o terraco nao aparece antes da porta
+	verifica.check(par.tema_seguinte == 0 and par.progresso_tema == 0.0,
+		"fase 9 sem paisagem que muda (tema seguinte %d)" % par.tema_seguinte)
 	_saida_fase8 = mundo.node("Itens/Saida")
-	mundo.reset_player(_saida_fase8.position + Vector2(-24, 0))
+	mundo.reset_player(_saida_fase8.position + Vector2(-60, 0))
 	await comandos.frames(40)
-	verifica.check(par.progresso_tema == 1.0, "parado na placa a paisagem ja mudou toda (%.2f)" % par.progresso_tema)
+	verifica.check(par.progresso_tema == 0.0 and par.cenario == 1,
+		"junto da porta do topo o fundo continua a parede da torre (%.2f)" % par.progresso_tema)
 	# a placa da fase 9 fica escondida logo depois da porta do topo: ela nao acende
 	var luz_placa := (mundo.node("Luz").coletar() as Array).any(func(l): return l[0] == _saida_fase8.global_position + Vector2(0, -16))
 	verifica.check(_saida_fase8.invisivel and _saida_fase8.is_in_group("exit") and not _saida_fase8.is_in_group("luz") and not luz_placa,

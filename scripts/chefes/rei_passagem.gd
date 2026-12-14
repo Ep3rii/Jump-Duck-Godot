@@ -18,7 +18,7 @@ const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 
 ## Area (px do mundo) em que o pato, pisando no chao, dispara a passagem.
-## A porta do topo (porta.gd, trancada): aberta, a musica tensa nao volta mais.
+## A porta grande do topo (porta_trono.gd): aberta (ou abrindo), a musica tensa nao volta mais.
 @export var porta_da_saida: NodePath
 @export var gatilho := Rect2(72, 168, 152, 32)
 ## Area em que a musica tensa toca de novo depois de uma morte (o alto da sala).
@@ -170,7 +170,7 @@ func _musica_depois(p: Player) -> void:
 
 func _portao_aberto() -> bool:
 	var porta := get_node_or_null(porta_da_saida)
-	return porta != null and bool(porta.get("is_open"))
+	return porta != null and porta.get("estado") != "fechada"
 
 
 ## O Rei fica com a cor da propria arte no escuro (luz.gd), como o chefe.

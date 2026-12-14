@@ -9,8 +9,10 @@ const HorasCeu := preload("res://scripts/cenario/parallax/horas_ceu.gd")
 const JanelaVista := preload("res://scripts/cenario/parallax/janela_vista.gd")
 const EnfeitesTorre := preload("res://scripts/cenario/parallax/enfeites_torre.gd")
 
-const FUNDO_FATOR := 0.5  # a parede anda na metade da velocidade da camera
-const COLUNA_FATOR := 0.72
+## Pedido 2026-12-13: dentro da torre NAO ha parallax: a parede de tijolos e as colunas ficam
+## presas ao mundo (fator 1), como um tileset de fundo; so a vista das janelas e do lado de fora.
+const FUNDO_FATOR := 1.0
+const COLUNA_FATOR := 1.0
 const COLUNA_PASSO := 224.0
 const BLOCO := 64.0
 ## Estandarte da parede (fundo/bandeira.png): quadros de 20x44 lado a lado (1 = parado).
@@ -87,7 +89,7 @@ static func _desenhar_bandeiras(v: Vista, cantos: Array) -> void:
 		Sprites.draw_art(v.canvas, BANDEIRA_ARTE, b.x - 10.0, b.y, quadro, quadros)
 
 
-## Colunas na frente da parede (andam um pouco mais rapido: dao profundidade).
+## Colunas na frente da parede (presas ao mundo, de COLUNA_PASSO em COLUNA_PASSO px).
 static func _desenhar_colunas(v: Vista) -> void:
 	var cx := v.x - fposmod(v.x * COLUNA_FATOR, COLUNA_PASSO) - COLUNA_PASSO + 100.0
 	var coy := fposmod(v.y * COLUNA_FATOR, BLOCO)

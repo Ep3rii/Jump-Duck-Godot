@@ -86,11 +86,27 @@ func peca_kit(peca: String, x: float, y: float) -> void:
 
 
 ## ui_text_plain: texto sem sombra. (x, y) = ponto de ancoragem, centrado na vertical.
+## Pedido 2026-12-13: os textos de escala 1 dos menus usam a FONTE PEQUENA (a dos botoes do fim
+## de fase); os maiores (titulos de escala 2+) continuam na fonte normal ampliada.
 func texto_liso(x: float, y: float, s: String, col: Color, halign: int, escala: float = 1.0) -> void:
+	if escala == 1.0 and FontePequena.existe():
+		FontePequena.desenha(_ci, x, y, s, col, halign)
+		return
 	PixelFont.draw_plain(_ci, x, y, s, col, halign, escala)
 
 
-## ui_text: texto com sombra escura deslocada em 'escala' pixels.
+## ui_text: texto com sombra escura (na fonte pequena, 1 px embaixo, como nos botoes).
 func texto(x: float, y: float, s: String, col: Color, halign: int, escala: float = 1.0) -> void:
+	if escala == 1.0 and FontePequena.existe():
+		FontePequena.desenha(_ci, x, y + 1.0, s, PixelFont.SHADOW, halign)
+		FontePequena.desenha(_ci, x, y, s, col, halign)
+		return
 	texto_liso(x + escala, y + escala, s, CoresUi.COL_DARK, halign, escala)
 	texto_liso(x, y, s, col, halign, escala)
+
+
+## Texto do HUD na fonte normal com sombra (o contador de flores e avisos durante o jogo
+## continuam grandes, para ler jogando).
+func texto_fonte_normal(x: float, y: float, s: String, col: Color, halign: int) -> void:
+	PixelFont.draw_plain(_ci, x + 1.0, y + 1.0, s, CoresUi.COL_DARK, halign)
+	PixelFont.draw_plain(_ci, x, y, s, col, halign)

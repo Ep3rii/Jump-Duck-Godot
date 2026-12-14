@@ -579,32 +579,30 @@ func _run() -> void:
 	p.position = porta9.position + Vector2(-70, 0)
 	await quadros_fisica(40)
 	await shot("23f1_fase8_sala_porta")
-	Game.partida.keys = 1
+	Game.progresso.chave_rei = true
 	p.position = porta9.position + Vector2(-30, 0)
 	Input.action_press("right")
 	for i in 120:
-		if porta9.is_open:
+		if porta9.estado == "abrindo" and porta9._t > 50:
 			break
 		await quadros_fisica(1)
 	Input.action_release("right")
 	await quadros_fisica(10)
 	await shot("23f2_fase8_porta_abrindo")
 
-	# Fase 10 (fase_final): corredor, porta grande e chefe
+	# Fase 10 (fase_final): casinha, corredor e chefe
 	Game.estado.game_state = "playing"
 	Game.room_goto("fase_final")
 	await wait_ready()
 	await quadros_fisica(30)
-	await shot("23g_1_final_saindo_da_casinha")  # o pato saindo pela porta da casinha da escada
+	await shot("23g_1_final_na_casinha")  # o pato parado na porta da casinha da escada
+	p = get_tree().get_first_node_in_group("player") as Player
+	p.position = Vector2(1000, 192)
 	await quadros_fisica(60)
 	await shot("23g_final_corredor")  # terraco a ceu aberto, tarde sombria
-	Game.progresso.chave_rei = true
-	var portao := get_tree().current_scene.get_node("Mecanicas/PortaGrande")
-	get_tree().get_first_node_in_group("player").position = portao.position + Vector2(-60, 0)
-	await frames(60)
-	await shot("23g2_final_porta_grande")
-	portao.abrir(true)
-	p = get_tree().get_first_node_in_group("player") as Player
+	p.position = Vector2(1180, 192)
+	await quadros_fisica(30)
+	await shot("23g2_final_plataforma_e_arena")
 	var hawk := get_tree().current_scene.get_node("Entidades/Gaviao")
 	p.position = Vector2(300 + 1328, 192)
 	for i in 1200:  # as falas do Rei antes da luta (passam sozinhas: falas_automaticas) levam alguns segundos

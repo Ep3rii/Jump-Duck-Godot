@@ -196,6 +196,7 @@ position = Vector2(1456, 208)
 script = ExtResource("13_0h1gw")
 deslocamento = Vector2(112, 0)
 espera = 40
+tema = 3
 
 [node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
 celulas = Rect2i(108, 14, 1, 2)

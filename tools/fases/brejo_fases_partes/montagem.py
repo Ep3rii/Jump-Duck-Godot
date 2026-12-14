@@ -40,6 +40,9 @@ def fase1(s):
         s = cu.tira_no(s, nome)
     s = poe_decoracao(s, todas_celulas(s), F1_DECOR)
     s = _cobra_no_lugar_da_raposa(s)
+    # pedido 2026-12-13: a plataforma que anda (grama com margaridas) destoava do chao umido
+    # do caminho para o brejo: usa o tileset do brejo (plataforma.gd tema 3)
+    s = cu.poe_prop(s, "PlataformaMovel", "tema", "3")
     return _guardas_de_caixa(s)
 
 

@@ -246,8 +246,7 @@ func _saida_libera_a_fase1() -> void:
 	await comandos.press_key(KEY_RIGHT)
 	var sel_dir := Game.estado.ui_selection
 	await comandos.press_key(KEY_LEFT)
-	verifica.check(sel_dir == sel0 + 1 and Game.estado.ui_selection == sel0
-		and Game.layout_menus.atual().all(func(b): return b.get("pequena", false)),
-		"fim de fase: direita e esquerda andam pelos botoes (fonte pequena)")
+	verifica.check(sel_dir == sel0 + 1 and Game.estado.ui_selection == sel0,
+		"fim de fase: direita e esquerda andam pelos botoes")
 	Game.acoes_menu.executar("PRÓXIMA FASE")
 	await mundo.wait_level()

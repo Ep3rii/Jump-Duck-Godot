@@ -63,7 +63,7 @@ static func montar(estado: String, contexto: Dictionary) -> Array:
 		"main":
 			return _principal(contexto)
 		"confirmar_novo":
-			return [ui_rect(118, 70, 16, "NÃO"), ui_rect(138, 70, 16, "SIM")]
+			return [ui_rect(116, 70, 16, "NÃO"), ui_rect(140, 70, 16, "SIM")]
 		"levels":
 			return _fases(contexto)
 		"credits":
@@ -77,13 +77,13 @@ static func montar(estado: String, contexto: Dictionary) -> Array:
 		"complete":
 			return _fase_concluida(contexto)
 		"gameover":
-			return [ui_rect(118, 150, 20, "TENTAR DE NOVO"), ui_rect(142, 150, 20, "MENU")]
+			return [ui_rect(114, 150, 20, "TENTAR DE NOVO"), ui_rect(142, 150, 20, "MENU")]
 	return []
 
 
 static func _pausa() -> Array:
-	return [ui_rect(76, 150, 18, "CONTINUAR"), ui_rect(98, 150, 18, "RECOMEÇAR"),
-		ui_rect(120, 150, 18, "OPÇÕES"), ui_rect(142, 150, 18, "MENU")]
+	return [ui_rect(70, 150, 18, "CONTINUAR"), ui_rect(94, 150, 18, "RECOMEÇAR"),
+		ui_rect(118, 150, 18, "OPÇÕES"), ui_rect(142, 150, 18, "MENU")]
 
 
 ## Menu principal (pedido 2026-12-13): so JOGAR (abre o mapa de fases), OPCOES e SAIR, em
@@ -116,21 +116,22 @@ static func _controles() -> Array:
 	var linhas := []
 	for i in MapaTeclas.TECLAS_ACOES.size():
 		var acao: String = MapaTeclas.TECLAS_ACOES[i]
-		linhas.append(ui_rect(38 + i * 13, 236, 12, MapaTeclas.TECLAS_NOMES[acao], {"tecla": acao}))
-	linhas.append(ui_rect(134, 110, 12, "PADRÃO"))
-	linhas.append(ui_rect(150, 110, 12, "VOLTAR"))
+		linhas.append(ui_rect(34 + i * 15, 236, 10, MapaTeclas.TECLAS_NOMES[acao], {"tecla": acao}))
+	linhas.append(ui_rect(141, 110, 10, "PADRÃO"))
+	linhas.append(ui_rect(156, 110, 10, "VOLTAR"))
 	return linhas
 
 
 static func _opcoes() -> Array:
-	return [ui_rect(44, 220, 14, "TELA"),
-		ui_rect(60, 220, 14, "TAMANHO"),
-		ui_rect(76, 220, 14, "MÚSICA"),
-		ui_rect(92, 220, 14, "SONS"),
-		ui_rect(110, 150, 14, "CONTROLES"),
-		ui_rect(126, 150, 14, "CRÉDITOS"),
-		ui_rect(142, 150, 14, "APAGAR PROGRESSO"),
-		ui_rect(157, 150, 14, "VOLTAR")]
+	# (botoes de 12 px com 4 px de vao alem da sombra: cabem os 8 acima da dica da base, y 172)
+	return [ui_rect(34, 220, 12, "TELA"),
+		ui_rect(51, 220, 12, "TAMANHO"),
+		ui_rect(68, 220, 12, "MÚSICA"),
+		ui_rect(85, 220, 12, "SONS"),
+		ui_rect(102, 150, 12, "CONTROLES"),
+		ui_rect(119, 150, 12, "CRÉDITOS"),
+		ui_rect(136, 150, 12, "APAGAR PROGRESSO"),
+		ui_rect(153, 150, 12, "VOLTAR")]
 
 
 ## Fase concluida (2026-12-13: mais espaco): os botoes numa fileira na base do painel.
@@ -152,7 +153,7 @@ static func _fileira_resultado(nomes: Array) -> Array:
 	var primeiro := CENTRO_X - (passo * (nomes.size() - 1)) / 2
 	var out := []
 	for i in nomes.size():
-		out.append(ui_caixa(primeiro + i * passo, RESULTADO_Y, largura, 18, nomes[i], {"pequena": true}))
+		out.append(ui_caixa(primeiro + i * passo, RESULTADO_Y, largura, 18, nomes[i]))
 	return out
 
 
