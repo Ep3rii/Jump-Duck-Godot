@@ -15,10 +15,9 @@
                 rajadas de vento (forca 0,5) nos lances e correntes de ar na chamine entre elas;
                 enfeites nos pisos e paredes fora do vento.
   fase_final -> Fase 10 O TOPO DA TORRE, o TERRACO a ceu aberto numa tarde sombria (2026-12-13:
-                sem teto, ameias ao longo do caminho e da arena): o pato sai andando pela porta
-                da casinha da escada (a porta trancada que ele abriu com a chave no fim da fase
-                9); caminho longo ate a porta grande (so abre com a chave dourada; a camera nao
-                mostra o outro lado) e a arena ABERTA do Rei (barreira invisivel, 576 px, maior
+                sem teto, ameias ao longo do caminho e da arena): o pato comeca na porta da
+                casinha da escada (a porta grande do fim da fase 9 abriu com a chave dourada);
+                caminho longo direto ate a arena ABERTA do Rei (barreira invisivel, 576 px, maior
                 que a do jacare); o pato entra, o Rei fala e a luta final comeca (ressaltos de
                 meio-bloco fino, 3 caixas que atordoam o Rei). Depois da vitoria, a placa leva ao final.
 

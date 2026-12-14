@@ -3,7 +3,7 @@ from itertools import product
 
 from pixelkit.canvas import Canvas
 from revisao_32_jacare_partes.cores import BARRIGA, JV, PLACA
-from revisao_32_jacare_partes.boca import MIOLO_ATE, miolo_da_boca
+from revisao_32_jacare_partes.boca import miolo_da_boca
 from revisao_32_jacare_partes.medidas import B, H, HX, PLAT_X0, PLAT_X1, PLAT_Y, PONTA, W
 from revisao_32_jacare_partes.perfis import base_mandibula, perfil_corpo, topo_cabeca
 from revisao_32_jacare_partes.pixels import coluna, poe
@@ -121,9 +121,6 @@ def _coluna_da_cabeca(cv, p, x):
         return
     if p.vao_desde is not None and x >= p.vao_desde:
         return  # preso: o tronco aparece no vao
-    if x > MIOLO_ATE:
-        coluna(cv, x, fim_maxila + 1, ini_mand - 1, "cabeca")  # frente do focinho fechada
-        return
     miolo_da_boca(cv, x, fim_maxila + 1, ini_mand - 1)
 
 

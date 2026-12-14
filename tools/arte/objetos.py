@@ -6,7 +6,6 @@ ainda sao desenhados na grade de 32.
   placa.png      2 quadros 32x32: placa de pressao solta e apertada
   saida.png      4 quadros 40x96: bandeira de saida tremulando
   checkpoint.png 4 quadros 28x56: apagado e 3 acesos tremulando
-  cipo.png       2 quadros 32x32: trecho de cipo (folhas balancando), repete na vertical
   pedra_cai.png  2 quadros 32x32: pedra inteira e rachada
   vento.png      2 quadros 24x24: lufada horizontal e vertical
   dica.png       1 quadro 32x40: placa de madeira das dicas

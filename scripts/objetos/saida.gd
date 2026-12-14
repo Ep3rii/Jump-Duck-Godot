@@ -25,7 +25,7 @@ const ALTURA := 96.0
 ## Sala do Trono: a saida so leva adiante com a chave dourada do Rei (Game.progresso.chave_rei) na mao.
 @export var exige_chave_rei := false
 ## Placa escondida: a saida continua valendo (grupo "exit", mesma area e mesmo fim de fase), so
-## nao aparece nem acende luz. Para quando outra peca ja mostra a saida (o portao do topo da
+## nao aparece nem acende luz. Para quando outra peca ja mostra a saida (a porta grande da
 ## fase8.tscn). No editor ela aparece apagada, para achar o no.
 @export var invisivel := false:
 	set(v):

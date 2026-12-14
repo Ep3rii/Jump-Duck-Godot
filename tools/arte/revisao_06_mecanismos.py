@@ -1,9 +1,9 @@
 """Revisao de arte, lote 6: mecanismos e objetos de fase (porta, fechadura, pedra que cai, placa
-de pressao, cipo, junco, vento, checkpoint e placa de dica).
+de pressao, junco, vento, checkpoint e placa de dica).
 
 Tudo desenhado JA em pixels do jogo (1 px do arquivo = 1 px do jogo), so com cores da Endesga 32,
 alfa 0 ou 255, luz de cima/esquerda e contorno externo de 1 px na cor da familia
-(pixelkit.CONTORNO 3e2731 para objetos/madeira, CONTORNO_FOLHA 193c3e para cipo e hastes do junco,
+(pixelkit.CONTORNO 3e2731 para objetos/madeira, CONTORNO_FOLHA 193c3e para as hastes do junco,
 CONTORNO_PEDRA 181425 para a pedra da torre). Toda animacao tem 16 desenhos realmente diferentes.
 
   porta_abrir.png     16 quadros 16x48: porta de madeira girando para dentro do batente
@@ -15,8 +15,6 @@ CONTORNO_PEDRA 181425 para a pedra da torre). Toda animacao tem 16 desenhos real
                       linha 1 o bloco se desfazendo em lascas (tocada ao contrario na volta).
   placa.png           16 quadros 16x16: botao afundando com quique (0-7, 7 = apertada) e voltando
                       (8-15); 0 = solta.
-  cipo.png            16 quadros 16x16: trecho que emenda na vertical (y=0/15), folhas e flor
-                      balancando em fases diferentes.
   junco.png           16 quadros 16x28: 3 hastes com fase de vento propria, 2 taboas.
   vento.png           2 linhas x 16 quadros 12x12: linha 0 risco horizontal (aponta para a
                       direita), linha 1 vertical (para cima). O risco nasce, enrola uma espiral e

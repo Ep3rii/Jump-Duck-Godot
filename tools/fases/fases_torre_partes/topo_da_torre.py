@@ -3,8 +3,8 @@
 caminho e da arena, numa TARDE SOMBRIA (parallax hora 6, ceu aberto). O pato comeca na porta da
 casinha da escada (sem entrar andando pela borda: atravessaria a parede da casinha). Sem a porta
 grande (pedido 2026-12-13: ela agora fecha o fim da fase 9): o corredor leva direto a arena do
-Rei, ABERTA como a do jacare (barreira invisivel, sem grades) e mais larga que ela. Nada pendurado no ar: sem
-estandartes nem tochas de parede (nao ha parede ao fundo), so no portal da porta grande."""
+Rei, ABERTA como a do jacare (barreira invisivel, sem grades) e mais larga que ela. Nada
+pendurado no ar: sem estandartes nem tochas de parede (nao ha parede ao fundo)."""
 import enfeites_torre as et
 from fases_torre_partes.comum import aberturas, pena_escondida, saida
 from gerar_partes.decor_torre import AMEIA

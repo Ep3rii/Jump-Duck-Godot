@@ -3,7 +3,7 @@ com o pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d).
 
 Para cada fase:
   1. confere com simulacao direta (revalida_pulos_partes.alcanca) as passagens que precisam de caixa,
-     cipo ou plataforma e as que NAO podem dar sem a caixa (o desafio continua);
+     plataforma e as que NAO podem dar sem a caixa (o desafio continua);
   2. roda a busca de revalida_pulos_partes.busca do inicio ate a placa de saida, so com pousos sem dano,
      usando as passagens do passo 1 como ligacoes manuais, e lista o caminho.
 

@@ -116,9 +116,10 @@ def _dente_de_cima(cv, x, y0, comp):
 
 
 def _dente_de_baixo(cv, x, y1, comp):
+    # na frente da boca o vao e vazado (sem garganta): o dente fica sobre o vazio
     for k in range(comp):
         y = y1 - 1 - k
-        if cv.part[y][x] == "boca":
+        if cv.px[y][x] is None or cv.part[y][x] == "boca":
             cv.px[y][x] = DENTE
 
 

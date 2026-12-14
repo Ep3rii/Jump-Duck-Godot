@@ -1,6 +1,6 @@
 """Busca dos trechos alcancaveis: a partir do chao onde o pato comeca, anda para os dois lados
 ate parar (parede ou beirada) e, de pontos desse trecho, simula pulos; cada pouso e um novo
-trecho. Ligacoes manuais (cipo, caixa, plataforma que anda) entram prontas."""
+trecho. Ligacoes manuais (caixa, plataforma que anda) entram prontas."""
 from itertools import product
 
 from alcance_pulo_partes.fisica import arredonda_godot

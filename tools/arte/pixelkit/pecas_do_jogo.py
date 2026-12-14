@@ -21,7 +21,7 @@ QUADRO_32 = {
     "tileset_grama": (32, 32), "tileset_pedra": (32, 32),
     "pato_parado": 32, "pato_mergulhando": 32, "pato_olhando_cima": 32, "pato_olhando_baixo": 32, "pato_coragem": 32, "pato_correndo": 32, "pato_pulando": 32, "pato_apice": 32, "pato_caindo": 32,
     "pato_dano": 32, "pato_morte": 32, "flor": 32, "estrela": 32, "chave": 32, "caixa": 32, "feno": 32,
-    "coracao": 32, "agua": 32, "bloco": 32, "pata": 32, "porta": 32, "placa": 32, "cipo": 32,
+    "coracao": 32, "agua": 32, "bloco": 32, "pata": 32, "porta": 32, "placa": 32,
     "pedra_cai": 32, "brilho": 32, "junco": 32,
     "raposa": 46, "jacare": 64, "gaviaozinho": 46, "aguia": 62,
     "chefe_jacare": 144, "chefe_gaviao": 96,
@@ -30,7 +30,7 @@ QUADRO_32 = {
 }
 # pecas que emendam com a vizinha (blocos, texturas que repetem): a borda do quadro conta como
 # continuacao; nas outras a borda do quadro conta como vazio (o contorno fecha ali)
-EMENDA = {"tileset_grama", "tileset_pedra", "agua", "bloco", "cipo", "porta", "fundo/parede",
+EMENDA = {"tileset_grama", "tileset_pedra", "agua", "bloco", "porta", "fundo/parede",
           "fundo/coluna", "fundo/montanhas", "fundo/colinas_longe", "fundo/colinas_perto", "cenario/cerca"}
 
 

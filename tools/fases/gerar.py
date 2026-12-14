@@ -27,7 +27,7 @@ finos que se cruzam, "EscadasFundo" (atras do pato) e "EscadasFrente" (na frente
 filhas do Level no grupo solid_tiles (level.gd poe o z_index; o pato num lance ignora os lances
 da outra camada).
 Origens dos objetos (ver os scripts): porta, placa, block, plataforma, plataforma_cai,
-escalavel, perigo e vento no canto INFERIOR esquerdo; o resto no pe/centro (pato, caixa, flor,
+perigo e vento no canto INFERIOR esquerdo; o resto no pe/centro (pato, caixa, flor,
 chave, checkpoint...). A tocha de parede (decoracao tipo 16) fica no meio da placa de ferro.
 
 Fim de fase (saida.gd / level.gd / parallax.gd): a saida e a placa com seta (sem portal); a

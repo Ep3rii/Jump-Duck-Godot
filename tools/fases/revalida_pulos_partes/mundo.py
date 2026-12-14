@@ -1,5 +1,5 @@
 """Mundo de colisao montado a partir da cena (.tscn): celulas solidas, escadas (4 degraus de
-4 px, igual a solids.gd), agua, troncos boiando, raizes de mangue, plataformas, cipos e a
+4 px, igual a solids.gd), agua, troncos boiando, raizes de mangue, plataformas e a
 moldura (as bordas da sala seguram o pato)."""
 import os
 import re
@@ -88,7 +88,6 @@ class Mundo:
         self.rects = []         # solidos extras (x, y, w, h)
         self.aguas = []         # (x0, y_sup, x1, y_fundo)
         self.mergulho = []      # rects que o pato passa por baixo mergulhando (raizes)
-        self.cipos = []         # (x, y_topo, y_pe)
         self.start = None
         self.saida = None
 
@@ -133,9 +132,6 @@ class Mundo:
             self.mergulho.append(r)
         elif cena.endswith("plataforma.tscn"):
             self._le_plataforma(s, nome, x, y)
-        elif cena.endswith("escalavel.tscn"):
-            th = int(cu.prop(s, nome, "tiles_h") or 3)
-            self.cipos.append((x, y - 16.0 * th, y))
         elif cena.endswith("player.tscn"):
             self.start = (x, y)
         elif cena.endswith("saida.tscn"):

@@ -1,6 +1,5 @@
 """As pecas do lote 6, na ordem de gravacao: nome do PNG -> linhas de quadros."""
 from revisao_06_mecanismos_partes.checkpoint import checkpoint
-from revisao_06_mecanismos_partes.cipo import cipo
 from revisao_06_mecanismos_partes.dica import dica
 from revisao_06_mecanismos_partes.fechadura import fechadura_abrir
 from revisao_06_mecanismos_partes.junco import junco
@@ -18,7 +17,6 @@ def pecas():
         "fechadura_abrir": [fechadura_abrir()],
         "pedra_cai": [pedra_racha(), pedra_esfarela()],
         "placa": [placa()],
-        "cipo": [cipo()],
         "junco": [junco()],
         "vento": [vh, vento_v(vh)],
         "checkpoint": [checkpoint()],

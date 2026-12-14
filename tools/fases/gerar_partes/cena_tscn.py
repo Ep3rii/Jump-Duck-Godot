@@ -66,7 +66,7 @@ def _moldura(ids, largura, altura):
 
 
 def _poligonos(fase):
-    """Polygon2D lisos (ex.: o fundo escuro atras do portao do topo, fase 9)."""
+    """Polygon2D lisos (fundos escuros lisos de uma fase)."""
     out = []
     for nome, z, cor, pts in fase.poligonos:
         lista = ", ".join("%d, %d" % p for p in pts)

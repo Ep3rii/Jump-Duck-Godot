@@ -1,5 +1,5 @@
 extends RefCounted
-## Musica tensa do climax do fim da fase 9 (o Rei passa e o portao do topo), sintetizada em
+## Musica tensa do climax do fim da fase 9 (o Rei passa e a porta grande do topo), sintetizada em
 ## codigo como os efeitos (sfx.gd): laco de 4 compassos a 128 bpm (7,5 s) em re menor.
 ##   - baixo (triangulo) em colcheias, rondando o re com meio tom acima e abaixo (re-mib, re-fa,
 ##     sib-la, la-do#-re-mib) e voltando sem emenda;

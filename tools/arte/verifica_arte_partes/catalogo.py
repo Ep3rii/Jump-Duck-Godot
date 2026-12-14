@@ -50,7 +50,7 @@ CATALOGO = {
     "vento_fino": (16, 16, None, "anim", 16),
     "gaviaozinho_ataque": (27, 29, B, "anim", 48),
     # --- vegetacao
-    "cipo": (16, 16, F, "anim"), "junco": (16, 28, F, "anim"),
+    "junco": (16, 28, F, "anim"),
     # --- texturas que emendam (contorno nao se aplica do mesmo jeito)
     "agua": (16, 16, None, "anim"), "bloco": (16, 16, None, "estatico"),
     "tileset_grama": (16, 16, None, "estatico"), "tileset_pedra": (16, 16, None, "estatico"),
@@ -83,7 +83,7 @@ CATALOGO = {
     "fundo/torre_perto": (36, 135, None, "estatico"),
 }
 # --- revisao de arte (tools/arte/revisao_*.py)
-for _n in ("andando", "nadando", "boiando", "escalando", "carregando_parado", "carregando_correndo",
+for _n in ("andando", "nadando", "boiando", "carregando_parado", "carregando_correndo",
            "empurrando", "pousando", "pulo_duplo", "susto", "oferece_flor", "pega_flor", "entrega",
            "comemora", "tonto"):
     CATALOGO["pato_" + _n] = (16, 16, H, "anim")
@@ -108,10 +108,6 @@ CATALOGO.update({
     # revisao_17_caixa.py: caixa de texto (9-slice), seta de ler a placa, seta de passar a fala
     "ui/caixa_texto": (25, 25, None, "estatico"), "ui/fonte_pequena": (414, 10, None, "estatico"),
     "ui/icone_ler": (9, 10, P, "anim", 16), "ui/seta_avancar": (7, 8, P, "anim", 16),
-    # revisao_30_portao.py: portao do topo (fim da fase 9 / comeco da fase 10)
-    "portao_topo": (48, 64, (P, B), "anim", 16),
-    # revisao_35_portao_frente.py: camada da frente do portao do topo (cobre o pato) e o muro
-    "portao_topo_frente": (48, 64, None, "anim", 16),
     # revisao_36_icones_fases.py: icones da tela FASES (10 fases e o cadeado), contorno 181425
     "ui/icones_fases": (9, 9, None, "estatico"), "ui/medalha": (9, 9, None, "estatico"),
     # revisao_38_mapa_aventura.py: o mapa do menu e os marcos das fases
@@ -123,8 +119,6 @@ CATALOGO.update({
     "pena_dourada": (16, 16, None, "anim", 16), "chapeu_pato": (10, 6, None, "estatico"),
     # revisao_39_ameia.py: ameia do terraco (2 desenhos parados), contorno 262b44
     "cenario/ameia": (16, 24, None, "estatico"),
-    "portao_topo_frente_esq": (48, 64, None, "anim", 16),
-    "portao_topo_muro": (16, 64, None, "estatico"),
 })
 # tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
 TAMANHO_EXATO = {
@@ -132,8 +126,6 @@ TAMANHO_EXATO = {
     "tileset_grama": (64, 160), "tileset_pedra": (64, 192),
 }
 SUFIXO_POENTE = "_poente"
-for _p in ("caminho", "escadaria", "lago", "pantano", "poco", "topo", "torre", "trono", "vento"):
-    CATALOGO["cenario/portal_" + _p] = (64, 64, (P, B, F), "anim")
 # --- brejo (revisao_19..24_brejo_*.py)
 CATALOGO.update({
     "tileset_brejo": (16, 16, None, "estatico"), "tileset_grama_umida": (16, 16, None, "estatico"),

@@ -25,10 +25,6 @@ extends Node2D
 ## Por qual borda ele entra: 0 = automatico (a borda da sala mais perto do ponto inicial),
 ## 1 = pela esquerda, 2 = pela direita.
 @export_enum("Automático", "Pela esquerda", "Pela direita") var entrada_lado := 0
-## Legado: o portal de chegada saiu do jogo. Cena antiga com "portal_inicio = ..." (ainda nao
-## regerada) conta como entrada_andando = true. Fica guardado (sem aparecer no inspetor) para o
-## editor nao apagar o campo dessas cenas ao salvar.
-@export_storage var portal_inicio := ""
 
 ## Fim de fase ao ar livre: a camada de enfeite "ChaoSeguinte" (tools/fases/mescla_fim.py, por
 ## cima do topo do Terreno) vira estrada de terra batida, com os blocos de topo de
@@ -107,7 +103,7 @@ func _montar_cenario() -> void:
 
 
 func _entrada_andando() -> void:
-	if not entrada_andando and portal_inicio.is_empty():
+	if not entrada_andando:
 		return
 	var p := get_tree().get_first_node_in_group("player") as Player
 	if p == null or not is_ancestor_of(p):

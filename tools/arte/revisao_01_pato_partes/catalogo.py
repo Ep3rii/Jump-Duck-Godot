@@ -6,7 +6,6 @@ from revisao_01_pato_partes.anim_chao import (andando, carregando_correndo, carr
 from revisao_01_pato_partes.boneco import pato
 from revisao_01_pato_partes.coragem_susto import coragem, susto
 from revisao_01_pato_partes.dano_morte import dano, morte
-from revisao_01_pato_partes.escalando import escalando
 from revisao_01_pato_partes.festa import comemora, tonto
 from revisao_01_pato_partes.flores import entrega, oferece_flor, pega_flor
 
@@ -29,7 +28,6 @@ PECAS = [
     ("pato_nadando", nadando, 16),
     ("pato_boiando", boiando, 8),
     ("pato_mergulhando", mergulhando, 16),
-    ("pato_escalando", escalando, 12),
     ("pato_carregando_parado", carregando_parado, 8),
     ("pato_carregando_correndo", carregando_correndo, 24),
     ("pato_empurrando", empurrando, 10),

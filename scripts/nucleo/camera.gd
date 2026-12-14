@@ -12,7 +12,7 @@ extends Camera2D
 ## faz uma transicao suave (Game.sala.camera_soltar_quadros quadros, ou SOLTAR_QUADROS) do ultimo
 ## enquadramento preso ate voltar a seguir o pato normalmente.
 ## Entrada da fase: com player.caminhada.camera_x_fixa (nao NAN) a camera usa esse X no lugar do pato.
-## Mostrar um ponto (mostrar / soltar_mostrar, ex.: o portao do topo no fim da fase 9,
+## Mostrar um ponto (mostrar / soltar_mostrar, ex.: a porta grande no fim da fase 9,
 ## rei_passagem.gd): a camera desliza (smoothstep) ate centrar o ponto (preso na sala e no
 ## limite), fica ali e, ao soltar, volta deslizando ate seguir o pato. O seguir normal continua
 ## por baixo; so a exibicao e misturada. Sem soltar, volta sozinha depois de MOSTRAR_MAX quadros.

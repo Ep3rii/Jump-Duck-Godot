@@ -14,7 +14,6 @@ CHAO_POR_TIPO = {"pedra": chao_pedra, "lajes": chao_lajes, "terra": chao_terra,
 def _placa_e_entrada(s, entrada):
     s = cu.tira_prop(s, "Saida", "portal")
     s = cu.tira_no(s, "SetaSaida")
-    s = cu.tira_prop(s, "Level", "portal_inicio")
     if entrada:
         s = cu.poe_prop(s, "Level", "entrada_andando", "true")
     return s

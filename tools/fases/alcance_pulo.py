@@ -25,8 +25,8 @@ Fisica portada (60 passos por segundo, um passo = um _physics_process):
   5. _move_y: se bate, arredonda o y, encosta pixel a pixel e zera spdv; senao y += spdv.
   Mascara: Rect2(round(x) - 7, round(y) - 15, 15, 15) olhando para a direita (pe = y), e a
   intersecao e estrita (encostar a borda nao conta), igual ao Rect2.intersects do Godot.
-Fora do porte: escadas diagonais (_sobe_degrau), degraus finos, vento, agua, cipo e caixas.
-O quique do pisao e SPD_PULO * 0.8; pular da agua e do cipo usa SPD_PULO (com 1 pulo sobrando).
+Fora do porte: escadas diagonais (_sobe_degrau), degraus finos, vento, agua e caixas.
+O quique do pisao e SPD_PULO * 0.8; pular da agua usa SPD_PULO (com 1 pulo sobrando).
 """
 import argparse
 import os

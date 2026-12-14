@@ -7,7 +7,7 @@ Z_ESCADAS_FUNDO = -790
 
 # ---------------------------------------------------------------------- cena
 CENAS = {
-    "block": "block", "porta": "porta", "placa": "placa", "escalavel": "escalavel",
+    "block": "block", "porta": "porta", "placa": "placa",
     "plataforma": "plataforma", "plataforma_cai": "plataforma_cai", "vento": "vento",
     "caixa": "caixa", "chave": "chave", "flor": "flor", "vida": "vida", "checkpoint": "checkpoint",
     "saida": "saida", "gaviaozinho": "gaviaozinho", "aguia": "aguia", "dica": "dica",
@@ -20,7 +20,7 @@ CENAS = {
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
     "decoracao": "Decoracao", "block": "Mecanicas", "porta": "Mecanicas", "placa": "Mecanicas",
-    "escalavel": "Mecanicas", "plataforma": "Mecanicas", "plataforma_cai": "Mecanicas",
+    "plataforma": "Mecanicas", "plataforma_cai": "Mecanicas",
     "vento": "Mecanicas", "arena_chefe": "Mecanicas", "porta_trono": "Mecanicas",
     "perigo": "Mecanicas", "caixa": "Itens", "chave": "Itens",
     "flor": "Itens", "vida": "Itens",

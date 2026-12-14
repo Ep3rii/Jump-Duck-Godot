@@ -1,5 +1,5 @@
 """Revalida os pulos obrigatorios das fases feitas a mao (fazenda e brejo) com a fisica do pato
-(porte de scripts/jogador/player.gd em tools/fases/alcance_pulo.py, mais agua, escadas e cipos).
+(porte de scripts/jogador/player.gd em tools/fases/alcance_pulo.py, mais agua e escadas).
 
 Monta o mundo a partir da cena (.tscn): celulas das camadas "solid_tiles" (escadas = 4 degraus
 de 4 px, igual a solids.gd), agua (nos filhos de Agua), troncos boiando, raizes de mangue,
@@ -8,7 +8,7 @@ Depois faz uma busca: a partir do chao onde o pato comeca, anda para os dois lad
 (parede ou beirada) e, de pontos desse trecho, simula pulos (simples, duplo com o 2o pulo em
 cada quadro, pulo reto e depois de lado, sair andando da beirada e pular no ar). Cada pouso e um
 novo trecho. Pousos com queda que machuca (player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT) ficam marcados.
-Ligacoes que a fisica nao cobre (cipo, caixa, plataforma que anda) entram como LIGACOES manuais
+Ligacoes que a fisica nao cobre (caixa, plataforma que anda) entram como LIGACOES manuais
 (cada uma conferida com uma simulacao propria em quem chama).
 
 Uso:  python tools/fases/revalida_pulos.py <fase> [--mapa]

@@ -1,7 +1,7 @@
 """Revisao da arte, lote 4: decoracao de fase (1 px do arquivo = 1 px do jogo, so Endesga 32,
 alfa 0/255, contorno de 1 px na cor da familia, luz de cima/esquerda).
-Script NOVO: importa os desenhos e utilidades de fazenda.py, cenario.py, torre_rei.py e
-portais.py, mas nao edita nenhum deles. Cada animacao tem 16 desenhos realmente diferentes
+Script NOVO: importa os desenhos e utilidades de fazenda.py, cenario.py, e torre_rei.py,
+mas nao edita nenhum deles. Cada animacao tem 16 desenhos realmente diferentes
 (vento em onda que sobe pela planta, com um segundo harmonico para o quadro q nunca repetir o
 quadro 8-q) e laco suave (o quadro 15 emenda no 0).
   cenario/plantacao_milho    16 x 32x32  3 pes de milho; o vento sobe pelo talo (contorno 193c3e)
@@ -17,10 +17,6 @@ quadro 8-q) e laco suave (o quadro 15 emenda no 0).
   cenario/celeiro             1 x 152x108 contorno externo 3e2731 (como o celeiro_fundo)
   cenario/trono              16 x 48x48  o brilho corre pelo ouro nos 16 quadros (antes parava
                                          nos quadros 12-15) e as joias pulsam sem repetir
-  cenario/portal_escadaria   16 x 64x64  chama da tocha sem repetir e uma fagulha subindo;
-                                         laje da soleira com contorno 181425
-  cenario/portal_topo        16 x 64x64  raios e brilhinhos num ciclo de 16 (antes 8);
-                                         laje da soleira com contorno 181425
 Uso: python tools/arte/revisao_04_decoracao.py [--salvar]
   previa: tools/arte/saida/revisao_04.png (folha ampliada) e tools/arte/saida/revisao_04_<nome>.gif
   --salvar: grava as tiras 1:1 (PIL direto) em assets/sprites/arte/cenario/

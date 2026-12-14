@@ -25,8 +25,8 @@ def _luz_da_coluna(cv, x):
             cv.px[y][x] = JV_L
         if verde:
             vistos += 1
-        elif cv.px[y][x] is not None and parte == "boca":
-            vistos = 0
+        elif parte == "boca" or cv.px[y][x] is None:
+            vistos = 0  # depois do vao da boca (escuro ou vazado) a mandibula ganha luz
 
 
 def contorno(cv):

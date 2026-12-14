@@ -4,7 +4,7 @@ fase3. Idempotente (pode rodar de novo).
 Para cada fase:
   - Saida vira a PLACA COM SETA (saida.gd): tira o "portal" antigo; some a decoracao SetaSaida
     (a placa agora e a propria saida);
-  - Level: tira portal_inicio e liga entrada_andando (o pato entra andando pela borda);
+  - Level: liga entrada_andando (o pato entra andando pela borda);
   - Parallax: tema (pecas da propria fase) e tema_seguinte (paisagem que muda no fim);
   - chao do fim se mescla com o da proxima fase:
       "pedra":  as ultimas colunas do Terreno passam para a camada solida "TerrenoSeguinte"
