@@ -65,7 +65,6 @@ func tomar_dano(source_x: float = NAN) -> void:
 	c.spdv = HURT_HOP
 	c.jump_buffer = 0
 	c.fall_start_y = -1.0
-	c.climbing = false
 	_carga.soltar()
 	if c.player_state == "hurt":
 		c.invulnerability_timer = INVULN_TIME
@@ -149,7 +148,6 @@ func reaparecer(perde_vida: bool) -> void:
 	var c := _corpo
 	var destino: Vector2 = _partida.checkpoint_pos if _partida.has_checkpoint else inicio
 	_carga.devolver_ao_inicio()
-	c.climbing = false
 	c.swim = "none"
 	c.air = CorpoPato.AIR_MAX
 	c.posicao = destino

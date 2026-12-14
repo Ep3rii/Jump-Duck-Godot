@@ -54,9 +54,6 @@ def tutorial(erros):
     m = Mundo.da_cena("tutorial")
     print("== tutorial (fazenda)")
     lig = []
-    # cipo 1: desce o penhasco (topo y 176) ate o chao (304); cipo 2: sobe ate a beirada (160)
-    lig.append(_lig((766, 176), (790, 304), "cipo 1 (desce)"))
-    lig.append(_lig((2030, 272), (2060, 160), "cipo 2 (sobe)"))
     passagens = [
         # feno no pe do paredao (coluna 61, topo 240): de cima dele sim, do chao nao
         ("paredao do feno (4 bl) sem o feno", (950, 304), (976, 240, 1200), [], False),

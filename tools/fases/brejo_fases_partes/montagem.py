@@ -6,7 +6,7 @@ from brejo_fases_partes.dados import (F1_ARVORE2, F1_CAIXA2, F1_DECOR, F1_GUARDA
                                       F1_POSICOES, F1_RESSALTO, F1_TIRA, F1_TIRA_CEL, F1_VACA,
                                       ANIMAL, COBRA, F1_COBRA, F2_COLUNA, F2_DECOR, F2_MECANICAS, F2_SAPO,
                                       F2_SAPO_FALAS, F3_DECOR,
-                                      F3_DICA, F3_FLOR3, F3_JACARE, F3_MECANICAS, F3_TIRA_CELULAS, GUARDA)
+                                      F3_DICA, F3_JACARE, F2_SEM_FLORES, F3_SEM_FLORES, F3_MECANICAS, F3_TIRA_CELULAS, GUARDA)
 from brejo_fases_partes.terreno import (mexe_celulas, poe_decoracao, poe_mecanicas,
                                         terreno_do_brejo, tira_terreno_das_camadas, todas_celulas)
 from brejo_fases_partes.texto_cena import garante_ext, poe_no, pos, tira_filhos
@@ -58,6 +58,12 @@ def fase2(s):
     s = _sapo_no_lugar_da_placa(s)
     s = poe_decoracao(s, todas_celulas(s), F2_DECOR)
     s = poe_mecanicas(s, F2_MECANICAS)
+    return _tira_nos(s, F2_SEM_FLORES)
+
+
+def _tira_nos(s, nomes):
+    for nome in nomes:
+        s = cu.tira_no(s, nome)
     return s
 
 
@@ -78,7 +84,7 @@ def fase3(s):
     s = tira_terreno_das_camadas(s, F3_TIRA_CELULAS)
     s = terreno_do_brejo(s)
     s = cu.poe_prop(s, "ArenaChefe", "portoes_invisiveis", "true")
-    s = cu.poe_prop(s, "Flor3", "position", pos(*F3_FLOR3))
+    s = _tira_nos(s, F3_SEM_FLORES)
     s = cu.poe_prop(s, "JacareGigante", "position", pos(*F3_JACARE))
     s = cu.poe_prop(s, "Dica1", "texto", '"%s"' % F3_DICA)
     s = poe_decoracao(s, todas_celulas(s), F3_DECOR)

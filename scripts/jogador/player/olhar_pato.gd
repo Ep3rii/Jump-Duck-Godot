@@ -23,7 +23,7 @@ func _init(entrada: EntradaPato, sala: SalaAtual, listar_grupo: Callable) -> voi
 	_listar_grupo = listar_grupo
 
 
-## Direcao pedida neste quadro (-1, 1 ou 0); pode_olhar = parado no chao, fora d'agua e do cipo.
+## Direcao pedida neste quadro (-1, 1 ou 0); pode_olhar = parado no chao, fora d'agua.
 func direcao_pedida(pode_olhar: bool) -> int:
 	if not pode_olhar:
 		return 0

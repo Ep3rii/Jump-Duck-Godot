@@ -1,10 +1,9 @@
 class_name BotaoUi
 extends RefCounted
-## Botoes dos menus ("almofadinha" arredondada com sombra embaixo) e a flor-cursor que pula ao
-## lado do botao selecionado. 'r' e o retangulo do botao de Game.layout_menus.atual()
-## ({"x1", "y1", "x2", "y2", "label", "big"?}).
+## Botoes dos menus ("almofadinha" arredondada com sombra embaixo); o selecionado fica amarelo
+## (sem a flor-cursor ao lado: pedido 2026-12-13). 'r' e o retangulo do botao de
+## Game.layout_menus.atual() ({"x1", "y1", "x2", "y2", "label", "big"?, "pequena"?}).
 
-const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
 var _ci: CanvasItem
@@ -16,8 +15,8 @@ func _init(ci: CanvasItem, pincel: PincelUi) -> void:
 	_pincel = pincel
 
 
-## Botao: o selecionado fica amarelo e ganha a flor-cursor ao lado.
-func desenha(r: Dictionary, selected: bool, now: int) -> void:
+## Botao: o selecionado fica amarelo.
+func desenha(r: Dictionary, selected: bool, _now: int) -> void:
 	var x1: float = r["x1"]
 	var y1: float = r["y1"]
 	var x2: float = r["x2"]
@@ -32,8 +31,6 @@ func desenha(r: Dictionary, selected: bool, now: int) -> void:
 		_pincel.nove_fatias(peca, x1, y1, x2 - x1 + 1.0, y2 - y1 + 1.0 + drop)
 	else:
 		_desenha_reserva(x1, y1, x2, y2, selected, small)
-	if selected:
-		_desenha_cursor(x1, y1, y2, now)
 
 
 ## Botao desenhado em codigo (sem o kit gravado).
@@ -46,13 +43,6 @@ func _desenha_reserva(x1: float, y1: float, x2: float, y2: float, selected: bool
 	_pincel.arredondado(x1 + 1, y1 + 1, x2 - 1, y2 - 1, CoresUi.COL_YELLOW if selected else CoresUi.COL_MID, rad)
 	_pincel.retangulo(x1 + 1 + rad, y1 + 1, x2 - 1 - rad, y1 + 1,
 		Color.WHITE if selected else CoresUi.COL_LIGHT)
-
-
-## Flor-cursor sempre 1:1 (16x16) e em pixels inteiros, a esquerda do botao, pulando.
-func _desenha_cursor(x1: float, y1: float, y2: float, now: int) -> void:
-	var hop := floorf(absf(sin(now / 180.0)) * 3.0)
-	Sprites.draw_frame(_ci, "flor", Rect2(floorf(x1 - 18.0),
-		floorf((y1 + y2) / 2.0 - 7.0 - hop), 16.0, 16.0), (now / 50) % 16)
 
 
 ## Altura (centro vertical) do texto de escala 1 dentro do botao 'r': centrado, mas com as
@@ -78,8 +68,20 @@ func desenha_com_texto(r: Dictionary, on: bool, now: int) -> void:
 		FonteGrande.desenha(_ci, tx, ty, r["label"],
 			FonteGrande.MARROM if on else FonteGrande.BRANCO, PixelFont.CENTER)
 		return
+	if r.get("pequena", false) and FontePequena.existe():
+		_texto_pequeno(tx, ty, r["label"], on)
+		return
 	var escala := 2.0 if big else 1.0
 	if on:
 		_pincel.texto_liso(tx, ty, r["label"], CoresUi.COL_YELLOW_DARK, PixelFont.CENTER, escala)
 	else:
 		_pincel.texto(tx, ty, r["label"], Color.WHITE, PixelFont.CENTER, escala)
+
+
+## Fonte pequena (botoes marcados com "pequena", como os do fim de fase): sombra de 1 px embaixo.
+func _texto_pequeno(tx: float, ty: float, texto: String, on: bool) -> void:
+	if on:
+		FontePequena.desenha(_ci, tx, ty, texto, CoresUi.COL_YELLOW_DARK, PixelFont.CENTER)
+		return
+	FontePequena.desenha(_ci, tx, ty + 1.0, texto, PixelFont.SHADOW, PixelFont.CENTER)
+	FontePequena.desenha(_ci, tx, ty, texto, Color.WHITE, PixelFont.CENTER)

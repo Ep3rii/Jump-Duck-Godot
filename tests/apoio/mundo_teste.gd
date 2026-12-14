@@ -103,6 +103,17 @@ func parar_inimigos() -> void:
 		e.position = Vector2(-500, -500)
 
 
+## Flores coletaveis com o pe dentro de algum lago (grupo "agua") da fase atual (pedido
+## 2026-12-13: nenhuma no fundo d'agua).
+func flores_debaixo_dagua() -> int:
+	var n := 0
+	for f: Node2D in _arvore.get_nodes_in_group("flor"):
+		var pe := f.global_position + Vector2(0, -1)
+		if _arvore.get_nodes_in_group("agua").any(func(a): return a.get_rect().has_point(pe)):
+			n += 1
+	return n
+
+
 func park_birds() -> void:
 	for b in _arvore.get_nodes_in_group("ave"):
 		b.set_physics_process(false)

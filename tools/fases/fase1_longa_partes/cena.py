@@ -1,7 +1,7 @@
 """monta_cena: o texto inteiro de scenes/tutorial.tscn a partir das tabelas e do terreno."""
 import cena_util as cu
 from fase1_longa_partes.dados import (ANIMAIS, CAIXAS, CENA_INIMIGO, CHECKPOINTS, COLS, DECORACAO,
-                                      DICAS, EXT, FLORES, INIMIGOS, LAGO, MECANICAS, PLAYER, ROWS,
+                                      DICAS, EXT, FLORES, INIMIGOS, LAGO, PLAYER, ROWS,
                                       SAIDA, VIDAS, T)
 from fase1_longa_partes.texto_cena import Cena, fmt, pos, uids_atuais
 
@@ -39,10 +39,6 @@ def _agua_e_cenario(c):
         props += [(k, fmt(v)) for k, v in extra.items()]
         c.no(nome, "Node2D", "Decoracao", "6_sbw1o", props=props)
     c.no("Mecanicas", "Node2D", ".", props=[("z_index", -750)])
-    for nome, x, y, extra in MECANICAS:
-        props = [("position", pos(x, y)), ("script", 'ExtResource("9_mjrbb")')]
-        props += [(k, fmt(v)) for k, v in extra.items()]
-        c.no(nome, "Node2D", "Mecanicas", "8_4gq6d", props=props)
 
 
 def _itens(c):

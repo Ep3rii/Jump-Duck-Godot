@@ -105,6 +105,9 @@ F2_MECANICAS = [
     ("Tronco1", "tronco", 368, 304, {"tiles_w": 3}),
     ("Tronco2", "tronco", 960, 304, {"tiles_w": 3, "fase": 0.4}),
 ]
+# pedido 2026-12-13: sem flores no fundo d'agua (as do fundo dos lagos sairam)
+F2_SEM_FLORES = ["Flor1", "Flor3"]
+F3_SEM_FLORES = ["Flor1", "Flor2", "Flor3"]
 # o sapo-dica no lugar da placa (pedido 2026-12-13): onde a Dica1 ficava e o que ele diz
 F2_SAPO = (120, 304)
 F2_SAPO_FALAS = ["CROAC! A ÁGUA DO BREJO|É TURVA...", "CUIDADO COM OS JACARÉS!|NO FUNDO ELES NÃO APARECEM."]
@@ -146,7 +149,6 @@ F3_MECANICAS = [
     ("TroncoArena4", "tronco", 1104, 304, {"tiles_w": 2, "fase": 0.15}),
     ("TroncoArena5", "tronco", 1184, 304, {"tiles_w": 2, "fase": 0.55}),
 ]
-F3_FLOR3 = (1040, 384)  # no fundo da arena, embaixo do tronco do meio
 F3_JACARE = (1056, 330)  # o chefe comeca submerso no meio da arena
 F3_DICA = "DIZEM QUE UM JACARÉ|GIGANTE GUARDA O BREJO"
 # a cobra (ideias extras de 2026-12-13) no lugar da Raposa3, no chao da beira do brejo

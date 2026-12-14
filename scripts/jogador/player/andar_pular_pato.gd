@@ -2,7 +2,7 @@ class_name AndarPularPato
 extends RefCounted
 ## Um quadro do pato no controle ("alive"): anda (com vento e caixas), sobe e desce escadas,
 ## cai, pousa (dano por queda longa), pula com buffer e pulo duplo, e passa a vez para o nado
-## ou o cipo quando e o caso. Porte do obj_player do GameMaker (60 passos por segundo).
+## quando e o caso. Porte do obj_player do GameMaker (60 passos por segundo).
 
 const FALL_DAMAGE_HEIGHT := 96.0  # queda (px) que causa dano ao pousar
 const LIFT_MAX := 2.5  # velocidade maxima subindo numa corrente de ar
@@ -24,7 +24,6 @@ var _movimento: MovimentoPato
 var _entrada: EntradaPato
 var _arte: ArtePato
 var _nado: NadoPato
-var _cipo: CipoPato
 var _carga: CargaPato
 var _vento_em: Callable  # (mascara: Rect2) -> Vector2: soma das correntes de ar
 var _tocar_som: Callable  # (nome: String) -> void
@@ -42,10 +41,9 @@ func _init(corpo: CorpoPato, colisao: ColisaoPato, movimento: MovimentoPato,
 	_arte = arte
 
 
-func ligar(nado: NadoPato, cipo: CipoPato, carga: CargaPato, vento_em: Callable,
+func ligar(nado: NadoPato, carga: CargaPato, vento_em: Callable,
 		tocar_som: Callable, emitir_particulas: Callable, tomar_dano: Callable) -> void:
 	_nado = nado
-	_cipo = cipo
 	_carga = carga
 	_vento_em = vento_em
 	_tocar_som = tocar_som
@@ -63,8 +61,6 @@ func passo() -> void:
 	_arte.empurrando = false
 	var vento: Vector2 = _vento_em.call(_colisao.mascara_atual())
 	_andar(vento.x)
-	if _cipo.passo():
-		return
 	_cair_ou_pousar()
 	if vento.y < 0.0:
 		# corrente de ar para cima: levanta e amortece a queda

@@ -1,6 +1,6 @@
 class_name SecaoMecanicas
 extends RefCounted
-## Laboratorio de mecanicas: caixa, placa, porta, pegar/arremessar (D1/D2), cipo,
+## Laboratorio de mecanicas: caixa, placa, porta, pegar/arremessar (D1/D2),
 ## plataforma movel, agua e laboratorio sem recorde.
 
 const BlockScene := preload("res://scenes/block.tscn")
@@ -30,7 +30,6 @@ func rodar() -> void:
 	await _pegar_e_arremessar()
 	await _pousar_e_teto_baixo()
 	_pausa_no_pico()
-	await _cipo()
 	await _plataforma_movel()
 	await _agua_leva_ao_checkpoint()
 	await _laboratorio_nao_salva()
@@ -194,42 +193,23 @@ func _pousar_e_teto_baixo() -> void:
 	verifica.check(mundo.player().corpo.carrying == null and _caixa2.corpo.state == "idle", "sem espaco acima nao pega: a caixa fica no chao")
 
 
-func _cipo() -> void:
-	print("-- cipo")
-	mundo.reset_player(Vector2(448, 336))
-	await comandos.hold(KEY_UP, 130)
-	verifica.check(mundo.player().corpo.climbing, "CIMA no cipo escala")
-	verifica.check(mundo.player().position.y == 288.0, "para no topo do cipo (y=%.1f)" % mundo.player().position.y)
-	await comandos.hold(KEY_RIGHT, 25)
-	await comandos.frames(20)
-	verifica.check(not mundo.player().corpo.climbing and mundo.player().position.y == 288.0 and mundo.player().position.x > 460.0,
-		"sai andando para a plataforma de cima (%s)" % [mundo.player().position])
-	mundo.reset_player(Vector2(448, 288))  # em pe no topo do cipo
-	mundo.player().corpo.climbing = false
-	await comandos.frames(2)
-	await comandos.hold(KEY_DOWN, 20)
-	verifica.check(mundo.player().position.y > 300.0, "BAIXO no topo desce o cipo (y=%.1f)" % mundo.player().position.y)
-	mundo.reset_player(Vector2(448, 320))
-	mundo.player().corpo.climbing = true
-	await comandos.frames(1)
-	await comandos.press_key(KEY_SPACE)
-	await comandos.frames(2)
-	verifica.check(not mundo.player().corpo.climbing and mundo.player().corpo.spdv < 0.0, "PULO solta do cipo")
-
-
 func _plataforma_movel() -> void:
 	print("-- plataforma movel")
 	var plat: Node2D = mundo.node("Mecanicas/PlataformaMovel")
-	for i in 400:  # espera a plataforma voltar ao inicio
+	for i in 600:  # espera a plataforma parar no inicio (esperando para ir)
 		await comandos.frames(1)
 		if plat._t == 0.0 and plat._wait > 0:
 			break
 	mundo.reset_player(Vector2(plat.position.x + 24.0, 288))
 	var px0 := mundo.player().position.x
 	var plat_x0 := plat.position.x
-	await comandos.frames(plat._wait + 80)
+	for i in 200:  # o fim da espera (o pato pousando nela nao conta como andar)
+		if plat._wait == 0:
+			break
+		await comandos.frames(1)
+	await comandos.frames(80)
 	var moved := plat.position.x - plat_x0
-	verifica.check(moved > 20.0, "plataforma anda (%.1f px)" % moved)
+	verifica.check(moved > 20.0, "plataforma anda (%.1f px, t %.2f)" % [moved, plat._t])
 	verifica.check(absf((mundo.player().position.x - px0) - moved) < 1.5 and mundo.player().position.y == 288.0,
 		"leva o pato junto (pato %.1f, plataforma %.1f)" % [mundo.player().position.x - px0, moved])
 

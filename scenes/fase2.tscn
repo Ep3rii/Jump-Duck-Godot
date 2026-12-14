@@ -180,16 +180,8 @@ tipo = 6
 [node name="Itens" type="Node2D" parent="." unique_id=595005348]
 z_index = -700
 
-[node name="Flor1" type="Node2D" parent="Itens" unique_id=577023912 instance=ExtResource("10_bundg")]
-position = Vector2(328, 384)
-script = ExtResource("11_gtsbl")
-
 [node name="Flor2" type="Node2D" parent="Itens" unique_id=1856109991 instance=ExtResource("10_bundg")]
 position = Vector2(936, 240)
-script = ExtResource("11_gtsbl")
-
-[node name="Flor3" type="Node2D" parent="Itens" unique_id=738212107 instance=ExtResource("10_bundg")]
-position = Vector2(1104, 384)
 script = ExtResource("11_gtsbl")
 
 [node name="Flor4" type="Node2D" parent="Itens" unique_id=1549195635 instance=ExtResource("10_bundg")]
@@ -258,6 +250,9 @@ script = ExtResource("28_4j76b")
 [node name="Mecanicas" type="Node2D" parent="."]
 z_index = -750
 
+[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
+celulas = Rect2i(81, 22, 1, 2)
+
 [node name="RaizesMangue1" parent="Mecanicas" instance=ExtResource("brejo_raizes")]
 position = Vector2(1088, 304)
 altura_tiles = 19
@@ -271,7 +266,3 @@ tiles_w = 3
 position = Vector2(960, 304)
 tiles_w = 3
 fase = 0.4
-
-
-[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
-celulas = Rect2i(81, 22, 1, 2)

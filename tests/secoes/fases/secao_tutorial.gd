@@ -1,6 +1,6 @@
 class_name SecaoTutorial
 extends RefCounted
-## Tutorial (fazenda): placas, cenario, parallax, luz, arte do pato, pulos, cipo e feno.
+## Tutorial (fazenda): placas, cenario, parallax, luz, arte do pato, pulos, degraus e feno.
 ## O resto da fazenda longa fica em SecaoFazendaLonga.
 
 const CamadasMorro := preload("res://scripts/cenario/parallax/camadas_morro.gd")
@@ -32,7 +32,7 @@ func rodar() -> void:
 	await _arte_nova_do_pato()
 	await _placa_de_dica()
 	await _pulos_no_murinho()
-	await _penhasco_e_cipo()
+	await _penhasco_e_degraus()
 	await _feno_no_paredao()
 	await _fazenda_longa.rodar()
 	await _saida_libera_a_fase1()
@@ -43,7 +43,7 @@ func _carrega_a_fazenda() -> void:
 	Game.play_level(0)
 	await mundo.wait_level()
 	verifica.check(Game.estado.current_level_name == "tutorial", "JOGAR comeca pelo tutorial")
-	verifica.check(Game.partida.total_collectibles == 8, "fazenda longa com 8 flores (veio %d)" % Game.partida.total_collectibles)
+	verifica.check(Game.partida.total_collectibles == 7, "fazenda longa com 7 flores (veio %d)" % Game.partida.total_collectibles)
 	verifica.check(Game.sala.room_width >= 5000, "fazenda bem mais longa (%d px)" % Game.sala.room_width)
 	var placas := arvore.get_nodes_in_group("dica")
 	verifica.check(placas.size() == 10, "poucas placas: 2 de historia e 1 por mecanica nova (%d)" % placas.size())
@@ -207,18 +207,15 @@ func _pulos_no_murinho() -> void:
 		"pulo duplo sobe 3 tiles (%s)" % [mundo.player().position])
 
 
-func _penhasco_e_cipo() -> void:
-	# penhasco: pular machuca, descer pelo cipo nao
+## Pedido 2026-12-13: sem escalada. O penhasco tem degraus (3, 2 e 3 blocos, de 2 colunas) no lugar do cipo.
+func _penhasco_e_degraus() -> void:
+	verifica.check(arvore.get_nodes_in_group("escalavel").is_empty() and not "climbing" in mundo.player().corpo,
+		"sem cipo nem escalada")
 	mundo.reset_player(Vector2(760, 176))
-	await comandos.play(80, [KEY_RIGHT])
-	verifica.check(Game.partida.player_lives == Game.partida.max_lives - 1, "pular do penhasco machuca")
-	mundo.reset_player(Vector2(766, 176))
-	await comandos.play(10, [KEY_DOWN])
-	verifica.check(mundo.player().corpo.climbing, "BAIXO na beira agarra o cipo")
-	await comandos.play(140, [KEY_DOWN])
+	await comandos.play(90, [KEY_RIGHT])
 	await comandos.frames(10)
 	verifica.check(mundo.player().position.y == 304.0 and Game.partida.player_lives == Game.partida.max_lives,
-		"desce o cipo ate o chao sem dano (y=%.0f)" % mundo.player().position.y)
+		"desce o penhasco pelos degraus sem dano (y=%.0f)" % mundo.player().position.y)
 
 
 func _feno_no_paredao() -> void:
@@ -227,7 +224,7 @@ func _feno_no_paredao() -> void:
 	mundo.reset_player(Vector2(950, 304))
 	await comandos.double_jump_right(70)
 	verifica.check(mundo.player().position.y > 246.0, "sem o feno, pulo duplo nao sobe o paredao (y=%.0f)" % mundo.player().position.y)
-	mundo.reset_player(Vector2(836, 304))
+	mundo.reset_player(Vector2(842, 304))  # (logo depois do degrau de baixo do penhasco)
 	await comandos.play(160, [KEY_RIGHT])
 	verifica.check(absf(feno.position.x - 968.0) < 1.0, "feno empurrado ate o paredao (x=%.0f)" % feno.position.x)
 	mundo.reset_player(Vector2(968, 288))  # em cima do feno
@@ -244,5 +241,13 @@ func _saida_libera_a_fase1() -> void:
 	verifica.check(Game.estado.game_state == "complete", "saida conclui o tutorial")
 	verifica.check(Game.progresso.unlocked_count == 2 and Game.progresso.best.has("tutorial"), "fase 1 liberada e recorde salvo")
 	verifica.check(Game.layout_menus.atual()[0]["label"] == "PRÓXIMA FASE", "tela de conclusao oferece PRÓXIMA FASE")
+	# pedido 2026-12-13: os botoes ficam lado a lado, entao DIREITA/ESQUERDA mudam a selecao
+	var sel0 := Game.estado.ui_selection
+	await comandos.press_key(KEY_RIGHT)
+	var sel_dir := Game.estado.ui_selection
+	await comandos.press_key(KEY_LEFT)
+	verifica.check(sel_dir == sel0 + 1 and Game.estado.ui_selection == sel0
+		and Game.layout_menus.atual().all(func(b): return b.get("pequena", false)),
+		"fim de fase: direita e esquerda andam pelos botoes (fonte pequena)")
 	Game.acoes_menu.executar("PRÓXIMA FASE")
 	await mundo.wait_level()

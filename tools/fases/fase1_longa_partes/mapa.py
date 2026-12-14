@@ -1,6 +1,6 @@
 """Mapa ascii da fase 1 longa (terreno e letras dos objetos), para conferir no terminal."""
 from fase1_longa_partes.dados import (ANIMAIS, CAIXAS, CHECKPOINTS, COLS, DICAS, FLORES, INIMIGOS,
-                                      MECANICAS, PLAYER, ROWS, SAIDA, VIDAS, T)
+                                      PLAYER, ROWS, SAIDA, VIDAS, T)
 from fase1_longa_partes.conferencia import celulas_do_lago
 
 
@@ -23,9 +23,6 @@ def _marcas():
         marcas[_celula((x, y))] = "R" if cena == "raposa" else "A"
     for nome, _, x, y, _, _ in ANIMAIS:
         marcas[_celula((x, y))] = "a"
-    for nome, x, y, extra in MECANICAS:
-        for j in range(extra["tiles_h"]):
-            marcas.setdefault((int(x // T), int(y // T) - 1 - j), "|")
     marcas[_celula(SAIDA)] = "S"
     marcas[_celula(PLAYER)] = "P"
     return marcas

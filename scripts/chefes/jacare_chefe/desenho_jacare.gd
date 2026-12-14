@@ -92,7 +92,8 @@ func atualizar_camadas() -> void:
 	debaixo.visible = _corpo.state == "salto"
 	if debaixo.visible:
 		debaixo.queue_redraw()
-	frente.visible = _corpo.state == "preso"
+	# tonto batido num tronco: a mesma pose do preso, com os dentes por cima da madeira
+	frente.visible = _corpo.state == "preso" or (_corpo.state == "tonto" and _mordida.tronco != null)
 	if frente.visible:
 		frente.queue_redraw()
 

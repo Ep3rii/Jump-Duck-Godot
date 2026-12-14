@@ -14,12 +14,19 @@ ESTRADA = (COLS - 18, COLS - 10)
 
 # ---------------------------------------------------------------- relevo (colunas novas)
 # (coluna inicial, coluna final, linha do topo do chao): o chao vai do topo ate a linha 21
+# Pedido 2026-12-13: sem a mecanica de escalada, os dois cipos viraram degraus (no penhasco do
+# comeco, colunas 48-49, e na subida para a beirada alta, colunas 124-127).
 RELEVO = [
+    # degraus do penhasco (antes: o cipo 1): 3 + 2 + 3 blocos ate o chao, de 2 colunas para o
+    # pato que sai andando pousar em cada um (de 1 coluna ele passava direto e caia tudo)
+    (48, 49, 14),
+    (50, 51, 16),
     (76, 83, 17),     # ovelha e cerca
     (84, 91, 20),     # laguinho raso (agua nas linhas 17..19, fundo na 20)
-    (92, 126, 17),    # raposa 1 e flor
-    (127, 127, 17),   # pe do cipo 2
-    (128, 137, 10),   # beirada alta (so pelo cipo): flor
+    (92, 123, 17),    # raposa 1 e flor
+    (124, 125, 15),   # degraus ate a beirada alta (antes: o cipo 2), de pulo duplo
+    (126, 127, 12),
+    (128, 137, 10),   # beirada alta: flor
     (138, 139, 13),   # descida da beirada em degraus de no maximo 3 (pulo + 48 px < 96)
     (140, 141, 15),
     (142, 157, 17),   # caixa 2
@@ -79,16 +86,11 @@ DECORACAO = [
     ("Repolho3", 4776, 272, {"tipo": 10, "tiles_w": 1}),
     ("ArvoreJovem2", 4880, 272, {"tipo": 8}),
 ]
-MECANICAS = [
-    ("Cipo1", 768, 304, {"tiles_h": 8, "encosto_x": -7}),   # desce o penhasco
-    ("Cipo2", 2032, 272, {"tiles_h": 7, "encosto_x": 6}),   # sobe para a beirada alta
-]
 FLORES = [
     ("Flor1", 336, 288),   # em cima do murinho
     ("Flor2", 696, 176),   # no alto do penhasco
     ("Flor3", 1880, 272),  # depois da raposa 1
-    ("Flor4", 1408, 320),  # no fundo do laguinho (mergulhe)
-    ("Flor5", 2152, 160),  # na beirada alta do cipo
+    ("Flor5", 2152, 160),  # na beirada alta
     ("Flor6", 3080, 304),  # no cercado da raposa
     ("Flor7", 3408, 208),  # na laje alta (de cima de uma caixa)
     ("Flor8", 4512, 224),  # na lombada (pulo duplo)
@@ -111,14 +113,14 @@ INIMIGOS = [  # (no, cena, x, y)
     ("Raposa3", "raposa", 4336, 272),
 ]
 # Placas (pedido 2026-11-28d: MENOS placas): as 2 de historia e no maximo 1 por mecanica nova,
-# juntando os textos (pulo + pulo duplo; cipo para descer e subir; carregar + pousar). Olhar em
+# juntando os textos (pulo + pulo duplo; carregar + pousar). Olhar em
 # volta, subir numa caixa e empilhar ficaram sem placa (a Galinha2 fala das caixas empilhadas).
 DICAS = [
     ("Dica1", 120, 304, "A FAZENDA DO PATO|E DA PATA"),
     ("Dica2", 280, 304, "PULAR: SOBE O MURINHO.|NO AR, PULE DE NOVO:|PULO DUPLO!"),
     ("Dica6", 656, 176, "O REI GAVIÃO LEVOU A PATA|PARA O TOPO DA TORRE!"),
-    ("Dica5", 744, 176, "QUEDA ALTA MACHUCA!|NO CIPÓ, BAIXO DESCE|E CIMA SOBE"),
-    ("Dica7", 808, 304, "EMPURRE O FENO ATÉ O|PAREDÃO E SUBA NELE"),
+    ("Dica5", 744, 176, "QUEDA ALTA MACHUCA!|DESÇA PELOS DEGRAUS"),
+    ("Dica7", 840, 304, "EMPURRE O FENO ATÉ O|PAREDÃO E SUBA NELE"),
     ("Dica8", 1328, 272, "O PATO NADA! SEGURE|BAIXO PARA MERGULHAR"),
     ("Dica9", 1608, 272, "PULE NA CABEÇA DA|RAPOSA PARA ESPANTÁ-LA"),
     ("Dica11", 2424, 272, "PEGAR: LEVANTA A CAIXA.|DÁ PARA PULAR COM ELA.|BAIXO + PEGAR: POUSA"),
@@ -150,8 +152,6 @@ EXT = [
     ("5_gxgfo", "TileSet", "res://assets/tilesets/grama_solida.tres"),
     ("6_sbw1o", "PackedScene", "res://scenes/decoracao.tscn"),
     ("7_06rsu", "Script", "res://scripts/cenario/decoracao.gd"),
-    ("8_4gq6d", "PackedScene", "res://scenes/escalavel.tscn"),
-    ("9_mjrbb", "Script", "res://scripts/objetos/escalavel.gd"),
     ("10_7kfc1", "PackedScene", "res://scenes/flor.tscn"),
     ("11_jne3d", "Script", "res://scripts/objetos/flor.gd"),
     ("12_nr1vm", "PackedScene", "res://scenes/caixa.tscn"),

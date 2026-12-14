@@ -115,7 +115,6 @@ func conduzir(x: float, espera: int = 0) -> void:
 	_auto_x = x
 	_auto_espera = espera
 	_corpo.spdh = 0.0
-	_corpo.climbing = false
 	_sala.camera_olhar = 0.0
 	_carga.soltar()
 
@@ -149,7 +148,6 @@ func comecar_saida(sentido: int) -> void:
 	_corpo.state_timer = 0
 	_partida.saindo = true
 	_sala.camera_olhar = 0.0
-	_corpo.climbing = false
 	_corpo.spdh = 0.0
 	_carga.soltar()
 

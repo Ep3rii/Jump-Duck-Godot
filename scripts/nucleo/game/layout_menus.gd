@@ -143,14 +143,21 @@ static func _fase_concluida(contexto: Dictionary) -> Array:
 
 
 ## Botoes lado a lado, todos da MESMA largura (a do maior texto) e com o mesmo vao, centrados na
-## grade: alinhados por igual (pedido 2026-12-13).
+## grade: alinhados por igual, na fonte pequena (pedido 2026-12-13).
 static func _fileira_resultado(nomes: Array) -> Array:
 	var largura := 0
 	for n: String in nomes:
-		largura = maxi(largura, n.length() * 5 + 14)  # (3 x 79 cabem no painel de 268)
+		largura = maxi(largura, _largura_texto_pequeno(n) + 16)
 	var passo := largura + RESULTADO_VAO
 	var primeiro := CENTRO_X - (passo * (nomes.size() - 1)) / 2
 	var out := []
 	for i in nomes.size():
-		out.append(ui_caixa(primeiro + i * passo, RESULTADO_Y, largura, 18, nomes[i]))
+		out.append(ui_caixa(primeiro + i * passo, RESULTADO_Y, largura, 18, nomes[i], {"pequena": true}))
 	return out
+
+
+## Largura do texto do botao na fonte pequena (sem ela gravada, a conta da fonte normal).
+static func _largura_texto_pequeno(texto: String) -> int:
+	if FontePequena.existe():
+		return ceili(FontePequena.largura(texto))
+	return texto.length() * 5

@@ -23,7 +23,6 @@ var movimento: MovimentoPato
 var arte: ArtePato
 var carga: CargaPato
 var nado: NadoPato
-var cipo: CipoPato
 var andar_pular: AndarPularPato
 var dano: DanoPato
 var caminhada: CaminhadaPato
@@ -39,12 +38,11 @@ func _init() -> void:
 	var tocar_som := Game.audio.play_sfx
 	carga = CargaPato.new(corpo, colisao, arte, entrada, _listar_grupo, tocar_som, _levantar_caixa)
 	nado = NadoPato.new(corpo, colisao, movimento, entrada, carga, Game.partida)
-	cipo = CipoPato.new(corpo, colisao, movimento, entrada, _listar_grupo, tocar_som)
 	dano = DanoPato.new(corpo, colisao, movimento, carga, arte)
 	dano.ligar(Game.estado, Game.partida, Game.sala, tocar_som, nado.boiar_machucado, set_visible)
 	nado.ligar(_listar_grupo, tocar_som, _emitir_particulas, dano.reaparecer, dano.tomar_dano)
 	andar_pular = AndarPularPato.new(corpo, colisao, movimento, entrada, arte)
-	andar_pular.ligar(nado, cipo, carga, _vento_em, tocar_som, _emitir_particulas, dano.tomar_dano)
+	andar_pular.ligar(nado, carga, _vento_em, tocar_som, _emitir_particulas, dano.tomar_dano)
 	caminhada = CaminhadaPato.new(corpo, colisao, movimento, arte, carga)
 	caminhada.ligar(Game.partida, Game.sala, CameraJogo.view_size().x, Game.finish_level)
 	olhar = OlharPato.new(entrada, Game.sala, _listar_grupo)
@@ -131,7 +129,7 @@ func _atualizar_desenho() -> void:
 	var no_chao := colisao.no_chao()
 	var proxima := arte.escolher_animacao(no_chao)
 	# parado no chao segurando CIMA ou BAIXO: olha (e, segurando um pouco, a camera vai junto)
-	var pode_olhar := proxima == "idle" and corpo.swim == "none" and not corpo.climbing \
+	var pode_olhar := proxima == "idle" and corpo.swim == "none" \
 		and corpo.spdv == 0.0 and no_chao
 	var direcao := olhar.direcao_pedida(pode_olhar)
 	olhar.atualizar(direcao)

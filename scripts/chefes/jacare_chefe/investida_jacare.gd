@@ -85,6 +85,7 @@ func _tronco_na_frente() -> TroncoBoiando:
 func _bater(tronco: TroncoBoiando) -> void:
 	var r := tronco.get_rect()
 	var ponta := r.position.x if _corpo.dir == 1 else r.end.x
-	_corpo.posicao.x = ponta - CorpoJacare.FOCINHO_X * _corpo.dir
+	# a bocarra para cravada na ponta do tronco, como no preso (os dentes por cima da madeira)
+	_corpo.posicao.x = ponta - MordidaJacare.PRESO_ALCANCE * _corpo.dir
 	_mordida.atordoar(tronco)
 	_emitir_particulas.call("respingo", Vector2(ponta, _corpo.water.surface_y()), 12)

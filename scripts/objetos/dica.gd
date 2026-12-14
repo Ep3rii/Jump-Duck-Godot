@@ -4,7 +4,7 @@ extends Node2D
 ## Placa de madeira com dica. Com o pato bem perto (ALCANCE) aparece so uma setinha para CIMA
 ## piscando em cima da placa; o texto abre num balao quando o jogador aperta CIMA (no celular, o
 ## CIMA do direcional) e e escrito letra a letra. Apertar CIMA de novo ou se afastar fecha.
-## Quem nao quer ler so passa reto. Agarrar cipo/escada (CIMA tambem) nao abre a placa.
+## Quem nao quer ler so passa reto.
 ## Use "|" para quebrar linha (ex.: "ESPAÇO NO AR:|PULO DUPLO").
 ## Origem = pe da placa, no chao.
 
@@ -91,9 +91,9 @@ func _lines() -> PackedStringArray:
 	return TextoCaixa.quebra(texto, LARGURA_BALAO)
 
 
-## O pato pode abrir a placa agora? (vivo, no chao e nao agarrado em cipo/escada nem nadando)
+## O pato pode abrir a placa agora? (vivo e fora d'agua)
 func _pode_ler(p: Player) -> bool:
-	return p.corpo.player_state == "alive" and not p.corpo.climbing and p.corpo.swim == "none"
+	return p.corpo.player_state == "alive" and p.corpo.swim == "none"
 
 
 func _process(delta: float) -> void:
@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 		if not perto:
 			aberta = false
 		elif not _pode_ler(p):
-			aberta = false  # agarrou o cipo/escada com o mesmo CIMA (ou caiu na agua)
+			aberta = false  # caiu na agua
 		elif Input.is_action_just_pressed("up"):
 			aberta = not aberta
 			_letras = 0.0

@@ -35,6 +35,9 @@ const DOMO_CONTORNO: Array[Vector2i] = [Vector2i(1, -3), Vector2i(0, -2), Vector
 const BOLHAS := "bolhas"
 const BOLHA_Q := 8.0
 
+## Px abaixo da superficie a partir dos quais a cabeca subindo ja aparece (some a bolha).
+const CABECA_FORA := 6.0
+
 var _corpo: CorpoJacare
 
 
@@ -46,9 +49,11 @@ func _init(corpo: CorpoJacare) -> void:
 
 
 ## Mostra as bolhas nos avisos; no aviso do bote elas sobem em cima da cabeca (a boca que vai
-## abrir).
+## abrir) so enquanto ela ainda esta debaixo d'agua: com a cabeca de fora, as bolhas ficavam
+## desenhadas dentro da boca aberta.
 func atualizar() -> void:
-	visible = _corpo.state == "aviso" or _corpo.state == "mordida_aviso"
+	var cabeca_submersa := _corpo.posicao.y > _corpo.surface() + CABECA_FORA
+	visible = _corpo.state == "aviso" or (_corpo.state == "mordida_aviso" and cabeca_submersa)
 	if not visible:
 		return
 	var meio_da_cabeca := roundf((CorpoJacare.CABECA_X + CorpoJacare.FOCINHO_X) * 0.5) * _corpo.dir

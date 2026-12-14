@@ -1,8 +1,8 @@
-"""Conferencias da fase 1 longa: lago, objetos no chao, placas/animais afastados, cipos e degraus."""
+"""Conferencias da fase 1 longa: lago, objetos no chao, placas/animais afastados e degraus."""
 from itertools import combinations
 
 from fase1_longa_partes.dados import (ANIMAIS, CAIXAS, CHECKPOINTS, COLS, COPIA_ATE, DECORACAO,
-                                      DICAS, FLORES, INIMIGOS, LAGO, MECANICAS, PLAYER, PULO_APICE,
+                                      DICAS, FLORES, INIMIGOS, LAGO, PLAYER, PULO_APICE,
                                       QUEDA_DANO, SAIDA, SOBE_DUPLO, VIDAS, T)
 from fase1_longa_partes.terreno import topo_em
 
@@ -76,18 +76,9 @@ def _confere_falas(erros):
             erros.append("%s e %s perto demais (%d px)" % (a, b, abs(ax - bx)))
 
 
-def _confere_cipos(cells, erros):
-    # cipos: pe no chao, topo na altura da beirada
-    for nome, x, y, extra in MECANICAS:
-        topo = y - extra["tiles_h"] * T
-        lado = int(x // T) + (-1 if extra["encosto_x"] < 0 else 1)
-        if not solido(cells, x + 8, y) or topo_em(cells, lado) * T != topo:
-            erros.append("%s: pe ou topo fora do lugar" % nome)
-
-
 def _confere_degraus(cells, erros):
-    # degraus: subir mais de 3 blocos (o pulo duplo sobe 60 px) so com caixa ou cipo
-    subida_ajuda = {168: "caixa", 226: "duas caixas", 128: "cipo", 92: "sai do lago"}
+    # degraus: subir mais de 3 blocos (o pulo duplo sobe 60 px) so com caixa
+    subida_ajuda = {168: "caixa", 226: "duas caixas", 92: "sai do lago"}
     # descidas: o player.gd marca o inicio da queda no APICE do pulo, entao quem pula
     # da borda cai a altura do degrau + PULO_APICE; precisa ficar abaixo de QUEDA_DANO
     queda_ajuda = {84: "lago"}
@@ -107,6 +98,5 @@ def confere(cells):
     _confere_decoracao(cells, erros)
     _confere_objetos(cells, erros)
     _confere_falas(erros)
-    _confere_cipos(cells, erros)
     _confere_degraus(cells, erros)
     return erros

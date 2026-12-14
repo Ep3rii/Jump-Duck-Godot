@@ -29,7 +29,7 @@ func rodar() -> void:
 
 func _brejo_carregado() -> void:
 	print("-- fase 3 (o brejo)")
-	verifica.check(Game.estado.current_level_name == "fase2" and Game.partida.total_collectibles == 4, "fase 3 carregada com 4 flores")
+	verifica.check(Game.estado.current_level_name == "fase2" and Game.partida.total_collectibles == 2, "fase 3 carregada com 2 flores (sem as do fundo dos lagos)")
 	var sapo := mundo.node("Dicas/Sapo")
 	verifica.check(sapo != null and sapo.bicho == "sapo" and sapo.falas.size() >= 2 and arvore.current_scene.get_node_or_null("Dicas/Dica1") == null,
 		"no brejo um sapo avisa dos jacares (no lugar da placa)")
@@ -75,12 +75,8 @@ func _boiar_e_mergulhar() -> void:
 
 
 func _flor_e_folego() -> void:
-	# flor no fundo do lago
-	mundo.reset_player(Vector2(328, 310))
-	var before := Game.partida.current_collectibles
-	await comandos.play(80, [KEY_DOWN])
-	verifica.check(Game.partida.current_collectibles == before + 1, "mergulhando pega a flor do fundo")
-	await comandos.frames(120)
+	# pedido 2026-12-13: nenhuma flor no fundo d'agua
+	verifica.check(mundo.flores_debaixo_dagua() == 0, "nenhuma flor no fundo dos lagos")
 
 	# sem folego: perde 1 coracao e volta a superficie
 	mundo.reset_player(Vector2(250, 310))

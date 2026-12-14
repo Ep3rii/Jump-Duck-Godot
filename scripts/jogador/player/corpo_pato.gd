@@ -1,7 +1,7 @@
 class_name CorpoPato
 extends RefCounted
 ## Estado fisico do pato, compartilhado pelos modulos de scripts/jogador/player/: velocidades,
-## pulos, estado (alive/hurt/...), agua, cipo, caixa carregada e folego. O player.gd expoe estes
+## pulos, estado (alive/hurt/...), agua, caixa carregada e folego. O player.gd expoe estes
 ## campos com os nomes de sempre (spdv, player_state, swim...) para cenas, inimigos e testes.
 ##
 ## A posicao e o z sao os do proprio no do pato: guardar uma copia aqui obrigaria a sincronizar
@@ -10,7 +10,7 @@ extends RefCounted
 ## Folego: 5 s debaixo d'agua.
 const AIR_MAX := 300
 ## Pulo simples: o pe sobe 30 px (3,75 + 3,5 + ... + 0,25), nao sobe 2 blocos; o duplo no apice
-## chega a 60 px (sobe 3 blocos, nao 4). Pular da agua e do cipo usam o mesmo valor e o quique
+## chega a 60 px (sobe 3 blocos, nao 4). Pular da agua usa o mesmo valor e o quique
 ## do pisao e 0,8 dele (19,5 px). tools/fases/alcance_pulo.py tem de acompanhar este numero.
 const SPD_PULO := -3.75
 const SPD_ANDANDO := 2.0
@@ -35,7 +35,6 @@ var xscale: int = 1  # image_xscale: 1 = olhando p/ direita, -1 = esquerda
 var move: int = 0
 var knockback_dir: int = 0
 var carrying: Caixa = null  # caixa acima da cabeca
-var climbing: bool = false
 var swim: String = "none"  # none | surface (boiando) | dive (mergulhado)
 var air: int = AIR_MAX
 var pico_restante: int = 0  # quadros que ainda faltam da pausa no pico

@@ -33,7 +33,6 @@ const EXTRA_ANIMS := {
 	"walk": ["res://assets/sprites/arte/pato_andando.png", 16, 12.0],
 	"swim": ["res://assets/sprites/arte/pato_nadando.png", 16, 16.0],
 	"swim_idle": ["res://assets/sprites/arte/pato_boiando.png", 16, 8.0],
-	"climb": ["res://assets/sprites/arte/pato_escalando.png", 16, 12.0],
 	"carry_idle": ["res://assets/sprites/arte/pato_carregando_parado.png", 16, 8.0],
 	"carry_run": ["res://assets/sprites/arte/pato_carregando_correndo.png", 16, 24.0],
 	"push": ["res://assets/sprites/arte/pato_empurrando.png", 16, 10.0],
@@ -212,13 +211,13 @@ func _tem(nome: String) -> bool:
 
 func _esquecer_pulo_e_pouso() -> void:
 	var c := _corpo
-	if c.swim != "none" or c.climbing or c.spdv >= -APEX_SPEED:
+	if c.swim != "none" or c.spdv >= -APEX_SPEED:
 		pulo_duplo = false  # a batida do pulo duplo so vale enquanto sobe
-	if c.swim != "none" or c.climbing or c.spdv != 0.0 or c.move != 0:
+	if c.swim != "none" or c.spdv != 0.0 or c.move != 0:
 		pousando = false
 
 
-## Nadando, escalando ou no ar; "" se esta parado ou andando no chao.
+## Nadando ou no ar; "" se esta parado ou andando no chao.
 func _animacao_na_agua_ou_no_ar(no_chao: bool) -> String:
 	var c := _corpo
 	if c.swim == "surface":
@@ -229,8 +228,6 @@ func _animacao_na_agua_ou_no_ar(no_chao: bool) -> String:
 		return "run" if c.move != 0 else "idle"
 	if c.swim == "dive":
 		return "dive" if _tem("dive") else "fall"
-	if c.climbing:
-		return "climb" if _tem("climb") else "jump"
 	if c.spdv < -APEX_SPEED:
 		return "double_jump" if pulo_duplo and _tem("double_jump") else "jump"
 	if c.spdv > APEX_SPEED:
@@ -254,8 +251,6 @@ func _animacao_no_chao() -> String:
 
 
 func _velocidade_da_animacao(proxima: String) -> float:
-	if _corpo.climbing and _corpo.spdv == 0.0:
-		return 0.0
 	if proxima == "dive" and _corpo.move == 0 and absf(_corpo.spdv) < NadoPato.DIVE_SPEED:
 		return 0.5  # parado debaixo d'agua (so subindo devagar): pernada mais lenta
 	return 1.0

@@ -119,15 +119,15 @@ func atordoar(batido: TroncoBoiando = null) -> void:
 	_corpo.state = "tonto"
 	_corpo.timer = TONTO_TIME
 	_corpo.mouth = 0.0
-	_corpo.posicao.y = _corpo.surface()
 	if _tronco_valido():
 		tronco.mordido(true)
+	_corpo.posicao.y = preso_y()
 	_tocar_som.call("stomp")
 
 
 ## Tonto. Devolve true quando passa (volta a nadar).
 func passo_tonto() -> bool:
-	_corpo.posicao.y = _corpo.surface()
+	_corpo.posicao.y = preso_y()
 	return _corpo.timer <= 0
 
 

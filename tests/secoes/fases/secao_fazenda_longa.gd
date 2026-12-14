@@ -1,6 +1,6 @@
 class_name SecaoFazendaLonga
 extends RefCounted
-## O resto da fazenda longa (tools/fases/fase1_longa.py): laguinho, raposa, cipo para subir,
+## O resto da fazenda longa (tools/fases/fase1_longa.py): laguinho, raposa, degraus para subir,
 ## degraus da descida e as licoes de caixa (carregar, pousar, arremessar, empilhar).
 
 var arvore: SceneTree
@@ -18,7 +18,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	await _laguinho_raso()
-	await _cipo_e_degraus()
+	await _degraus_da_beirada()
 	await _caixa_no_murinho_e_no_paredao()
 	await _arremesso_na_raposa()
 	await _flor_alta_e_duas_caixas()
@@ -31,28 +31,22 @@ func _laguinho_raso() -> void:
 	mundo.reset_player(Vector2(1400, 240))
 	await comandos.frames(60)
 	verifica.check(mundo.player().corpo.swim == "surface" and Game.partida.player_lives == vidas, "cai no laguinho e boia (%s)" % mundo.player().corpo.swim)
-	var flores := Game.partida.current_collectibles
-	mundo.reset_player(Vector2(1408, 278))
-	await comandos.play(80, [KEY_DOWN])
-	verifica.check(Game.partida.current_collectibles == flores + 1, "mergulhando pega a flor do fundo do laguinho")
-	await comandos.frames(90)
+	verifica.check(mundo.flores_debaixo_dagua() == 0, "sem flor no fundo do laguinho")
 	mundo.reset_player(Vector2(1460, 278))
 	await comandos.play(50, [KEY_RIGHT], {2: KEY_SPACE})
 	verifica.check(mundo.player().corpo.swim == "none" and mundo.player().position.y == 272.0 and mundo.player().position.x > 1472.0,
 		"sai do laguinho pulando para a margem (%s)" % [mundo.player().position])
 
 
-func _cipo_e_degraus() -> void:
+func _degraus_da_beirada() -> void:
 	var vidas := Game.partida.max_lives
-	print("-- fazenda: subir pelo cipo e descer pelos degraus sem dano")
-	mundo.reset_player(Vector2(2030, 272))
-	await comandos.play(10, [KEY_UP])
-	verifica.check(mundo.player().corpo.climbing, "CIMA no pe do cipo agarra")
-	await comandos.play(140, [KEY_UP])
-	verifica.check(mundo.player().position.y < 200.0, "segurando CIMA sobe o cipo (y=%.0f)" % mundo.player().position.y)
-	await comandos.play(40, [KEY_RIGHT])
-	await comandos.frames(20)
-	verifica.check(mundo.player().position.y == 160.0 and mundo.player().position.x > 2048.0, "do alto do cipo sai na beirada (%s)" % [mundo.player().position])
+	print("-- fazenda: subir os degraus ate a beirada (sem cipo) e descer sem dano")
+	mundo.reset_player(Vector2(1960, 272))
+	for degrau_y in [240.0, 192.0, 160.0]:
+		await comandos.double_jump_right(26)
+		await comandos.frames(30)
+		verifica.check(mundo.player().position.y == degrau_y,
+			"pulo duplo sobe o degrau (y=%.0f, esperado %.0f)" % [mundo.player().position.y, degrau_y])
 	mundo.reset_player(Vector2(2190, 160))
 	await comandos.play(70, [KEY_RIGHT])
 	await comandos.frames(40)

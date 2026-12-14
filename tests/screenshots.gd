@@ -174,9 +174,9 @@ func _run() -> void:
 	await frames(5)
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.set_physics_process(false)
-	for spot in [[Vector2(360, 304), "08_tutorial_pulo_duplo"], [Vector2(740, 176), "09_tutorial_penhasco_cipo"],
+	for spot in [[Vector2(360, 304), "08_tutorial_pulo_duplo"], [Vector2(740, 176), "09_tutorial_penhasco_degraus"],
 			[Vector2(880, 304), "10_tutorial_feno"], [Vector2(1400, 278), "10b_tutorial_laguinho"],
-			[Vector2(1700, 272), "11_tutorial_raposa"], [Vector2(2030, 220), "11b_tutorial_cipo_sobe"],
+			[Vector2(1700, 272), "11_tutorial_raposa"], [Vector2(2030, 220), "11b_tutorial_degraus_sobe"],
 			[Vector2(2470, 272), "11c_tutorial_caixa_murinho"], [Vector2(2680, 256), "11d_tutorial_caixa_paredao"],
 			[Vector2(2964, 272), "11e_tutorial_cercado_raposa"], [Vector2(3376, 256), "11f_tutorial_flor_alta"],
 			[Vector2(3560, 272), "11g_tutorial_duas_caixas"], [Vector2(3960, 272), "11h_tutorial_aguia"],
@@ -707,7 +707,7 @@ func _run() -> void:
 	cx2.drop()
 	p.position = Vector2(470, 288)
 	await frames(60)
-	await shot("25_lab_cipo_plataforma_agua")
+	await shot("25_lab_plataforma_agua")
 	Game.estado.game_state = "main"
 	Game.go_to_menu()
 	await wait_ready()

@@ -41,7 +41,8 @@ func rodar() -> void:
 
 func _fase_carregada() -> void:
 	print("-- fase 3 (mini-chefe jacare)")
-	verifica.check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 4, "fase 3 carregada com 4 flores")
+	verifica.check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 1, "fase 3 carregada com 1 flor (sem as do fundo dos lagos)")
+	verifica.check(mundo.flores_debaixo_dagua() == 0, "nenhuma flor no fundo dos lagos")
 	verifica.check(mundo.node("Parallax").hora == 5 and mundo.node("Parallax").torre_distancia == 3 and mundo.node("Parallax").tema == 13,
 		"fase 4: brejo fundo, torre perto")
 	verifica.check((mundo.node("Ambiente") as Ambiente).tipo == TipoAmbiente.Tipo.BREJO, "a arena do jacare e brejo (vaga-lumes, nevoa)")

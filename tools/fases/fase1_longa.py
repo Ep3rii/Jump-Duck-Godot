@@ -3,15 +3,15 @@
 A fase ensina, em secoes curtas com um mini desafio cada (placa so na PRIMEIRA vez de cada
 mecanica nova; pedido 2026-11-28d):
   movimento do pato  andar e pular o murinho, pulo duplo, olhar (CIMA/BAIXO), queda alta x
-                     descer pelo cipo, laguinho raso (nadar e mergulhar), pisar na raposa,
-                     subir pelo cipo;
+                     descer pelos degraus, laguinho raso (nadar e mergulhar), pisar na raposa,
+                     subir os degraus de pulo duplo (sem escalada: pedido 2026-12-13);
   caixas             empurrar o feno ate o paredao, carregar a caixa por cima do murinho e
                      pousar, arremessar a caixa na raposa (no cercado), caixa para alcancar a
                      flor alta, empilhar duas caixas (arremessando uma em cima da outra);
   inimigos leves     raposas e uma aguia (com caixa por perto), depois do aprendizado.
 Sem placa de pressao, porta nem chave (isso fica so na torre).
 
-O comeco (colunas 0..75: moinho, murinho, pulo duplo, escada, penhasco com cipo, feno e
+O comeco (colunas 0..75: moinho, murinho, pulo duplo, escada, penhasco com degraus, feno e
 paredao) e copiado do Terreno que ja esta na cena, menos as celulas de TIRA_COPIA (murinho e
 paredao do feno mais baixos para o pulo de 30 px); o resto e montado aqui.
 Pulo do pato (spd_pulo -3.75): o simples sobe 1 bloco e o duplo 3 (60 px); revalidado com

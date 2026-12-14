@@ -197,6 +197,9 @@ script = ExtResource("13_0h1gw")
 deslocamento = Vector2(112, 0)
 espera = 40
 
+[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
+celulas = Rect2i(108, 14, 1, 2)
+
 [node name="GuardaCaixa1" type="Node2D" parent="Mecanicas"]
 script = ExtResource("brejo_guarda")
 caixas = Array[NodePath]([NodePath("../../Itens/Caixa1")])
@@ -208,9 +211,6 @@ script = ExtResource("brejo_guarda")
 caixas = Array[NodePath]([NodePath("../../Itens/Caixa2")])
 alcance = Rect2(640, 0, 265, 232)
 lado = Rect2(640, 0, 272, 232)
-
-[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
-celulas = Rect2i(108, 14, 1, 2)
 
 [node name="Itens" type="Node2D" parent="." unique_id=1095238076]
 z_index = -700

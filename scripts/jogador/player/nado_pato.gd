@@ -55,7 +55,6 @@ func agua_aqui() -> AguaFase:
 ## Um quadro dentro d'agua (estado "alive").
 func passo(agua: AguaFase) -> void:
 	_carga.soltar()
-	_corpo.climbing = false
 	_corpo.fall_start_y = -1.0  # cair na agua nao machuca
 	_corpo.pulos = 2
 	var superficie := agua.surface_y()

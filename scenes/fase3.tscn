@@ -190,6 +190,9 @@ chefe = NodePath("../../Entidades/JacareGigante")
 reabrir_entrada = true
 portoes_invisiveis = true
 
+[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
+celulas = Rect2i(45, 22, 1, 2)
+
 [node name="RaizesMangue1" parent="Mecanicas" instance=ExtResource("brejo_raizes")]
 position = Vector2(576, 304)
 altura_tiles = 19
@@ -219,23 +222,8 @@ position = Vector2(1184, 304)
 tiles_w = 2
 fase = 0.55
 
-[node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
-celulas = Rect2i(45, 22, 1, 2)
-
 [node name="Itens" type="Node2D" parent="." unique_id=2134308012]
 z_index = -700
-
-[node name="Flor1" type="Node2D" parent="Itens" unique_id=570433882 instance=ExtResource("12_3ms1w")]
-position = Vector2(216, 384)
-script = ExtResource("13_4gj8k")
-
-[node name="Flor2" type="Node2D" parent="Itens" unique_id=1261832035 instance=ExtResource("12_3ms1w")]
-position = Vector2(592, 384)
-script = ExtResource("13_4gj8k")
-
-[node name="Flor3" type="Node2D" parent="Itens" unique_id=1431008001 instance=ExtResource("12_3ms1w")]
-position = Vector2(1040, 384)
-script = ExtResource("13_4gj8k")
 
 [node name="Flor4" type="Node2D" parent="Itens" unique_id=781352789 instance=ExtResource("12_3ms1w")]
 position = Vector2(1352, 304)
