@@ -43,8 +43,8 @@ func _registro_e_pontuacao() -> void:
 		and Pontuacao.resultado_fase("tutorial", alvo_fazenda * 2.0, 0, 8)["time_points"] == 25
 		and Pontuacao.resultado_fase("tutorial", alvo_fazenda * 3.0, 0, 8)["time_points"] == 0,
 		"cada fase tem o seu tempo-alvo: pontos cheios ate ele, zero em 3x (fazenda %.0f s)" % alvo_fazenda)
-	verifica.check(Pontuacao.resultado_fase("fase1", 99.0, 0, 4)["medalha"]
-		and not Pontuacao.resultado_fase("fase1", 101.0, 4, 4)["medalha"]
+	verifica.check(Pontuacao.resultado_fase("fase1", 179.0, 0, 8)["medalha"]
+		and not Pontuacao.resultado_fase("fase1", 181.0, 8, 8)["medalha"]
 		and not Pontuacao.resultado_fase("f", 1.0, 3, 3)["medalha"],
 		"medalha de tempo: terminar ate o tempo-alvo (so nas fases do jogo)")
 	var prog := ProgressoSalvo.new(ListaFases.new())

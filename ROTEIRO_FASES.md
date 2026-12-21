@@ -26,7 +26,7 @@ mudou na reforma (ver "Reforma da torre").
 |---|---|---|---|---|
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | Fazenda, de manhã | o pato dá uma flor à Pata; o Rei Gavião a leva para a torre (~38 s, pode pular) | — |
 | 1 | **A FAZENDA** (`scenes/tutorial.tscn`) | Fazenda (3264 px desde 21/12/2026) | movimento (andar, pulo, pulo duplo, descer por degraus, nadar) e caixas (empurrar o feno, carregar por cima do murinho, caixa + pulo duplo, arremessar); 6 flores; só 2 placas, de história | raposas |
-| 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (transição gradual) | caixa empurrada do ressalto para subir, muro só com caixa + pulo duplo, arremesso, plataforma móvel | raposas |
+| 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (7040 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, plataformas móveis (na horizontal e na vertical), uma caixa e depois duas empilhadas | raposas e cobras |
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo | **nadar** (novo), caixa que boia, troncos boiando, mergulho por baixo das raízes de mangue | jacarés comuns |
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre | nadar, raízes de mangue submersas, arena aberta com troncos boiando | jacarés + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: corredor real | **escadas**, chave + porta trancada, caixa na placa, plataforma móvel | gaviõezinhos |

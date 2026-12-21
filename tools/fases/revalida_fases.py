@@ -14,6 +14,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from caminho_longo_partes.relevo import PLATAFORMAS, pe  # noqa: E402
 from revalida_pulos_partes.alcanca import alcanca  # noqa: E402
 from revalida_pulos_partes.mundo import Mundo  # noqa: E402
 from revalida_pulos_partes.relatorio import relatorio  # noqa: E402
@@ -77,17 +78,23 @@ def tutorial(erros):
 def fase1(erros):
     m = Mundo.da_cena("fase1")
     print("== fase1 (caminho ate o brejo)")
-    # plataforma movel (1456 -> 1568, topo 192): leva de uma ponta a outra
-    lig = [_lig((1480, 192), (1592, 192), "plataforma movel")]
+    lig = []
+    # plataformas moveis: levam de uma ponta a outra (caminho_longo_partes/relevo.py)
+    for nome, coluna, altura, (dx, sobe), _ in PLATAFORMAS:
+        x0, y0 = coluna * T + 24, pe(altura)
+        x1, y1 = x0 + dx * T, y0 - sobe * T
+        lig += [_lig((x0, y0), (x1, y1), nome), _lig((x1, y1), (x0, y0), nome + " volta")]
+    muro4, muro5 = 210 * T, 370 * T
+    chao4, chao5 = pe(12), pe(2)
     passagens = [
-        ("paredao do comeco (coluna 40) do ressalto, sem caixa", (620, 288), (642, 224, 900), [], False),
-        ("paredao do comeco de cima da caixa 1 (x 632)", (632, 272), (642, 224, 900), [caixa(632, 288)], True),
-        ("bloco da Flor2 (coluna 47) do planalto", (740, 224), (752, 176, 768), [], True),
-        ("muro (colunas 57-58) sem caixa", (890, 224), (912, 160, 944), [], False),
-        ("muro de cima da caixa 2 (x 896)", (896, 208), (912, 160, 944), [caixa(896, 224)], True),
-        ("muro do bloco da Flor2 (sem caixa)", (760, 176), (912, 160, 944), [], False),
-        ("alto (colunas 75-90) do chao baixo", (1100, 272), (1202, 208, 1450), [], False),
-        ("alto do patamar da raposa 2", (1176, 256), (1202, 208, 1450), [], True),
+        ("muro de 4 (coluna 210) sem caixa", (muro4 - 20, chao4), (muro4, pe(16), muro4 + 60), [], False),
+        ("muro de 4 de cima da caixa", (muro4 - 8, chao4 - 16), (muro4, pe(16), muro4 + 60),
+         [caixa(muro4 - 8, chao4)], True),
+        ("muro de 5 (coluna 370) com uma caixa", (muro5 - 8, chao5 - 16), (muro5, pe(7), muro5 + 120),
+         [caixa(muro5 - 8, chao5)], False),
+        ("muro de 5 de cima de duas caixas", (muro5 - 8, chao5 - 32), (muro5, pe(7), muro5 + 120),
+         [caixa(muro5 - 8, chao5), caixa(muro5 - 8, chao5 - 16)], True),
+        ("penhasco (coluna 150) direto do vale", (136 * T, pe(1)), (150 * T, pe(12), 163 * T), [], False),
     ]
     for (p, x, y, rot) in confere_passagens(m, passagens, erros):
         lig.append(_lig(p, (x, y), rot))

@@ -86,15 +86,15 @@ func _quantos_bichos() -> int:
 
 
 ## Fase do brejo: o parallax tem a peca "brejo" no tema PRINCIPAL (o tema seguinte nao conta),
-## alguma agua e do estilo "brejo" ou o Terreno principal usa o tileset do brejo. As camadas extras
+## todas as aguas sao do estilo "brejo" (a fase 2 so tem uma lagoa assim, no fim) ou o Terreno principal usa o tileset do brejo. As camadas extras
 ## (TerrenoSeguinte, ChaoSeguinte, mescla gradual da fase 2) nao mudam a fase inteira: so os bichos
 ## da regiao delas (BichosAmbiente.tipo_em).
 func _fase_do_brejo(par: ParallaxFase) -> bool:
 	if par != null and par.tem_peca("brejo"):
 		return true
-	for agua: AguaFase in get_tree().get_nodes_in_group("agua"):
-		if agua.estilo == "brejo":
-			return true
+	var aguas := get_tree().get_nodes_in_group("agua")
+	if not aguas.is_empty() and aguas.all(func(agua: AguaFase) -> bool: return agua.estilo == "brejo"):
+		return true
 	var terreno := get_parent().get_node_or_null("Terreno") as TileMapLayer
 	return terreno != null and TipoAmbiente.chao_da_camada(terreno) == TipoAmbiente.Chao.BREJO
 

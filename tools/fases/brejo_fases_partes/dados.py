@@ -21,58 +21,8 @@ NEVOA = 23  # faixa de nevoa (tiles_w blocos; origem no meio da faixa)
 # vitoria-regia na frente da agua (no Agua: z -480) e do pato (-500), atras do tronco (-475)
 Z_VITORIA = -476
 
-# ---------------------------------------------------------------- fase 2 (fase1.tscn)
-# muro de 4 (topo y=160; era 5, topo 144, com o pulo antigo) e degrau de 3 do outro lado (y=176), longe do bloco solto da Flor2
-# (coluna 47, topo y=176): de cima dele o pulo duplo alcanca ~100 px, e o muro fica a 144
-# descida do lado de la do muro: andando, o pato passa direto por um degrau de 1 bloco (cai 16 px
-# em ~11 quadros e anda 22 px), entao as quedas se somam (do topo do muro ao chao baixo daria 128
-# px). Patamar de 3 blocos em y=208 (colunas 60..62): do muro ele cai no patamar e do patamar no
-# chao baixo (64 px cada), sem dano.
-F1_DESCIDA = [(60, 13)] + [(x, y) for x in (61, 62) for y in range(13, 17)]
-# pulo de 30 px (pedido 2026-11-28d): o muro baixou para 4 blocos acima do planalto (topo y=160):
-# sem caixa faltam 64 px (o duplo vai a 60), de cima da caixa 48
-F1_MURO = [(57, y) for y in range(10, 14)] + [(58, y) for y in range(10, 14)] + \
-          [(59, y) for y in range(11, 14)] + F1_DESCIDA
-# Outros ajustes do pulo novo (celulas fixas: rodar de novo nao muda nada):
-#  - o chao entre o ressalto e o paredao do comeco (colunas 34-39) subiu 1 bloco (vira um
-#    ressalto so, ate o paredao): a caixa 1 empurrada ate o paredao fica 16 px mais alta e de
-#    cima dela faltam 48 px (antes, da caixa no chao, faltavam 64, hoje impossivel); do ressalto
-#    sem a caixa faltam 64;
-#  - o alto depois do patamar da raposa 2 (colunas 75-90) baixou 1 bloco (topo y=208): do
-#    patamar (y=256) faltam 48 px; do chao baixo (272) faltam 64 (continua sem dar);
-#  - (57|58, 9): a linha de cima do muro antigo.
-F1_RESSALTO = [(x, 18) for x in range(34, 40)]
-F1_TIRA_CEL = [(57, 9), (58, 9)] + [(x, 12) for x in range(75, 91)]
-# objetos que acompanham o chao novo (no, x, y)
-F1_POSICOES = [("Cenoura1", 592, 288), ("Flor3", 1304, 208), ("Arvore3", 1376, 208)]
-F1_TIRA = ["Porta1", "Placa1", "Arbusto3", "Cerca2"]
-# (no, tipo, x, extras); o y e o topo do chao na coluna de x
-F1_DECOR = [
-    ("Junco1", JUNCO, 1144, {}),
-    ("Junco2", JUNCO, 1256, {}),
-    ("Toco1", TOCO, 1632, {}),  # (1616 ficava na quina da plataforma, meio no vazio)
-    ("Taboa1", TABOA, 1712, {}),
-    ("Cogumelos1", COGUMELOS, 1768, {}),
-    ("ArvoreMorta1", ARVORE_MORTA, 1880, {}),
-    ("Taboa2", TABOA, 1952, {}),
-    ("Toco2", TOCO, 2008, {}),
-    ("ArvoreMorta2", ARVORE_MORTA, 2136, {}),
-    ("Cogumelos2", COGUMELOS, 2200, {}),
-    ("Taboa3", TABOA, 2232, {}),
-    ("Mangue1", MANGUE, 2344, {"tiles_h": 3}),
-]
-F1_CAIXA2 = (872, 224)  # no planalto, 2 blocos antes do muro
-# guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado)
-F1_GUARDAS = [
-    # paredao do comeco (coluna 40, planalto em y=224): a Caixa1 serve no chao baixo (x < 633)
-    ("GuardaCaixa1", ["Caixa1"], (0, 240, 633, 200), (0, 200, 640, 200)),
-    # muro (colunas 57-58, topo 144): a Caixa2 serve no planalto antes dele (x 640..904)
-    ("GuardaCaixa2", ["Caixa2"], (640, 0, 265, 232), (640, 0, 272, 232)),
-]
-F1_ARVORE2 = (984, 272)  # a arvore do planalto saiu de tras do muro
-F1_VACA = ["MUUU... DAQUI PARA A FRENTE|O CHÃO VIRA BREJO", "CUIDE-SE NA LAMA,|PATO. MUUU!"]
-
 # ---------------------------------------------------------------- fase 3 (fase2.tscn)
+# guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado)
 # A Caixa1 boiando encostada na ilha alta (coluna 51, topo 240) e o unico jeito de subir nela. Serve
 # na ilha baixa e no lago antes da alta (x 448..808); no lago de tras a margem nao deixa voltar.
 F2_GUARDAS = [("GuardaCaixa1", ["Caixa1"], (448, 250, 361, 166), (0, 0, 816, 416))]
@@ -149,6 +99,3 @@ F3_MECANICAS = [
 ]
 F3_JACARE = (1056, 330)  # o chefe comeca submerso no meio da arena
 F3_DICA = "DIZEM QUE UM JACARÉ|GIGANTE GUARDA O BREJO"
-# a cobra (ideias extras de 2026-12-13) no lugar da Raposa3, no chao da beira do brejo
-F1_COBRA = ("Raposa3", (1904, 256))
-COBRA = "res://scenes/cobra.tscn"

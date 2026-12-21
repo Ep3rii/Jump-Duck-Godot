@@ -92,6 +92,9 @@ func _physics_process(_delta: float) -> void:
 		_dir = -_dir
 		_wait = espera
 	position = _origin + deslocamento * _t
+	# so pixels inteiros na vertical: com meio pixel o topo entrava no pe do pato, que deixava de
+	# contar como quem esta em cima e caia atraves dela
+	position.y = roundf(position.y)
 	last_delta = position - old
 	for rider in riders:
 		rider.carry_by(last_delta, self)

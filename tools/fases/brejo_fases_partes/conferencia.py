@@ -1,7 +1,7 @@
-"""Conferencias das fases do brejo: objetos no chao, muro e guardas de caixa da fase1, raizes da
+"""Conferencias das fases do brejo: objetos no chao, guardas de caixa e raizes da
 fase2 e arena da fase3. Cada funcao acrescenta os erros na lista 'erros'."""
 import cena_util as cu
-from brejo_fases_partes.dados import (CAIXA, F1_GUARDAS, F2_COLUNA, F3_MECANICAS, F3_TIRA_CELULAS,
+from brejo_fases_partes.dados import (CAIXA, F2_GUARDAS, F2_COLUNA, F3_MECANICAS, F3_TIRA_CELULAS,
                                       PULO_APICE, PULO_DUPLO, PULO_DUPLO_MAX, QUEDA_DANO, T)
 from brejo_fases_partes.fisica_caixa import alcance, voo_caixa
 from brejo_fases_partes.mapa import objetos
@@ -52,7 +52,7 @@ def _conta_arremessos(cells, alc, lado):
 def confere_guardas(s, cells, erros):
     """Toda caixa arremessada de 'lado' para (no alcance) ou cai do mapa ou fica fora do
     alcance (e a guarda a devolve); e o alcance so tem lugares onde o pato pega a caixa."""
-    for nome, caixas, alc, lado in F1_GUARDAS:
+    for nome, caixas, alc, lado in F2_GUARDAS:
         if cu.corpo(s, nome) is None:
             erros.append("%s faltando" % nome)
             continue
@@ -74,30 +74,6 @@ def _confere_objetos(s, cells, erros):
         no_chao = _solido(cells, x, y) and not _solido(cells, x, y - 1)
         if not no_chao and superficie(s, x) is None and m not in ("*", "V"):
             erros.append("%s fora do chao em (%d, %d)" % (m, x, y))
-
-
-def _confere_fase1(s, cells, erros):
-    # muro: so com caixa + pulo duplo; descida do outro lado sem dano
-    chao, muro, degrau, depois = 224, 160, 176, 208
-    if chao - muro <= PULO_DUPLO:
-        erros.append("muro pulavel sem caixa")
-    if chao - CAIXA - muro > PULO_DUPLO:
-        erros.append("muro alto demais mesmo com a caixa")
-    for a, b in ((muro, degrau), (degrau, depois), (depois, 272)):
-        if b - a + PULO_APICE >= QUEDA_DANO:
-            erros.append("descida de %d px machuca (pulando)" % (b - a))
-    # do bloco solto da Flor2 (coluna 47, topo 176, borda direita x=768) ate o muro
-    d = alcance(176 - muro)
-    if 768 + d >= 57 * T:
-        erros.append("do bloco da Flor2 o pulo duplo alcanca o muro (%d px)" % d)
-    print("muro: do bloco da Flor2 o pulo duplo vai %d px (o muro fica a %d)" % (d, 57 * T - 768))
-    for n in ("Porta1", "Placa1"):
-        if cu.corpo(s, n) is not None:
-            erros.append("%s ainda na fase" % n)
-    # muro: sem a caixa faltam 64 px e o pulo duplo vai a 60; de cima da caixa faltam 48
-    print("muro: sem caixa faltam %d px, de cima da caixa %d (pulo duplo: ate %d)"
-          % (chao - muro, chao - CAIXA - muro, PULO_DUPLO_MAX))
-    confere_guardas(s, cells, erros)
 
 
 def _confere_brejo(s, erros):
@@ -139,12 +115,11 @@ def confere(fase, s):
     erros = []
     cells = todas_celulas(s)
     _confere_objetos(s, cells, erros)
-    if fase == "fase1":
-        _confere_fase1(s, cells, erros)
     if fase in ("fase2", "fase3"):
         _confere_brejo(s, erros)
     if fase == "fase2":
         _confere_fase2(cells, erros)
+        confere_guardas(s, cells, erros)
     if fase == "fase3":
         _confere_fase3(s, cells, erros)
     return erros

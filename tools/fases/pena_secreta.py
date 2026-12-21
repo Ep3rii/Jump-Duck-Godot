@@ -17,7 +17,7 @@ from pena_secreta_partes.cena import poe_esconderijo  # noqa: E402
 # fase: (colunas da busca, linhas da busca): longe da entrada e das cenas dos testes de caminho
 FAIXAS = {
     "tutorial": (range(182, 192), range(21, 5, -1)),  # atras da ultima lombada: so quem olha para tras
-    "fase1": (range(80, 130), range(21, 5, -1)),
+    "fase1": (range(420, 426), range(35, 5, -1)),  # atras da lombada do fim
     "fase2": (range(60, 110), range(24, 5, -1)),
     "fase3": (range(36, 48), range(24, 5, -1)),  # parede entre o lago B e a arena
 }

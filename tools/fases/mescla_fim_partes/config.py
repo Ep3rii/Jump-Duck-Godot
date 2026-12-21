@@ -12,9 +12,9 @@ TERRA = [(1, 3), (1, 5), (2, 5), (1, 3), (0, 5), (1, 3), (3, 5)]  # blocos de te
 #        12 Brejo, 13 Brejo fundo (cadeia do brejo: ver o comeco do parallax.gd)
 FASES = {
     "tutorial": (False, 1, 2, ("terra", 186, 194), []),
-    # brejo inteiro a partir da coluna 126 (onde a camera para no fim): a ultima tela e so
-    # brejo, como o comeco da fase2 (antes 105..135 deixava grama umida na beira da tela)
-    "fase1": (True, 2, 12, ("brejo", 100, 126), []),
+    # brejo inteiro a partir da coluna 390 (a lagoa), bem antes da ultima tela, que e igual
+    # ao comeco da fase2. Mescla curta: em 80 colunas sobravam blocos de lama enterrados na terra
+    "fase1": (True, 2, 12, ("brejo", 376, 390), []),
     "fase2": (True, 12, 13, ("nenhum", 0, 0), []),
     # lajes: pedido 2026-12-13 (transicao da entrada da torre): sem lajes de pedra salpicadas na
     # lama; o fim do brejo e so lama (a mescla comeca depois da ultima coluna: fracao 0) e a fase4
@@ -31,7 +31,7 @@ TELA_W = 384.0
 CAMERA_OFF_X = 2.0
 # tipo "brejo": estrada do comeco (inteira antes de e0, some ate e1) e grama umida (comeca em
 # u0, inteira de u1 em diante); o brejo usa as colunas de FASES (b0, b1)
-MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (45, 75)}}
+MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (200, 330)}}
 # hora e distancia da torre do Parallax principal: as mesmas do tema da fase em parallax.gd
 # (Caminho = dia/longe, Brejo = brejo/media, Brejo fundo = brejo/perto), para o comeco da fase
 # bater com o fim da anterior
@@ -45,7 +45,7 @@ BREJO_ID = "mescla_brejo"
 # Bayer 4x4 (16 degraus) para o quadriculado celula a celula
 BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 # alcance da paisagem que muda (parallax.gd 'transicao'), quando o padrao (768) nao serve:
-# fase1: campo -> brejo ao longo de quase toda a fase; fase3: a parede da torre so comeca a
+# fase1: campo -> brejo depois da ponte quebrada; fase3: a parede da torre so comeca a
 # aparecer depois da arena do jacare (o meio da arena fica a 416 px do ponto onde a camera para
 # na placa), para nao cobrir a luta de quadriculado
 TRANSICAO = {"fase1": 1600, "fase3": 400}

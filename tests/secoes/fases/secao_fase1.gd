@@ -1,13 +1,16 @@
 class_name SecaoFase1
 extends RefCounted
-## Fase 2 do jogo (id fase1): caminho da fazenda ao brejo.
+## Fase 2 do jogo (id fase1): o caminho longo da fazenda ao brejo (tools/fases/caminho_longo.py).
+## Quatro trechos: estrada, bosque, ponte quebrada e beira do brejo.
+
+const T := 16.0
+const BASE := 33  # linha do chao de altura 0 (caminho_longo_partes/relevo.py)
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
 var comandos: ComandosTeste
 var mundo: MundoTeste
 var percurso: PercursoTeste
-var torre: ConferenciaTorreTeste
 
 
 func _init(contexto: ContextoTeste) -> void:
@@ -16,161 +19,175 @@ func _init(contexto: ContextoTeste) -> void:
 	comandos = contexto.comandos
 	mundo = contexto.mundo
 	percurso = contexto.percurso
-	torre = contexto.torre
 
 
 func rodar() -> void:
+	_fase_carregada()
 	await _buraco_sem_fundo()
-	await _caixa_no_paredao()
-	await _muro_e_guardas_de_caixa()
-	await _raposa_do_patamar()
-	await _plataforma_movel()
+	await _atalho_das_lajes()
+	await _subida_sobre_o_laguinho()
+	await _muro_com_uma_caixa()
+	await _ponte_quebrada()
+	await _duas_caixas_no_brejo()
 	await _transicao_para_o_brejo()
 	await _saida()
 
 
-func _buraco_sem_fundo() -> void:
+## y (px) do pe em cima de um chao com essa altura em blocos.
+func _pe(altura: int) -> float:
+	return (BASE - altura) * T
+
+
+func _coluna(coluna: int) -> float:
+	return coluna * T + T * 0.5
+
+
+func _fase_carregada() -> void:
 	print("-- fase 2 (caminho: da fazenda ao brejo)")
-	verifica.check(Game.estado.current_level_name == "fase1" and Game.partida.total_collectibles == 4, "fase 1 carregada com 4 flores")
-	verifica.check(Game.audio.musica_atual == "caminho", "o caminho toca a musica dele (%s)" % Game.audio.musica_atual)
-	verifica.check(Game.audio.ambiente_atual == "fazenda", "no caminho soam a brisa e os passarinhos (%s)" % Game.audio.ambiente_atual)
+	verifica.check(Game.estado.current_level_name == "fase1" and Game.partida.total_collectibles == 8, "o caminho tem 8 flores (%d)" % Game.partida.total_collectibles)
+	verifica.check(Game.sala.room_width == 7040, "quase tres vezes mais longa (%d px)" % Game.sala.room_width)
+	verifica.check(Game.audio.musica_atual == "caminho" and Game.audio.ambiente_atual == "fazenda",
+		"musica e ambiente do caminho (%s, %s)" % [Game.audio.musica_atual, Game.audio.ambiente_atual])
 	verifica.check((mundo.node("Ambiente") as Ambiente).clima.tipo == "", "no caminho nao chove")
-	var par: Node = mundo.node("Parallax")
-	verifica.check(par.mostrar_torre, "torre aparece ao fundo")
-	verifica.check(par.hora == 1 and par.torre_distancia == 1, "fase 1: dia claro, torre longe")
+	var fundo: Node = mundo.node("Parallax")
+	verifica.check(fundo.mostrar_torre and fundo.hora == 1 and fundo.torre_distancia == 1, "dia claro, torre longe ao fundo")
+	var inimigos := arvore.get_nodes_in_group("enemy")
+	var aguias := inimigos.filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
+	verifica.check(inimigos.size() == 9 and aguias.is_empty(), "7 raposas e 2 cobras, sem aguia (%d)" % inimigos.size())
+	verifica.check(arvore.get_nodes_in_group("dica").is_empty(), "sem placa")
+	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 6, "um checkpoint por trecho dificil")
 
-	# buraco sem fundo: perde vida e volta ao inicio
-	mundo.reset_player(Vector2(256, 304))
-	await comandos.play(60, [KEY_RIGHT])
-	await comandos.frames(60)
+
+func _buraco_sem_fundo() -> void:
+	mundo.parar_inimigos()
+	mundo.reset_player(Vector2(290, _pe(0)))
+	await comandos.play(45, [KEY_RIGHT])
+	await comandos.frames(70)
 	verifica.check(Game.partida.player_lives == Game.partida.max_lives - 1 and mundo.player().position.x < 100.0,
-		"cair no buraco custa 1 vida e volta ao inicio")
+		"cair no buraco custa 1 vida e volta ao inicio (%s)" % [mundo.player().position])
 
 
-func _caixa_no_paredao() -> void:
-	# caixa 1: o ressalto vai ate o paredao; empurrada, ela para encostada nele; paredao so com ela
-	var c1: Caixa = mundo.node("Itens/Caixa1")
-	mundo.reset_player(Vector2(500, 288))
-	await comandos.play(150, [KEY_RIGHT])
-	await comandos.frames(30)
-	verifica.check(c1.position.y == 288.0 and absf(c1.position.x - 632.0) <= 1.0,
-		"caixa empurrada pelo ressalto para encostada no paredao (%s)" % [c1.position])
-	mundo.reset_player(Vector2(500, 288))
-	await comandos.double_jump_right(80)
-	verifica.check(mundo.player().position.y > 230.0, "do ressalto nao alcanca o planalto (y=%.0f)" % mundo.player().position.y)
-	c1.position = Vector2(632, 288)
-	mundo.reset_player(Vector2(632, 272))
-	await comandos.frames(2)
-	await comandos.double_jump_right(70)
-	verifica.check(mundo.player().position.y == 224.0, "com a caixa no pe do paredao, sobe (y=%.0f)" % mundo.player().position.y)
-
-
-func _muro_e_guardas_de_caixa() -> void:
-	# a porta e a placa de pressao sairam (so na torre): um muro de 4 que so se sobe com a caixa
-	var cena := arvore.current_scene
-	verifica.check(cena.get_node_or_null("Mecanicas/Porta1") == null and cena.get_node_or_null("Mecanicas/Placa1") == null,
-		"fase 2 sem porta nem placa de pressao")
-	mundo.reset_player(Vector2(890, 224))
-	await comandos.double_jump_right(70)
-	verifica.check(mundo.player().position.x < 912.0, "sem a caixa o muro nao se pula (x=%.0f)" % mundo.player().position.x)
-	var c2: Caixa = mundo.node("Itens/Caixa2")
-	c2.position = Vector2(896, 224)
-	mundo.reset_player(Vector2(896, 208))
-	await comandos.frames(2)
-	await percurso.hop_to(928.0, 160.0)
-	verifica.check(mundo.player().position.y == 160.0, "de cima da caixa sobe o muro (y=%.0f)" % mundo.player().position.y)
-	await comandos.play(70, [KEY_RIGHT])
-	await comandos.frames(40)
-	verifica.check(mundo.player().position.x > 950.0 and Game.partida.player_lives == Game.partida.max_lives,
-		"e desce do outro lado pelo degrau sem dano (%s)" % [mundo.player().position])
-
-	print("-- fase 2: guardas de caixa (caixa perdida volta ao inicio)")
-	verifica.check(cena.get_node_or_null("Mecanicas/GuardaCaixa1") != null and cena.get_node_or_null("Mecanicas/GuardaCaixa2") != null,
-		"guardas das duas caixas")
-	c2.position = Vector2(928, 160)  # parada no topo do muro
-	mundo.reset_player(Vector2(760, 224))
-	await comandos.frames(70)
-	verifica.check(c2.position == Vector2(872, 224), "caixa parada no topo do muro volta ao inicio (%s)" % [c2.position])
-	c2.position = Vector2(1040, 272)
-	mundo.reset_player(Vector2(928, 160))  # pato do outro lado: a guarda nao mexe
-	await comandos.frames(70)
-	verifica.check(c2.position == Vector2(1040, 272), "com o pato fora do lado da guarda a caixa fica (%s)" % [c2.position])
-	c2.position = Vector2(872, 224)
-	var c1b: Caixa = mundo.node("Itens/Caixa1")
-	c1b.position = Vector2(680, 224)  # no planalto, fora do alcance do pato embaixo
-	mundo.reset_player(Vector2(560, 288))
-	await comandos.frames(70)
-	verifica.check(c1b.position == Vector2(520, 288), "caixa 1 presa no planalto volta ao inicio (%s)" % [c1b.position])
-
-
-func _raposa_do_patamar() -> void:
-	# raposa 2 guarda o patamar: arremessar a caixa 3
-	var fox2: Node2D = mundo.node("Entidades/Raposa2")
-	var c3: Caixa = mundo.node("Itens/Caixa3")
-	c3.position = Vector2(1060, 272)
-	mundo.reset_player(Vector2(1044, 272))
-	mundo.player().corpo.xscale = 1
-	fox2.position = Vector2(1150, 256)
-	fox2.start_x = 1150.0
-	await comandos.frames(2)
-	await comandos.press_key(KEY_X)
-	verifica.check(mundo.player().corpo.carrying == c3, "pega a caixa 3")
-	mundo.reset_player(Vector2(1092, 272))
-	mundo.player().corpo.carrying = c3
-	mundo.player().corpo.xscale = 1
-	fox2.position = Vector2(1150, 256)
-	verifica.check(fox2.derrota_inicio() >= 0, "raposa do patamar tem a animacao de derrota")
-	await comandos.press_key(KEY_X)
-	for i in 60:
-		await comandos.frames(1)
-		if not is_instance_valid(fox2) or fox2.is_queued_for_deletion() or fox2.derrotado:
-			break
-	verifica.check(not is_instance_valid(fox2) or fox2.is_queued_for_deletion() or fox2.derrotado, "caixa arremessada derrota a raposa do patamar")
-	c3.position = Vector2(1000, 272)  # tira a caixa do caminho
-	mundo.reset_player(Vector2(1100, 272))
-	await comandos.double_jump_right(70)
-	verifica.check(mundo.player().position.y > 216.0, "do chao baixo nao alcanca o alto (y=%.0f)" % mundo.player().position.y)
-	mundo.reset_player(Vector2(1176, 256))
-	await comandos.double_jump_right(70)
-	verifica.check(mundo.player().position.y == 208.0, "do patamar alcanca o alto (y=%.0f)" % mundo.player().position.y)
-
-
-func _plataforma_movel() -> void:
-	# plataforma movel atravessa o buraco largo
-	var plat: Node2D = mundo.node("Mecanicas/PlataformaMovel")
-	for i in 600:
-		await comandos.frames(1)
-		if plat._t == 0.0 and plat._wait > 0:
-			break
-	mundo.reset_player(Vector2(plat.position.x + 24.0, 192))
-	for i in 600:
-		await comandos.frames(1)
-		if plat._t == 1.0:
-			break
-	await comandos.play(40, [KEY_RIGHT])
+func _atalho_das_lajes() -> void:
+	print("-- estrada: atalho por cima")
+	mundo.reset_player(Vector2(_coluna(47), _pe(2)))
+	await percurso.hop_to(_coluna(51), _pe(4))
+	verifica.check(mundo.player().position.y == _pe(4), "do degrau sobe na primeira laje (%s)" % [mundo.player().position])
+	await percurso.hop_to(_coluna(58), _pe(4))
+	mundo.reset_player(Vector2(_coluna(59), _pe(4)))
+	await percurso.hop_to(_coluna(68), _pe(5))
+	await comandos.hold(KEY_RIGHT, 14)
+	verifica.check(mundo.player().position.y == _pe(5) and Game.partida.current_collectibles >= 1,
+		"de laje em laje chega na flor (%s)" % [mundo.player().position])
+	mundo.reset_player(Vector2(_coluna(69), _pe(5)))
+	var vidas := Game.partida.player_lives
+	await comandos.play(50, [KEY_RIGHT], {8: KEY_SPACE})
 	await comandos.frames(20)
-	verifica.check(mundo.player().position.x > 1616.0 and mundo.player().position.y == 192.0,
-		"plataforma leva ate o outro lado (%s)" % [mundo.player().position])
+	verifica.check(Game.partida.player_lives == vidas and mundo.player().position.y == _pe(1),
+		"pular da laje para o chao nao machuca (%s)" % [mundo.player().position])
+
+
+func _subida_sobre_o_laguinho() -> void:
+	print("-- bosque: ziguezague sobre o laguinho")
+	var vidas := Game.partida.player_lives
+	mundo.reset_player(Vector2(_coluna(140), _pe(9)))
+	await comandos.frames(90)
+	verifica.check(mundo.player().corpo.swim == "surface" or mundo.player().position.y == _pe(6), "cair da subida nao machuca")
+	verifica.check(Game.partida.player_lives == vidas, "a agua embaixo segura a queda")
+	mundo.reset_player(Vector2(_coluna(142), _pe(1) + 6.0))  # (ao lado da laje, nao embaixo)
+	await comandos.frames(4)
+	await percurso.hop_to(_coluna(146), _pe(3))
+	verifica.check(mundo.player().position.y == _pe(3), "da agua sobe na primeira laje (%s)" % [mundo.player().position])
+	mundo.reset_player(Vector2(_coluna(144), _pe(3)))
+	await percurso.hop_to(_coluna(140), _pe(6))
+	verifica.check(mundo.player().position.y == _pe(6), "vira e sobe na segunda (%s)" % [mundo.player().position])
+	mundo.reset_player(Vector2(_coluna(141), _pe(6)))
+	await percurso.hop_to(_coluna(145), _pe(9))
+	verifica.check(mundo.player().position.y == _pe(9), "vira e sobe na terceira (%s)" % [mundo.player().position])
+	await percurso.hop_to(_coluna(151), _pe(12))
+	verifica.check(mundo.player().position.y == _pe(12), "chega ao alto do penhasco (%s)" % [mundo.player().position])
+
+
+func _muro_com_uma_caixa() -> void:
+	print("-- bosque: muro de 4 com a caixa")
+	var caixa: Caixa = mundo.node("Itens/Caixa1")
+	mundo.reset_player(Vector2(_coluna(208), _pe(12)))
+	await comandos.double_jump_right(70)
+	verifica.check(mundo.player().position.y > _pe(16), "sem a caixa o muro nao se pula (%s)" % [mundo.player().position])
+	mundo.reset_player(Vector2(caixa.position.x - 18.0, _pe(12)))
+	await comandos.play(130, [KEY_RIGHT])
+	verifica.check(absf(caixa.position.x - (210 * T - 8.0)) <= 1.0, "empurrada, a caixa encosta no muro (x=%.0f)" % caixa.position.x)
+	mundo.reset_player(Vector2(caixa.position.x, _pe(13)))
+	await comandos.frames(2)
+	await comandos.double_jump_right(40)
+	await comandos.frames(20)
+	verifica.check(mundo.player().position.y == _pe(16), "de cima dela sobe (%s)" % [mundo.player().position])
+
+
+func _esperar_plataforma(plataforma: Node2D, t: float) -> void:
+	for i in 900:
+		if plataforma._t == t and plataforma._wait > 20:
+			return
+		await comandos.frames(1)
+
+
+## Cada plataforma leva o pato ate o apoio seguinte, com tempo de sobra para o pulo.
+func _ponte_quebrada() -> void:
+	print("-- ponte quebrada: plataformas ate o outro lado")
+	var trechos := [["Ponte1", _coluna(250), 8], ["Ponte2", _coluna(262), 12], ["Ponte3", _coluna(281), 11]]
+	for trecho: Array in trechos:
+		var ponte: Node2D = mundo.node("Mecanicas/" + trecho[0])
+		await _esperar_plataforma(ponte, 0.0)
+		mundo.reset_player(ponte.position + Vector2(24, -16))
+		await _esperar_plataforma(ponte, 1.0)
+		await percurso.hop_to(trecho[1], _pe(trecho[2]))
+		verifica.check(mundo.player().position.y == _pe(trecho[2]),
+			"%s leva ate o apoio seguinte (%s)" % [trecho[0], mundo.player().position])
+	var ida: Node2D = mundo.node("Mecanicas/Ponte4")
+	var volta: Node2D = mundo.node("Mecanicas/Ponte5")
+	await _esperar_plataforma(ida, 0.0)
+	mundo.reset_player(ida.position + Vector2(24, -16))
+	await _esperar_plataforma(ida, 1.0)
+	verifica.check(volta.position.x - (ida.position.x + 48.0) <= 4.0 * T, "no meio do vao as duas ficam a um pulo (%.0f px)" % (volta.position.x - ida.position.x - 48.0))
+	await percurso.hop_to(volta.position.x + 24.0, _pe(9))
+	verifica.check(mundo.player().position.y == _pe(9) and mundo.player().position.x > volta.position.x - 8.0,
+		"troca de plataforma no ar (%s)" % [mundo.player().position])
+
+
+func _duas_caixas_no_brejo() -> void:
+	print("-- beira do brejo: muro de 5 com duas caixas")
+	var de_baixo: Caixa = mundo.node("Itens/Caixa3")
+	var de_cima: Caixa = mundo.node("Itens/Caixa2")
+	var encostada := 370 * T - 8.0
+	de_baixo.position = Vector2(encostada, _pe(2))
+	mundo.reset_player(Vector2(encostada, _pe(3)))
+	await comandos.frames(2)
+	await comandos.double_jump_right(70)
+	verifica.check(mundo.player().position.y > _pe(7), "com uma caixa so nao sobe (%s)" % [mundo.player().position])
+	de_cima.position = Vector2(encostada, _pe(3))
+	await comandos.frames(10)
+	mundo.reset_player(Vector2(encostada, _pe(4)))
+	await comandos.frames(2)
+	await comandos.double_jump_right(70)
+	verifica.check(mundo.player().position.y == _pe(7), "com as duas empilhadas sobe (%s)" % [mundo.player().position])
 
 
 func _transicao_para_o_brejo() -> void:
 	print("-- fase 2: transicao gradual da fazenda para o brejo")
-	var amb: Ambiente = mundo.node("Ambiente")
-	verifica.check(amb.tipo != TipoAmbiente.Tipo.BREJO, "a fase 2 nao vira brejo inteira (tipo %d)" % amb.tipo)
-	verifica.check(mundo.node("TerrenoUmido") != null and mundo.node("TerrenoSeguinte") != null
-		and (mundo.node("TerrenoSeguinte") as TileMapLayer).tile_set.resource_path.ends_with("brejo_solida.tres"),
+	var ambiente: Ambiente = mundo.node("Ambiente")
+	verifica.check(ambiente.tipo != TipoAmbiente.Tipo.BREJO, "a fase 2 nao vira brejo inteira (tipo %d)" % ambiente.tipo)
+	var lama: TileMapLayer = mundo.node("TerrenoSeguinte")
+	verifica.check(mundo.node("TerrenoUmido") != null and lama.tile_set.resource_path.ends_with("brejo_solida.tres"),
 		"o chao vai ficando umido e termina na lama do brejo")
 	verifica.check(mundo.node("Parallax").tema_seguinte >= 0 and mundo.node("Parallax").transicao >= 1000.0,
 		"a paisagem muda aos poucos ao longo da fase (transicao %.0f)" % mundo.node("Parallax").transicao)
 	await comandos.frames(3)
-	var lama: Vector2i = (mundo.node("TerrenoSeguinte") as TileMapLayer).get_used_cells()[0]
-	var sobre_lama := Vector2(lama.x * 16 + 8, lama.y * 16 - 24)
-	verifica.check(amb.bichos.tipo_em(sobre_lama) == TipoAmbiente.Tipo.BREJO and amb.bichos.tipo_em(Vector2(200, 250)) != TipoAmbiente.Tipo.BREJO,
+	var celula: Vector2i = lama.get_used_cells()[0]
+	verifica.check(ambiente.bichos.tipo_em(Vector2(celula.x * 16 + 8, celula.y * 16 - 24)) == TipoAmbiente.Tipo.BREJO
+		and ambiente.bichos.tipo_em(Vector2(200, _pe(0) - 54.0)) != TipoAmbiente.Tipo.BREJO,
 		"bichos pelo chao: vaga-lume sobre a lama do brejo, borboleta no comeco da fase")
 
 
 func _saida() -> void:
-	# saida
 	await mundo.concluir()
 	verifica.check(Game.estado.game_state == "complete" and Game.progresso.best.has("fase1"), "saida conclui a fase 2 e salva")
 	verifica.check(Game.layout_menus.atual()[0]["label"] == "PRÓXIMA FASE", "fase 2 leva a fase 3")
