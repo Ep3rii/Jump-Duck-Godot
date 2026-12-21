@@ -7,7 +7,8 @@ da beirada (com a pausa no pico) pousa no meio da pedra, nunca passa dela."""
 import enfeites_torre as et
 from fases_torre_partes.escadas import pedras
 from fases_torre_partes.comum import pena_escondida
-from gerar_partes.decor_torre import ARMADURA, BARRIL, ESCUDO, ESTANTE, JANELA_GRADE, RETRATO, TAPECARIA
+from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, ESCUDO, JANELA_GRADE, JANELA_QUEBRADA,
+                                     TAPECARIA, VASO)
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.valores_godot import NP
@@ -138,8 +139,8 @@ def poco_alto():
     f.sem_enfeite.extend(correntes)
     tochas_auto(f, dist_min=160.0, evita=correntes)
     W, H = COLS * 16, ROWS * 16
-    et.pecas_de_chao(f, (0, px(ALTO + 2), W, H), [ARMADURA, ESTANTE, BARRIL], passo=96, deslocar=0)
-    et.pecas_de_parede(f, (0, px(ALTO + 2), W, H), [TAPECARIA, ESCUDO, RETRATO, JANELA_GRADE], dist=112,
+    et.pecas_de_chao(f, (0, px(ALTO + 2), W, H), [BARRIL, ARMADURA, VASO, CAIXOTES], passo=96, deslocar=0)
+    et.pecas_de_parede(f, (0, px(ALTO + 2), W, H), [JANELA_GRADE, ESCUDO, JANELA_QUEBRADA, TAPECARIA], dist=112,
                        acima=(32, 48, 72, 96))
     pena_escondida(f)
     return f

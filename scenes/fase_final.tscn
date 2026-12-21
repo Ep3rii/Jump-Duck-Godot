@@ -33,6 +33,7 @@ script = ExtResource("2_parallax")
 cenario = 0
 hora = 6
 andar = 4
+mostrar_celeiro = false
 tema = 11
 
 [node name="Moldura" type="Node2D" parent="."]

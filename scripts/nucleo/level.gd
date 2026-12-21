@@ -100,6 +100,7 @@ func _montar_cenario() -> void:
 	luz.name = "Luz"
 	luz.set_script(preload("res://scripts/cenario/luz.gd"))
 	add_child(luz)
+	add_child(EncontroBichos.new(Game.progresso.registrar_bicho))
 
 
 func _entrada_andando() -> void:

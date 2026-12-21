@@ -13,8 +13,8 @@ const LOGO_CENTRO := Vector2(160, 40)
 ## Painel atras dos botoes do menu principal (LayoutMenus._principal).
 const PAINEL_PRINCIPAL := Rect2(84, 70, 152, 86)
 ## Telas do menu (fora da fase) desenhadas sobre o mapa.
-## (so a do JOGAR: o menu principal e as outras ficam sobre a fazenda da cena do menu)
-const TELAS_NO_MAPA: Array[String] = ["levels"]
+## (so a do JOGAR e o album que abre dela: o menu principal e as outras ficam sobre a fazenda da cena do menu)
+const TELAS_NO_MAPA: Array[String] = ["levels", "album"]
 
 var botao: BotaoUi
 var moldura: MolduraMenuUi
@@ -26,6 +26,9 @@ var resultado: TelaResultadoUi
 var fim_de_jogo: TelaFimDeJogoUi
 var creditos: TelaCreditosUi
 var mapa: MapaAventuraUi
+var pausa: TelaPausaUi
+var album: TelaAlbumUi
+var icones: IconesUi
 
 var _pincel: PincelUi
 var _estado: EstadoJogo
@@ -40,16 +43,22 @@ func _init(ci: CanvasItem, pincel: PincelUi, estado: EstadoJogo, layout_menus: L
 	botao = BotaoUi.new(ci, pincel)
 	moldura = MolduraMenuUi.new(pincel)
 	logo = LogoUi.new(ci, pincel)
+	icones = IconesUi.new(ci)
 
 
 ## Liga as telas que leem outros modulos do Game (cada uma recebe so o que usa).
 func ligar_telas(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, lista_fases: ListaFases,
 		config: Configuracoes, espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas) -> void:
 	mapa = MapaAventuraUi.new(ci, progresso, lista_fases)
-	fases = TelaFasesUi.new(ci, _pincel, botao, progresso, lista_fases, mapa)
-	controles = TelaControlesUi.new(_pincel, botao, moldura, espera_tecla, mapa_teclas)
-	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, config)
-	resultado = TelaResultadoUi.new(ci, _pincel, moldura, partida)
+	fases = TelaFasesUi.new(ci, _pincel, icones, progresso, lista_fases, mapa)
+	var abas := AbasUi.new(_pincel, botao)
+	controles = TelaControlesUi.new(_pincel, botao, moldura, abas, espera_tecla, mapa_teclas)
+	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, abas, config, _estado)
+	resultado = TelaResultadoUi.new(ci, _pincel, moldura, icones, partida)
+	pausa = TelaPausaUi.new(_pincel, moldura, icones)
+	pausa.ligar(_estado, partida, progresso, lista_fases)
+	album = TelaAlbumUi.new(ci, _pincel, moldura, botao, icones)
+	album.ligar(progresso, lista_fases)
 	fim_de_jogo = TelaFimDeJogoUi.new(ci, _pincel, moldura, partida)
 	creditos = TelaCreditosUi.new(_pincel, moldura, logo, _estado)
 
@@ -88,9 +97,9 @@ func _desenha_tela(state: String, layout: Array, sel: int, now: int, inicio_esta
 		"settings":
 			return opcoes.desenha(layout, sel, now)
 		"pause":
-			# 10 px mais largo de cada lado que os botoes + flor-cursor: a flor fica dentro do painel
-			moldura.painel(60, 22, 260, 156)
-			moldura.titulo(28, "PAUSA")
+			pausa.desenha()
+		"album":
+			return album.desenha(layout, sel, now)
 		"complete":
 			resultado.desenha(layout, now, inicio_estado_ms)
 		"gameover":

@@ -11,7 +11,8 @@ const NA_AGUA: Array[int] = [TipoDecoracao.JUNCO, TipoDecoracao.MANGUE, TipoDeco
 ## Decoracao de parede ou solta no ar de proposito (nao precisa de chao).
 const SEM_CHAO: Array[int] = [TipoDecoracao.ESTANDARTE, TipoDecoracao.TOCHA, TipoDecoracao.NEVOA,
 	TipoDecoracao.CORRENTES, TipoDecoracao.TAPECARIA, TipoDecoracao.RETRATO,
-	TipoDecoracao.JANELA_GRADE, TipoDecoracao.TEIA, TipoDecoracao.ESCUDO, TipoDecoracao.TAPETE]
+	TipoDecoracao.JANELA_GRADE, TipoDecoracao.TEIA, TipoDecoracao.ESCUDO, TipoDecoracao.TAPETE,
+	TipoDecoracao.QUADROS, TipoDecoracao.JANELA_QUEBRADA, TipoDecoracao.GAIOLA]
 ## Grupos de pecas que ficam em pe no chao.
 const GRUPOS_EM_PE: Array[String] = ["item", "placa_leitura", "raposa", "cobra", "falante", "caixa"]
 

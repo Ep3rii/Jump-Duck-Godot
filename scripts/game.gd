@@ -46,6 +46,7 @@ func _init() -> void:
 	estado = EstadoJogo.new(_pausar_arvore, Callable(Engine, "get_physics_frames"))
 	progresso = ProgressoSalvo.new(fases)
 	config = Configuracoes.new(mapa_teclas, _tela, audio.aplicar_volumes, audio.play_sfx)
+	sala.tremor.permitido = func() -> bool: return config.tremor_camera
 	espera_tecla = EsperaTecla.new(config.definir_tecla, audio.play_sfx)
 	legendas = FilaLegendas.new(audio.tocar_blip, audio.play_sfx, estado)
 	layout_menus = LayoutMenus.new(estado, fases, progresso)
@@ -250,6 +251,7 @@ func finish_level() -> void:
 		return
 	var resultado := Pontuacao.resultado_fase(estado.current_level_name,
 		partida.level_elapsed_seconds, partida.current_collectibles, partida.total_collectibles)
+	resultado["ileso"] = not partida.machucou_na_fase
 	partida.guardar_resultado(resultado)
 	partida.last_result_is_record = progresso.registrar_resultado(resultado)
 	estado.level_started = false

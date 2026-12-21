@@ -91,7 +91,10 @@ func _run() -> void:
 	await frames(10)
 	await shot("01_menu_novo")
 
-	Game.progresso.best = {"tutorial": {"score": 87, "stars": 2, "time": 64.0}}
+	Game.progresso.best = {"tutorial": {"score": 87, "stars": 2, "time": 64.0, "flores": 5, "flores_total": 7,
+		"medalha": true}}
+	Game.progresso.penas = {"tutorial": true, "fase2": true}
+	Game.progresso.bichos = {"galinha": true, "vaca": true, "raposa": true, "jacare_chefe": true, "gaviao_chefe": true}
 	Game.progresso.unlocked_count = 2
 	await shot("02_menu_com_progresso")
 	Game.estado.game_state = "confirmar_novo"
@@ -102,16 +105,28 @@ func _run() -> void:
 	await shot("02c_menu_depois_de_zerar")
 	Game.estado.game_state = "levels"
 	await shot("03_fases")
+	Game.estado.abrir("album")
+	Game.estado.ui_selection = 2
+	await shot("03b_album")
+	_todas_as_conquistas()
+	Game.estado.ui_selection = 3
+	await shot("03c_album_completo")
+	Game.progresso.best = {"tutorial": {"score": 87, "stars": 2, "time": 64.0}}
+	Game.progresso.chapeu = ""
 	Game.estado.game_state = "credits"
 	await shot("04_creditos")
 	Game.estado.pause_origin = "main"
-	Game.estado.game_state = "settings"
-	Game.estado.ui_selection = 2
+	Game.acoes_menu.abrir_aba(LayoutOpcoes.ABA_TELA)
 	await shot("05_configuracoes")
-	Game.estado.game_state = "controls"
-	Game.estado.ui_selection = 0
-	await shot("06_controles")
+	Game.acoes_menu.abrir_aba(LayoutOpcoes.ABA_SOM)
 	Game.estado.ui_selection = 4
+	await shot("05b_opcoes_som")
+	Game.acoes_menu.abrir_aba(LayoutOpcoes.ABA_JOGO)
+	Game.estado.ui_selection = 4
+	await shot("05c_opcoes_jogo")
+	Game.acoes_menu.abrir_aba(LayoutOpcoes.ABA_CONTROLES)
+	await shot("06_controles")
+	Game.estado.ui_selection = 8
 	Game.espera_tecla.tecla_coluna = 1
 	Game.espera_tecla.tecla_esperando = "jump"
 	await shot("06b_controles_esperando_tecla")
@@ -214,7 +229,9 @@ func _run() -> void:
 		await frames(1)
 		if Game.estado.game_state == "complete":
 			break
-	await frames(5)
+	await frames(60)
+	await shot("14a_fase_concluida_contando")
+	await frames(180)
 	await shot("14_fase_concluida")
 
 	Game.acoes_menu.executar("PRÓXIMA FASE")
@@ -719,3 +736,14 @@ func _run() -> void:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	get_tree().quit()
+
+
+## Album cheio: todas as penas, medalhas, flores e fases sem dano, e todos os bichos.
+func _todas_as_conquistas() -> void:
+	for f: Dictionary in Game.fases.lista:
+		Game.progresso.penas[f["id"]] = true
+		Game.progresso.best[f["id"]] = {"score": 100, "stars": 3, "time": 60.0, "flores": 4,
+			"flores_total": 4, "medalha": true, "ileso": true}
+	for id in BichosAlbum.IDS:
+		Game.progresso.bichos[id] = true
+	Game.progresso.chapeu = Chapeus.CAVALEIRO

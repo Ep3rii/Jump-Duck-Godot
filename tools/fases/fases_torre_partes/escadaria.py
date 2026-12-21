@@ -3,7 +3,7 @@ import enfeites_torre as et
 from fases_torre_partes.comum import pena_escondida, saida
 from fases_torre_partes.escadas import no_degrau, passarela, pilar, vai_e_volta
 from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, ESCUDO, ESTANTE, JANELA_GRADE,
-                                     PILHA_BARRIS, RETRATO, TAPECARIA, VELAS)
+                                     MESA_MAPA, PILHA_BARRIS, QUADROS, RETRATO, TAPECARIA, VASO, VELAS)
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
@@ -100,15 +100,16 @@ def _enfeita_escadaria(f):
     vao, correntes penduradas das passarelas no vao do meio e teias nos cantos."""
     W, H = f.mapa.cols * 16, f.mapa.rows * 16
     # chao: saloes e passarelas (as grandes), patamares junto da parede (as pequenas)
-    et.pecas_de_chao(f, (0, px(57), W, H), [ESTANTE, ARMADURA, PILHA_BARRIS, VELAS, CAIXOTES, BARRIL])
+    et.pecas_de_chao(f, (0, px(57), W, H), [ESTANTE, ARMADURA, PILHA_BARRIS, VELAS, MESA_MAPA, VASO, BARRIL])
     et.pecas_de_chao(f, (0, 0, W, px(18)), [ARMADURA, CANDELABRO, ESTANTE, BARRIL, PILHA_BARRIS], deslocar=1)
     et.pecas_de_chao(f, (px(12), px(18), px(28), px(57)), [ARMADURA, BARRIL, CAIXOTES, ESTANTE], passo=72)
     et.pecas_de_chao(f, (0, px(18), W, px(57)), [BARRIL, VELAS], passo=200)
     # paredes
-    et.pecas_de_parede(f, (0, 0, W, H), [TAPECARIA, RETRATO, ESCUDO, JANELA_GRADE])
+    et.pecas_de_parede(f, (0, 0, W, H), [TAPECARIA, QUADROS, ESCUDO, JANELA_GRADE, RETRATO])
     # correntes no vao do meio (debaixo das passarelas) e teias nos cantos
     et.correntes(f, [(meio(13), px(57)), (meio(25), px(57)), (meio(13), px(47)), (meio(26), px(47)),
                      (meio(14), px(27)), (meio(24), px(27)), (meio(20), px(2)), (meio(6), px(2))])
+    et.gaiolas(f, (0, 0, W, H), dist=260, maximo=4)
     et.teias(f, (0, 0, W, H), dist=200)
 
 

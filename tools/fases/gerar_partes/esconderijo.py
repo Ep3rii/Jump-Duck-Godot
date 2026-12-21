@@ -78,6 +78,8 @@ def esconderijo(f, colunas, linhas):
         if cels and _sem_objeto(f, [(col, linha - 1)]):
             f.add("parede_falsa", 0, 0, nome="ParedeFalsa", celulas=R2I((col, linha, 1, 1)))
             f.add("pena_dourada", px(col) + 8, px(linha + 1), nome="PenaDourada")
+            # o chao falso some da colisao no jogo: enfeite de chao ali ficaria flutuando
+            f.sem_enfeite.append((px(col - 1), px(linha - 3), px(col + 2), px(linha + 1)))
             return col, linha
     raise ValueError("%s: sem parede nem chao para esconder a pena (colunas %s, linhas %s)"
                      % (f.level_id, list(colunas)[:6], linhas))

@@ -16,6 +16,7 @@ var level_history: Array = []  # resultados das fases desta partida (Pontuacao.r
 var total_score: int = 0
 var last_result_is_record: bool = false
 var has_checkpoint: bool = false
+var machucou_na_fase: bool = false  # perdeu algum coracao desde o comeco da fase (elmo de cavaleiro)
 var checkpoint_pos: Vector2 = Vector2.ZERO
 
 # --- depuracao (so em builds de debug: F1..F4) ------------------------------
@@ -78,6 +79,7 @@ func zerar_fase() -> void:
 	keys = 0
 	current_collectibles = 0
 	has_checkpoint = false
+	machucou_na_fase = false
 
 
 ## Recomecar ou seguir para a proxima fase: vidas cheias se tinham acabado.

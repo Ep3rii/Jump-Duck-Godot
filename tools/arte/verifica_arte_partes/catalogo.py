@@ -117,6 +117,10 @@ CATALOGO.update({
     "coruja": (16, 16, B, "anim"), "coruja_fala": (16, 16, B, "anim"),
     "cobra": (23, 17, B, "anim", 48), "corvo": (26, 27, B, "anim", 48),
     "pena_dourada": (16, 16, None, "anim", 16), "chapeu_pato": (10, 6, None, "estatico"),
+    # revisao_45_premios.py: chapeus de premio, icones mini e retratos do album de bichos
+    "chapeu_corredor": (12, 9, None, "estatico"), "chapeu_cavaleiro": (12, 9, None, "estatico"),
+    "chapeu_flores": (12, 9, None, "estatico"),
+    "ui/icones_mini": (9, 9, None, "estatico"), "ui/album_bichos": (16, 16, None, "estatico"),
     # revisao_39_ameia.py: ameia do terraco (2 desenhos parados), contorno 262b44
     "cenario/ameia": (16, 24, None, "estatico"),
 })
@@ -151,6 +155,19 @@ CATALOGO.update({
     "cenario/retrato_rei": (24, 30, B, "estatico", 1), "cenario/janela_grade": (24, 32, P, "anim", 16),
     "cenario/teia": (32, 32, None, "anim", 16), "cenario/velas": (16, 16, B, "anim", 16),
     "cenario/candelabro": (18, 40, P, "anim", 16), "cenario/escudo": (28, 28, P, "estatico", 3),
+})
+# --- andares da torre (revisao_44_torre_andares.py)
+for _andar in ("corredor", "trono", "escadaria", "vento", "poco"):
+    CATALOGO["fundo/parede_" + _andar] = (64, 64, None, "estatico", 1)
+CATALOGO.update({
+    "cenario/quadros": (24, 24, B, "estatico", 3), "cenario/janela_quebrada": (24, 32, P, "anim", 16),
+    "cenario/vaso": (16, 20, B, "estatico", 2), "cenario/mesa_mapa": (40, 24, B, "estatico", 1),
+    "cenario/gaiola": (20, 32, P, "anim", 16),
+})
+# --- horizontes pintados, um por fase ao ar livre (revisao_43_horizontes.py)
+CATALOGO.update({
+    "fundo/horizonte_%s" % fase: (480, 190, None, "estatico")
+    for fase in ("fazenda", "caminho", "brejo", "pantano", "topo")
 })
 
 

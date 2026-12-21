@@ -15,6 +15,11 @@ extends Enemy
 const Solids := preload("res://scripts/nucleo/solids.gd")
 const HURT_TIME := 40
 const DUELO_HP := 5
+## Tremor da camera (desliga em OPCOES > JOGO) quando ele leva golpe e nas pancadas dele no chao
+## ou na parede, que sao os momentos do som "thud".
+const TREMOR_PX := 2.0
+const TREMOR_QUADROS := 12
+const SOM_DE_PANCADA := "thud"
 ## Estados em que encostar nele nao machuca (fora da luta, falas, fuga, caido ou na transicao).
 const ESTADOS_SEM_DANO: Array[String] = ["espera", "entrada", "fala", "fuga", "caindo", "atordoado", "transicao"]
 ## Estados em que ele segue animado com a fase congelada pela caixa de texto (bate as asas).
@@ -117,6 +122,7 @@ func hit(damage: int = 1) -> void:
 		return
 	var estava := corpo.state
 	super(damage)
+	Game.sala.tremor.comecar(TREMOR_PX, TREMOR_QUADROS)
 	if hp <= 0:
 		return
 	vida.apos_golpe(estava)
@@ -154,7 +160,7 @@ func acerto_de_caixa(caixa: Caixa) -> String:
 
 # ------------------------------------------------------------------- montagem
 func _montar_modulos() -> void:
-	var tocar_som := Game.audio.play_sfx
+	var tocar_som := _tocar_som_e_tremer
 	corpo = CorpoGaviao.new(self, limite_esq, limite_dir, chao, altura_voo, duelo)
 	ritmo = RitmoGaviao.new(corpo)
 	voo = VooGaviao.new(corpo, ritmo)
@@ -197,6 +203,12 @@ func _soltar_derrota() -> Node:
 	d.z_index = z_index
 	get_parent().add_child(d)
 	return d
+
+
+func _tocar_som_e_tremer(nome: String) -> void:
+	Game.audio.play_sfx(nome)
+	if nome == SOM_DE_PANCADA:
+		Game.sala.tremor.comecar(TREMOR_PX, TREMOR_QUADROS)
 
 
 func _achar_pato() -> Player:

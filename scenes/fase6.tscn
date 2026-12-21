@@ -140,17 +140,15 @@ tipo = 34
 
 [node name="Decoracao2" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(116, 1216)
-tipo = 30
-variacao = 1
+tipo = 41
 
 [node name="Decoracao3" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(204, 1216)
-tipo = 25
-variacao = 0
+tipo = 40
 
 [node name="Decoracao4" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(292, 1216)
-tipo = 24
+tipo = 25
 variacao = 0
 
 [node name="Decoracao5" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
@@ -158,9 +156,8 @@ position = Vector2(524, 1216)
 tipo = 34
 
 [node name="Decoracao6" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(604, 1216)
-tipo = 30
-variacao = 0
+position = Vector2(612, 1216)
+tipo = 40
 
 [node name="Decoracao7" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(228, 256)
@@ -232,8 +229,8 @@ position = Vector2(120, 128)
 tipo = 29
 
 [node name="Decoracao22" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(232, 182)
-tipo = 31
+position = Vector2(232, 188)
+tipo = 38
 
 [node name="Decoracao23" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(344, 200)
@@ -245,72 +242,71 @@ position = Vector2(456, 152)
 tipo = 32
 
 [node name="Decoracao25" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(568, 144)
-tipo = 29
-
-[node name="Decoracao26" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(72, 234)
+position = Vector2(568, 170)
 tipo = 31
 
+[node name="Decoracao26" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(72, 208)
+tipo = 29
+
 [node name="Decoracao27" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(120, 316)
-tipo = 36
-variacao = 0
+position = Vector2(120, 320)
+tipo = 38
 
 [node name="Decoracao28" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(232, 304)
-tipo = 29
+position = Vector2(232, 332)
+tipo = 36
+variacao = 1
 
 [node name="Decoracao29" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(376, 314)
 tipo = 31
 
 [node name="Decoracao30" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(488, 332)
+position = Vector2(488, 304)
+tipo = 29
+
+[node name="Decoracao31" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(568, 400)
+tipo = 38
+
+[node name="Decoracao32" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(520, 476)
 tipo = 36
 variacao = 2
 
-[node name="Decoracao31" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(568, 392)
+[node name="Decoracao33" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(568, 552)
 tipo = 32
 
-[node name="Decoracao32" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(520, 448)
-tipo = 29
-
-[node name="Decoracao33" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(568, 554)
+[node name="Decoracao34" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(88, 586)
 tipo = 31
 
-[node name="Decoracao34" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(88, 588)
+[node name="Decoracao35" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(296, 560)
+tipo = 29
+
+[node name="Decoracao36" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(120, 640)
+tipo = 38
+
+[node name="Decoracao37" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(232, 680)
 tipo = 36
 variacao = 0
 
-[node name="Decoracao35" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(296, 584)
-tipo = 32
-
-[node name="Decoracao36" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(120, 608)
-tipo = 29
-
-[node name="Decoracao37" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(232, 678)
-tipo = 31
-
 [node name="Decoracao38" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(360, 664)
-tipo = 36
-variacao = 2
+position = Vector2(360, 660)
+tipo = 32
 
 [node name="Decoracao39" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(504, 648)
-tipo = 32
+position = Vector2(504, 650)
+tipo = 31
 
 [node name="Decoracao40" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(72, 714)
-tipo = 31
+position = Vector2(72, 720)
+tipo = 38
 
 [node name="Decoracao41" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(120, 796)
@@ -322,47 +318,46 @@ position = Vector2(232, 828)
 tipo = 32
 
 [node name="Decoracao43" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(360, 768)
-tipo = 29
-
-[node name="Decoracao44" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(488, 810)
+position = Vector2(360, 794)
 tipo = 31
 
+[node name="Decoracao44" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(488, 784)
+tipo = 29
+
 [node name="Decoracao45" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(568, 876)
-tipo = 36
-variacao = 0
+position = Vector2(568, 880)
+tipo = 38
 
 [node name="Decoracao46" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(504, 968)
-tipo = 32
+position = Vector2(504, 972)
+tipo = 36
+variacao = 1
 
 [node name="Decoracao47" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(568, 1008)
-tipo = 29
+position = Vector2(568, 1032)
+tipo = 32
 
 [node name="Decoracao48" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(40, 1114)
 tipo = 31
 
 [node name="Decoracao49" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(152, 1160)
-tipo = 36
-variacao = 1
-
-[node name="Decoracao50" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(264, 1104)
+position = Vector2(152, 1132)
 tipo = 29
 
+[node name="Decoracao50" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(264, 1164)
+tipo = 38
+
 [node name="Decoracao51" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(376, 1114)
-tipo = 31
+position = Vector2(376, 1116)
+tipo = 36
+variacao = 0
 
 [node name="Decoracao52" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(504, 1132)
-tipo = 36
-variacao = 2
+position = Vector2(504, 1130)
+tipo = 31
 
 [node name="Decoracao53" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(216, 912)
@@ -405,16 +400,27 @@ tipo = 28
 tiles_h = 5
 
 [node name="Decoracao61" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
-position = Vector2(16, 32)
-tipo = 33
-espelhado = false
+position = Vector2(40, 32)
+tipo = 42
 
 [node name="Decoracao62" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(360, 32)
+tipo = 42
+
+[node name="Decoracao63" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(216, 288)
+tipo = 42
+
+[node name="Decoracao64" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+position = Vector2(520, 288)
+tipo = 42
+
+[node name="Decoracao65" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(624, 32)
 tipo = 33
 espelhado = true
 
-[node name="Decoracao63" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
+[node name="Decoracao66" type="Node2D" parent="Decoracao" instance=ExtResource("10_decoracao")]
 position = Vector2(448, 288)
 tipo = 33
 espelhado = true

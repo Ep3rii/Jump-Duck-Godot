@@ -1,11 +1,12 @@
 """Marcas dos golpes levados (sem barra de vida): galo, rachadura na cauda e verde apagado."""
 from itertools import product
 
-from revisao_32_jacare_partes.cores import BRANCO, JV, JV_ESC, JV_L, ROSA, ROSA_ESC, VERDES
+from revisao_32_jacare_partes.cores import BRANCO, JV, JV_ESC, JV_L, JV_S, ROSA, ROSA_ESC, VERDES
 from revisao_32_jacare_partes.medidas import H, W
 from revisao_32_jacare_partes.pixels import pinta_se, topo
 
 RACHADURA_CAUDA = ((18, 1), (19, 2), (19, 3), (20, 4))   # (coluna, linhas abaixo do topo)
+PASSO_TRACEJADO, TRACO = 5, 3   # borda da faixa apagada: 3 colunas escuras a cada 5
 
 
 def marcas(cv, p):
@@ -22,10 +23,14 @@ def marcas(cv, p):
 
 
 def _apaga_o_verde(cv):
-    """O verde apagado (sem o tom de luz)."""
-    for y, x in product(range(H), range(W)):
-        if cv.px[y][x] == JV_L:
-            cv.px[y][x] = JV
+    """O verde apagado (sem o tom de luz); a borda da faixa do dorso fica so num tracejado."""
+    claros = [(x, y) for y, x in product(range(H), range(W)) if cv.px[y][x] == JV_L]
+    borda = [(x, y + 1) for x, y in claros
+             if cv.part[y][x] == "corpo" and x % PASSO_TRACEJADO < TRACO]
+    for x, y in borda:
+        pinta_se(cv, x, y, JV_S, (JV,))
+    for x, y in claros:
+        cv.px[y][x] = JV
 
 
 def remendo(cv, pts, contorno, so_vazio_contorno=False):

@@ -2,6 +2,10 @@ class_name SecaoTeclas
 extends RefCounted
 ## Trocar teclas (CONTROLES): InputMap, configuracoes salvas e cancelamentos.
 
+## Indices no layout de CONTROLES (as 4 abas de OPCOES vem antes das acoes).
+const LINHA_PULAR := 8
+const LINHA_PADRAO := 11
+
 var arvore: SceneTree
 var verifica: VerificacaoTeste
 var comandos: ComandosTeste
@@ -46,11 +50,12 @@ func _troca_pelas_configuracoes() -> void:
 func _tela_de_controles() -> void:
 	Game.go_to_menu()
 	await mundo.wait_room("menu")
-	Game.estado.game_state = "controls"
+	Game.acoes_menu.executar("OPÇÕES")
+	Game.acoes_menu.executar("CONTROLES")
 	var labels := Game.layout_menus.atual().map(func(r): return r["label"])
-	verifica.check(labels.size() == 9 and labels[4] == "PULAR" and labels[-2] == "PADRÃO" and labels[-1] == "VOLTAR",
-		"CONTROLES: 7 acoes, PADRÃO e VOLTAR (%s)" % [labels])
-	Game.estado.ui_selection = 4
+	verifica.check(labels.size() == 13 and labels[LINHA_PULAR] == "PULAR" and labels[-2] == "PADRÃO" and labels[-1] == "VOLTAR",
+		"CONTROLES: as 4 abas, 7 acoes, PADRÃO e VOLTAR (%s)" % [labels])
+	Game.estado.ui_selection = LINHA_PULAR
 	Game.espera_tecla.tecla_coluna = 0
 	await comandos.press_key(KEY_RIGHT)
 	await comandos.frames(2)
@@ -62,7 +67,7 @@ func _tela_de_controles() -> void:
 	await comandos.frames(4)
 	verifica.check(Game.espera_tecla.tecla_esperando.is_empty() and Game.mapa_teclas.teclas["jump"][1] == KEY_L and _tem("jump", KEY_L),
 		"apertar L: PULAR ganha L na segunda coluna")
-	verifica.check(Game.estado.game_state == "controls" and Game.estado.ui_selection == 4, "a tecla nova nao mexe no menu")
+	verifica.check(Game.estado.game_state == "controls" and Game.estado.ui_selection == LINHA_PULAR, "a tecla nova nao mexe no menu")
 	await comandos.press_key(KEY_ENTER)
 	await comandos.frames(2)
 	await comandos.press_key(KEY_ESCAPE)
@@ -90,7 +95,7 @@ func _botao_do_controle_cancela() -> void:
 	await arvore.process_frame
 	await comandos.frames(4)
 	verifica.check(esperava and Game.espera_tecla.tecla_esperando.is_empty() and Game.mapa_teclas.teclas["jump"] == pular_antes
-		and Game.estado.game_state == "controls" and Game.estado.ui_selection == 4,
+		and Game.estado.game_state == "controls" and Game.estado.ui_selection == LINHA_PULAR,
 		"botao do controle cancela a troca sem trocar a tecla nem sair da tela")
 
 
@@ -108,7 +113,7 @@ func _pausa_cancela() -> void:
 	await arvore.process_frame
 	await comandos.frames(4)
 	verifica.check(esperava and Game.espera_tecla.tecla_esperando.is_empty() and Game.mapa_teclas.teclas["jump"] == pular_antes
-		and Game.estado.game_state == "controls" and Game.estado.ui_selection == 4,
+		and Game.estado.game_state == "controls" and Game.estado.ui_selection == LINHA_PULAR,
 		"PAUSA cancela a troca sem trocar a tecla nem sair da tela")
 
 
@@ -121,18 +126,18 @@ func _enter_nao_vira_tecla() -> void:
 	await comandos.press_key(KEY_ENTER)
 	await comandos.frames(4)
 	verifica.check(esperava and Game.espera_tecla.tecla_esperando.is_empty() and not _tem("jump", KEY_ENTER)
-		and Game.mapa_teclas.teclas["jump"] == pular_antes and Game.estado.game_state == "controls" and Game.estado.ui_selection == 4,
+		and Game.mapa_teclas.teclas["jump"] == pular_antes and Game.estado.game_state == "controls" and Game.estado.ui_selection == LINHA_PULAR,
 		"ENTER nao vira tecla de PULAR (cancela a troca)")
 
 
 func _padrao_e_nomes() -> void:
-	Game.estado.ui_selection = 7
+	Game.estado.ui_selection = LINHA_PADRAO
 	await comandos.press_key(KEY_ENTER)
 	await comandos.frames(2)
 	verifica.check(Game.mapa_teclas.teclas["jump"] == [KEY_SPACE, KEY_K] and _tem("jump", KEY_SPACE), "PADRÃO volta as teclas de fabrica")
 	await comandos.press_key(KEY_ESCAPE)
 	await comandos.frames(2)
-	verifica.check(Game.estado.game_state == "settings", "ESC em CONTROLES volta as opcoes")
+	verifica.check(Game.estado.game_state == "main", "ESC em CONTROLES (uma aba de OPÇÕES) sai das opcoes")
 	verifica.check(MapaTeclas.nome_tecla(KEY_SPACE) == "ESPAÇO" and MapaTeclas.nome_tecla(KEY_A) == "A" and MapaTeclas.nome_tecla(KEY_LEFT) == "SETA <",
 		"nomes das teclas na tela")
 	# os testes seguintes usam as teclas de fabrica, mesmo se algum check acima falhou no meio

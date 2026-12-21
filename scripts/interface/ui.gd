@@ -99,7 +99,7 @@ func _ajusta_escuro(state: String) -> void:
 	var dim := ESCURO_PAUSA
 	if state == "playing" or state == "cutscene" or state == "main":
 		dim = 0.0
-	elif state in ["settings", "controls", "levels", "credits"] and not Game.estado.in_level:
+	elif state in ["settings", "controls", "levels", "album", "credits"] and not Game.estado.in_level:
 		dim = ESCURO_LEVE
 	if dim != _escuro:
 		_escuro = dim

@@ -57,11 +57,15 @@ func _desenha_flores(w: int) -> void:
 	_pincel.texto_fonte_normal(tx, 11, txt, CoresUi.COL_YELLOW if todas else Color.WHITE, PixelFont.LEFT)
 
 
-## A chave dourada do Rei, guardada desde a Sala do Trono (so na fase final). Devolve a
-## proxima linha livre.
+## A chave dourada do Rei, guardada desde a Sala do Trono, aparece so na fase em que e usada
+## (a da porta grande).
+func mostra_chave_do_rei() -> bool:
+	return _progresso.chave_rei and _estado.current_level_name == ListaFases.FASE_DA_PORTA_GRANDE
+
+
+## Devolve a proxima linha livre.
 func _desenha_chave_do_rei(row_y: float, now: int) -> float:
-	if not (_progresso.chave_rei and _estado.current_level_name == ListaFases.FASE_FINAL
-			and Sprites.has_art("chave_dourada")):
+	if not mostra_chave_do_rei() or not Sprites.has_art("chave_dourada"):
 		return row_y
 	Sprites.draw_frame(_ci, "chave_dourada", Rect2(4, row_y - 1.0, 16, 16), (now / 60) % 16)
 	return row_y + 15.0

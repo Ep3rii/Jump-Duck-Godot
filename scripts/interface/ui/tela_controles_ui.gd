@@ -1,6 +1,6 @@
 class_name TelaControlesUi
 extends RefCounted
-## Menu CONTROLES: uma linha por acao com as 2 teclas dela (MapaTeclas.teclas); a coluna escolhida
+## Aba CONTROLES de OPCOES: uma linha por acao com as 2 teclas dela (MapaTeclas.teclas); a coluna escolhida
 ## fica destacada e, esperando a tecla nova, pisca "...". Os botoes depois das acoes (VOLTAR...)
 ## sao desenhados pelo MenusUi.
 
@@ -14,30 +14,33 @@ const COLUNA_LARG := 61.0
 var _pincel: PincelUi
 var _botao: BotaoUi
 var _moldura: MolduraMenuUi
+var _abas: AbasUi
 var _espera_tecla: EsperaTecla
 var _mapa_teclas: MapaTeclas
 
 
-func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, espera_tecla: EsperaTecla,
-		mapa_teclas: MapaTeclas) -> void:
+func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, abas: AbasUi,
+		espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas) -> void:
 	_pincel = pincel
 	_botao = botao
 	_moldura = moldura
+	_abas = abas
 	_espera_tecla = espera_tecla
 	_mapa_teclas = mapa_teclas
 
 
 ## Desenha a tela; devolve a partir de qual botao o laco generico segue.
 func desenha(layout: Array, sel: int, now: int) -> int:
-	_moldura.painel(30, 6, 290, 176)
-	_moldura.titulo(10, "CONTROLES")
-	for i in MapaTeclas.TECLAS_ACOES.size():
+	_moldura.painel(26, 4, 294, 179)
+	var i := _abas.desenha(layout, sel, LayoutOpcoes.ABA_CONTROLES, now)
+	while layout[i].has("tecla"):
 		_desenha_linha(layout[i], sel == i, now)
+		i += 1
 	var dica := "ENTER TROCA   < > COLUNA   ESC VOLTA"
 	if not _espera_tecla.tecla_esperando.is_empty():
 		dica = "APERTE A NOVA TECLA   ESC CANCELA"
-	_pincel.texto_liso(CENTRO_X, 165, dica, CoresUi.COL_HINT, PixelFont.CENTER)
-	return MapaTeclas.TECLAS_ACOES.size()
+	_pincel.texto_liso(CENTRO_X, 170, dica, CoresUi.COL_HINT, PixelFont.CENTER)
+	return i
 
 
 func _desenha_linha(r: Dictionary, on: bool, now: int) -> void:

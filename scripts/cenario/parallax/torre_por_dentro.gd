@@ -15,6 +15,7 @@ const FUNDO_FATOR := 1.0
 const COLUNA_FATOR := 1.0
 const COLUNA_PASSO := 224.0
 const BLOCO := 64.0
+const PAREDE_COMUM := "fundo/parede"
 ## Estandarte da parede (fundo/bandeira.png): quadros de 20x44 lado a lado (1 = parado).
 const BANDEIRA_ARTE := "fundo/bandeira"
 const BANDEIRA_LARGURA := 20.0
@@ -28,8 +29,9 @@ const LUZ_JANELA_FORCA := 0.75
 
 
 ## pontos = EnfeitesTorre.pontos_na_tela: [[centro das janelas], [canto dos estandartes]].
-static func desenhar(v: Vista, hora: int, andar: int, dourado: bool, pontos: Array) -> void:
-	_desenhar_parede(v)
+## parede = arte da parede do andar (arte_da_parede).
+static func desenhar(v: Vista, hora: int, andar: int, parede: String, dourado: bool, pontos: Array) -> void:
+	_desenhar_parede(v, parede)
 	if dourado:
 		_desenhar_friso_dourado(v)
 	var ceu: Array = HorasCeu.HORAS[hora]["ceu"]
@@ -37,6 +39,15 @@ static func desenhar(v: Vista, hora: int, andar: int, dourado: bool, pontos: Arr
 		_desenhar_janela(v, j, ceu, hora, andar)
 	_desenhar_bandeiras(v, pontos[1])
 	_desenhar_colunas(v)
+
+
+## Parede do andar entre as pecas do tema ("parede_<nome>", tools/arte/
+## revisao_44_torre_andares.py); sem ela, a parede comum da torre.
+static func arte_da_parede(pecas: Array) -> String:
+	for peca: String in pecas:
+		if peca.begins_with("parede_") and Sprites.has_art("fundo/" + peca):
+			return "fundo/" + peca
+	return PAREDE_COMUM
 
 
 ## Luzes das janelas para luz.gd: [posicao, raio, cor, forca, true]. O ultimo campo marca "luz do
@@ -50,14 +61,14 @@ static func luzes_das_janelas(janelas: Array, hora: int) -> Array:
 
 
 ## Parede de tijolos (bloco de 64 px que emenda nos quatro lados).
-static func _desenhar_parede(v: Vista) -> void:
+static func _desenhar_parede(v: Vista, arte: String) -> void:
 	var ox := fposmod(v.x * FUNDO_FATOR, BLOCO)
 	var oy := fposmod(v.y * FUNDO_FATOR, BLOCO)
 	var y := v.y - oy
 	while y < v.y + v.altura:
 		var x := v.x - ox
 		while x < v.x + v.largura:
-			Sprites.draw_art(v.canvas, "fundo/parede", floorf(x), floorf(y))
+			Sprites.draw_art(v.canvas, arte, floorf(x), floorf(y))
 			x += BLOCO
 		y += BLOCO
 

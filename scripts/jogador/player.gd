@@ -59,8 +59,7 @@ func _ready() -> void:
 	corpo.invulnerability_timer = Game.partida.invulnerability_remaining
 	add_child(arte.sprite)
 	arte.sprite.play(arte.anim)
-	if Game.progresso.tem_chapeu():
-		arte.vestir_chapeu()
+	arte.vestir_chapeu(Chapeus.dados(Game.progresso.chapeu_vestido()))
 
 
 func _physics_process(_delta: float) -> void:

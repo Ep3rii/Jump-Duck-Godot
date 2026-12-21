@@ -5,12 +5,10 @@ extends RefCounted
 ## Modulo do autoload Game. Recebe por injecao so o que usa (estado do jogo, acoes e layout dos
 ## menus, configuracoes, espera de tecla e som); as teclas apertadas chegam em 'entrada'.
 
+## Telas em que ESQUERDA/DIREITA tambem andam entre os botoes: menu principal, marcos do mapa da
+## aventura, fileira do fim de fase / fim de jogo (pedido 2026-12-13) e chapeus do album.
+const TELAS_DE_LADO: Array[String] = ["main", "levels", "complete", "gameover", "album"]
 ## Em CONTROLES as caixas das 2 teclas comecam em x 149 e 214: clicar antes daqui e a 1a coluna.
-## Telas em que ESQUERDA/DIREITA tambem andam entre os botoes: a fileira do menu principal e os
-## marcos do mapa da aventura (FASES).
-## Telas com botoes lado a lado: ESQUERDA/DIREITA tambem mudam a selecao (fim de fase e fim de
-## jogo: fileira de botoes; pedido 2026-12-13).
-const TELAS_DE_LADO: Array[String] = ["main", "levels", "complete", "gameover"]
 const X_SEGUNDA_COLUNA := 212.0
 
 var _estado: EstadoJogo
@@ -68,32 +66,49 @@ func passo(entrada: Dictionary) -> void:
 	var layout := _layout.atual()
 	if not layout.is_empty():
 		var lados := _estado.game_state in TELAS_DE_LADO
-		_mover_com_setas(layout.size(), entrada["up"] or (lados and entrada["left"]),
+		_mover_com_setas(layout, entrada["up"] or (lados and entrada["left"]),
 			entrada["down"] or (lados and entrada["right"]))
 		for i in layout.size():
 			_mouse_no_botao(i, layout[i], mouse, mouse_moved, clique, pedido)
 		if entrada["confirm"]:
-			_confirmar(pedido)
+			_confirmar(layout, pedido)
+		_esquerda_e_direita(layout[clampi(_estado.ui_selection, 0, layout.size() - 1)], pedido)
 	_bipe_se_a_selecao_mudou(layout.size())
-	_trocar_coluna(pedido)
-	if _ajustando() and _estado.ui_selection < Configuracoes.SETTINGS_ADJUST_ROWS:
-		_ajustar(pedido)
 	var action: int = pedido["action"]
 	if action >= 0:
 		_acoes.escolher(layout[action])
 
 
-func _ajustando() -> bool:
-	return _estado.game_state == "settings"
-
-
-func _mover_com_setas(rows: int, up: bool, down: bool) -> void:
-	var selecao: int = _estado.ui_selection
+## CIMA/BAIXO (dando a volta). A fileira de abas de OPCOES conta como uma parada so: a aberta.
+func _mover_com_setas(layout: Array, up: bool, down: bool) -> void:
+	var paradas: Array[int] = []
+	for i in layout.size():
+		if not layout[i].has("aba") or layout[i]["aba"] == _aba_aberta():
+			paradas.append(i)
+	var onde := maxi(0, paradas.find(clampi(_estado.ui_selection, 0, layout.size() - 1)))
 	if up:
-		selecao = (selecao + rows - 1) % rows
+		onde = posmod(onde - 1, paradas.size())
 	if down:
-		selecao = (selecao + 1) % rows
-	_estado.ui_selection = clampi(selecao, 0, rows - 1)
+		onde = posmod(onde + 1, paradas.size())
+	_estado.ui_selection = paradas[onde]
+
+
+func _aba_aberta() -> int:
+	return LayoutOpcoes.aba_ativa(_estado.game_state, _estado.aba_opcoes)
+
+
+## O que ESQUERDA/DIREITA fazem no botao selecionado: trocar de aba, ajustar a linha de OPCOES
+## ou escolher a coluna da tecla em CONTROLES.
+func _esquerda_e_direita(selecionado: Dictionary, pedido: Dictionary) -> void:
+	if not pedido["left"] and not pedido["right"]:
+		return
+	var dir := 1 if pedido["right"] else -1
+	if selecionado.has("aba"):
+		_acoes.trocar_aba(dir)
+	elif selecionado.has("ajuste"):
+		_config.ajustar(selecionado["ajuste"], dir)
+	elif selecionado.has("tecla"):
+		_trocar_coluna(maxi(dir, 0))
 
 
 ## Mouse sobre o botao i: passar por cima seleciona; clicar aciona. Nas linhas de ajuste de
@@ -104,14 +119,16 @@ func _mouse_no_botao(i: int, r: Dictionary, mouse: Vector2, mouse_moved: bool, c
 		and mouse.y >= r["y1"] and mouse.y <= r["y2"]
 	if not dentro:
 		return
-	if mouse_moved or clique:
+	# passar o mouse numa aba fechada nao a seleciona: so o clique abre
+	var aba_fechada: bool = r.has("aba") and r["aba"] != _aba_aberta()
+	if (mouse_moved or clique) and not aba_fechada:
 		_estado.ui_selection = i
 	if not clique:
 		return
 	pedido["action"] = i
 	if r.has("tecla"):
 		_espera.tecla_coluna = 0 if mouse.x < X_SEGUNDA_COLUNA else 1
-	if _ajustando() and i < Configuracoes.SETTINGS_ADJUST_ROWS:
+	if r.has("ajuste"):
 		var esquerda: bool = mouse.x < (r["x1"] + r["x2"]) / 2.0
 		pedido["left"] = pedido["left"] or esquerda
 		pedido["right"] = pedido["right"] or not esquerda
@@ -119,8 +136,8 @@ func _mouse_no_botao(i: int, r: Dictionary, mouse: Vector2, mouse_moved: bool, c
 
 
 ## Confirmar numa linha de ajuste de OPCOES aumenta; nas outras aciona o botao selecionado.
-func _confirmar(pedido: Dictionary) -> void:
-	if _ajustando() and _estado.ui_selection < Configuracoes.SETTINGS_ADJUST_ROWS:
+func _confirmar(layout: Array, pedido: Dictionary) -> void:
+	if layout[_estado.ui_selection].has("ajuste"):
 		pedido["right"] = true
 		return
 	pedido["action"] = _estado.ui_selection
@@ -136,19 +153,8 @@ func _bipe_se_a_selecao_mudou(rows: int) -> void:
 	_selecao_antes = selecao
 
 
-## CONTROLES: esquerda/direita escolhe a coluna da tecla (1a ou 2a).
-func _trocar_coluna(pedido: Dictionary) -> void:
-	var lados: bool = pedido["left"] or pedido["right"]
-	if _estado.game_state != "controls" or not lados:
-		return
-	if _estado.ui_selection >= MapaTeclas.TECLAS_ACOES.size():
-		return
-	var coluna := 1 if pedido["right"] else 0
+## CONTROLES: esquerda/direita escolhe a coluna da tecla (0 ou 1).
+func _trocar_coluna(coluna: int) -> void:
 	if _espera.tecla_coluna != coluna:
 		_espera.tecla_coluna = coluna
 		_audio.play_sfx("select")
-
-
-func _ajustar(pedido: Dictionary) -> void:
-	if pedido["left"] or pedido["right"]:
-		_config.ajustar(_estado.ui_selection, 1 if pedido["right"] else -1)

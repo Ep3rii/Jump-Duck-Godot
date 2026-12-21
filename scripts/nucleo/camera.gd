@@ -187,8 +187,16 @@ func _update_camera() -> void:
 	if w > 0.0:
 		mostra = mostra.lerp(_alvo_mostrado(view, lim, com_limite), w)
 	_ultimo_mostra = mostra
-	position = Vector2(floorf(mostra.x), floorf(mostra.y))
+	position = _com_tremor(Vector2(floorf(mostra.x), floorf(mostra.y)), view)
 	Game.sala.cam_pos = position
+
+
+## Soma o tremor das pancadas, sem nunca mostrar o que ha fora da sala.
+func _com_tremor(pos: Vector2, view: Vector2) -> Vector2:
+	if not Game.sala.tremor.tremendo():
+		return pos
+	var sala := Rect2(0.0, 0.0, Game.sala.room_width, Game.sala.room_height)
+	return preso(pos + Game.sala.tremor.passo(), sala, view).floor()
 
 
 ## O limite acabou de ser solto: transicao suave a partir do que a tela mostrava (se o deslize

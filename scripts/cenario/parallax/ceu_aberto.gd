@@ -1,7 +1,8 @@
 extends RefCounted
 ## Ordem das camadas do ceu aberto, do fundo para a frente: ceu em faixas, estrelas (a noite), sol
 ## ou lua, nuvens de longe, montanhas, nuvens de perto, torre do gaviao (opcional), colinas de
-## longe (ou brejo, ou lago), arvores secas, passaros, colinas de perto (ou margem do brejo),
+## longe (ou brejo, ou lago; com um horizonte pintado no tema, ele no lugar das montanhas e
+## destas colinas), arvores secas, passaros, colinas de perto (ou margem do brejo),
 ## estrada e celeiro. O no do parallax preenche os campos abaixo antes de cada desenho.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
@@ -14,6 +15,7 @@ const PecasCampo := preload("res://scripts/cenario/parallax/pecas_campo.gd")
 const TorreAoLonge := preload("res://scripts/cenario/parallax/torre_ao_longe.gd")
 const TorreEnorme := preload("res://scripts/cenario/parallax/torre_enorme.gd")
 const CeleiroFundo := preload("res://scripts/cenario/parallax/celeiro_fundo.gd")
+const HorizonteFundo := preload("res://scripts/cenario/parallax/horizonte_fundo.gd")
 
 var hora := 1
 ## Pecas extras em uso ("brejo", "estrada", "agua_longe", ...; ver temas_parallax.gd).
@@ -46,7 +48,11 @@ func _desenhar_ceu(v: Vista, cores: Dictionary, tinta: Color, brejo: bool) -> vo
 	CeuParallax.desenhar_astro(v, cores)
 	var nuvem: Color = cores["nuvem"]
 	CeuParallax.desenhar_nuvens_longe(v, nuvem.lerp(tinta, 0.35))
-	CamadasMorro.desenhar_tira(v, CamadasMorro.MONTANHAS, tinta)
+	var horizonte := HorizonteFundo.arte_das_pecas(pecas)
+	if horizonte.is_empty():
+		CamadasMorro.desenhar_tira(v, CamadasMorro.MONTANHAS, tinta)
+	else:
+		HorizonteFundo.desenhar(v, horizonte, tinta)
 	if brejo:
 		BrejoParallax.desenhar_nevoa(v, BrejoParallax.NEVOA_LONGE, tinta)
 	CeuParallax.desenhar_nuvens_perto(v, nuvem)
@@ -55,18 +61,24 @@ func _desenhar_ceu(v: Vista, cores: Dictionary, tinta: Color, brejo: bool) -> vo
 
 
 func _desenhar_longe(v: Vista, tinta: Color, brejo: bool) -> void:
+	if HorizonteFundo.arte_das_pecas(pecas).is_empty():
+		_desenhar_colinas_longe(v, tinta, brejo)
 	if brejo:
-		CamadasMorro.desenhar_tira(v, CamadasMorro.BREJO_LONGE, tinta)
 		BrejoParallax.desenhar_nevoa(v, BrejoParallax.NEVOA_MEIO, tinta)
 		BrejoParallax.desenhar_vagalumes(v, BrejoParallax.VAGALUMES_LONGE)
-	elif "agua_longe" in pecas:
-		PecasCampo.desenhar_agua_longe(v, tinta)
-	else:
-		CamadasMorro.desenhar_tira(v, CamadasMorro.COLINAS_LONGE, tinta)
 	if "arvores_mortas" in pecas:
 		PecasCampo.desenhar_arvores_mortas(v, tinta)
 	if not brejo:
 		CeuParallax.desenhar_passaros(v, hora)
+
+
+func _desenhar_colinas_longe(v: Vista, tinta: Color, brejo: bool) -> void:
+	if brejo:
+		CamadasMorro.desenhar_tira(v, CamadasMorro.BREJO_LONGE, tinta)
+	elif "agua_longe" in pecas:
+		PecasCampo.desenhar_agua_longe(v, tinta)
+	else:
+		CamadasMorro.desenhar_tira(v, CamadasMorro.COLINAS_LONGE, tinta)
 
 
 func _desenhar_perto(v: Vista, tinta: Color, brejo: bool) -> void:
@@ -77,7 +89,7 @@ func _desenhar_perto(v: Vista, tinta: Color, brejo: bool) -> void:
 		CamadasMorro.desenhar_tira(v, CamadasMorro.BREJO_PERTO, tinta)
 		BrejoParallax.desenhar_nevoa(v, BrejoParallax.NEVOA_PERTO, tinta)
 		BrejoParallax.desenhar_vagalumes(v, BrejoParallax.VAGALUMES_PERTO)
-	else:
+	elif not "sem_colinas" in pecas:  # no alto da torre so ha nuvens embaixo
 		CamadasMorro.desenhar_tira(v, CamadasMorro.COLINAS_PERTO, tinta)
 	if "estrada" in pecas:
 		PecasCampo.desenhar_estrada(v, tinta)

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Bateria inteira em partes independentes, ao mesmo tempo. Cada parte e um Godot com a propria
+# pasta de dados (APPDATA), entao os saves de teste nao se misturam. Todas as secoes de
+# test_runner.gd rodam uma vez; a soma dos checks e conferida com ESPERADOS.
+# Uso: bash tests/roda_em_partes.sh     (codigo de saida 0 = nenhuma falha)
+set -u
+cd "$(dirname "$0")/.." || exit 2
+GODOT="${GODOT:-/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe}"
+PASTA="$(mktemp -d)"
+PARTES=("--so=base" "--so=tutorial --ate=fase1" "--so=fase2 --ate=fase3" "--so=fase4 --ate=fase5"
+  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios")
+
+roda_parte() {
+  local i="$1" args="$2"
+  mkdir -p "$PASTA/dados$i"
+  # shellcheck disable=SC2086
+  APPDATA="$(cygpath -w "$PASTA/dados$i")" timeout 900 "$GODOT" --headless --fixed-fps 60 --path . \
+    res://tests/test_runner.tscn -- $args > "$PASTA/saida$i.txt" 2>&1
+}
+
+for i in "${!PARTES[@]}"; do roda_parte "$i" "${PARTES[$i]}" & done
+wait
+
+checks=0
+falhas=0
+for i in "${!PARTES[@]}"; do
+  saida="$PASTA/saida$i.txt"
+  resumo="$(grep -aoE '^== [0-9]+ ok, [0-9]+ falha' "$saida")"
+  echo "[${PARTES[$i]}] ${resumo:-NAO TERMINOU}"
+  grep -aE '^  FALHA|SCRIPT ERROR|TEMPO ESGOTADO' "$saida"
+  ok="$(echo "$resumo" | grep -oE '[0-9]+ ok' | tr -dc 0-9)"
+  ruim="$(echo "$resumo" | grep -oE '[0-9]+ falha' | tr -dc 0-9)"
+  checks=$((checks + ${ok:-0} + ${ruim:-0}))
+  falhas=$((falhas + ${ruim:-1} + $(grep -acE 'SCRIPT ERROR|TEMPO ESGOTADO' "$saida")))
+done
+esperados="$(grep -oE 'ESPERADOS := [0-9]+' tests/test_runner.gd | tr -dc 0-9)"
+if [ "$checks" -lt "$esperados" ]; then
+  echo "FALTARAM CHECKS: $checks de $esperados (alguma secao abortou no meio)"
+  falhas=$((falhas + 1))
+fi
+echo "== TOTAL: $checks checks, $falhas falha(s)   (saidas em $PASTA)"
+[ "$falhas" -eq 0 ]

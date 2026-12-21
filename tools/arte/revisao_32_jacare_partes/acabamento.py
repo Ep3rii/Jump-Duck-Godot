@@ -6,27 +6,58 @@ from revisao_32_jacare_partes.medidas import H, W
 from revisao_32_jacare_partes.pixels import pinta_se, topo
 
 _V4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-# fileiras de escamas do dorso: (linhas abaixo do topo, fase de 3 colunas)
-FILEIRAS_DORSO = ((3, 0), (4, 1), (7, 2))
+# linhas claras da faixa do dorso (sem contar o contorno), por coluna do corpo: degraus de 2 a 3
+# colunas e periodo comprido, para a borda de baixo sair irregular e nao parecer um serrilhado
+FAIXA_DO_DORSO = (3, 3, 3, 4, 4, 3, 3, 2, 2, 3, 3, 3, 4, 4, 4, 3, 3, 2, 3)
+FAIXA_DA_CABECA = (2, 2, 2, 3, 3, 2, 2, 2, 3)
+FAIXA_DA_MANDIBULA = 2
+PARTE_DO_VERDE = 3    # na cauda fina a faixa fica com no maximo 1/3 da altura verde
+# escamas esparsas do flanco: (linhas abaixo da faixa clara, fase em PASSO_ESCAMAS colunas)
+FILEIRAS_FLANCO = ((0, 0), (1, 3), (3, 1))
+PASSO_ESCAMAS = 5
 
 
-def luz(cv):
-    """Tom de luz nas 2 linhas de cima de cada coluna verde (luz de cima)."""
+def luz(cv, p):
+    """Luz de cima: faixa clara continua no dorso e na cabeca, logo abaixo do contorno."""
     for x in range(W):
-        _luz_da_coluna(cv, x)
+        _faixa_do_topo(cv, p, x)
+        _luz_da_mandibula(cv, x)
 
 
-def _luz_da_coluna(cv, x):
-    vistos = 0
-    for y in range(H):
-        parte = cv.part[y][x]
-        verde = parte in ("corpo", "cabeca")
-        if verde and vistos in (1, 2) and cv.px[y][x] == JV:
-            cv.px[y][x] = JV_L
-        if verde:
-            vistos += 1
-        elif parte == "boca" or cv.px[y][x] is None:
-            vistos = 0  # depois do vao da boca (escuro ou vazado) a mandibula ganha luz
+def _faixa_do_topo(cv, p, x):
+    """A faixa conta do topo do corpo, sem as cristas (ja claras): elas ondulam, a faixa nao."""
+    y0 = topo(cv, x)
+    while y0 < H and cv.px[y0][x] == JV_L:
+        y0 += 1
+    if y0 >= H:
+        return
+    altura = _altura_verde(cv, x, y0)
+    if cv.part[y0][x] == "cabeca":
+        linhas = FAIXA_DA_CABECA[x % len(FAIXA_DA_CABECA)]
+    else:
+        # presa ao corpo: anda junto quando ele recua (corpo_dx)
+        linhas = FAIXA_DO_DORSO[(x + p.corpo_dx) % len(FAIXA_DO_DORSO)]
+    linhas = max(1, min(linhas, altura // PARTE_DO_VERDE))
+    for y in range(y0, min(y0 + 1 + linhas, y0 + altura)):  # a 1a linha vira contorno
+        cv.px[y][x] = JV_L
+
+
+def _altura_verde(cv, x, y0):
+    y = y0
+    while y < H and cv.px[y][x] == JV:
+        y += 1
+    return y - y0
+
+
+def _luz_da_mandibula(cv, x):
+    """Depois do vao da boca (escuro ou vazado) a mandibula tambem ganha luz."""
+    y0 = topo(cv, x)
+    y = next((k for k in range(y0, H) if cv.part[k][x] == "boca" or cv.px[k][x] is None), H)
+    while y < H and cv.part[y][x] != "cabeca":
+        y += 1
+    for k in range(y + 1, min(y + 1 + FAIXA_DA_MANDIBULA, H)):
+        if cv.part[k][x] == "cabeca":
+            pinta_se(cv, x, k, JV_L, (JV,))
 
 
 def contorno(cv):
@@ -51,15 +82,15 @@ def _na_borda(cv, x, y):
 
 
 def escamas(cv, p):
-    """Fileiras de escamas escuras no dorso e no flanco (de 3 em 3 colunas, alternadas)."""
-    for x in range(32 - p.corpo_dx, 56 - p.corpo_dx):
-        t = topo(cv, x, ("corpo",))
-        if t >= H:
-            continue
-        xr = x + p.corpo_dx
-        for dy in [dy for dy, fase in FILEIRAS_DORSO if (xr + fase) % 3 == 0]:
-            pinta_se(cv, x, t + dy, JV_S, (JV, JV_L))
-    for x in range(8 - p.corpo_dx, 30 - p.corpo_dx):
-        t = topo(cv, x, ("corpo",))
-        if t < H and (x + p.corpo_dx) % 3 == 1:
-            pinta_se(cv, x, t + 2, JV_S, (JV, JV_L))
+    """Escamas escuras esparsas no flanco e na cauda, sempre abaixo da faixa clara."""
+    colunas = range(8 - p.corpo_dx, 56 - p.corpo_dx)
+    pontos = [(x, dy) for x, (dy, fase) in product(colunas, FILEIRAS_FLANCO)
+              if (x + p.corpo_dx + fase) % PASSO_ESCAMAS == 0]
+    for x, dy in pontos:
+        pinta_se(cv, x, _abaixo_da_faixa(cv, x) + dy, JV_S, (JV,))
+
+
+def _abaixo_da_faixa(cv, x):
+    """Primeira linha do flanco: a que vem logo depois do verde-claro (H se nao tem)."""
+    claras = [y for y in range(H) if cv.px[y][x] == JV_L and cv.part[y][x] == "corpo"]
+    return claras[-1] + 1 if claras else H

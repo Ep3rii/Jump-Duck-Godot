@@ -22,6 +22,8 @@ var camera_soltar_quadros: int = 0
 var camera_fechar_quadros: int = 0
 ## Arena de chefe fechada agora (arena_chefe.gd), ou null.
 var arena_chefe: Node = null
+## Tremor da camera nas pancadas dos chefes (camera.gd soma).
+var tremor := TremorCamera.new()
 
 
 ## Comeco de uma fase: camera solta, sem olhar para cima/baixo e sem arena fechada.
@@ -31,3 +33,4 @@ func zerar_camera() -> void:
 	camera_soltar_quadros = 0
 	camera_fechar_quadros = 0
 	arena_chefe = null
+	tremor.parar()

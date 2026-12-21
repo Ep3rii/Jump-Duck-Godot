@@ -34,8 +34,12 @@ var zerado: bool = false
 ## Chave dourada do Rei (cai na Sala do Trono depois do duelo; abre a porta grande do topo).
 ## Fica no save: jogando o topo pelo menu FASES ela ja esta com o pato.
 var chave_rei: bool = false
-## Penas douradas secretas pegas (id da fase -> true); com todas, o pato ganha o chapeu.
+## Penas douradas secretas pegas (id da fase -> true); com todas, o pato ganha um chapeu.
 var penas: Dictionary = {}
+## Bichos ja encontrados (id de BichosAlbum -> true), para o ALBUM DO PATO.
+var bichos: Dictionary = {}
+## Chapeu escolhido no album ("" = nenhum); ver chapeu_vestido().
+var chapeu: String = ""
 ## Concluiu a ultima fase mas ainda nao viu a cutscene final: CONTINUAR leva a ela.
 var final_concluido: bool = false
 
@@ -54,16 +58,49 @@ func tem_pena(id: String) -> bool:
 func registrar_pena(id: String) -> bool:
 	if id.is_empty() or penas.has(id):
 		return false
+	var antes := chapeus_ganhos()
 	penas[id] = true
+	_vestir_chapeu_novo(antes)
 	salvar()
 	return true
 
 
-## Com as penas de todas as fases da lista o pato usa o chapeu (ArtePato.vestir_chapeu).
-func tem_chapeu() -> bool:
-	if _fases.lista.is_empty():
+func registrar_bicho(id: String) -> void:
+	if id.is_empty() or bichos.has(id):
+		return
+	bichos[id] = true
+	salvar()
+
+
+func chapeus_ganhos() -> Array[String]:
+	return Chapeus.ganhos(_fases.lista, penas, best)
+
+
+func tem_chapeu(id: String) -> bool:
+	return id in chapeus_ganhos()
+
+
+## O chapeu que o pato usa agora ("" = nenhum, ou o escolhido ainda nao foi ganho).
+func chapeu_vestido() -> String:
+	return chapeu if tem_chapeu(chapeu) else ""
+
+
+## Escolha do album; "" tira o chapeu. Devolve false se ele ainda nao foi ganho.
+func vestir_chapeu(id: String) -> bool:
+	if not id.is_empty() and not tem_chapeu(id):
 		return false
-	return _fases.lista.all(func(f: Dictionary) -> bool: return penas.has(f["id"]))
+	chapeu = id
+	salvar()
+	return true
+
+
+## Chapeu que nao estava em 'antes': ja sai vestido. Devolve o id ("" = nenhum novo).
+func _vestir_chapeu_novo(antes: Array[String]) -> String:
+	for id in chapeus_ganhos():
+		if not id in antes:
+			chapeu = id
+			return id
+	return ""
 
 
 func tem_progresso() -> bool:
@@ -86,6 +123,8 @@ func zerar() -> void:
 	zerado = false
 	chave_rei = false
 	penas = {}
+	bichos = {}
+	chapeu = ""
 	final_concluido = false
 
 
@@ -111,9 +150,15 @@ func carregar() -> void:
 	var penas_salvas: Variant = cfg.get_value(SECAO, "penas", {})
 	if penas_salvas is Dictionary:
 		penas = penas_salvas
+	var bichos_salvos: Variant = cfg.get_value(SECAO, "bichos", {})
+	if bichos_salvos is Dictionary:
+		bichos = bichos_salvos
 	var saved: Variant = cfg.get_value(SECAO, "best", {})
 	if saved is Dictionary:
 		best = saved
+	# save de antes do album: quem ja tinha todas as penas continua com o chapeu na cabeca
+	var chapeu_padrao := Chapeus.EXPLORADOR if tem_chapeu(Chapeus.EXPLORADOR) else ""
+	chapeu = String(cfg.get_value(SECAO, "chapeu", chapeu_padrao))
 	var versao := int(cfg.get_value(SECAO, "versao", 1))
 	if versao < SAVE_VERSAO:
 		_migrar(versao, indice_trono)
@@ -127,18 +172,22 @@ func salvar() -> void:
 	cfg.set_value(SECAO, "zerado", zerado)
 	cfg.set_value(SECAO, "chave_rei", chave_rei)
 	cfg.set_value(SECAO, "penas", penas)
+	cfg.set_value(SECAO, "bichos", bichos)
+	cfg.set_value(SECAO, "chapeu", chapeu)
 	cfg.set_value(SECAO, "final_concluido", final_concluido)
 	ArquivoCfg.gravar(cfg, save_path)
 
 
 ## Guarda o resultado de uma fase da lista e grava. 'resultado' e a entrada de
-## Pontuacao.resultado_fase. Devolve true se foi recorde. Laboratorio / cena fora da lista: nao
+## Pontuacao.resultado_fase (mais "ileso": sem perder coracao) e recebe "chapeu_novo", o chapeu
+## ganho com ele. Devolve true se foi recorde. Laboratorio / cena fora da lista: nao
 ## salva nada (e nao e recorde).
 func registrar_resultado(resultado: Dictionary) -> bool:
 	var id: String = resultado["level_name"]
 	var indice := _fases.indice(id)
 	if indice < 0:
 		return false
+	var chapeus_antes := chapeus_ganhos()
 	var score: int = resultado["score"]
 	var prev: Dictionary = best.get(id, {})
 	var recorde := prev.is_empty() or score > int(prev.get("score", 0))
@@ -154,7 +203,9 @@ func registrar_resultado(resultado: Dictionary) -> bool:
 	reg["flores_total"] = flores_total
 	# medalha de tempo: uma vez ganha, fica (como as flores, a parte do recorde de pontos)
 	reg["medalha"] = bool(prev.get("medalha", false)) or bool(resultado.get("medalha", false))
+	reg["ileso"] = bool(prev.get("ileso", false)) or bool(resultado.get("ileso", false))
 	best[id] = reg
+	resultado["chapeu_novo"] = _vestir_chapeu_novo(chapeus_antes)
 	if id == ListaFases.FASE_FINAL:
 		final_concluido = true
 	unlocked_count = clampi(maxi(unlocked_count, indice + 2), 1, _fases.lista.size())

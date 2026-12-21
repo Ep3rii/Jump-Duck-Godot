@@ -101,8 +101,8 @@ func _fases_depois_de_zerar() -> void:
 		"cada fase tem o seu icone de 9x9 na selecao (e o cadeado nas trancadas)")
 	var lv: Array = Game.layout_menus.atual()
 	var extra := 1 if OS.is_debug_build() else 0  # LABORATÓRIO
-	verifica.check(lv.size() == Game.fases.lista.size() + 1 + extra and lv[0]["label"] == "TUTORIAL",
-		"lista de fases (+ laboratorio em debug) + VOLTAR")
+	verifica.check(lv.size() == Game.fases.lista.size() + 2 + extra and lv[0]["label"] == "TUTORIAL" and lv[-2]["label"] == "ÁLBUM",
+		"lista de fases (+ laboratorio em debug) + ÁLBUM e VOLTAR")
 	var pontos := PontosMapa.pontos()
 	verifica.check(pontos.size() == ListaFases.new().lista.size()
 		and Rect2(lv[0]["x1"], lv[0]["y1"], lv[0]["x2"] - lv[0]["x1"], lv[0]["y2"] - lv[0]["y1"]).has_point(pontos[0]),
@@ -113,20 +113,22 @@ func _fases_depois_de_zerar() -> void:
 
 func _opcoes_e_controles() -> void:
 	Game.acoes_menu.executar("OPÇÕES")
-	verifica.check(Game.layout_menus.atual().map(func(r): return r["label"]) == ["TELA", "TAMANHO", "MÚSICA", "SONS",
-		"CONTROLES", "CRÉDITOS", "APAGAR PROGRESSO", "VOLTAR"], "OPÇÕES: ajustes, CONTROLES, CRÉDITOS, APAGAR PROGRESSO e VOLTAR")
+	verifica.check(Game.layout_menus.atual().map(func(r): return r["label"]) == ["TELA", "SOM", "CONTROLES", "JOGO",
+		"MODO", "TAMANHO", "VOLTAR"], "OPÇÕES: as 4 abas e, na TELA, MODO, TAMANHO e VOLTAR")
 	Game.acoes_menu.executar("CONTROLES")
 	verifica.check(Game.estado.game_state == "controls", "CONTROLES abre pelas configuracoes")
 	Game.acoes_menu.voltar()
-	verifica.check(Game.estado.game_state == "settings" and Game.estado.ui_selection == 4, "ESC em controles volta as configuracoes")
+	verifica.check(Game.estado.game_state == "main", "ESC em controles sai das opcoes, como nas outras abas")
+	Game.acoes_menu.executar("OPÇÕES")
 	var music_before := Game.config.music_volume
-	Game.config.ajustar(2, -1)
+	Game.config.ajustar(Configuracoes.LINHA_MUSICA, -1)
 	verifica.check(Game.config.music_volume == music_before - 1, "volume da musica ajustavel")
 	verifica.check(Game.config.sfx_volume == 8, "volume dos efeitos separado")
 	Game.acoes_menu.executar("CRÉDITOS")
 	verifica.check(Game.estado.game_state == "credits", "CRÉDITOS abre pelas opcoes")
 	Game.acoes_menu.voltar()
-	verifica.check(Game.estado.game_state == "settings" and Game.estado.ui_selection == 5, "ESC nos creditos volta as opcoes")
+	verifica.check(Game.estado.game_state == "settings" and Game.layout_menus.atual()[Game.estado.ui_selection]["label"] == "CRÉDITOS",
+		"ESC nos creditos volta as opcoes, na aba JOGO")
 	Game.acoes_menu.voltar()
 	verifica.check(Game.estado.game_state == "main", "ESC nas opcoes volta ao menu")
 

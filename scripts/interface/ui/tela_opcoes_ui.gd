@@ -1,7 +1,8 @@
 class_name TelaOpcoesUi
 extends RefCounted
-## Menu OPCOES: as linhas ajustaveis TELA, JANELA (texto) e MUSICA, EFEITOS (barras de volume),
-## com a dica embaixo. Os botoes depois delas (VOLTAR...) sao desenhados pelo MenusUi.
+## OPCOES em abas (LayoutOpcoes; a CONTROLES fica em TelaControlesUi): as linhas ajustaveis da aba
+## aberta (texto ou barra de volume), com a dica embaixo. Os botoes depois delas (VOLTAR...) sao
+## desenhados pelo MenusUi.
 
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
@@ -13,38 +14,67 @@ const NOMES_RESOLUCAO: Array[String] = ["1280X720", "1600X900"]
 var _pincel: PincelUi
 var _botao: BotaoUi
 var _moldura: MolduraMenuUi
+var _abas: AbasUi
 var _config: Configuracoes
+var _estado: EstadoJogo
 
 
-func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, config: Configuracoes) -> void:
+func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, abas: AbasUi,
+		config: Configuracoes, estado: EstadoJogo) -> void:
 	_pincel = pincel
 	_botao = botao
 	_moldura = moldura
+	_abas = abas
 	_config = config
+	_estado = estado
 
 
-## Desenha a tela; devolve a partir de qual botao o laco generico segue.
+## Desenha a aba aberta; devolve a partir de qual botao o laco generico segue.
 func desenha(layout: Array, sel: int, now: int) -> int:
-	_moldura.painel(30, 4, 290, 179)
-	_moldura.titulo(10, "OPÇÕES")
-	var valores: Array[String] = [_nome_modo(), _nome_resolucao()]
-	var volumes: Array[int] = [_config.music_volume, _config.sfx_volume]
-	for i in Configuracoes.SETTINGS_ADJUST_ROWS:
-		var r: Dictionary = layout[i]
-		var on := sel == i
-		var mid := _desenha_linha(r, on, _cor_da_linha(i, on), now)
-		var ty := _botao.altura_texto(r)
-		if i < 2:
-			_pincel.texto_liso(mid, ty, valores[i], _cor_da_linha(i, on), PixelFont.CENTER)
-		else:
-			# a barra (8 linhas) fica no meio da area livre do botao, nao do texto
-			_barra_volume(mid - 39.0, floorf((r["y1"] + r["y2"]) / 2.0) + 1.0, volumes[i - 2], on)
-	if sel == 1 and _config.screen_mode == "fullscreen":
-		_pincel.texto_liso(CENTRO_X, 172, "O TAMANHO SÓ MUDA NO MODO JANELA", Color.WHITE, PixelFont.CENTER)
-	else:
-		_pincel.texto_liso(CENTRO_X, 172, "ESQUERDA E DIREITA MUDAM   ESC VOLTA", CoresUi.COL_HINT,
-			PixelFont.CENTER)
-	return Configuracoes.SETTINGS_ADJUST_ROWS
+	_moldura.painel(26, 4, 294, 179)
+	var i := _abas.desenha(layout, sel, LayoutOpcoes.aba_ativa("settings", _estado.aba_opcoes), now)
+	while layout[i].has("ajuste"):
+		_desenha_ajuste(layout[i], sel == i, now)
+		i += 1
+	_pincel.texto_liso(CENTRO_X, 170, _dica(layout[clampi(sel, 0, layout.size() - 1)]),
+		CoresUi.COL_HINT, PixelFont.CENTER)
+	return i
+
+
+## Dica da base, conforme o que esta selecionado.
+func _dica(selecionado: Dictionary) -> String:
+	if selecionado.has("aba"):
+		return "ESQUERDA E DIREITA MUDAM A ABA   ESC VOLTA"
+	if not selecionado.has("ajuste"):
+		return "ENTER ESCOLHE   ESC VOLTA"
+	if selecionado["ajuste"] == Configuracoes.LINHA_TREMOR:
+		return "A CÂMERA TREME NAS PANCADAS DOS CHEFES"
+	if selecionado["ajuste"] == Configuracoes.LINHA_TAMANHO and _config.screen_mode == "fullscreen":
+		return "O TAMANHO SÓ MUDA NO MODO JANELA"
+	return "ESQUERDA E DIREITA MUDAM   ESC VOLTA"
+
+
+## Linha com o nome e, no meio das setinhas, o valor escrito ou a barra de volume.
+func _desenha_ajuste(r: Dictionary, on: bool, now: int) -> void:
+	var linha: int = r["ajuste"]
+	var cor := _cor_da_linha(linha, on)
+	var mid := _desenha_linha(r, on, cor, now)
+	var meio_y := floorf((r["y1"] + r["y2"]) / 2.0) + 1.0
+	match linha:
+		Configuracoes.LINHA_MUSICA:
+			_barra_volume(mid - 39.0, meio_y, _config.music_volume, on)
+		Configuracoes.LINHA_SONS:
+			_barra_volume(mid - 39.0, meio_y, _config.sfx_volume, on)
+		_:
+			_pincel.texto_liso(mid, _botao.altura_texto(r), _valor_escrito(linha), cor, PixelFont.CENTER)
+
+
+func _valor_escrito(linha: int) -> String:
+	if linha == Configuracoes.LINHA_TELA:
+		return _nome_modo()
+	if linha == Configuracoes.LINHA_TAMANHO:
+		return _nome_resolucao()
+	return "LIGADO" if _config.tremor_camera else "DESLIGADO"
 
 
 func _nome_modo() -> String:
@@ -58,9 +88,9 @@ func _nome_resolucao() -> String:
 	return "1920X1080"
 
 
-## Texto da linha: a JANELA fica apagada em tela cheia (o tamanho so muda no modo janela).
-func _cor_da_linha(i: int, on: bool) -> Color:
-	if i == 1 and _config.screen_mode == "fullscreen":
+## Texto da linha: o TAMANHO fica apagado em tela cheia (o tamanho so muda no modo janela).
+func _cor_da_linha(linha: int, on: bool) -> Color:
+	if linha == Configuracoes.LINHA_TAMANHO and _config.screen_mode == "fullscreen":
 		return CoresUi.COL_YELLOW_DARK if on else CoresUi.COL_DIM
 	return CoresUi.COL_YELLOW_DARK if on else Color.WHITE
 

@@ -40,6 +40,8 @@ def _no_parallax(fase, ids):
     par = ['[node name="Parallax" type="Node2D" parent="."]', "z_index = -990",
            'script = ExtResource("%s")' % ids["parallax"], "cenario = %d" % fase.cenario,
            "hora = %d" % fase.hora, "andar = %d" % fase.andar]
+    if fase.cenario == 0:
+        par.append("mostrar_celeiro = false")  # o celeiro de fundo e so da fazenda e do caminho
     if fase.tema:
         par.append("tema = %d" % fase.tema)
     if fase.tema_seguinte:

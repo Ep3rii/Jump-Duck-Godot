@@ -8,7 +8,7 @@ extends RefCounted
 ## O Game e a UI rodam com PROCESS_MODE_ALWAYS; jogador, inimigos, itens, efeitos e paralaxe
 ## param sozinhos. Durante o fade entre cenas e com uma fala esperando o jogador tambem.
 
-## main | levels | credits | settings | controls | pause | playing | complete | gameover |
+## main | levels | album | credits | settings | controls | pause | playing | complete | gameover |
 ## cutscene | confirmar_novo
 var game_state: String = "main":
 	set(value):
@@ -20,6 +20,7 @@ var game_state: String = "main":
 var credits_after_ending: bool = false  # creditos abertos pelo fim da cutscene (mostra "FIM")
 var pause_origin: String = "playing"  # de onde as configuracoes foram abertas: "pause" ou "main"
 var ui_selection: int = 0
+var aba_opcoes: int = 0  # aba aberta em OPCOES (LayoutOpcoes)
 ## Frame de fisica em que o jogo voltou para "playing" (o jogador ignora o pulo nesse frame).
 var resume_frame: int = -1
 ## Uma fala espera o jogador agora e a fase esta congelada por ela (get_tree().paused).

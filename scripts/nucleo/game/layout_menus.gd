@@ -8,7 +8,8 @@ extends RefCounted
 ## estado, as fases e o progresso injetados; montar() e a regra pura, por estado e contexto:
 ## {"levels": Array, "liberadas": int, "tem_progresso": bool,
 ## "zerado": bool, "proxima_fase": String, "na_fase_final": bool, "laboratorio": String,
-## "debug": bool}
+## "debug": bool, "aba": int (aba aberta em OPCOES)}. OPCOES fica em LayoutOpcoes e o album em
+## LayoutAlbum.
 
 const CENTRO_X := 160
 const RESULTADO_Y := 156  # meio da fileira de botoes da tela de fase concluida
@@ -32,7 +33,8 @@ func atual() -> Array:
 		"liberadas": _progresso.unlocked_count, "tem_progresso": _progresso.tem_progresso(),
 		"zerado": _progresso.zerado, "proxima_fase": _lista_fases.proxima(nome_da_fase),
 		"na_fase_final": nome_da_fase == ListaFases.FASE_FINAL,
-		"laboratorio": ListaFases.LABORATORIO, "debug": OS.is_debug_build()})
+		"laboratorio": ListaFases.LABORATORIO, "debug": OS.is_debug_build(),
+		"aba": _estado.aba_opcoes})
 
 
 ## Botao centrado em (cx, cy).
@@ -68,10 +70,10 @@ static func montar(estado: String, contexto: Dictionary) -> Array:
 			return _fases(contexto)
 		"credits":
 			return [ui_rect(158, 120, 16, "VOLTAR")]
-		"controls":
-			return _controles()
-		"settings":
-			return _opcoes()
+		"controls", "settings":
+			return LayoutOpcoes.botoes(LayoutOpcoes.aba_ativa(estado, contexto.get("aba", 0)))
+		"album":
+			return LayoutAlbum.botoes()
 		"pause":
 			return _pausa()
 		"complete":
@@ -82,8 +84,9 @@ static func montar(estado: String, contexto: Dictionary) -> Array:
 
 
 static func _pausa() -> Array:
-	return [ui_rect(70, 150, 18, "CONTINUAR"), ui_rect(94, 150, 18, "RECOMEÇAR"),
-		ui_rect(118, 150, 18, "OPÇÕES"), ui_rect(142, 150, 18, "MENU")]
+	# (embaixo do nome da fase, das flores e da pena: TelaPausaUi)
+	return [ui_rect(76, 150, 18, "CONTINUAR"), ui_rect(101, 150, 18, "RECOMEÇAR"),
+		ui_rect(126, 150, 18, "OPÇÕES"), ui_rect(151, 150, 18, "MENU")]
 
 
 ## Menu principal (pedido 2026-12-13): so JOGAR (abre o mapa de fases), OPCOES e SAIR, em
@@ -94,8 +97,8 @@ static func _principal(_contexto: Dictionary) -> Array:
 		ui_rect(140, 104, 18, "SAIR")]
 
 
-## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug) e o
-## VOLTAR ficam na faixa de baixo, a direita da legenda da fase.
+## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug), o
+## ALBUM e o VOLTAR ficam na faixa de baixo, a direita da legenda da fase.
 static func _fases(contexto: Dictionary) -> Array:
 	var levels: Array = contexto["levels"]
 	var liberadas: int = contexto["liberadas"]
@@ -108,30 +111,9 @@ static func _fases(contexto: Dictionary) -> Array:
 		out.append(ui_caixa(int(p.x), int(p.y), lado, lado, label, {"level": i}))
 	if contexto["debug"]:
 		out.append(ui_caixa(268, 155, 88, 12, "LABORATÓRIO", {"room": contexto["laboratorio"]}))
-	out.append(ui_caixa(294, 170, 44, 12, "VOLTAR"))
+	out.append(ui_caixa(228, 170, 56, 12, "ÁLBUM"))
+	out.append(ui_caixa(290, 170, 52, 12, "VOLTAR"))
 	return out
-
-
-static func _controles() -> Array:
-	var linhas := []
-	for i in MapaTeclas.TECLAS_ACOES.size():
-		var acao: String = MapaTeclas.TECLAS_ACOES[i]
-		linhas.append(ui_rect(34 + i * 15, 236, 10, MapaTeclas.TECLAS_NOMES[acao], {"tecla": acao}))
-	linhas.append(ui_rect(141, 110, 10, "PADRÃO"))
-	linhas.append(ui_rect(156, 110, 10, "VOLTAR"))
-	return linhas
-
-
-static func _opcoes() -> Array:
-	# (botoes de 12 px com 4 px de vao alem da sombra: cabem os 8 acima da dica da base, y 172)
-	return [ui_rect(34, 220, 12, "TELA"),
-		ui_rect(51, 220, 12, "TAMANHO"),
-		ui_rect(68, 220, 12, "MÚSICA"),
-		ui_rect(85, 220, 12, "SONS"),
-		ui_rect(102, 150, 12, "CONTROLES"),
-		ui_rect(119, 150, 12, "CRÉDITOS"),
-		ui_rect(136, 150, 12, "APAGAR PROGRESSO"),
-		ui_rect(153, 150, 12, "VOLTAR")]
 
 
 ## Fase concluida (2026-12-13: mais espaco): os botoes numa fileira na base do painel.

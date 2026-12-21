@@ -45,16 +45,23 @@ const CANDELABRO := 35
 const ESCUDO := 36
 # terraco da torre (fase 10 a ceu aberto)
 const AMEIA := 37
+# andares da torre (revisao_44_torre_andares.py)
+const QUADROS := 38
+const JANELA_QUEBRADA := 39
+const VASO := 40
+const MESA_MAPA := 41
+const GAIOLA := 42
 
 ## Os que mexem (o relogio da peca so anda neles; os outros ficam no quadro da posicao): moinho
 ## gira; copa, arbusto, junco, plantacoes, enfeites do rei, chama, brejo e torre balancam.
 const ANIMADOS: Array[int] = [MOINHO, ARVORE, ARBUSTO, JUNCO, MILHO, REPOLHO, CENOURA, ESPANTALHO,
 	TRONO, ESTANDARTE, TAPETE, TOCHA,
 	ARVORE_MORTA, MANGUE, TABOA, VITORIA_REGIA, NEVOA,
-	ARMADURA, CORRENTES, TAPECARIA, JANELA_GRADE, TEIA, VELAS, CANDELABRO]
+	ARMADURA, CORRENTES, TAPECARIA, JANELA_GRADE, TEIA, VELAS, CANDELABRO, JANELA_QUEBRADA,
+	GAIOLA]
 ## Arvores que soltam folhas (ambiente.gd, grupo "decoracao_arvore").
 const ARVORES: Array[int] = [ARVORE, ARVORE_JOVEM]
 ## Comprimento da sombra deitada no chao de cada tipo (sem entrada = sem sombra), em px.
 const SOMBRA := {MOINHO: 70.0, CELEIRO: 120.0, ARVORE: 64.0, ARBUSTO: 34.0, ARVORE_JOVEM: 40.0,
 	ARVORE_MORTA: 40.0, TOCO: 22.0, ESTANTE: 36.0, BARRIL: 16.0, PILHA_BARRIS: 40.0,
-	ARMADURA: 24.0, CAIXOTES: 34.0, CANDELABRO: 12.0}
+	ARMADURA: 24.0, CAIXOTES: 34.0, CANDELABRO: 12.0, VASO: 14.0, MESA_MAPA: 38.0}

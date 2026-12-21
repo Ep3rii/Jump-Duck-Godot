@@ -19,7 +19,7 @@ import itertools
 
 from gerar_partes.colocacao_decor import decor
 from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, CORRENTES, DECOR_LUZ,
-                                     DECOR_TORRE, ESCUDO, ESTANTE, JANELA_GRADE, PILHA_BARRIS, RETRATO,
+                                     DECOR_TORRE, ESCUDO, ESTANTE, GAIOLA, JANELA_GRADE, PILHA_BARRIS, RETRATO,
                                      TAPECARIA, TEIA, VELAS, caixa_decor)
 from gerar_partes.tiles import T
 
@@ -190,6 +190,20 @@ def teias(f, regiao, dist=160, maximo=99):
         if _poe_teia(f, regiao, cx, cy, postas, dist):
             n += 1
     return n
+
+
+def gaiolas(f, regiao, dist=240, maximo=4):
+    """Gaiolas penduradas no meio dos tetos largos da regiao. Devolve quantas pos."""
+    postas = []
+    for cy, cx in itertools.product(range(1, f.mapa.rows), range(2, f.mapa.cols - 2)):
+        x, y = cx * T + 8, cy * T
+        if len(postas) >= maximo:
+            break
+        if not _dentro(regiao, x, y) or any(abs(a - x) + abs(b - y) < dist for a, b in postas):
+            continue
+        if f.tile((cx, cy)) is None and f.tile((cx, cy - 1)) is not None and tenta(f, x, y, GAIOLA):
+            postas.append((x, y))
+    return len(postas)
 
 
 def correntes(f, pontos, maximo=6, minimo=3):

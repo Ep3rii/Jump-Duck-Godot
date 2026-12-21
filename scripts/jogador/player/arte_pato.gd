@@ -49,10 +49,8 @@ const EXTRA_ANIMS := {
 const APEX_SPEED := 0.8
 ## Ponto do quadro de 16 que fica nos pes: a ultima linha de contorno cai sobre a borda do chao.
 const ART_ORIGIN := Vector2(8, 15)
-## Chapeu do premio das penas douradas (chapeu_pato.png 10x6, revisao_40_ideias.py): canto de
-## cima a esquerda em relacao aos pes, olhando para a direita (espelha com o pato).
-const CHAPEU_ARTE := "res://assets/sprites/arte/chapeu_pato.png"
-const CHAPEU_POS := Vector2(-3, -19)
+## Olhando para cima a cabeca sobe: o chapeu sobe junto para nao cobrir o olho nem o bico.
+const CHAPEU_OLHANDO_CIMA := -2.0
 
 var sprite: AnimatedSprite2D
 var anim: String = "idle"
@@ -62,6 +60,7 @@ var empurrando: bool = false  # andando contra uma caixa neste quadro: "push"
 
 var _corpo: CorpoPato
 var _chapeu: Sprite2D = null
+var _chapeu_pos := Vector2.ZERO
 
 
 ## ART_ANIMS mais as tiras novas que ja existem (o menu e as cenas montam o pato com isto para
@@ -84,15 +83,17 @@ func _init(corpo: CorpoPato) -> void:
 	sprite.name = "Arte"
 
 
-## Premio das penas douradas: o chapeu na cabeca (filho do sprite: pisca junto com ele).
-func vestir_chapeu() -> void:
-	if _chapeu != null or not ResourceLoader.exists(CHAPEU_ARTE):
+## Chapeu de premio na cabeca (filho do sprite: pisca junto com ele). 'dados' = entrada de
+## Chapeus.LISTA; vazio = sem chapeu.
+func vestir_chapeu(dados: Dictionary) -> void:
+	if _chapeu != null or dados.is_empty() or not Sprites.has_art(dados["arte"]):
 		return
+	_chapeu_pos = dados["pos"]
 	_chapeu = Sprite2D.new()
 	_chapeu.name = "Chapeu"
-	_chapeu.texture = load(CHAPEU_ARTE)
+	_chapeu.texture = Sprites.art(dados["arte"])
 	_chapeu.centered = false
-	_chapeu.position = CHAPEU_POS
+	_chapeu.position = _chapeu_pos
 	sprite.add_child(_chapeu)
 
 
@@ -155,7 +156,8 @@ func virar_sprite() -> void:
 	sprite.flip_h = _corpo.xscale < 0
 	if _chapeu != null:
 		_chapeu.flip_h = sprite.flip_h
-		_chapeu.position = Vector2(-CHAPEU_POS.x - _chapeu.texture.get_width() if sprite.flip_h else CHAPEU_POS.x, CHAPEU_POS.y)
+		var x := -_chapeu_pos.x - _chapeu.texture.get_width() if sprite.flip_h else _chapeu_pos.x
+		_chapeu.position = Vector2(x, _chapeu_pos.y + (CHAPEU_OLHANDO_CIMA if anim == "look_up" else 0.0))
 
 
 ## Machucado ou morrendo: a pose de dano/morte, sem pisca-pisca (o recuo e o encolher ja estao

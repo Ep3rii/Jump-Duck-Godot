@@ -1,5 +1,7 @@
 """Fase 6 (fase5): A SALA DO TRONO (ver a docstring do fases_torre.py)."""
+import enfeites_torre as et
 from fases_torre_partes.comum import F, aberturas, estandartes, pena_escondida, saida
+from gerar_partes.decor_torre import ARMADURA, CANDELABRO, ESCUDO, QUADROS, RETRATO, TAPECARIA, VASO
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
@@ -63,6 +65,15 @@ def _objetos(f, Y):
           espera_saida=20, vence_pela_chave_do_rei=True)  # a saida abre quando o pato pega a chave
 
 
+def _enfeita_sala(f):
+    """Salao nobre (pedido 2026-12-21): armaduras, candelabros e vasos, retratos do Rei e
+    tapecarias. A arena do duelo (colunas 74..97) fica livre."""
+    H = f.mapa.rows * 16
+    for regiao in ((0, 0, px(73), H), (px(99), 0, f.mapa.cols * 16, H)):
+        et.pecas_de_chao(f, regiao, [ARMADURA, VASO, CANDELABRO, VASO], passo=136, largura_min=5)
+        et.pecas_de_parede(f, regiao, [RETRATO, TAPECARIA, QUADROS, ESCUDO], dist=128)
+
+
 def sala_do_trono():
     f = Fase("fase5", 118, 18, hora=3, andar=1, tema=7, tema_seguinte=8)
     m = f.mapa
@@ -75,4 +86,5 @@ def sala_do_trono():
     # nada de tocha dentro da arena (as grades e o trono ja enchem a tela)
     tochas_auto(f, evita=[(px(74), 0, px(98), px(F))])
     pena_escondida(f, col_ate=70, acima_de=15)  # fora da arena do duelo e do piso do corredor
+    _enfeita_sala(f)
     return f

@@ -21,22 +21,29 @@ extends RefCounted
 ##             mostra o brejo com a parede da torre crescendo atras dela, a direita o Corredor
 ##             (TemaAnterior recortado por RecorteAnterior, clip_children). Depois Trono no fim.
 
+## Fundo proprio de cada fase (pedido 2026-12-21): a peca "horizonte_<nome>" e o horizonte pintado
+## do ceu aberto (HorizonteFundo) e "parede_<nome>" a parede do andar da torre (TorrePorDentro).
+
 const TEMAS: Array[Dictionary] = [
 	{},  # Nenhum
-	{"cenario": 0, "hora": 0, "torre": true, "dist": 0, "andar": 0, "pecas": []},  # Fazenda
-	{"cenario": 0, "hora": 1, "torre": true, "dist": 1, "andar": 0, "pecas": ["estrada"]},  # Caminho
+	{"cenario": 0, "hora": 0, "torre": true, "dist": 0, "andar": 0, "pecas": ["horizonte_fazenda"]},  # Fazenda
+	{"cenario": 0, "hora": 1, "torre": true, "dist": 1, "andar": 0,
+		"pecas": ["horizonte_caminho", "estrada"]},  # Caminho
 	{"cenario": 0, "hora": 2, "torre": true, "dist": 2, "andar": 0, "pecas": ["agua_longe"]},  # Lago
 	{"cenario": 0, "hora": 3, "torre": true, "dist": 3, "andar": 0, "pecas": ["arvores_mortas"]},  # Pantano
 	{"cenario": 0, "hora": 5, "torre": false, "dist": 3, "andar": 0,
-		"pecas": ["brejo", "torre_enorme"], "luz": Color(0.66, 0.62, 0.8)},  # Base da torre (fim do brejo)
-	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 0, "pecas": []},  # Corredor
-	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 1, "pecas": ["dourado"]},  # Trono
-	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 2, "pecas": []},  # Escadaria
-	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Vento
-	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": []},  # Poco
-	{"cenario": 0, "hora": 6, "torre": false, "dist": 0, "andar": 4, "pecas": []},  # Topo (terraco, tarde sombria)
-	{"cenario": 0, "hora": 5, "torre": true, "dist": 2, "andar": 0, "pecas": ["brejo"]},  # Brejo
-	{"cenario": 0, "hora": 5, "torre": true, "dist": 3, "andar": 0, "pecas": ["brejo"]},  # Brejo fundo
+		"pecas": ["horizonte_pantano", "brejo", "torre_enorme"], "luz": Color(0.66, 0.62, 0.8)},  # Base da torre (fim do brejo)
+	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 0, "pecas": ["parede_corredor"]},  # Corredor
+	{"cenario": 1, "hora": 3, "torre": false, "dist": 0, "andar": 1,
+		"pecas": ["parede_trono", "dourado"]},  # Trono
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 2, "pecas": ["parede_escadaria"]},  # Escadaria
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": ["parede_vento"]},  # Vento
+	{"cenario": 1, "hora": 4, "torre": false, "dist": 0, "andar": 3, "pecas": ["parede_poco"]},  # Poco
+	{"cenario": 0, "hora": 6, "torre": false, "dist": 0, "andar": 4, "pecas": ["horizonte_topo", "sem_colinas"]},  # Topo (terraco, tarde sombria)
+	{"cenario": 0, "hora": 5, "torre": true, "dist": 2, "andar": 0,
+		"pecas": ["horizonte_brejo", "brejo"]},  # Brejo
+	{"cenario": 0, "hora": 5, "torre": true, "dist": 3, "andar": 0,
+		"pecas": ["horizonte_pantano", "brejo"]},  # Brejo fundo
 ]
 ## Indices dos temas do brejo (para as cenas e os scripts de fase).
 const TEMA_BREJO := 12

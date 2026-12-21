@@ -2,9 +2,9 @@ class_name TelaFasesUi
 extends RefCounted
 ## Menu FASES no MAPA DA AVENTURA (pedido 2026-12-13): cada fase e um marco do mapa
 ## (MapaAventuraUi); a escolhida ganha o anel e o pato anda ate ela pela trilha. Na faixa de
-## baixo, a legenda da fase escolhida: icone, numero e nome, e o recorde (pontos, medalha de
-## tempo e estrelas) ou BLOQUEADA. O laboratorio (debug) e o VOLTAR sao botoes comuns,
-## desenhados pelo MenusUi.
+## baixo, a legenda da fase escolhida: icone, numero e nome, a pena dourada e o recorde
+## (estrelas, pontos, flores, tempo e medalha) ou BLOQUEADA. O laboratorio (debug), o ALBUM e o
+## VOLTAR sao botoes comuns, desenhados pelo MenusUi.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
@@ -12,31 +12,30 @@ const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 ## (lista_fases.gd), o ultimo = cadeado.
 const ICONES := "ui/icones_fases"
 const ICONE_TRANCADA := 10
-const MEDALHA := "ui/medalha"  # medalha de tempo (9x9), ao lado dos pontos
 ## Legenda da fase escolhida, na faixa de baixo do mapa (o mapa deixa y 150..180 so de papel).
 const LEGENDA := Rect2(6, 152, 186, 24)
 
 var _ci: CanvasItem
 var _pincel: PincelUi
-var _botao: BotaoUi
+var _icones: IconesUi
 var _progresso: ProgressoSalvo
 var _fases: ListaFases
 var _mapa: MapaAventuraUi
 var _ultima := 0  # ultima fase escolhida (o pato fica nela quando o VOLTAR esta selecionado)
 
 
-func _init(ci: CanvasItem, pincel: PincelUi, botao: BotaoUi, progresso: ProgressoSalvo,
+func _init(ci: CanvasItem, pincel: PincelUi, icones: IconesUi, progresso: ProgressoSalvo,
 		fases: ListaFases, mapa: MapaAventuraUi) -> void:
 	_ci = ci
 	_pincel = pincel
-	_botao = botao
+	_icones = icones
 	_progresso = progresso
 	_fases = fases
 	_mapa = mapa
 
 
 ## Marcos, pato e legenda; devolve a partir de qual botao o laco generico segue (o primeiro que
-## nao e fase: laboratorio e VOLTAR).
+## nao e fase: laboratorio, ALBUM e VOLTAR).
 func desenha(layout: Array, sel: int, now: int) -> int:
 	var primeiro_botao := layout.size()
 	for i in layout.size():
@@ -66,22 +65,34 @@ func _desenha_legenda(r: Dictionary, i: int) -> void:
 	Sprites.draw_frame(_ci, ICONES, Rect2(x + 4, y + 3, 9, 9), icone_da_fase(i, liberada))
 	var cor := Color.WHITE if liberada else CoresUi.COL_DIM
 	_pincel.texto_liso(x + 17, y + 8, "%d. %s" % [i + 1, r["label"]], cor, PixelFont.LEFT)
-	var rec: Dictionary = _progresso.best.get(_fases.lista[i]["id"], {})
-	if not liberada or rec.is_empty():
-		var aviso := "BLOQUEADA" if not liberada else "AINDA NÃO JOGADA"
-		_pincel.texto_liso(x + 17, y + 18, aviso, CoresUi.COL_HINT, PixelFont.LEFT)
+	if not liberada:
+		_pincel.texto_liso(x + 17, y + 18, "BLOQUEADA", CoresUi.COL_HINT, PixelFont.LEFT)
+		return
+	var id: String = _fases.lista[i]["id"]
+	_icones.desenha(IconesUi.PENA if _progresso.tem_pena(id) else IconesUi.PENA_FALTA,
+		LEGENDA.end.x - 13.0, y + 8)
+	var rec: Dictionary = _progresso.best.get(id, {})
+	if rec.is_empty():
+		_pincel.texto_liso(x + 17, y + 18, "AINDA NÃO JOGADA", CoresUi.COL_HINT, PixelFont.LEFT)
 		return
 	_desenha_recorde(x + 17, y + 18, rec)
 
 
-## Pontos, medalha de tempo e as estrelas pequenas (9x9, estrela_mini) na segunda linha.
+## Segunda linha (pedido 2026-12-21): estrelas, pontos, flores e o melhor tempo, com a medalha.
 func _desenha_recorde(x: float, y: float, rec: Dictionary) -> void:
-	var pontos := "RECORDE: %d" % int(rec.get("score", 0))
-	_pincel.texto_liso(x, y, pontos, CoresUi.COL_YELLOW, PixelFont.LEFT)
-	var sx := x + PixelFont.width(pontos) + 6.0
+	var cx := _icones.estrelas(x, y, int(rec.get("stars", 0))) + 6.0
+	cx = _texto_seguido(cx, y, "%d PTS" % int(rec.get("score", 0))) + 8.0
+	_icones.desenha(IconesUi.FLOR, cx, y)
+	cx = _texto_seguido(cx + 11.0, y, "%d/%d" % [int(rec.get("flores", 0)),
+		int(rec.get("flores_total", 0))]) + 8.0
 	if rec.get("medalha", false):
-		Sprites.draw_frame(_ci, MEDALHA, Rect2(floorf(sx), floorf(y - 5.0), 9.0, 9.0))
-		sx += 12.0
-	for s in 3:
-		var cheia := s < int(rec.get("stars", 0))
-		Sprites.draw_frame(_ci, "estrela_mini", Rect2(floorf(sx + s * 11.0), floorf(y - 5.0), 9.0, 9.0), 0 if cheia else 1)
+		_icones.medalha(cx, y, true)
+	else:
+		_icones.desenha(IconesUi.RELOGIO, cx, y)
+	_texto_seguido(cx + 11.0, y, "%.1f S" % float(rec.get("time", 0.0)))
+
+
+## Escreve e devolve onde o texto termina.
+func _texto_seguido(x: float, y: float, texto: String) -> float:
+	_pincel.texto_liso(x, y, texto, CoresUi.COL_YELLOW, PixelFont.LEFT)
+	return x + _pincel.largura_do_texto(texto)

@@ -14,7 +14,7 @@ QUADRIL = 29   # a onda da cauda nasce aqui e corre ate a ponta (x = 2)
 
 def monta(p):
     cv = corpo_base(p)
-    luz(cv)
+    luz(cv, p)
     cv = inclina(cv, p)
     contorno(cv)
     escamas(cv, p)

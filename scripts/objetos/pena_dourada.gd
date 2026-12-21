@@ -43,7 +43,7 @@ func collect(_player: Node) -> void:
 	var novas := Game.progresso.registrar_pena(_fase)
 	var total := Game.progresso.penas.size()
 	var textos := ["PENA DOURADA SECRETA! (%d DE %d)" % [total, Game.fases.lista.size()]]
-	if novas and Game.progresso.tem_chapeu():
+	if novas and Game.progresso.tem_chapeu(Chapeus.EXPLORADOR):
 		textos.append("TODAS AS PENAS: O PATO GANHOU UM CHAPÉU!")
 	Game.legendas.legendar(textos, 2.6, false)
 	queue_free()

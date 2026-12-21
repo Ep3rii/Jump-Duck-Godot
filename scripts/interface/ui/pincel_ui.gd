@@ -105,6 +105,11 @@ func texto(x: float, y: float, s: String, col: Color, halign: int, escala: float
 	texto_liso(x, y, s, col, halign, escala)
 
 
+## Largura (px) de um texto de escala 1 como texto() o desenha.
+func largura_do_texto(s: String) -> float:
+	return FontePequena.largura(s) if FontePequena.existe() else PixelFont.width(s)
+
+
 ## Texto do HUD na fonte normal com sombra (o contador de flores e avisos durante o jogo
 ## continuam grandes, para ler jogando).
 func texto_fonte_normal(x: float, y: float, s: String, col: Color, halign: int) -> void:

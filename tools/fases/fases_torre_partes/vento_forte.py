@@ -2,8 +2,9 @@
 import enfeites_torre as et
 from fases_torre_partes.comum import pena_escondida, saida
 from fases_torre_partes.escadas import no_degrau, pilar, vai_e_volta
-from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, ESCUDO, ESTANTE, JANELA_GRADE,
-                                     PILHA_BARRIS, RETRATO, TAPECARIA, VELAS)
+from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, ESCUDO, ESTANTE,
+                                     JANELA_QUEBRADA, PILHA_BARRIS, QUADROS, RETRATO, TAPECARIA, VASO,
+                                     VELAS)
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
@@ -118,16 +119,16 @@ def _enfeita_vento(f):
     for x, y, tipo in [(300, px(90), ARMADURA), (476, px(90), ESTANTE), (300, px(15), ARMADURA),
                        (452, px(15), ARMADURA)]:
         et.tenta(f, x, y, tipo)
-    et.pecas_de_chao(f, (0, px(63), W, H), [ARMADURA, ESTANTE, PILHA_BARRIS, VELAS, BARRIL])
+    et.pecas_de_chao(f, (0, px(63), W, H), [ARMADURA, VASO, PILHA_BARRIS, VELAS, BARRIL])
     et.pecas_de_chao(f, (0, px(17), W, px(63)), [ARMADURA, BARRIL, VELAS], passo=64, deslocar=0)
     et.pecas_de_chao(f, (0, 0, W, px(17)), [ESTANTE, CANDELABRO, ARMADURA, BARRIL, CAIXOTES], deslocar=1)
-    et.pecas_de_parede(f, (0, 0, W, H), [TAPECARIA, ESCUDO, RETRATO, JANELA_GRADE], dist=96,
+    et.pecas_de_parede(f, (0, 0, W, H), [JANELA_QUEBRADA, TAPECARIA, ESCUDO, JANELA_QUEBRADA, QUADROS], dist=96,
                        acima=(28, 36, 44, 56, 72, 96, 128))
     # poco da torre E (entre a rajada 4 e a rajada 1 nao ha lance): quadros pendurados em alturas
     # diferentes, sem piso perto (pecas_de_parede so olha acima dos pisos)
     for x, y, tipo in [(meio(7), px(33), TAPECARIA), (meio(12), px(42), RETRATO),
                        (meio(8), px(52), ESCUDO), (meio(12), px(60), TAPECARIA),
-                       (meio(7), px(67), JANELA_GRADE)]:
+                       (meio(7), px(67), JANELA_QUEBRADA)]:
         et.tenta(f, x, y, tipo)
     et.correntes(f, [(meio(10), px(26)), (meio(13), px(26)), (meio(23), px(17)), (meio(28), px(17)),
                      (meio(6), px(2)), (meio(26), px(2))], maximo=7)

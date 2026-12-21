@@ -41,7 +41,7 @@ func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
 		"CONTINUAR": _continuar, "JOGAR": _abrir.bind("levels"), "APAGAR PROGRESSO": _pedir_novo_jogo,
 		"SIM": _confirmar_novo_jogo, "NÃO": voltar,
 		"CRÉDITOS": _abrir.bind("credits"), "OPÇÕES": _abrir_opcoes,
-		"CONFIGURAÇÕES": _abrir_opcoes, "CONTROLES": _abrir_controles,
+		"CONTROLES": abrir_aba.bind(LayoutOpcoes.ABA_CONTROLES), "ÁLBUM": _abrir.bind("album"),
 		"PADRÃO": _config.restaurar_teclas_padrao, "SAIR": _sair, "VOLTAR": voltar,
 		"MENU": _ir_ao_menu,
 		# Fim de jogo recomeca a fase com vidas cheias (decisao D3).
@@ -51,9 +51,9 @@ func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
 	}
 	_voltas = {
 		"pause": _mudar.bind("playing"), "settings": _voltar_das_opcoes,
-		"controls": _voltar_para.bind("settings", "CONTROLES"),
+		"controls": _voltar_das_opcoes, "album": _voltar_para.bind("levels", "ÁLBUM"),
 		"levels": _voltar_para.bind("main", "JOGAR"),
-		"confirmar_novo": _voltar_para.bind("settings", "APAGAR PROGRESSO"),
+		"confirmar_novo": _voltar_para_a_aba_jogo.bind("APAGAR PROGRESSO"),
 		"credits": _voltar_dos_creditos, "gameover": _ir_ao_menu, "complete": _ir_ao_menu,
 	}
 
@@ -75,8 +75,15 @@ func voltar() -> bool:
 
 
 ## Clique ou confirmar num botao do layout: escolher tecla (CONTROLES), abrir sala (laboratorio),
-## jogar fase (FASES) ou a acao pelo texto.
+## jogar fase (FASES), aba de OPCOES, chapeu do album ou a acao pelo texto.
 func escolher(botao: Dictionary) -> void:
+	if botao.has("aba"):
+		_audio.play_sfx("confirm")
+		_escolher_aba(botao["aba"])
+		return
+	if botao.has("chapeu"):
+		_audio.play_sfx("confirm" if _progresso.vestir_chapeu(botao["chapeu"]) else "denied")
+		return
 	if botao.has("tecla"):
 		_audio.play_sfx("confirm")
 		_espera.tecla_esperando = botao["tecla"]
@@ -159,12 +166,32 @@ func _abrir(estado: String) -> void:
 ## Lembra de onde OPCOES foi aberta (pausa ou menu principal) para o VOLTAR.
 func _abrir_opcoes() -> void:
 	_estado.pause_origin = "pause" if _estado.game_state == "pause" else "main"
-	_abrir("settings")
+	abrir_aba(LayoutOpcoes.ABA_TELA)
 
 
-func _abrir_controles() -> void:
+## Abre a aba de OPCOES com a selecao no nome dela (as abas sao os primeiros botoes do layout).
+func abrir_aba(aba: int) -> void:
 	_espera.tecla_coluna = 0
-	_abrir("controls")
+	_estado.aba_opcoes = aba
+	_estado.game_state = LayoutOpcoes.estado_da_aba(aba)
+	_estado.ui_selection = aba
+
+
+## Aba do lado (dir = -1 ou 1), dando a volta.
+func trocar_aba(dir: int) -> void:
+	abrir_aba(posmod(_aba_aberta() + dir, LayoutOpcoes.NOMES.size()))
+
+
+## Aba confirmada ou clicada: abre; se ja era a aberta, desce para a primeira linha dela.
+func _escolher_aba(aba: int) -> void:
+	if aba != _aba_aberta():
+		abrir_aba(aba)
+		return
+	_estado.ui_selection = LayoutOpcoes.NOMES.size()
+
+
+func _aba_aberta() -> int:
+	return LayoutOpcoes.aba_ativa(_estado.game_state, _estado.aba_opcoes)
 
 
 func _mudar(estado: String) -> void:
@@ -181,13 +208,17 @@ func _voltar_das_opcoes() -> void:
 		_estado.game_state = "pause"
 		_estado.ui_selection = 2  # volta em cima de OPCOES da pausa
 		return
-	# a posicao de OPCOES muda com o progresso (JOGAR/CONTINUAR)
 	_voltar_para("main", "OPÇÕES")
+
+
+func _voltar_para_a_aba_jogo(label: String) -> void:
+	abrir_aba(LayoutOpcoes.ABA_JOGO)
+	selecionar_label(label)
 
 
 func _voltar_dos_creditos() -> void:
 	if not _estado.credits_after_ending:  # veio de OPCOES
-		_voltar_para("settings", "CRÉDITOS")
+		_voltar_para_a_aba_jogo("CRÉDITOS")
 		return
 	# veio do fim da cutscene: volta ao menu principal
 	_estado.credits_after_ending = false

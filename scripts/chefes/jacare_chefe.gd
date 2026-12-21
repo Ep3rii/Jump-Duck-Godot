@@ -15,6 +15,12 @@ extends Enemy
 ## harmful, hit, defeat, sombra_largura), o de plataforma (get_rect) e os da arena
 ## (comecar_luta, reiniciar_luta).
 
+## Tremor da camera (desliga em OPCOES > JOGO) quando ele leva golpe e quando crava a boca ou
+## bate num tronco, que sao os momentos do som "stomp" dos modulos.
+const TREMOR_PX := 2.0
+const TREMOR_QUADROS := 12
+const SOM_DE_PANCADA := "stomp"
+
 var corpo: CorpoJacare
 var nado: NadoJacare
 var mordida: MordidaJacare
@@ -90,6 +96,7 @@ func hit(damage: int = 1) -> void:
 		return
 	var estava := corpo.state
 	super(damage)
+	Game.sala.tremor.comecar(TREMOR_PX, TREMOR_QUADROS)
 	if hp > 0:
 		vida.ferir(estava)
 
@@ -133,7 +140,7 @@ func reiniciar_luta() -> void:
 
 # ------------------------------------------------------------------- montagem
 func _montar_modulos(agua: AguaFase) -> void:
-	var tocar_som := Game.audio.play_sfx
+	var tocar_som := _tocar_som_e_tremer
 	corpo = CorpoJacare.new(self, agua)
 	nado = NadoJacare.new(corpo, tocar_som)
 	mordida = MordidaJacare.new(corpo, tocar_som, _emitir_particulas, _listar_troncos)
@@ -161,6 +168,12 @@ func _atualiza_plataforma() -> void:
 		add_to_group("solid")
 	elif not por_cima and is_in_group("solid"):
 		remove_from_group("solid")
+
+
+func _tocar_som_e_tremer(nome: String) -> void:
+	Game.audio.play_sfx(nome)
+	if nome == SOM_DE_PANCADA:
+		Game.sala.tremor.comecar(TREMOR_PX, TREMOR_QUADROS)
 
 
 func _achar_pato() -> Player:

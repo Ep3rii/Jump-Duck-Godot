@@ -1,7 +1,10 @@
 """Fase 5 (fase4): O CORREDOR DO REI (ver a docstring do fases_torre.py)."""
 import itertools
 
+import enfeites_torre as et
 from fases_torre_partes.comum import F, estandartes, pena_escondida, saida
+from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, ESCUDO, ESTANTE, QUADROS, RETRATO,
+                                      TAPECARIA, VASO)
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
@@ -122,6 +125,15 @@ def _objetos(f, Y):
     saida(f, F)
 
 
+def _enfeita_corredor(f):
+    """Corredor de gala (pedido 2026-12-21): armaduras, estantes e vasos no chao, quadros, escudos
+    e tapecarias nas paredes; so por dentro da fachada."""
+    dentro = (px(FACHADA[1] + 2), 0, f.mapa.cols * 16, f.mapa.rows * 16)
+    et.pecas_de_chao(f, dentro, [ARMADURA, VASO, ESTANTE, CAIXOTES, VASO, BARRIL], passo=152, largura_min=6)
+    et.pecas_de_parede(f, dentro, [QUADROS, TAPECARIA, ESCUDO, QUADROS, RETRATO], dist=136)
+    et.teias(f, dentro, dist=320)
+
+
 def corredor_do_rei():
     f = Fase("fase4", 170 + DX4, 18, hora=3, andar=0, tema=6, tema_seguinte=7,
              tema_anterior=5, anterior_ate=px(FACHADA[0]))
@@ -138,5 +150,6 @@ def corredor_do_rei():
     # (15 = piso do corredor; da coluna 100 em diante: a segunda colina, perto do fim, longe da
     # escada que o pato sobe no comeco)
     pena_escondida(f, col_de=100, acima_de=15)
+    _enfeita_corredor(f)
     return f
 

@@ -17,6 +17,8 @@ extends RefCounted
 ##   direita com 'espelhado' (a peca fica a esquerda da origem). Aranha desce e sobe.
 ## - Velas (16x16) e Candelabro (18x40): CHAO; chamas tremendo; acendem o escuro como a tocha.
 ## - Estandarte do rei: pende da parede; a origem e o ponto de cima (onde ele fica preso).
+## - Quadros (24x24, 3 pinturas) e Janela quebrada (24x32, cortina ao vento): PAREDE. Vaso
+##   (16x20, 2) e Mesa com mapa (40x24): CHAO. Gaiola (20x32): TETO, balanca. (revisao_44)
 ## - Ameia (16x24, 2 desenhos; revisao_39_ameia.py): CHAO, parada; o parapeito do terraco.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
@@ -31,6 +33,8 @@ const TORRE_CHAO := {
 	TipoDecoracao.VELAS: ["cenario/velas", 16],
 	TipoDecoracao.CANDELABRO: ["cenario/candelabro", 16],
 	TipoDecoracao.AMEIA: ["cenario/ameia", 2],
+	TipoDecoracao.VASO: ["cenario/vaso", 2],
+	TipoDecoracao.MESA_MAPA: ["cenario/mesa_mapa", 1],
 }
 ## Pecas de parede (origem no meio da borda de cima): arte, quadros e fps (0 = parada).
 const TORRE_PAREDE := {
@@ -38,6 +42,9 @@ const TORRE_PAREDE := {
 	TipoDecoracao.RETRATO: ["cenario/retrato_rei", 1, 0.0],
 	TipoDecoracao.JANELA_GRADE: ["cenario/janela_grade", 16, 4.0],
 	TipoDecoracao.ESCUDO: ["cenario/escudo", 3, 0.0],
+	TipoDecoracao.QUADROS: ["cenario/quadros", 3, 0.0],
+	TipoDecoracao.JANELA_QUEBRADA: ["cenario/janela_quebrada", 16, 8.0],
+	TipoDecoracao.GAIOLA: ["cenario/gaiola", 16, 6.0],
 }
 const ARTE_ARMADURA := "cenario/armadura"
 const ARMADURA_MEIO := 12.0  # x do meio do pedestal no quadro de 30 px
@@ -64,6 +71,11 @@ const CAIXA_TORRE := {
 	TipoDecoracao.RETRATO: Rect2(-12, 0, 24, 30),
 	TipoDecoracao.JANELA_GRADE: Rect2(-12, 0, 24, 32),
 	TipoDecoracao.ESCUDO: Rect2(-14, 0, 28, 28),
+	TipoDecoracao.QUADROS: Rect2(-12, 0, 24, 24),
+	TipoDecoracao.JANELA_QUEBRADA: Rect2(-12, 0, 24, 32),
+	TipoDecoracao.VASO: Rect2(-8, -20, 16, 20),
+	TipoDecoracao.MESA_MAPA: Rect2(-20, -24, 40, 24),
+	TipoDecoracao.GAIOLA: Rect2(-10, 0, 20, 32),
 }
 const CAIXA_TOCHA := Rect2(-6, -16, 12, 20)
 

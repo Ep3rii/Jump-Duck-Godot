@@ -2,14 +2,14 @@ class_name Configuracoes
 extends RefCounted
 ## Configuracoes do jogador (user://jump_duck_settings.cfg): modo e tamanho da tela, volumes da
 ## musica e dos sons e as teclas escolhidas. Le, grava, aplica e ajusta pelas linhas de OPCOES.
-## O formato do arquivo (secoes "audio", "display", "teclas") nao pode mudar.
+## O formato do arquivo (secoes "audio", "display", "teclas", "jogo") nao pode mudar.
 
-## Linhas de OPCOES ajustaveis com esquerda/direita: TELA, TAMANHO, MUSICA, SONS (nessa ordem).
-const SETTINGS_ADJUST_ROWS := 4
+## Linhas de OPCOES ajustaveis com esquerda/direita (campo "ajuste" de LayoutOpcoes).
 const LINHA_TELA := 0
 const LINHA_TAMANHO := 1
 const LINHA_MUSICA := 2
 const LINHA_SONS := 3
+const LINHA_TREMOR := 4
 ## Ordem dos modos na linha TELA.
 const MODOS_DE_TELA: Array[String] = ["windowed", "fullscreen", "borderless"]
 const VOLUME_MAXIMO := 10
@@ -22,6 +22,7 @@ var resolution_index: int = RESOLUCAO_PADRAO
 var music_volume: int = VOLUME_PADRAO
 var sfx_volume: int = VOLUME_PADRAO
 var screen_mode: String = "fullscreen"  # fullscreen | borderless | windowed
+var tremor_camera: bool = true  # a camera treme nas pancadas dos chefes
 
 var _teclas: MapaTeclas
 var _tela: TelaJanela
@@ -50,6 +51,7 @@ func carregar(no_editor: bool) -> void:
 	screen_mode = str(cfg.get_value("display", "mode", screen_mode))
 	resolution_index = clampi(int(cfg.get_value("display", "resolution", RESOLUCAO_PADRAO)), 0,
 		TelaJanela.TAMANHOS.size() - 1)
+	tremor_camera = bool(cfg.get_value("jogo", "tremor_camera", true))
 	_teclas.carregar_de(cfg)
 
 
@@ -59,6 +61,7 @@ func salvar() -> void:
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("display", "mode", screen_mode)
 	cfg.set_value("display", "resolution", resolution_index)
+	cfg.set_value("jogo", "tremor_camera", tremor_camera)
 	_teclas.gravar_em(cfg)
 	ArquivoCfg.gravar(cfg, settings_path)
 
@@ -94,6 +97,8 @@ func ajustar(linha: int, dir: int) -> void:
 			sfx_volume = clampi(sfx_volume + dir, 0, VOLUME_MAXIMO)
 			aplicar()
 			_tocar_sfx.call("flower")  # amostra do volume escolhido
+		LINHA_TREMOR:
+			tremor_camera = not tremor_camera
 	salvar()
 
 

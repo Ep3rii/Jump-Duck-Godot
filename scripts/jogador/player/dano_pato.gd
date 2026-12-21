@@ -57,6 +57,7 @@ func tomar_dano(source_x: float = NAN) -> void:
 	if _partida.debug_invincible:
 		return
 	_partida.player_lives = maxi(0, _partida.player_lives - 1)
+	_partida.machucou_na_fase = true
 	c.state_timer = 0
 	c.player_state = "dead" if _partida.player_lives == 0 else "hurt"
 	c.knockback_dir = 0

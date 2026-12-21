@@ -223,7 +223,8 @@ func _draw() -> void:
 		return
 	if cenario == 1:
 		var dourado := "dourado" in _pecas
-		TorrePorDentro.desenhar(v, hora, andar, dourado, _enfeites.pontos_na_tela(v, dourado))
+		TorrePorDentro.desenhar(v, hora, andar, TorrePorDentro.arte_da_parede(_pecas), dourado,
+			_enfeites.pontos_na_tela(v, dourado))
 		return
 	_ceu_aberto.hora = hora
 	_ceu_aberto.pecas = _pecas

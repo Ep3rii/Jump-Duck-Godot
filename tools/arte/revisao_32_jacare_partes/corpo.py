@@ -2,7 +2,7 @@
 from itertools import product
 
 from pixelkit.canvas import Canvas
-from revisao_32_jacare_partes.cores import BARRIGA, JV, PLACA
+from revisao_32_jacare_partes.cores import BARRIGA, JV_L, PLACA
 from revisao_32_jacare_partes.boca import miolo_da_boca
 from revisao_32_jacare_partes.medidas import B, H, HX, PLAT_X0, PLAT_X1, PLAT_Y, PONTA, W
 from revisao_32_jacare_partes.perfis import base_mandibula, perfil_corpo, topo_cabeca
@@ -93,7 +93,7 @@ def _cristas(cv, p, tops):
         if no_dorso and p.dano >= 2 and x == CRISTA_LASCADA:
             larg = 1
         for k, a in product(range(larg), range(alt)):
-            poe(cv, xx + k, tops[xx] - 1 - a, JV, "corpo")
+            poe(cv, xx + k, tops[xx] - 1 - a, JV_L, "corpo")
 
 
 def _patas(cv, p):
