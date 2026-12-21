@@ -6,7 +6,7 @@ ela fica parada fora de 'alcance' e o pato esta em 'lado'.
 
 Tabela de cada fase: (no, caixas, alcance (x, y, w, h), lado (x, y, w, h)). O alcance acaba onde a
 caixa encosta na parede (parede - 8 + 1): 1 px a mais e ela ja esta apoiada em cima."""
-from brejo_fases_partes.texto_cena import garante_ext, poe_no
+from nos_da_cena import garante_ext, poe_no
 
 GUARDA = "res://scripts/objetos/guarda_caixas.gd"
 

@@ -1,13 +1,20 @@
 class_name SecaoFase3
 extends RefCounted
 ## Fase 4 do jogo (id fase3): arena do mini-chefe jacare, troncos, salto e mordida.
-## A mordida presa no tronco, os pisoes e a saida ficam em SecaoFase3Derrota.
+## O caminho ate a arena fica em SecaoFase3Caminho; a mordida presa no tronco, os pisoes e a saida, em
+## SecaoFase3Derrota.
+
+## Quanto a arena andou para a direita quando a fase cresceu (2026-12-21); a luta e a mesma, entao as
+## posicoes dos testes dela continuam as antigas, somadas a isto.
+const X0 := 4672.0
+const COLUNAS := 292
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
 var comandos: ComandosTeste
 var mundo: MundoTeste
 var torre: ConferenciaTorreTeste
+var _caminho: SecaoFase3Caminho
 var _derrota: SecaoFase3Derrota
 var _fases: SecaoFase3FasesDeVida
 var _jacare: Node2D
@@ -21,12 +28,14 @@ func _init(contexto: ContextoTeste) -> void:
 	comandos = contexto.comandos
 	mundo = contexto.mundo
 	torre = contexto.torre
+	_caminho = SecaoFase3Caminho.new(contexto)
 	_derrota = SecaoFase3Derrota.new(contexto)
 	_fases = SecaoFase3FasesDeVida.new(contexto)
 
 
 func rodar() -> void:
 	_fase_carregada()
+	await _caminho.rodar()
 	await _arena_do_jacare()
 	_lago_de_portao_a_portao()
 	await _entrada_fecha_a_arena()
@@ -41,13 +50,13 @@ func rodar() -> void:
 
 func _fase_carregada() -> void:
 	print("-- fase 3 (mini-chefe jacare)")
-	verifica.check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 1, "fase 3 carregada com 1 flor (sem as do fundo dos lagos)")
+	verifica.check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 6, "fase 4 carregada com 6 flores")
 	verifica.check(mundo.flores_debaixo_dagua() == 0, "nenhuma flor no fundo dos lagos")
 	verifica.check(mundo.node("Fundo").tema == TemasFundo.Tema.BREJO_FUNDO and mundo.node("Fundo").has_node("Torre"),
 		"fase 4: brejo fundo, torre perto")
 	verifica.check((mundo.node("Ambiente") as Ambiente).tipo == TipoAmbiente.Tipo.BREJO, "a arena do jacare e brejo (vaga-lumes, nevoa)")
-	var troncos := arvore.get_nodes_in_group("tronco_boiando")
-	verifica.check(troncos.size() == 5 and troncos.all(func(t): return t.tiles_w == 2),
+	var troncos := arvore.get_nodes_in_group("tronco_boiando").filter(func(t: Node) -> bool: return t.name.begins_with("TroncoArena"))
+	verifica.check(troncos.size() == 5 and troncos.all(func(t: Node) -> bool: return t.tiles_w == 2),
 		"cinco troncos pequenos (2 blocos) boiando na arena")
 	verifica.check(not mundo.node("Fundo").has_node("Celeiro"),
 		"pantano do jacare sem celeiro de fundo (ele boiaria atras da agua)")
@@ -58,9 +67,9 @@ func _fase_carregada() -> void:
 func _arena_do_jacare() -> void:
 	_jacare = mundo.node("Entidades/JacareGigante")
 	_arena = mundo.node("Mecanicas/ArenaChefe")
-	for j in [mundo.node("Entidades/Jacare1"), mundo.node("Entidades/Jacare2")]:
-		j.set_physics_process(false)
-		j.position = Vector2(-500, 0)
+	for inimigo: Node2D in arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e != _jacare):
+		inimigo.set_physics_process(false)
+		inimigo.position = Vector2(-500, 0)
 	await comandos.frames(5)
 	verifica.check(_arena != null and _arena.portoes_invisiveis and _arena.portoes.entrada.size() == 1 and _arena.portoes.saida.size() == 1,
 		"arena do jacare com barreira invisivel na entrada e na saida")
@@ -72,7 +81,7 @@ func _arena_do_jacare() -> void:
 	verifica.check(is_equal_approx(_arena.portoes_entrada[0].x + 8.0 - meio, meio - (_arena.portoes_saida[0].x + 8.0))
 		and is_equal_approx(_jacare.corpo.water.get_rect().get_center().x, meio),
 		"portoes e lago espelhados em volta do meio da arena")
-	verifica.check(not _arena.retangulo.grow(64.0).has_point(mundo.node("Itens/Checkpoint1").position),
+	verifica.check(not _arena.retangulo.grow(64.0).has_point(mundo.node("Itens/Checkpoint6").position),
 		"checkpoint antes da arena, com folga da margem de deteccao (o pato reaparece fora dela)")
 	verifica.check(_jacare.corpo.state == "espera" and _arena.ciclo.estado == "aberta" and not Game.sala.camera_limit.has_area(),
 		"chefe espera e a arena esta aberta")
@@ -82,8 +91,8 @@ func _lago_de_portao_a_portao() -> void:
 	# o lago vai de portao a portao (sem canto seco): o corpo do chefe nunca entra num portao
 	# (senao o portao espera para sempre), mas colado no portao o pato continua ao alcance
 	var nado: Rect2 = _jacare.corpo.water.get_rect()
-	verifica.check(nado == Rect2(816, 304, 480, 80), "lago de portao a portao (%s)" % [nado])
-	for cel in [Vector2i(51, 19), Vector2i(52, 19), Vector2i(79, 19), Vector2i(80, 19)]:
+	verifica.check(nado == Rect2(X0 + 816.0, 304, 480, 80), "lago de portao a portao (%s)" % [nado])
+	for cel in [51, 52, 79, 80].map(func(c: int) -> Vector2i: return Vector2i(COLUNAS + c, 19)):
 		verifica.check((mundo.node("Terreno") as TileMapLayer).get_cell_source_id(cel) == -1, "sem canto seco no lago (celula %s vazia)" % [cel])
 	var mais_esq: float = _jacare.corpo.clamp_x(nado.position.x) - _jacare.corpo.HALF_W
 	var mais_dir: float = _jacare.corpo.clamp_x(nado.end.x) + _jacare.corpo.HALF_W
@@ -95,7 +104,7 @@ func _lago_de_portao_a_portao() -> void:
 	var sem_barranco := true
 	for col in [50, 51, 80, 81]:
 		for lin in 16:
-			sem_barranco = sem_barranco and terreno.get_cell_source_id(Vector2i(col, lin)) == -1
+			sem_barranco = sem_barranco and terreno.get_cell_source_id(Vector2i(COLUNAS + col, lin)) == -1
 	verifica.check(sem_barranco, "sem barrancos de terra sobre a entrada e a saida")
 	verifica.check(mundo.node("Decoracao/JuncoBarrancoEntrada") != null and mundo.node("Decoracao/JuncoBarrancoSaida") != null,
 		"juncos ao pe dos barrancos da entrada e da saida")
@@ -103,7 +112,7 @@ func _lago_de_portao_a_portao() -> void:
 
 func _entrada_fecha_a_arena() -> void:
 	# entrar pela entrada fecha a arena atras do pato; a camera so mostra a lagoa
-	mundo.reset_player(Vector2(838, 304))
+	mundo.reset_player(Vector2(X0 + 838.0, 304))
 	await comandos.frames(3)
 	verifica.check(_arena.ciclo.fechada() and Game.sala.camera_limit == _arena.retangulo, "pato passou da entrada: arena fecha")
 	await comandos.frames(45)
@@ -124,7 +133,7 @@ func _entrada_fecha_a_arena() -> void:
 func _ciclo_sozinho() -> void:
 	# ciclo completo sozinho (pato invencivel nadando longe da ponta do tronco: o bote crava)
 	Game.partida.debug_invincible = true
-	mundo.reset_player(Vector2(842, 310))
+	mundo.reset_player(Vector2(X0 + 842.0, 310))
 	var seen := {}
 	for i in 1500:
 		await comandos.frames(1)
@@ -144,9 +153,9 @@ func _ciclo_sozinho() -> void:
 ## da mordida que erra (preso) ou da investida que bate num tronco (tonto).
 func _salto_errado_nao_abre() -> void:
 	print("-- salto errado: segue o ciclo, sem abertura")
-	mundo.reset_player(Vector2(842, 310))
-	_jacare.position = Vector2(1100, _jacare.position.y)
-	_jacare.corpo.target_x = 1100.0
+	mundo.reset_player(Vector2(X0 + 842.0, 310))
+	_jacare.position = Vector2(X0 + 1100.0, _jacare.position.y)
+	_jacare.corpo.target_x = X0 + 1100.0
 	_jacare.corpo.leaps_left = 2
 	_jacare.ciclo.force_state("aviso", 1)
 	var vidas := Game.partida.player_lives
@@ -167,16 +176,16 @@ func _salto_errado_nao_abre() -> void:
 func _troncos_boiando() -> void:
 	print("-- troncos boiando")
 	var tronco: TroncoBoiando = mundo.node("Mecanicas/TroncoArena1")
-	mundo.reset_player(Vector2(880, 280))
+	mundo.reset_player(Vector2(X0 + 880.0, 280))
 	await comandos.frames(30)
 	verifica.check(absf(mundo.player().position.y - (tronco.position.y - 6.0)) <= 2.0 and mundo.player().corpo.swim == "none",
 		"o pato para em cima do tronco boiando (y=%.0f)" % mundo.player().position.y)
 	verifica.check(tronco.afundado_px >= 1, "o tronco afunda um pouco com o pato em cima")
 	# salto acerta quem esta no tronco (parado em cima dele: pousando, contaria como pisao)
-	mundo.reset_player(Vector2(880, 298))
+	mundo.reset_player(Vector2(X0 + 880.0, 298))
 	await comandos.frames(20)
-	_jacare.position = Vector2(880, _jacare.position.y)
-	_jacare.corpo.target_x = 880.0
+	_jacare.position = Vector2(X0 + 880.0, _jacare.position.y)
+	_jacare.corpo.target_x = X0 + 880.0
 	_jacare.corpo.leaps_left = 1
 	_jacare.ciclo.force_state("aviso", 1)
 	await comandos.frames(80)
@@ -185,7 +194,7 @@ func _troncos_boiando() -> void:
 
 func _pisao_so_na_abertura() -> void:
 	print("-- pisao so vale nas aberturas (preso ou tonto)")
-	mundo.reset_player(Vector2(1000, 230))  # (no vao entre os troncos 2 e 3)
+	mundo.reset_player(Vector2(X0 + 1000.0, 230))  # (no vao entre os troncos 2 e 3)
 	_jacare.ciclo.force_state("mordida_aviso", 999)  # (vai para a ponta do tronco mais perto do pato)
 	_jacare.position.y = _jacare.corpo.surface()
 	await comandos.frames(2)
@@ -207,8 +216,8 @@ func _pisao_so_na_abertura() -> void:
 	verifica.check(_jacare.hp == 5, "submerso o golpe nao conta")
 
 	# mordida pega quem nada perto
-	mundo.reset_player(Vector2(1110, 310))
-	_jacare.position = Vector2(1080, _jacare.position.y)
+	mundo.reset_player(Vector2(X0 + 1110.0, 310))
+	_jacare.position = Vector2(X0 + 1080.0, _jacare.position.y)
 	_jacare.corpo.dir = 1
 	_jacare.ciclo.force_state("mordida_aviso", 5)
 	await comandos.frames(30)
@@ -217,7 +226,7 @@ func _pisao_so_na_abertura() -> void:
 
 func _sem_canto_seguro() -> void:
 	# sem canto seguro: colado no portao da entrada o salto (so vertical) ainda pega o pato
-	mundo.reset_player(Vector2(823, 310))
+	mundo.reset_player(Vector2(X0 + 823.0, 310))
 	_jacare.position = Vector2(_jacare.corpo.clamp_x(0.0), _jacare.position.y)
 	_jacare.corpo.target_x = _jacare.position.x
 	_jacare.corpo.leaps_left = 1
@@ -232,11 +241,11 @@ func _sem_canto_seguro() -> void:
 			so_vertical = so_vertical and _jacare.position.x == x_salto
 		elif saltou:
 			break  # caiu na agua: dali ele nada para a mordida
-	verifica.check(saltou and so_vertical and x_salto == 850.0, "o salto no canto e so vertical (x=%.0f)" % _jacare.position.x)
+	verifica.check(saltou and so_vertical and x_salto == X0 + 850.0, "o salto no canto e so vertical (x=%.0f)" % _jacare.position.x)
 	verifica.check(Game.partida.player_lives == Game.partida.max_lives - 1, "colado no portao da entrada o salto acerta o pato")
 	# e colado no portao da saida a mordida normal (bote de 10 px) alcanca
-	mundo.reset_player(Vector2(1288, 310))
-	_jacare.position = Vector2(1242, _jacare.position.y)
+	mundo.reset_player(Vector2(X0 + 1288.0, 310))
+	_jacare.position = Vector2(X0 + 1242.0, _jacare.position.y)
 	_jacare.corpo.dir = 1
 	_jacare.ciclo.force_state("mordida_aviso", 1)
 	await comandos.frames(30)

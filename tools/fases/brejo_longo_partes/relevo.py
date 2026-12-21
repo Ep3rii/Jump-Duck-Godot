@@ -67,9 +67,9 @@ PASSARELAS = [
     ("Telhado1", 259, 5, 7, "telhado"), ("PassarelaD", 266, 3, 6, "tabuas"),
     ("PassarelaE", 272, 5, 6, "tabuas"), ("PassarelaF", 282, 9, 5, "tabuas"),
 ]
-# tabuas podres de 2 blocos: (no, coluna, altura do topo)
-PODRES = [("TabuaPodre1", 206, 3), ("TabuaPodre2", 210, 3), ("TabuaPodre3", 226, 5), ("TabuaPodre4", 279, 6),
-          ("TabuaPodre5", 293, 3), ("TabuaPodre6", 297, 2)]
+# tabuas podres de 2 blocos: (no, coluna, altura do topo, material)
+QUE_CAEM = [("TabuaPodre1", 206, 3, "madeira"), ("TabuaPodre2", 210, 3, "madeira"), ("TabuaPodre3", 226, 5, "madeira"),
+            ("TabuaPodre4", 279, 6, "madeira"), ("TabuaPodre5", 293, 3, "madeira"), ("TabuaPodre6", 297, 2, "madeira")]
 
 # caverna do canal: teto de lama (colunas, altura do vao) e as paredes que descem dentro da agua
 CAVERNA = (315, 408)
@@ -78,6 +78,9 @@ VAO_DA_CAVERNA = 5
 PAREDOES = [(325, 326, 2), (333, 336, 2), (344, 346, 3), (379, 380, 3), (387, 389, 3)]
 # penumbra (FundoFase.trecho_escuro): comeca, inteira de, inteira ate, claro de novo (colunas)
 PENUMBRA = (305, CAVERNA[0], CAVERNA[1] + 1, 418)
+ENSINA_A_MERGULHAR = True  # o primeiro mergulho e curto
+# beiras de lago altas demais de proposito: o que passa por elas
+SAIDA_COM_AJUDA = {236: "passarelas da aldeia", 259: "caixa boiando"}
 
 
 def linha(altura):

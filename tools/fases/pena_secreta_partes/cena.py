@@ -1,6 +1,6 @@
 """Escreve na cena a ParedeFalsa (scenes/parede_falsa.tscn: no jogo ela tira as celulas da camada
 solida e as desenha na frente do pato, sem colisao) e a pena dourada."""
-from brejo_fases_partes.texto_cena import garante_ext, poe_no, pos
+from nos_da_cena import garante_ext, poe_no, pos
 
 PAREDE = "res://scenes/parede_falsa.tscn"
 PENA = "res://scenes/pena_dourada.tscn"

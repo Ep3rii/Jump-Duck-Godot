@@ -15,7 +15,7 @@ extends Node
 ## Total de check() de uma rodada completa. Se no fim houver menos, alguma secao abortou no meio
 ## (erro de script dentro de um await, no ausente...) e o resto dela nao rodou: acusa como falha.
 ## Atualize ao criar ou remover testes.
-const ESPERADOS := 978
+const ESPERADOS := 1003
 ## Vigia: se um await nunca voltar (teste travado), sai com erro depois deste tempo (s).
 const VIGIA_SEGUNDOS := 1500.0
 ## Secoes que rodam na fase de testes (FIXTURE), antes das fases de verdade.

@@ -18,10 +18,19 @@ extends Node2D
 ## treme 1 px (o jacare se debatendo e puxando), levando junto quem esta em cima; mordido(false)
 ## solta e ele volta a boiar como antes. pato_em_cima() diz se o pato esta parado nele (o bote do
 ## chefe acerta quem ficou no tronco).
+##
+## PARTIDO (emboscada_jacare.gd): partir() racha o tronco em dois; ele deixa de ser solido, afunda e
+## volta a boiar depois de VOLTA_QUADROS, quando nada estiver no lugar.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
+const Solids := preload("res://scripts/nucleo/solids.gd")
+
 const ARTE := "tronco_boiando"
+## 16 quadros por metade: linha 0 a esquerda, 1 a direita (tools/arte/revisao_48_territorio.py).
+const ARTE_PARTIDO := "tronco_partido"
+const PARTIR_QUADROS := 32
+const VOLTA_QUADROS := 300
 const QUADROS := 16
 const FPS := 8.0
 const LINHA_AGUA := 10.0  # linha do quadro na superficie
@@ -65,6 +74,7 @@ var _passo := 0
 var _time := 0.0
 var _q := -1
 var _mordido := false
+var _partido := 0  # quadros ate voltar (0 = inteiro)
 var _tremor := 0  # quadros de fisica desde que foi mordido (ritmo do tremor)
 
 
@@ -103,6 +113,29 @@ func mordido(on: bool) -> void:
 
 func esta_mordido() -> bool:
 	return _mordido
+
+
+## A boca se fechou nele: racha, larga quem estava em cima e some por uns segundos.
+func partir() -> void:
+	mordido(false)
+	_partido = VOLTA_QUADROS
+	remove_from_group("solid")
+	queue_redraw()
+
+
+func esta_partido() -> bool:
+	return _partido > 0
+
+
+func _passo_partido() -> void:
+	_partido = maxi(1, _partido - 1)
+	queue_redraw()
+	if _partido > 1 or Solids.corpo_em(get_tree(), get_rect()):
+		return
+	_partido = 0
+	_afundado = 0
+	position.y = _origin.y
+	add_to_group("solid")
 
 
 ## O pato (vivo) esta parado em cima do tronco?
@@ -146,6 +179,9 @@ func _physics_process(_delta: float) -> void:
 	last_delta = Vector2.ZERO
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
+	if esta_partido():
+		_passo_partido()
+		return
 	var riders := _riders()
 	var alvo := afunda_px if not riders.is_empty() else 0
 	if _mordido:
@@ -175,6 +211,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if esta_partido():
+		_desenhar_partido()
+		return
 	if not Sprites.has_art(ARTE):
 		draw_rect(Rect2(0, TOPO, 16.0 * tiles_w, ALTURA), Color("733e39"))
 		return
@@ -190,3 +229,12 @@ func _draw() -> void:
 		var q := posmod(q0 + i * 5, QUADROS)
 		draw_texture_rect_region(Sprites.art(ARTE), Rect2(i * 16.0, -LINHA_AGUA, 16.0, 16.0),
 			Rect2(q * 16.0, linha * 16.0, 16.0, 16.0))
+
+
+func _desenhar_partido() -> void:
+	var quadro := (VOLTA_QUADROS - _partido) * QUADROS / PARTIR_QUADROS
+	if quadro >= QUADROS:
+		return
+	for metade in 2:
+		draw_texture_rect_region(Sprites.art(ARTE_PARTIDO), Rect2(metade * 16.0 * (tiles_w - 1), -LINHA_AGUA, 16.0, 16.0),
+			Rect2(quadro * 16.0, metade * 16.0, 16.0, 16.0))

@@ -16,9 +16,10 @@ func rodar() -> void:
 func _recordes_das_fases_refeitas() -> void:
 	print("-- save antigo: recordes das fases refeitas")
 	var rec := {"score": 80, "stars": 2, "time": 50.0}
-	# versao 9 refez o brejo (fase2); a 8 refez o caminho (fase1); a 7 encurtou a fazenda (tutorial); a 6 refez o jacare (fase3), o poco (fase8) e o topo; a 5 refez tudo menos o brejo
+	# versao 10 refez o caminho ate o jacare (fase3); a 9 refez o brejo (fase2); a 8 refez o caminho (fase1); a 7 encurtou a fazenda (tutorial); a 6 refez o jacare (fase3), o poco (fase8) e o topo; a 5 refez tudo menos o brejo
 	# (fase2); a 4 ja tinha refeito o brejo
-	for caso in [[8, ["tutorial", "fase1", "fase4", "fase_final"], ["fase2"]],
+	for caso in [[9, ["tutorial", "fase1", "fase2", "fase4", "fase_final"], ["fase3"]],
+			[8, ["tutorial", "fase1", "fase4", "fase_final"], ["fase2"]],
 			[7, ["tutorial", "fase4", "fase_final"], ["fase1", "fase2"]],
 			[6, ["fase4", "fase_final"], ["tutorial", "fase1", "fase2"]],
 			[5, ["fase4", "fase5", "fase6", "fase7"], ["fase1", "fase2", "fase_final"]],
@@ -28,7 +29,7 @@ func _recordes_das_fases_refeitas() -> void:
 		var cfg := ConfigFile.new()
 		cfg.set_value("progress", "versao", caso[0])
 		cfg.set_value("progress", "unlocked", 9)
-		cfg.set_value("progress", "best", {"tutorial": rec, "fase1": rec, "fase2": rec, "fase4": rec, "fase5": rec,
+		cfg.set_value("progress", "best", {"tutorial": rec, "fase1": rec, "fase2": rec, "fase3": rec, "fase4": rec, "fase5": rec,
 			"fase6": rec, "fase7": rec, "fase_final": rec})
 		cfg.save(Game.progresso.save_path)
 		Game.progresso.best = {}

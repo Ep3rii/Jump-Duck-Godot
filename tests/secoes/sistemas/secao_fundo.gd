@@ -54,13 +54,13 @@ func _procurar_parallax(pasta: String, achados: Array[String]) -> void:
 func _nuvens_pelo_clima() -> void:
 	print("-- fundo: nuvens pelo clima")
 	var quantas := {}
-	for clima: String in ["", "folhas", "chuva"]:
+	for clima: String in ["", "folhas", "chuva", "temporal"]:
 		var camadas := CeuFundo.montar(TemasFundo.do_tema(TemasFundo.Tema.FAZENDA), clima, FAIXA, ALTO)
 		quantas[clima] = _camada(camadas, "Nuvens").get_used_cells().size()
-		verifica.check((_camada(camadas, "Astro") == null) == (clima == "chuva"), "clima '%s': sol so sem chuva" % clima)
+		verifica.check((_camada(camadas, "Astro") == null) == (clima in ["chuva", "temporal"]), "clima '%s': sol so sem chuva" % clima)
 		for camada in camadas:
 			camada.free()
-	verifica.check(quantas[""] > 0 and quantas["folhas"] > quantas[""] and quantas["chuva"] > quantas["folhas"],
+	verifica.check(quantas[""] > 0 and quantas["folhas"] > quantas[""] and quantas["chuva"] > quantas["folhas"] and quantas["temporal"] == quantas["chuva"],
 		"aberto < ventoso < chuva em nuvens (%s)" % [quantas])
 
 

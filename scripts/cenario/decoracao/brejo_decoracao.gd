@@ -15,6 +15,7 @@ extends RefCounted
 ## - Casa de palafita: 2 desenhos (0 inteira, 1 so as paredes, para o telhado que e uma Passarela);
 ##   origem no pe (meio). Lampiao: poste no chao. Vaga-lumes: nuvem parada no ar, origem no meio de
 ##   baixo; no canal escuro ela marca onde da para respirar. Os dois acendem (TochaDecoracao).
+## - Ossos (3 desenhos) e tronco mordido (2, com a marca dos dentes): no chao; origem no pe (meio).
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const QUADROS := PecaDecoracao.QUADROS
@@ -38,6 +39,10 @@ const ARTE_LAMPIAO := "cenario/lampiao"
 const FPS_LAMPIAO := 10.0
 const ARTE_VAGALUMES := "cenario/vagalumes"
 const FPS_VAGALUMES := 6.0
+const ARTE_OSSOS := "cenario/ossos"
+const DESENHOS_OSSOS := 3
+const ARTE_TRONCO_MORDIDO := "cenario/tronco_mordido"
+const DESENHOS_TRONCO_MORDIDO := 2
 const ARTE_MANGUE_TRONCO := "cenario/mangue_tronco"
 const ARTE_MANGUE_BASE := "cenario/mangue_base"
 ## Copa no alto do tronco (tools/arte/revisao_31_mangue_copa.py, 16 quadros de 80x44): o meio
@@ -60,6 +65,8 @@ func desenhadores() -> Dictionary:
 		TipoDecoracao.CASA_PALAFITA: casa_palafita,
 		TipoDecoracao.LAMPIAO: lampiao,
 		TipoDecoracao.VAGALUMES: vagalumes,
+		TipoDecoracao.OSSOS: ossos,
+		TipoDecoracao.TRONCO_MORDIDO: tronco_mordido,
 	}
 
 
@@ -91,6 +98,15 @@ func lampiao(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 
 func vagalumes(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_VAGALUMES, QUADROS, peca.quadro(FPS_VAGALUMES))
+
+
+func ossos(canvas: CanvasItem, peca: PecaDecoracao) -> void:
+	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_OSSOS, DESENHOS_OSSOS, peca.variacao_de(DESENHOS_OSSOS))
+
+
+func tronco_mordido(canvas: CanvasItem, peca: PecaDecoracao) -> void:
+	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_TRONCO_MORDIDO, DESENHOS_TRONCO_MORDIDO,
+		peca.variacao_de(DESENHOS_TRONCO_MORDIDO))
 
 
 func vitoria_regia(canvas: CanvasItem, peca: PecaDecoracao) -> void:

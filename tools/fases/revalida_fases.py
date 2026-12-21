@@ -16,11 +16,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from caminho_longo_partes.relevo import PLATAFORMAS, pe  # noqa: E402
+from jacare_longo_partes.relevo import ARENA_ANDOU  # noqa: E402
 from revalida_pulos_partes.alcanca import alcanca  # noqa: E402
 from revalida_pulos_partes.mundo import Mundo  # noqa: E402
 from revalida_pulos_partes.relatorio import relatorio  # noqa: E402
 
 T = 16
+ARENA = ARENA_ANDOU * T  # quanto a arena do jacare andou para a direita
 
 
 def caixa(x, pe):
@@ -107,17 +109,17 @@ def fase3(erros):
     m = Mundo.da_cena("fase3")
     print("== fase3 (arena do jacare)")
     lig = []
-    # arena (agua 816..1296): cinco troncos de 32 px com 48 px de agua entre eles (topo 298). A
+    # arena (agua 816..1296, mais ARENA): cinco troncos de 32 px com 48 px de agua entre eles (topo 298). A
     # mordida presa no tronco pede pular do tronco mordido para o vizinho e voltar para pisar no
     # jacare preso (o dorso dele fica rente ao topo do tronco).
-    troncos = (864, 944, 1024, 1104, 1184)
-    passagens = [("margem esquerda -> tronco 1", (800, 304), (866, 298, 894), [], True)]
+    troncos = tuple(ARENA + x for x in (864, 944, 1024, 1104, 1184))
+    passagens = [("margem esquerda -> tronco 1", (ARENA + 800, 304), (ARENA + 866, 298, ARENA + 894), [], True)]
     for i, (a, b) in enumerate(zip(troncos, troncos[1:])):
         passagens.append(("tronco %d -> tronco %d" % (i + 1, i + 2), (a + 28, 298), (b + 2, 298, b + 30), [], True))
         passagens.append(("tronco %d -> tronco %d" % (i + 2, i + 1), (b + 4, 298), (a + 2, 298, a + 30), [], True))
     passagens += [
-        ("tronco 5 -> margem direita (vao 80)", (1212, 298), (1298, 304, 1420), [], True),
-        ("nadando -> tronco 3", (1008, 310), (1026, 298, 1054), [], True),
+        ("tronco 5 -> margem direita (vao 80)", (ARENA + 1212, 298), (ARENA + 1298, 304, ARENA + 1420), [], True),
+        ("nadando -> tronco 3", (ARENA + 1008, 310), (ARENA + 1026, 298, ARENA + 1054), [], True),
     ]
     for (p, x, y, rot) in confere_passagens(m, passagens, erros):
         lig.append(_lig(p, (x, y), rot))
@@ -126,17 +128,21 @@ def fase3(erros):
 
 # ------------------------------------------------------------------ principal
 FASES = {"tutorial": tutorial, "fase1": fase1, "fase3": fase3}
+# a busca ate a saida nao conhece passarelas nem mergulhos: aqui so se conferem os pulos da arena (o caminho
+# e testado no jogo, em tests/secoes/fases/secao_fase3_caminho.gd)
+SO_PASSAGENS = ("fase3",)
 
 
 def roda(fase, erros):
-    m, lig = FASES[fase](erros)
+    _, lig = FASES[fase](erros)
+    if fase in SO_PASSAGENS:
+        return
     _, b, cam = relatorio(fase, lig)
     if cam is None:
         erros.append("%s: saida nao alcancada sem dano" % fase)
         print("trechos alcancados:")
         for i in range(len(b.trechos)):
             print("  ", i, b.descreve(i))
-    return b
 
 
 def main():

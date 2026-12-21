@@ -28,7 +28,7 @@ mudou na reforma (ver "Reforma da torre").
 | 1 | **A FAZENDA** (`scenes/tutorial.tscn`) | Fazenda (3264 px desde 21/12/2026) | movimento (andar, pulo, pulo duplo, descer por degraus, nadar) e caixas (empurrar o feno, carregar por cima do murinho, caixa + pulo duplo, arremessar); 6 flores; só 2 placas, de história | raposas |
 | 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (7040 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, plataformas móveis (na horizontal e na vertical), uma caixa e depois duas empilhadas | raposas e cobras |
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (6720 px desde 21/12/2026) | **nadar** (novo), troncos boiando, mergulho por baixo das raízes de mangue, palafitas com tábuas podres, caixa que boia, canal em penumbra | 7 jacarés e 2 cobras |
-| 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre | nadar, raízes de mangue submersas, arena aberta com troncos boiando | jacarés + **mini-chefe jacaré** |
+| 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (6400 px desde 21/12/2026) | rastros, aqueduto em ruínas, travessia com emboscada, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: corredor real | **escadas**, chave + porta trancada, caixa na placa, plataforma móvel | gaviõezinhos |
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: sala do trono | duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, ~6 telas) | **escadas vai-e-volta** (degraus finos numa camada só, BAIXO + PULO desce), **pedras que caem** (novas) nas passarelas e patamares | gaviõezinhos + águia |
@@ -96,7 +96,7 @@ mão no editor, porque a próxima geração reescreve o arquivo.
 ## Fazenda → brejo (28/11/2026, 3º pedido)
 
 Numeração do jogo: fase 2 = `fase1.tscn`, fase 3 = `fase2.tscn`, fase 4 = `fase3.tscn`. As três
-cenas são montadas por `tools/fases/brejo_fases.py` (idempotente; mostra o mapa ascii e confere
+cenas são montadas por `tools/fases/caminho_longo.py`, `brejo_longo.py` e `jacare_longo.py` (idempotentes; mostra o mapa ascii e confere
 os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
 
 - **Fase 2 (transição):** começa na mesma estrada de terra em que a fase 1 termina (camada de
@@ -123,6 +123,10 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   mangue, aldeia de palafitas (`passarela.gd`, tábuas podres em `plataforma_cai.gd`) e canal escuro.
   Decidido pelo dono: canal em **penumbra**, com o cenário visível (`trecho_escuro` no nó `Fundo`), e
   chuva que para dentro da caverna. O gerador confere o fôlego de cada mergulho.
+- **Fase 4, caminho até a arena refeito em 21/12/2026** (`tools/fases/jacare_longo.py`): a luta não
+  mudou, só andou 292 colunas. Decidido pelo dono: a bocada da travessia (`emboscada_jacare.gd`) tira
+  **1 coração**, sempre com 1 s de aviso (bolhas e tronco tremendo), e nunca ataca as ilhas; **chuva mais
+  forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
 - **Fase 4 (arena do jacaré):** tileset do brejo, água turva, fundo Brejo fundo → Base da torre;
   a coluna de pedra do lago B também virou raízes de mangue. A arena **não é mais fechada por
   barrancos de terra**: saíram as colunas 50-51 e 72-73 que desciam do teto e os portões viraram

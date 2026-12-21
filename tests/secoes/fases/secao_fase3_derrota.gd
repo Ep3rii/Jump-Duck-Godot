@@ -35,12 +35,12 @@ func _mordida_presa_no_tronco() -> void:
 	_jacare._hurt_until = -1
 	_jacare.mordida.solta_tronco()  # (algum tronco ainda mordido pelo teste anterior volta a boiar)
 	_jacare.corpo.state = "espera"
-	mundo.reset_player(Vector2(880, 298))  # parado no tronco 1
+	mundo.reset_player(Vector2(SecaoFase3.X0 + 880.0, 298))  # parado no tronco 1
 	await comandos.frames(30)
 	_jacare.corpo.state = "mordida_aviso"
 	_jacare.corpo.timer = 999
 	_jacare.corpo.dir = 1
-	_jacare.position = Vector2(917, _jacare.corpo.surface())  # bote na ponta esquerda do tronco 2
+	_jacare.position = Vector2(SecaoFase3.X0 + 917.0, _jacare.corpo.surface())  # bote na ponta esquerda do tronco 2
 	var esquiva_ok := true
 	var visto := ""
 	for i in 60:
@@ -52,7 +52,7 @@ func _mordida_presa_no_tronco() -> void:
 		"esquiva para o tronco vizinho: o bote na ponta do outro tronco nao machuca (%s)" % visto)
 	# o bote acerta quem ficou no tronco
 	_jacare.corpo.state = "espera"  # (parado enquanto o pato assenta no tronco)
-	mundo.reset_player(Vector2(960, 298))
+	mundo.reset_player(Vector2(SecaoFase3.X0 + 960.0, 298))
 	await comandos.frames(20)
 	_jacare.ciclo.force_state("mordida_aviso", 1)
 	var morde_preso := false
@@ -66,7 +66,7 @@ func _mordida_presa_no_tronco() -> void:
 func _crava_e_solta_o_tronco() -> void:
 	await comandos.frames(90)
 	# pulou fora: a boca crava na ponta do tronco
-	mundo.reset_player(Vector2(842, 330))
+	mundo.reset_player(Vector2(SecaoFase3.X0 + 842.0, 330))
 	mundo.player().corpo.swim = "dive"
 	_jacare.ciclo.force_state("preso", 999)
 	var ponta_ok: bool = _jacare.mordida.tronco != null and absf(_jacare.position.x - _jacare.mordida.bite_x) < 0.5 		and absf(_jacare.mordida.bite_x - ((_jacare.mordida.tronco.get_rect().position.x if _jacare.corpo.dir == 1 else _jacare.mordida.tronco.get_rect().end.x)
@@ -113,7 +113,7 @@ func _checkpoint_reinicia() -> void:
 		"pato no checkpoint: arena reabre e a camera solta")
 	verifica.check(Game.audio.musica_atual == "brejo", "fora da arena volta a musica do brejo (%s)" % Game.audio.musica_atual)
 	verifica.check(_jacare.corpo.state == "espera" and _jacare.hp == 5 and _jacare.corpo.dano() == 0, "chefe volta ao inicio, inteiro")
-	mundo.reset_player(Vector2(838, 304))
+	mundo.reset_player(Vector2(SecaoFase3.X0 + 838.0, 304))
 	await comandos.frames(50)
 	verifica.check(_arena.ciclo.estado == "luta" and _jacare.corpo.state != "espera", "entrar de novo recomeca a luta")
 	verifica.check(Game.audio.musica_atual == "chefe", "na luta toca a musica de chefe (%s)" % Game.audio.musica_atual)

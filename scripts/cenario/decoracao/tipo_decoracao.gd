@@ -55,6 +55,9 @@ const GAIOLA := 42
 const CASA_PALAFITA := 43
 const LAMPIAO := 44
 const VAGALUMES := 45
+# territorio do jacare gigante (revisao_48_territorio.py)
+const OSSOS := 46
+const TRONCO_MORDIDO := 47
 
 ## Os que mexem (o relogio da peca so anda neles; os outros ficam no quadro da posicao): moinho
 ## gira; copa, arbusto, junco, plantacoes, enfeites do rei, chama, brejo e torre balancam.

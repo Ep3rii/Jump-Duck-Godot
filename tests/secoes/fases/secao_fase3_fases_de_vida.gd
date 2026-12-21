@@ -52,7 +52,7 @@ func _rabada_solta_onda() -> void:
 	mundo.reset_player(Vector2(tronco.get_rect().get_center().x, 298))
 	await comandos.frames(20)
 	var vidas := Game.partida.player_lives
-	_jacare.position = Vector2(960, _jacare.corpo.surface())
+	_jacare.position = Vector2(SecaoFase3.X0 + 960.0, _jacare.corpo.surface())
 	_jacare.ciclo.force_state("rabada")
 	var onda_saiu := false
 	var x_onda0 := 0.0
@@ -96,7 +96,7 @@ func _investida_bate_no_tronco() -> void:
 	verifica.check(_jacare.vida.pode_levar_golpe() and not _jacare.harmful(), "tonto: a abertura do pisao")
 	_jacare.ciclo.force_state("investida", 999)
 	_jacare.corpo.dir = -1
-	_jacare.position = Vector2(1201, _jacare.corpo.surface())  # (focinho no vao entre os troncos 4 e 5)
+	_jacare.position = Vector2(SecaoFase3.X0 + 1201.0, _jacare.corpo.surface())  # (focinho no vao entre os troncos 4 e 5)
 	await comandos.frames(1)
 	verifica.check(not _jacare.vida.pode_levar_golpe() and _jacare.harmful(), "disparando: machuca e nao da para pisar")
 

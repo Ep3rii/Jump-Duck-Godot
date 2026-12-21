@@ -139,6 +139,10 @@ CATALOGO.update({
     "passarela": (16, 16, None, "estatico"), "tabua_podre": (16, 16, B, "anim"),
     "cenario/casa_palafita": (80, 64, B, "estatico"), "cenario/lampiao": (16, 32, B, "anim", 16),
     "cenario/vagalumes": (32, 24, None, "anim", 16),
+    # territorio do jacare gigante (revisao_48_territorio.py)
+    "aqueduto": (16, 16, None, "estatico"), "tronco_partido": (16, 16, None, "anim", 16),
+    "sombra_jacare": (88, 36, None, "anim", 16),
+    "cenario/ossos": (32, 16, B, "estatico"), "cenario/tronco_mordido": (32, 16, B, "estatico"),
     "cenario/mangue_tronco": (48, 16, None, "estatico"), "cenario/mangue_base": (48, 32, None, "anim", 16),
     "cenario/mangue_raizes": (48, 16, None, "estatico"), "cenario/mangue_pontas": (48, 16, None, "anim", 16),
     "cenario/mangue_copa": (80, 44, (F, B), "anim", 16),

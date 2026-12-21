@@ -18,7 +18,7 @@ FASES = {
     # lajes: pedido 2026-12-13 (transicao da entrada da torre): sem lajes de pedra salpicadas na
     # lama; o fim do brejo e so lama (a mescla comeca depois da ultima coluna: fracao 0) e a fase4
     # continua na lama ate a soleira de pedra da fachada
-    "fase3": (True, ("lajes", 108, 109), []),
+    "fase3": (True, ("lajes", 400, 401), []),
 }
 # (a fase8 saiu daqui: desde 2026-12-13 ela e gerada por gerar.py + fases_torre_partes.poco_alto,
 # que ja faz o tapete do comeco e do fim)

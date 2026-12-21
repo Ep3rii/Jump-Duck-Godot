@@ -1,4 +1,4 @@
-"""Edicoes no texto da cena (.tscn) usadas pelo brejo_fases.py: ext_resources, filhos e nos."""
+"""Edicoes no texto da cena (.tscn) : ext_resources, filhos e nos (guardas_caixa.py e pena_secreta.py)."""
 import re
 
 import cena_util as cu

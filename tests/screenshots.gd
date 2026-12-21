@@ -306,29 +306,29 @@ func _run() -> void:
 		if p.corpo.player_state != "chegando":
 			break
 		await frames(1)
-	p.position = Vector2(838, 304)  # entra: a arena fecha e a tela inteira e a arena
+	p.position = Vector2(SecaoFase3.X0 + 838.0, 304)  # entra: a arena fecha e a tela inteira e a arena
 	await quadros_fisica(60)  # espera o deslize da camera
 	await shot("22g2_fase3_arena_fechada")
 	Game.partida.debug_invincible = true
-	p.position = Vector2(960, 290)
+	p.position = Vector2(SecaoFase3.X0 + 960.0, 290)
 	await quadros_fisica(30)
 	await shot("22g3_fase3_pato_no_tronco")
 	var boss := get_tree().current_scene.get_node("Entidades/JacareGigante")
 	Game.partida.debug_invincible = true
-	p.position = Vector2(1072, 256)
+	p.position = Vector2(SecaoFase3.X0 + 1072.0, 256)
 	await quadros_fisica(60)
-	boss.position.x = 1010.0
+	boss.position.x = SecaoFase3.X0 + 1010.0
 	boss.ciclo.force_state("aviso", 999)
 	boss.position.y = boss.corpo.surface() + boss.corpo.DEEP
 	await quadros_fisica(20)
 	await shot("22h_fase3_bolhas")
-	boss.corpo.target_x = 1072.0
-	boss.position.x = 1072.0
+	boss.corpo.target_x = SecaoFase3.X0 + 1072.0
+	boss.position.x = SecaoFase3.X0 + 1072.0
 	boss.nado.start_leap(p)
 	await quadros_fisica(14)
 	await shot("22i_fase3_salto")
 	# o bote vai para a ponta do tronco em que o pato esta (aviso: bolhas e a boca abrindo)
-	p.position = Vector2(960, 290)
+	p.position = Vector2(SecaoFase3.X0 + 960.0, 290)
 	await quadros_fisica(20)
 	# fim do aviso (BITE_WARN_TIME 54): faltando 6 quadros a boca ja esta quase escancarada
 	boss.ciclo.force_state("mordida_aviso", 56)
@@ -337,19 +337,19 @@ func _run() -> void:
 	# esquiva: o pato pulou para o tronco vizinho e o bote passa por baixo dele
 	p.corpo.player_state = "alive"
 	p.corpo.invulnerability_timer = 0
-	p.position = Vector2(880, 290)
+	p.position = Vector2(SecaoFase3.X0 + 880.0, 290)
 	boss.corpo.state = "mordida_aviso"
 	boss.corpo.timer = 999
 	boss.corpo.dir = 1
-	boss.position = Vector2(917, boss.corpo.surface())
+	boss.position = Vector2(SecaoFase3.X0 + 917.0, boss.corpo.surface())
 	await quadros_fisica(30)
 	await shot("22j0_fase3_esquiva_tronco_vizinho")
 	# fase 2: a rabada (cauda erguida) e a onda correndo para o pato
 	p.corpo.player_state = "alive"
 	p.corpo.invulnerability_timer = 0
-	p.position = Vector2(1120, 290)
+	p.position = Vector2(SecaoFase3.X0 + 1120.0, 290)
 	boss.hp = 3
-	boss.position = Vector2(1000, boss.corpo.surface())
+	boss.position = Vector2(SecaoFase3.X0 + 1000.0, boss.corpo.surface())
 	boss.ciclo.force_state("rabada")
 	await quadros_fisica(12)
 	await shot("22j1_fase3_rabada_erguida")
@@ -359,7 +359,7 @@ func _run() -> void:
 	# fase 3: investida pela superficie e o tonto no tronco
 	boss.hp = 1
 	boss.corpo.dir = -1
-	boss.position = Vector2(1262, boss.corpo.surface())
+	boss.position = Vector2(SecaoFase3.X0 + 1262.0, boss.corpo.surface())
 	boss.ciclo.force_state("investida", 999)
 	await quadros_fisica(6)
 	await shot("22j3_fase3_investida")
@@ -371,7 +371,7 @@ func _run() -> void:
 	# frente da madeira e o pato parado na ponta do tronco nao e coberto pela cabeca
 	boss._hurt_until = -1
 	p.corpo.player_state = "alive"
-	p.position = Vector2(842, 330)
+	p.position = Vector2(SecaoFase3.X0 + 842.0, 330)
 	p.corpo.swim = "dive"
 	boss.ciclo.force_state("preso", 999)
 	await quadros_fisica(10)
@@ -396,7 +396,7 @@ func _run() -> void:
 	await quadros_fisica(40)
 	await shot("22k2_fase3_pato_no_jacare_desmaiado")
 	# fim da fase3 (perto da placa de saida): a emenda com o comeco da fase4
-	p.position = Vector2(1528, 300)
+	p.position = Vector2(SecaoFase3.X0 + 1528.0, 300)
 	p.corpo.spdv = 0.0
 	await quadros_fisica(60)
 	await shot("22k3_fase3_fim_brejo")

@@ -44,7 +44,7 @@ static func musica_da_fase(id: String) -> String:
 
 
 ## Clima de cada fase (ClimaAmbiente): chuvinha no brejo, folhas ao vento no alto da torre.
-const CLIMAS := {"fase2": "chuva", "fase3": "chuva", "fase7": "folhas", "fase_final": "folhas"}
+const CLIMAS := {"fase2": "chuva", "fase3": "temporal", "fase7": "folhas", "fase_final": "folhas"}
 
 
 static func clima_da_fase(id: String) -> String:

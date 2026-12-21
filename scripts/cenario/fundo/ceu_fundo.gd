@@ -17,6 +17,7 @@ const TETO_ALTURA := 12  # linha de baixo do teto de chuva
 const NUVEM_DESDE := 8  # mais baixo que isto ela ficaria atras dos montes
 ## Uma nuvem no maximo por espaco deste tamanho (colunas, linhas).
 const ESPACO := Vector2i(9, 3)
+const CHUVOSOS: Array[String] = ["chuva", "temporal"]
 const CHANCE_POR_CLIMA := {"": 45, "folhas": 80}  # de cada 100 espacos
 const ASTRO_ALTURA := 11
 const ASTRO_COLUNA := 5
@@ -27,10 +28,10 @@ const ASTRO_A_CADA := 120  # colunas: nunca dois na mesma tela
 ## fundo para a frente.
 static func montar(tema: Dictionary, clima: String, faixa: Vector2i, alto: int) -> Array[CamadaFundo]:
 	var camadas: Array[CamadaFundo] = [_ceu(tema["ceu"], faixa, alto)]
-	if not String(tema["astro"]).is_empty() and clima != "chuva":
+	if not String(tema["astro"]).is_empty() and not CHUVOSOS.has(clima):
 		camadas.append(_astro(tema["astro"], faixa))
 	var nuvens := CamadaFundo.new("Nuvens", "nuvens", tema["nuvem"])
-	if clima == "chuva":
+	if CHUVOSOS.has(clima):
 		_teto_de_chuva(nuvens, faixa, alto)
 	else:
 		_nuvens_soltas(nuvens, CHANCE_POR_CLIMA.get(clima, CHANCE_POR_CLIMA[""]), faixa, alto)
