@@ -6,7 +6,8 @@ extends RefCounted
 ## Onde a arena andou desde a fase antiga (trono_longo.py): as coordenadas dos testes do duelo sao as de
 ## antes somadas a estes.
 const X0 := 4576.0
-const Y0 := 96.0
+const Y0 := 16.0
+const ENTRADA_Y := 512.0  # o pato chega dois andares abaixo do andar nobre
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -56,7 +57,7 @@ func _sala_do_trono() -> void:
 		checkpoint_antes = checkpoint_antes or (c.position.x < portao_x and c.position.x > portao_x - 128.0)
 	verifica.check(checkpoint_antes, "checkpoint logo antes da sala do Rei (portao em x=%.0f)" % portao_x)
 	verifica.check(_rei.position.y < _arena.retangulo.position.y, "antes da luta o Rei esta fora da sala, no alto (y=%.0f)" % _rei.position.y)
-	await torre.confere_chegada(Vector2(72, 240 + Y0))
+	await torre.confere_chegada(Vector2(72, ENTRADA_Y))
 	mundo.parar_inimigos()
 	_saida_fase = mundo.node("Itens/Saida")
 	mundo.reset_player(_saida_fase.position + Vector2(4, 0))  # ja passou da placa

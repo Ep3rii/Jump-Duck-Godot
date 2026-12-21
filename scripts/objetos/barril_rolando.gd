@@ -1,8 +1,8 @@
 class_name BarrilRolando
 extends Node2D
 ## Barril que rola pela adega da Sala do Trono (fase 6, proposta aprovada em 2026-12-21). Nasce do
-## LancadorBarris, rola sempre para o mesmo lado, desce escadas e degraus caindo e se despedaca na
-## primeira parede (a parede fragil quebra junto). Decisao do dono: encostar no pato tira 1 coracao,
+## LancadorBarris, desce escadas e degraus caindo, vira de lado nas primeiras 'viradas' paredes (os
+## andares em ziguezague da adega) e se despedaca na seguinte. A parede fragil quebra junto com ele. Decisao do dono: encostar no pato tira 1 coracao,
 ## empurrando e derrubando (o dano de sempre, com o empurrao para longe do barril). Pular por cima
 ## ou esperar no vao certo sao as saidas. Nao e inimigo: nao leva pisao.
 ## Origem = meio da base (como o pato); arte barril_rolando.png (tools/arte/revisao_50_trono.py).
@@ -20,6 +20,7 @@ const PX_POR_QUADRO_DA_ARTE := 2.5  # a tampa da uma volta a cada ~40 px rolados
 const ABAIXO_DA_SALA := 64.0
 
 var sentido := 1
+var viradas := 0  # paredes em que ainda vira em vez de quebrar
 var _queda := 0.0
 var _rolado := 0.0
 
@@ -58,12 +59,23 @@ func _cai(solidos: Array) -> void:
 
 
 func _bate_na_parede(adiante: Rect2) -> void:
-	for parede: ParedeFragil in get_tree().get_nodes_in_group("parede_fragil"):
-		if parede.get_rect().intersects(adiante):
-			parede.quebrar()
+	var fragil := _parede_fragil_em(adiante)
+	if fragil == null and viradas > 0:
+		viradas -= 1
+		sentido = -sentido
+		return
+	if fragil != null:
+		fragil.quebrar()
 	Game.audio.play_sfx("barril_quebra")
 	Particulas.emit(get_tree(), "pedrinha", get_rect().get_center(), 8)
 	queue_free()
+
+
+func _parede_fragil_em(area: Rect2) -> ParedeFragil:
+	for parede: ParedeFragil in get_tree().get_nodes_in_group("parede_fragil"):
+		if not parede.quebrada and parede.get_rect().intersects(area):
+			return parede
+	return null
 
 
 func _confere_pato() -> void:

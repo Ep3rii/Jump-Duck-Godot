@@ -122,14 +122,14 @@ func _chave_do_rei_no_chao() -> void:
 	Game.progresso.chave_rei = false
 	Game.partida.debug_invincible = true
 	var arena: ArenaChefe = arvore.get_first_node_in_group("arena_chefe")
-	var dentro := Vector2(arena.retangulo.get_center().x, 240)
+	var dentro := Vector2(arena.retangulo.get_center().x, 240 + SecaoFase5.Y0)
 	mundo.reset_player(dentro)
 	await _esperar(func() -> bool: return arena.ciclo.estado == "luta", 300)
 	var rei := arena.get_node(arena.chefe)
 	rei.falas._soltar_chave()
 	var chave: Node2D = arvore.get_first_node_in_group("chave_rei")
 	await _esperar(func() -> bool: return chave.no_chao(), 200)
-	mundo.reset_player(Vector2(1096, 240))
+	mundo.reset_player(Vector2(1096 + SecaoFase5.X0, 240 + SecaoFase5.Y0))
 	await comandos.frames(5)
 	verifica.check(arena.ciclo.estado == "aberta" and is_instance_valid(chave), "a arena reabre e a chave continua la")
 	mundo.reset_player(dentro)

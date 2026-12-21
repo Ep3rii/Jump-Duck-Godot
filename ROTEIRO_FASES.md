@@ -30,7 +30,7 @@ mudou na reforma (ver "Reforma da torre").
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (6720 px desde 21/12/2026) | **nadar** (novo), troncos boiando, mergulho por baixo das raízes de mangue, palafitas com tábuas podres, caixa que boia, canal em penumbra | 7 jacarés e 2 cobras |
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (6400 px desde 21/12/2026) | rastros, aqueduto em ruínas, travessia com emboscada, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria, biblioteca, salão dos lustres e antecâmara (6400 px desde 21/12/2026) | **escadas**, duas chaves, caixas empilhadas, **lustres que balançam**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
-| 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete, adega, claustro a céu aberto e antessala (6400 px desde 21/12/2026) | lajes soltas, **barris que rolam**, **parede frágil**, mergulho na fonte; duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
+| 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete em três andares, adega em ziguezague, claustro com tanques e antessala (6400 x 688 px) | lajes soltas, **barris que viram e descem**, **muros frágeis**, **registros e comportas**, mergulho na fonte, chave; duelo breve com o Rei Gavião; **chave dourada** | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, 640 x 3792 px desde 21/12/2026): pé da torre, contrapesos, relógio e campanário | **escadas vai-e-volta** (BAIXO + PULO desce), pedras que caem, **contrapesos**, **rodas do relógio**, **sino** | gaviõezinhos + corvos |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, ~7 telas) | escadas vai-e-volta com **vento** (novo) soprando nos lances, correntes de ar entre as torres, pedras que caem | gaviõezinhos + 2 águias |
 | 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | redesenhada (13/12/2026): quatro andares ligados por correntes de ar, pedras de 3 blocos, rajada, pilar do pulo duplo, chaves; o Rei passa e provoca; **portão do topo** que só abre com a chave | gaviõezinhos + águias |
@@ -130,6 +130,10 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
 - **Duração (decisão do dono, 21/12/2026):** todas as fases devem durar 5 minutos. As já refeitas que
   ficaram curtas (5 e 6, sobretudo) serão alongadas, uma por vez.
+- **Fase 6 alongada em 21/12/2026** (mesmo gerador, `trono_longo.py`): banquete em três andares, adega
+  que desce e sobe em ziguezague, três tanques no claustro e a chave da antessala. Decidido pelo dono:
+  depois de girar o **registro**, a água **fica** no nível novo; girar de novo desfaz. O robô chega à
+  arena em 2min49 (antes, 1min01). O duelo não mudou.
 - **Fase 7, A Escadaria refeita em 21/12/2026** (`tools/fases/escadaria_longa.py`): a escadaria antiga
   virou a base e a torre ganhou 18 andares de 9 linhas, em sentidos alternados. Decidido pelo dono: a
   **badalada** derruba as pedras **e empurra o pato**. Nunca há fosso sobre fosso: quem cai volta um

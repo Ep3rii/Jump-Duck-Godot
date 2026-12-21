@@ -19,6 +19,10 @@ const TREMOR := 1.0
 @export_enum("esquerda:-1", "direita:1") var sentido := 1
 ## Distancia (px, na horizontal) do pato ate o lancador para ele funcionar.
 @export var alcance := 480.0
+## O mesmo na vertical: pequeno, so funciona com o pato no andar dele.
+@export var alcance_vertical := 10000.0
+## Paredes em que o barril vira de lado antes de quebrar (andares em ziguezague).
+@export var viradas := 0
 
 var _quadros := 0
 
@@ -51,12 +55,16 @@ func _physics_process(_delta: float) -> void:
 
 func _pato_perto() -> bool:
 	var pato := get_tree().get_first_node_in_group("player") as Node2D
-	return pato != null and absf(pato.global_position.x - global_position.x) < alcance
+	if pato == null:
+		return false
+	var distancia := (pato.global_position - global_position).abs()
+	return distancia.x < alcance and distancia.y < alcance_vertical
 
 
 func _lanca() -> void:
 	var barril: BarrilRolando = BARRIL.instantiate()
 	barril.sentido = sentido
+	barril.viradas = viradas
 	barril.position = position
 	get_parent().add_child(barril)
 

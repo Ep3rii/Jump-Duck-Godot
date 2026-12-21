@@ -1,17 +1,32 @@
-"""Medidas da Sala do Trono longa (fase 6, scenes/fase5.tscn): linhas e colunas de cada trecho."""
+"""Medidas da Sala do Trono (fase 6, scenes/fase5.tscn): o andar nobre (NOBRE) e onde ficam a galeria do
+banquete, a boca da adega, o claustro e a sala; os outros andares descem de ANDAR em ANDAR linhas."""
 from gerar_partes.tiles import px
+from gerar_partes.valores_godot import R2
 
-COLUNAS, LINHAS = 400, 30
-F = 21  # superficie do chao do banquete, do claustro e da sala (a adega desce ate F + 6)
-Y = px(F)
-BANQUETE, ADEGA, CLAUSTRO, ANTESSALA = (0, 99), (100, 199), (200, 299), (300, 359)
-# a arena do duelo de sempre (24 colunas, como na fase antiga) e a subida ate a placa
+COLUNAS, LINHAS = 400, 43
+NOBRE = 16
+ANDAR = 8  # linhas de um piso ao seguinte (7 livres)
+ENTRADA = NOBRE + 2 * ANDAR  # o pato chega por baixo e sobe o banquete em ziguezague
+Y = px(NOBRE)
+BANQUETE, ADEGA, CLAUSTRO, ANTESSALA = (0, 100), (101, 199), (200, 299), (300, 359)
+# a arena do duelo de sempre (24 colunas, 208 px de altura) e a subida ate a placa
 ARENA = (360, 383)
 SUBIDA = 386
-# ultima linha do bloco do teto de cada trecho (o claustro nao tem teto)
-TETO_BANQUETE = F - 11
-TETO_ADEGA = F - 9
-TETO_SALA = F - 14  # a arena tem os mesmos 208 px de altura da antiga
-# andares da adega (superficie): o barril rola do de cima para o de baixo
-ADEGA_ALTO, ADEGA_MEIO, ADEGA_BAIXO = F - 2, F + 2, F + 6
-PRATELEIRA = F - 5  # a prateleira da pena, em cima do andar alto
+TETO = NOBRE - ANDAR  # ultima linha do bloco do teto do banquete e da adega
+TETO_SALA = NOBRE - 14
+BLOCO = 16
+
+
+def area(col0, linha0, col1, linha1):
+    """Rect2 em px das colunas col0..col1 e linhas linha0..linha1."""
+    return R2((px(col0), px(linha0), px(col1 - col0 + 1), px(linha1 - linha0 + 1)))
+
+
+def lajes(f, colunas, piso):
+    """Pedras que caem (2 blocos), com o topo 1 bloco acima do piso."""
+    for coluna in colunas:
+        f.add("plataforma_cai", px(coluna), px(piso), tiles_w=2)
+
+
+def gaviaozinho(f, coluna, piso, alcance=64.0):
+    f.add("gaviaozinho", px(coluna) + BLOCO // 2, px(piso) - 40, alcance=alcance)

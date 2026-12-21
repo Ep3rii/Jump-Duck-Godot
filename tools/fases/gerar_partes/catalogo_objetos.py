@@ -18,6 +18,7 @@ CENAS = {
     "parede_falsa": "parede_falsa", "guarda_caixas": "guarda_caixas", "lustre": "lustre",
     "lancador_barris": "lancador_barris", "parede_fragil": "parede_fragil", "agua": "agua",
     "passarela": "passarela", "contrapeso": "contrapeso", "roda_relogio": "roda_relogio", "sino": "sino",
+    "registro_agua": "registro_agua", "tanque_agua": "tanque_agua",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -31,6 +32,7 @@ GRUPO = {
     "guarda_caixas": "Mecanicas", "lustre": "Mecanicas",
     "lancador_barris": "Mecanicas", "parede_fragil": "Mecanicas", "agua": "Agua", "passarela": "Mecanicas",
     "contrapeso": "Mecanicas", "roda_relogio": "Mecanicas", "sino": "Mecanicas",
+    "registro_agua": "Mecanicas", "tanque_agua": "Agua",
     "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
     "player": "Jogador",
 }

@@ -150,6 +150,7 @@ CATALOGO.update({
     "barril_rolando": (16, 16, B, "anim", 16), "parede_fragil": (16, 16, None, "anim", 16),
     "mesa_banquete": (16, 16, None, "estatico"), "cenario/cadeira": (16, 32, B, "estatico"),
     "cenario/fonte": (48, 48, P, "anim", 16),
+    "registro": (16, 24, B, "anim", 16),  # comportas do claustro (revisao_52_registro.py)
     # escadaria (revisao_51_escadaria.py)
     "contrapeso_prato": (48, 8, B, "estatico"), "contrapeso_roldana": (16, 16, B, "anim", 16),
     "relogio_estrado": (32, 8, B, "estatico"), "relogio_roda": (136, 136, B, "anim", 16),
