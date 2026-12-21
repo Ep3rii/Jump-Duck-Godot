@@ -278,18 +278,18 @@ func _run() -> void:
 	Game.toque.usando_toque = false
 	Game.toque.soltar_tudo()
 	p = get_tree().get_first_node_in_group("player") as Player
-	p.position = Vector2(300, 310)
+	p.position = Vector2(824, 438)
 	await frames(40)
 	await shot("22b_fase2_boiando")
 	p.corpo.swim = "dive"
-	p.position = Vector2(320, 360)
+	p.position = Vector2(840, 480)
 	p.corpo.air = 140
 	await frames(3)
 	await shot("22c_fase2_mergulhado")
 	p.corpo.swim = "none"
-	for spot in [[Vector2(368, 290), "22c1_fase2_tronco_boiando"], [Vector2(480, 304), "22d_fase2_ilha_caixa"],
-			[Vector2(620, 310), "22e_fase2_jacare"], [Vector2(1050, 310), "22f_fase2_raizes_mangue"],
-			[Vector2(1700, 288), "22f1_fase2_fim_brejo"]]:
+	for spot in [[Vector2(664, 420), "22c1_fase2_tronco_boiando"], [Vector2(4000, 416), "22d_fase2_ilha_caixa"],
+			[Vector2(1100, 438), "22e_fase2_jacare"], [Vector2(1992, 432), "22f_fase2_raizes_mangue"],
+			[Vector2(3190, 384), "22f1_fase2_aldeia"], [Vector2(5888, 416), "22f2_fase2_canal"]]:
 		p.position = spot[0]
 		await frames(30)
 		await shot(spot[1])

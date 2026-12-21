@@ -27,7 +27,7 @@ mudou na reforma (ver "Reforma da torre").
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | Fazenda, de manhã | o pato dá uma flor à Pata; o Rei Gavião a leva para a torre (~38 s, pode pular) | — |
 | 1 | **A FAZENDA** (`scenes/tutorial.tscn`) | Fazenda (3264 px desde 21/12/2026) | movimento (andar, pulo, pulo duplo, descer por degraus, nadar) e caixas (empurrar o feno, carregar por cima do murinho, caixa + pulo duplo, arremessar); 6 flores; só 2 placas, de história | raposas |
 | 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (7040 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, plataformas móveis (na horizontal e na vertical), uma caixa e depois duas empilhadas | raposas e cobras |
-| 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo | **nadar** (novo), caixa que boia, troncos boiando, mergulho por baixo das raízes de mangue | jacarés comuns |
+| 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (6720 px desde 21/12/2026) | **nadar** (novo), troncos boiando, mergulho por baixo das raízes de mangue, palafitas com tábuas podres, caixa que boia, canal em penumbra | 7 jacarés e 2 cobras |
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre | nadar, raízes de mangue submersas, arena aberta com troncos boiando | jacarés + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: corredor real | **escadas**, chave + porta trancada, caixa na placa, plataforma móvel | gaviõezinhos |
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: sala do trono | duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
@@ -119,11 +119,10 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   acima do que o pato sobe de cima dela, então podia parar em cima do paredão ou do muro (ou do
   outro lado) e a fase travava. A guarda devolve a caixa ao ponto de partida quando ela fica
   parada ~1 s fora do `alcance` (onde o pato a pega) e o pato está do `lado` que precisa dela.
-- **Fase 3 (brejo):** tileset do brejo, água turva (`estilo = "brejo"`), fundo Brejo → Brejo
-  fundo, taboas, árvores mortas, tocos, cogumelos, vitórias-régias (na frente da água) e dois
-  troncos boiando (`tronco_boiando.tscn`). A coluna de pedra de nadar por baixo virou **raízes
-  de mangue** (`raizes_mangue.tscn`, x=1088): mesmo desafio, o tronco vai até o teto e o vão
-  de 32 px embaixo só se passa mergulhando.
+- **Fase 3 (brejo), refeita em 21/12/2026** (`tools/fases/brejo_longo.py`, 6720 px): margem, raízes de
+  mangue, aldeia de palafitas (`passarela.gd`, tábuas podres em `plataforma_cai.gd`) e canal escuro.
+  Decidido pelo dono: canal em **penumbra**, com o cenário visível (`trecho_escuro` no nó `Fundo`), e
+  chuva que para dentro da caverna. O gerador confere o fôlego de cada mergulho.
 - **Fase 4 (arena do jacaré):** tileset do brejo, água turva, fundo Brejo fundo → Base da torre;
   a coluna de pedra do lago B também virou raízes de mangue. A arena **não é mais fechada por
   barrancos de terra**: saíram as colunas 50-51 e 72-73 que desciam do teto e os portões viraram

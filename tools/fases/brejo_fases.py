@@ -1,12 +1,7 @@
-"""Fases 3 e 4 do jogo (scenes/fase2.tscn e fase3.tscn): o brejo. (A fase 2, o caminho da fazenda ate
-aqui, tem gerador proprio desde 2026-12-21: caminho_longo.py.)
+"""Fase 4 do jogo (scenes/fase3.tscn): a arena do jacare no brejo. (As fases 2 e 3 tem geradores
+proprios desde 2026-12-21: caminho_longo.py e brejo_longo.py.)
 
-Pedido de 28/11/2026 (itens 4, 5 e 6), na numeracao do jogo:
-  fase 3 (fase2.tscn)  BREJO inteiro: tileset do brejo, agua turva (Agua estilo "brejo"), fundo
-                       Brejo, decoracao do brejo, vitorias-regias, dois troncos
-                       boiando. A coluna de pedra de nadar por baixo virou RAIZES DE MANGUE
-                       (raizes_mangue.tscn: mesmo desafio, mergulhar por baixo; o tronco vai ate o
-                       teto da sala para ninguem pular por cima).
+Pedido de 28/11/2026, na numeracao do jogo:
   fase 4 (fase3.tscn)  arena do jacare no brejo: tileset do brejo, agua turva, fundo
                        Brejo fundo. A arena nao e mais fechada por barrancos de terra
                        (sem as colunas 50-51 e 72-73 do teto): barreira INVISIVEL
@@ -14,12 +9,12 @@ Pedido de 28/11/2026 (itens 4, 5 e 6), na numeracao do jogo:
                        acima d'agua) viraram TRONCOS BOIANDO na superficie (tronco_boiando.tscn).
                        A coluna de pedra do lago B tambem virou raizes de mangue.
 
-Pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d): os pulos obrigatorios das duas fases sao
+Pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d): os pulos obrigatorios sao
 revalidados por tools/fases/revalida_fases.py (simulacao da fisica do player.gd).
 
 Idempotente: pode rodar de novo (tira e refaz os nos que cria; as celulas mexidas sao fixas).
-Chama mescla_fim.mescla() de cada fase no fim (chao do fim).
-Uso: python tools/fases/brejo_fases.py            grava as 2 cenas, mostra os mapas e confere
+Chama mescla_fim.mescla() no fim (chao do fim).
+Uso: python tools/fases/brejo_fases.py            grava a cena, mostra os mapas e confere
      python tools/fases/brejo_fases.py --previa   so mostra e confere (nao grava)
 As partes ficam em tools/fases/brejo_fases_partes/ (tabelas, cena, terreno, montagem, mapa,
 fisica da caixa e conferencias).

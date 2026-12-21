@@ -135,6 +135,10 @@ CATALOGO.update({
     "tileset_brejo": (16, 16, None, "estatico"), "tileset_grama_umida": (16, 16, None, "estatico"),
     "agua_brejo": (16, 16, None, "anim"), "agua_brejo_corpo": (16, 16, None, "anim"),
     "tronco_boiando": (16, 16, (B, F), "anim", 16),
+    # aldeia de palafitas (revisao_47_palafitas.py)
+    "passarela": (16, 16, None, "estatico"), "tabua_podre": (16, 16, B, "anim"),
+    "cenario/casa_palafita": (80, 64, B, "estatico"), "cenario/lampiao": (16, 32, B, "anim", 16),
+    "cenario/vagalumes": (32, 24, None, "anim", 16),
     "cenario/mangue_tronco": (48, 16, None, "estatico"), "cenario/mangue_base": (48, 32, None, "anim", 16),
     "cenario/mangue_raizes": (48, 16, None, "estatico"), "cenario/mangue_pontas": (48, 16, None, "anim", 16),
     "cenario/mangue_copa": (80, 44, (F, B), "anim", 16),

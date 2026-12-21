@@ -1,15 +1,6 @@
 """Tabelas do brejo_fases.py: medidas do pulo, cenas e, por fase, as celulas mexidas, a
 decoracao, as mecanicas, as guardas de caixa e os textos."""
-from alcance_pulo_partes.medidas import altura_dupla, altura_simples
-
-
 T = 16
-QUEDA_DANO = 96   # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
-# pulo do pato (spd_pulo -3.75, pedido 2026-11-28d; tools/fases/alcance_pulo.py)
-PULO_APICE = int(altura_simples())     # 30 px: o simples sobe 1 bloco
-PULO_DUPLO = int(altura_dupla()[0])    # 60 px: o duplo sobe 3 blocos (4 = 64 nao)
-PULO_DUPLO_MAX = PULO_DUPLO
-CAIXA = 16
 
 DEC = "res://scenes/decoracao.tscn"
 RAIZES = "res://scenes/raizes_mangue.tscn"
@@ -21,45 +12,8 @@ NEVOA = 23  # faixa de nevoa (tiles_w blocos; origem no meio da faixa)
 # vitoria-regia na frente da agua (no Agua: z -480) e do pato (-500), atras do tronco (-475)
 Z_VITORIA = -476
 
-# ---------------------------------------------------------------- fase 3 (fase2.tscn)
-# guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado)
-# A Caixa1 boiando encostada na ilha alta (coluna 51, topo 240) e o unico jeito de subir nela. Serve
-# na ilha baixa e no lago antes da alta (x 448..808); no lago de tras a margem nao deixa voltar.
-F2_GUARDAS = [("GuardaCaixa1", ["Caixa1"], (448, 250, 361, 166), (0, 0, 816, 416))]
-F2_COLUNA = [(x, y) for x in (68, 69) for y in range(0, 22)]
-F2_DECOR = [
-    ("ArvoreMorta1", ARVORE_MORTA, 40, {}),
-    ("Taboa1", TABOA, 184, {}),
-    ("VitoriaRegia1", VITORIA, 264, {"agua": True}),
-    ("Junco1", JUNCO, 456, {}),
-    ("Taboa2", TABOA, 476, {}),
-    ("Cogumelos1", COGUMELOS, 516, {}),
-    ("VitoriaRegia2", VITORIA, 720, {"agua": True}),
-    ("Toco1", TOCO, 828, {}),
-    ("ArvoreMorta2", ARVORE_MORTA, 900, {}),
-    ("VitoriaRegia3", VITORIA, 1168, {"agua": True}),
-    ("Taboa3", TABOA, 1312, {}),
-    ("Toco2", TOCO, 1440, {}),
-    ("ArvoreMorta3", ARVORE_MORTA, 1580, {}),
-    ("Cogumelos2", COGUMELOS, 1640, {}),
-    ("Taboa4", TABOA, 1704, {}),
-    ("Mangue1", MANGUE, 1776, {"tiles_h": 3}),
-    ("Taboa5", TABOA, 1880, {}),
-    ("Junco2", JUNCO, 1920, {}),
-]
-# (no, cena, x, y, propriedades)
-F2_MECANICAS = [
-    ("RaizesMangue1", "raizes", 1088, 304, {"altura_tiles": 19, "fundo_px": 48}),
-    ("Tronco1", "tronco", 368, 304, {"tiles_w": 3}),
-    ("Tronco2", "tronco", 960, 304, {"tiles_w": 3, "fase": 0.4}),
-]
 # pedido 2026-12-13: sem flores no fundo d'agua (as do fundo dos lagos sairam)
-F2_SEM_FLORES = ["Flor1", "Flor3"]
 F3_SEM_FLORES = ["Flor1", "Flor2", "Flor3"]
-# o sapo-dica no lugar da placa (pedido 2026-12-13): onde a Dica1 ficava e o que ele diz
-F2_SAPO = (120, 304)
-F2_SAPO_FALAS = ["CROAC! A ÁGUA DO BREJO|É TURVA...", "CUIDADO COM OS JACARÉS!|NO FUNDO ELES NÃO APARECEM."]
-ANIMAL = "res://scenes/animal.tscn"
 
 # ---------------------------------------------------------------- fase 4 (fase3.tscn)
 # (colunas ja na arena alargada, brejo_fases_partes/alarga_arena.py: +8 do corte na coluna 62)

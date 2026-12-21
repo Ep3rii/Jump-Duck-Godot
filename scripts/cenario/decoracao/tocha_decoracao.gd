@@ -22,11 +22,13 @@ const TOCHA_PISCA_S := 0.17   # cada passo do piscar (s)
 const LUZ_TOCHA := Color(1.0, 0.86, 0.6)
 ## Velas e candelabro tremem 2 px no raio; a janela nao treme.
 const CHAMA_TREMOR := 2.0
-## Luz das velas, do candelabro e da janela: [desvio da origem, raio, cor, forca].
+## Luz das velas, do candelabro, da janela, do lampiao e dos vaga-lumes: [desvio da origem, raio, cor, forca].
 const LUZ_TORRE := {
 	TipoDecoracao.VELAS: [Vector2(-1.0, -12.0), 34.0, Color(1.0, 0.86, 0.6), 0.85],
 	TipoDecoracao.CANDELABRO: [Vector2(0.0, -37.0), 48.0, Color(1.0, 0.86, 0.6), 0.9],
 	TipoDecoracao.JANELA_GRADE: [Vector2(0.0, 16.0), 40.0, Color(0.7, 0.8, 1.0), 0.6],
+	TipoDecoracao.LAMPIAO: [Vector2(2.0, -20.0), 64.0, Color(1.0, 0.86, 0.6), 1.0],
+	TipoDecoracao.VAGALUMES: [Vector2(0.0, -10.0), 52.0, Color(1.0, 0.95, 0.6), 0.9],
 }
 
 

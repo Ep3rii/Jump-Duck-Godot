@@ -12,6 +12,9 @@ extends RefCounted
 ## - Vitoria-regia: folha boiando com flor; origem no meio da folha NA SUPERFICIE da agua.
 ## - Nevoa: faixa de nevoa em quadriculado (fundo/nevoa.png, sem alfa) com tiles_w blocos de
 ##   largura, rolando devagar; origem no canto esquerdo do MEIO da faixa (16 px de altura).
+## - Casa de palafita: 2 desenhos (0 inteira, 1 so as paredes, para o telhado que e uma Passarela);
+##   origem no pe (meio). Lampiao: poste no chao. Vaga-lumes: nuvem parada no ar, origem no meio de
+##   baixo; no canal escuro ela marca onde da para respirar. Os dois acendem (TochaDecoracao).
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const QUADROS := PecaDecoracao.QUADROS
@@ -29,6 +32,12 @@ const ARTE_VITORIA := "cenario/vitoria_regia"
 const VITORIA_AGUA := 5.0  # linha do quadro que fica na superficie
 const ARTE_NEVOA := "fundo/nevoa"
 const NEVOA_VENTO := 4.0  # px por segundo
+const ARTE_CASA := "cenario/casa_palafita"
+const DESENHOS_CASA := 2
+const ARTE_LAMPIAO := "cenario/lampiao"
+const FPS_LAMPIAO := 10.0
+const ARTE_VAGALUMES := "cenario/vagalumes"
+const FPS_VAGALUMES := 6.0
 const ARTE_MANGUE_TRONCO := "cenario/mangue_tronco"
 const ARTE_MANGUE_BASE := "cenario/mangue_base"
 ## Copa no alto do tronco (tools/arte/revisao_31_mangue_copa.py, 16 quadros de 80x44): o meio
@@ -48,6 +57,9 @@ func desenhadores() -> Dictionary:
 		TipoDecoracao.TOCO: toco,
 		TipoDecoracao.VITORIA_REGIA: vitoria_regia,
 		TipoDecoracao.NEVOA: nevoa,
+		TipoDecoracao.CASA_PALAFITA: casa_palafita,
+		TipoDecoracao.LAMPIAO: lampiao,
+		TipoDecoracao.VAGALUMES: vagalumes,
 	}
 
 
@@ -67,6 +79,18 @@ func cogumelos(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 func toco(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_TOCO, DESENHOS_TOCO,
 		peca.variacao_de(DESENHOS_TOCO))
+
+
+func casa_palafita(canvas: CanvasItem, peca: PecaDecoracao) -> void:
+	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_CASA, DESENHOS_CASA, peca.variacao_de(DESENHOS_CASA))
+
+
+func lampiao(canvas: CanvasItem, peca: PecaDecoracao) -> void:
+	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_LAMPIAO, QUADROS, peca.quadro_chama(FPS_LAMPIAO))
+
+
+func vagalumes(canvas: CanvasItem, peca: PecaDecoracao) -> void:
+	PecaDecoracao.desenhar_pe_no_chao(canvas, ARTE_VAGALUMES, QUADROS, peca.quadro(FPS_VAGALUMES))
 
 
 func vitoria_regia(canvas: CanvasItem, peca: PecaDecoracao) -> void:

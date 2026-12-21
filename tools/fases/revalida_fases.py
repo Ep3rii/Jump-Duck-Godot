@@ -1,4 +1,5 @@
-"""Revalida os pulos obrigatorios da fazenda e do brejo (scenes/tutorial, fase1, fase2, fase3)
+"""Revalida os pulos obrigatorios da fazenda e do brejo (scenes/tutorial, fase1, fase3; a
+fase2 tem as proprias conferencias em brejo_longo.py e na secao dela em tests/)
 com o pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d).
 
 Para cada fase:
@@ -7,7 +8,7 @@ Para cada fase:
   2. roda a busca de revalida_pulos_partes.busca do inicio ate a placa de saida, so com pousos sem dano,
      usando as passagens do passo 1 como ligacoes manuais, e lista o caminho.
 
-Uso: python tools/fases/revalida_fases.py [tutorial|fase1|fase2|fase3|todas]
+Uso: python tools/fases/revalida_fases.py [tutorial|fase1|fase3|todas]
 Sai com codigo 1 se alguma conferencia falha.
 """
 import os
@@ -101,23 +102,6 @@ def fase1(erros):
     return m, lig
 
 
-# ------------------------------------------------------------------ fase2 (brejo)
-def fase2(erros):
-    m = Mundo.da_cena("fase2")
-    print("== fase2 (brejo)")
-    lig = []
-    # a ilha alta (colunas 51-58, topo 240) se sobe da caixa 1 boiando encostada nela (caixa.gd:
-    # base 4 px abaixo da linha d'agua, y 304); da agua sem a caixa faltam 70 px
-    passagens = [
-        ("ilha alta (coluna 51) nadando, sem a caixa", (800, 310), (818, 240, 940), [], False),
-        ("ilha alta de cima da caixa boiando (x 808)", (808, 292), (818, 240, 940), [caixa(808, 308)], True),
-        ("tronco 2 (x 960) da ilha alta", (930, 240), (962, 298, 1006), [], True),
-    ]
-    for (p, x, y, rot) in confere_passagens(m, passagens, erros):
-        lig.append(_lig(p, (x, y), rot))
-    return m, lig
-
-
 # ------------------------------------------------------------------ fase3 (arena do jacare)
 def fase3(erros):
     m = Mundo.da_cena("fase3")
@@ -141,7 +125,7 @@ def fase3(erros):
 
 
 # ------------------------------------------------------------------ principal
-FASES = {"tutorial": tutorial, "fase1": fase1, "fase2": fase2, "fase3": fase3}
+FASES = {"tutorial": tutorial, "fase1": fase1, "fase3": fase3}
 
 
 def roda(fase, erros):

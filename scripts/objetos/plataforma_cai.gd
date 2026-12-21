@@ -1,6 +1,6 @@
 @tool
 extends Node2D
-## Plataforma que cai (Fases 5 a 8: scenes/fase5.tscn a fase8.tscn): solida, com rachaduras.
+## Plataforma que cai (pedra na torre, tabua podre nas palafitas do brejo): solida, com rachaduras.
 ## Pisou (o pato ou uma caixa), ela treme por meio segundo, despenca (deixa de ser solida) e volta para o lugar alguns
 ## segundos depois (so volta se nada estiver no caminho).
 ## Origem no canto INFERIOR esquerdo, 1 tile de altura, largura em tiles de 16 px.
@@ -14,6 +14,11 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 @export var tiles_w: int = 2:
 	set(v):
 		tiles_w = v
+		queue_redraw()
+## De que e feita: muda o desenho e o som do passo.
+@export_enum("pedra", "madeira") var material_da_peca := "pedra":
+	set(v):
+		material_da_peca = v
 		queue_redraw()
 ## Frames tremendo antes de cair.
 @export var tempo_tremendo := 30
@@ -31,6 +36,8 @@ const COL_LIGHT := Color("#ead4aa")  # poeira (Endesga 32)
 ## lascas enquanto cai, e a mesma linha tocada ao contrario o refaz na volta. Arte antiga (1 linha,
 ## 2 quadros: inteira e rachada) continua funcionando.
 const PEDRA_QUADROS := 16
+## As duas tiras tem o mesmo arranjo (madeira: tools/arte/revisao_47_palafitas.py).
+const ARTE_DO_MATERIAL := {"pedra": "pedra_cai", "madeira": "tabua_podre"}
 
 var state := "parada"  # parada | tremendo | caindo | voltando
 var _timer := 0
@@ -49,7 +56,11 @@ func _ready() -> void:
 
 ## Som do passo do pato em cima (contrato de PassosPato).
 func som_do_chao() -> String:
-	return "pedra"
+	return material_da_peca
+
+
+func _arte() -> String:
+	return ARTE_DO_MATERIAL[material_da_peca]
 
 
 func get_rect() -> Rect2:
@@ -161,7 +172,7 @@ func _draw() -> void:
 		luz = get_tree().get_first_node_in_group("pelicula_luz") as PeliculaLuz
 	var area := Rect2(global_position + Vector2(o.x, o.y - 16.0), Vector2(w, 16.0))
 	if luz == null or not luz.fundo_ilumina(area):
-		var tex := Sprites.art("pedra_cai")
+		var tex := Sprites.art(_arte())
 		var origem := Rect2(q * 16.0, linha * 16.0, 16.0, 16.0)
 		for k in tiles_w:
 			draw_texture_rect_region(tex, Rect2(o.x + k * 16.0, o.y - 16.0, 16, 16), origem, Color(1, 1, 1, a))
@@ -177,7 +188,7 @@ func _draw() -> void:
 
 ## Quadro (x) e linha (y) de pedra_cai.png para o estado atual.
 func _quadro() -> Vector2i:
-	if Sprites.art("pedra_cai").get_height() < 32:
+	if Sprites.art(_arte()).get_height() < 32:
 		# arte antiga: pedra inteira parada; rachada tremendo, caindo e voltando
 		return Vector2i(0 if state == "parada" else 1, 0)
 	var ultimo := PEDRA_QUADROS - 1
@@ -208,8 +219,8 @@ func _draw_sem_clareira(luz: PeliculaLuz, o: Vector2, q: int, a: float, linha :=
 ## Linhas y e y + 1 das pedras, em faixas de pixels vizinhos com a mesma luz descontada.
 func _linha_sem_clareira(luz: PeliculaLuz, lista: Array, o: Vector2, q: int, a: float, linha: int,
 		y: int) -> void:
-	var tex := Sprites.art("pedra_cai")
-	var s := float(Sprites.QUADRO_DE.get("pedra_cai", Sprites.QUADRO)) / 16.0
+	var tex := Sprites.art(_arte())
+	var s := float(Sprites.QUADRO_DE.get(_arte(), Sprites.QUADRO)) / 16.0
 	var w := 16 * tiles_w
 	var base := global_position + o + Vector2(1.0, -15.0)  # centro de cada bloco de 2x2
 	var x0 := 0

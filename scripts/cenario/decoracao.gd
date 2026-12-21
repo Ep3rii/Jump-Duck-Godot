@@ -6,7 +6,8 @@ extends Node2D
 ## pequeno e o cenario e grande):
 ## - FazendaDecoracao: moinho, celeiro, cerca, arvores, arbusto, plantacoes, espantalho, trono,
 ##   tapete, placa de saida, junco e pilar de pedra;
-## - BrejoDecoracao: arvore morta, mangue, taboa, cogumelos, toco, vitoria-regia e nevoa;
+## - BrejoDecoracao: arvore morta, mangue, taboa, cogumelos, toco, vitoria-regia, nevoa,
+##   casa de palafita, lampiao e vaga-lumes;
 ## - TorreDecoracao: estante, barris, caixotes, armadura, correntes, tapecaria, retrato, janela,
 ##   teia, velas, candelabro, escudo e estandarte;
 ## - TochaDecoracao: tocha de parede e as luzes (grupo "luz", luzes() lida por luz.gd).
@@ -14,7 +15,7 @@ extends Node2D
 ## Nao colide com nada. Origem = base, no chao (centro para moinho/celeiro/arvore/arbusto,
 ## canto esquerdo para a cerca). Nao use 'scale': a arte so fica nitida no tamanho dela.
 
-@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete", "Tocha", "Árvore morta", "Mangue", "Taboa", "Cogumelos", "Toco", "Vitória-régia", "Névoa", "Estante", "Barril", "Pilha de barris", "Armadura", "Correntes", "Tapeçaria", "Caixotes", "Retrato do Rei", "Janela com grade", "Teia", "Velas", "Candelabro", "Escudo", "Ameia", "Quadros", "Janela quebrada", "Vaso", "Mesa com mapa", "Gaiola") var tipo := 0:
+@export_enum("Moinho", "Celeiro", "Cerca", "Árvore", "Arbusto", "Placa de saída", "Junco", "Pilar de pedra", "Árvore jovem", "Milho", "Repolho", "Cenoura", "Espantalho", "Trono", "Estandarte", "Tapete", "Tocha", "Árvore morta", "Mangue", "Taboa", "Cogumelos", "Toco", "Vitória-régia", "Névoa", "Estante", "Barril", "Pilha de barris", "Armadura", "Correntes", "Tapeçaria", "Caixotes", "Retrato do Rei", "Janela com grade", "Teia", "Velas", "Candelabro", "Escudo", "Ameia", "Quadros", "Janela quebrada", "Vaso", "Mesa com mapa", "Gaiola", "Casa de palafita", "Lampião", "Vaga-lumes") var tipo := 0:
 	set(v):
 		tipo = v
 		queue_redraw()

@@ -126,7 +126,7 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | abre o jogo novo (JOGAR / NOVO JOGO): manhã na fazenda, o pato dá uma flor à Pata, o Rei Gavião a leva para a torre e o pato parte atrás dela (~38 s; Enter, Espaço ou Esc pulam). Termina no tutorial |
 | 1 | A FAZENDA (`scenes/tutorial.tscn`) | 3264 px (`tools/fases/fase1_longa.py`), só as 2 placas da história: as mecânicas se aprendem pelo relevo, uma lição por trecho — murinho e degraus (pulo e pulo duplo), penhasco (descer pelos degraus), feno no paredão de 4, laguinho raso, pisar na raposa, carregar a caixa por cima do murinho até o outro paredão, arremessar na raposa do cercado e a lombada da última flor; os bichos comentam, mas nunca dizem tecla nem solução; 6 flores, sem placa de pressão, porta nem chave (só na torre) |
 | 2 | O CAMINHO (`scenes/fase1.tscn`) | 7040 px em quatro trechos (`tools/fases/caminho_longo.py`), sem placa nem águia: **estrada** (raposas, buracos e um atalho de lajes), **bosque** (vale com caminho alto e baixo, ziguezague de lajes sobre um laguinho, clareira e muro de 4 com uma caixa), **ponte quebrada** (vão sem fundo, pilares e 5 plataformas móveis, as duas últimas se cruzando no ar) e **beira do brejo** (cobras, muro de 5 com duas caixas empilhadas, lagoa); 8 flores, 6 checkpoints. O chão vai de grama a grama úmida e lama, e o fundo, do caminho ao brejo |
-| 3 | O BREJO (`scenes/fase2.tscn`) | o **brejo** (tileset do brejo, água turva, taboas, árvores mortas, vitórias-régias, troncos boiando): nadar e mergulhar (flor no fundo), caixa que boia empurrada até virar degrau, jacarés, raízes de mangue que só se passam mergulhando por baixo |
+| 3 | O BREJO (`scenes/fase2.tscn`, 6720 px) | quatro trechos que ensinam a água: **margem** (nadar, troncos boiando, primeiro jacaré), **raízes de mangue** (mergulhos cada vez maiores; no último, por cima ou por baixo), **aldeia de palafitas** (passarelas, tábuas podres, cobras e a caixa que boia até o barranco) e **canal escuro** (caverna em penumbra, sem chuva; vaga-lumes onde há ar) |
 | 4 | O JACARÉ GIGANTE (`scenes/fase3.tscn`) | brejo com jacarés e raízes de mangue submersas, depois a arena do **jacaré gigante** (mini-chefe), aberta (barreira invisível, sem paredes de terra) e com três troncos boiando na superfície: bolhas avisam o salto; o bote é no pato em cima de um tronco: quem fica no tronco leva a mordida, quem pula fora (para o tronco vizinho, sem levar dano) faz a boca **cravar na madeira** e ele fica preso se debatendo, com estrelinhas (não machuca), a hora do pisão; sem canto seco para se esconder; 5 pisões e ele desmaia boiando (vira plataforma) e a saída abre; no fim o chão passa para a pedra da torre |
 | 5 | O CORREDOR DO REI (`scenes/fase4.tscn`) | gerada por `tools/fases/gerar.py`: começa na lama do brejo (camada `TerrenoBrejo`, névoa e a paisagem do brejo com a parede da torre entrando pela direita) e o pato entra na torre e segue o corredor real (piso com tapete, estandartes, tochas de parede) até a placa da sala do trono: escadas, chave num ressalto e porta trancada, caixa na placa segurando a porta, plataforma móvel sobre um vão, gaviõezinhos |
 | 6 | A SALA DO TRONO (`scenes/fase5.tscn`) | gerada: entra pela porta do trono, poucos inimigos; no fim o Rei Gavião fala (caixa de texto que espera PULO/ENTER) e começa um **duelo breve**: só mergulhos, tonto depois de cada um (o pisão também vale no meio do mergulho), 5 golpes. Ele desafia o pato, deixa cair a **chave dourada** (fica no save) e voa para o topo; depois da arena uma pequena subida (escada de 3 degraus) leva à saída (escadaria), que só leva adiante com a chave |
@@ -254,7 +254,7 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
   novo com `--refazer`.
 - Conferências (porte da física do `player.gd` em Python, sem abrir o Godot):
   `alcance_pulo.py` (alturas e vãos do pulo; também é módulo), `revalida_fases.py
-  [tutorial|fase1|fase2|fase3|todas]` (passagens com caixa e plataforma e o caminho até a
+  [tutorial|fase1|fase3|todas]` (passagens com caixa e plataforma e o caminho até a
   saída sem dano, com `revalida_pulos.py`), `revalida_torre.py` (fases da torre) e `confere_emendas.py` (paisagem, chão,
   porta e tapete nas 9 emendas entre fases). `gerar.py` também recusa gravar uma fase com um
   gaviãozinho patrulhando por cima de degrau (`Fase.conferir_gavioezinhos`); a decoração
@@ -315,7 +315,7 @@ godot --path . res://tests/screenshots.tscn
    camada de enfeite `ChaoAnterior` continua a estrada do fim da fase anterior). A fase 2
    (`fase1.tscn`) é inteira uma transição: `mescla_fim.py` tipo `brejo` passa o chão de grama
    para grama úmida e lama do brejo; as cenas das fases 2 a 4 são montadas por
-   `tools/fases/brejo_fases.py` (que chama o `mescla_fim.py` no fim).
+   `tools/fases/caminho_longo.py`, `brejo_longo.py` e `brejo_fases.py` (que chamam o `mescla_fim.py` no fim).
 3. Acrescente a fase em `Game.fases.lista` (`scripts/nucleo/game/lista_fases.gd`), na ordem em que deve ser jogada,
    com o nome que aparece nas telas. A seleção de fases, o CONTINUAR e o botão PRÓXIMA FASE
    saem dessa lista.

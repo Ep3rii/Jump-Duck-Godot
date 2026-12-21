@@ -51,6 +51,10 @@ const JANELA_QUEBRADA := 39
 const VASO := 40
 const MESA_MAPA := 41
 const GAIOLA := 42
+# aldeia de palafitas e canal escuro do brejo (revisao_47_palafitas.py)
+const CASA_PALAFITA := 43
+const LAMPIAO := 44
+const VAGALUMES := 45
 
 ## Os que mexem (o relogio da peca so anda neles; os outros ficam no quadro da posicao): moinho
 ## gira; copa, arbusto, junco, plantacoes, enfeites do rei, chama, brejo e torre balancam.
@@ -58,7 +62,7 @@ const ANIMADOS: Array[int] = [MOINHO, ARVORE, ARBUSTO, JUNCO, MILHO, REPOLHO, CE
 	TRONO, ESTANDARTE, TAPETE, TOCHA,
 	ARVORE_MORTA, MANGUE, TABOA, VITORIA_REGIA, NEVOA,
 	ARMADURA, CORRENTES, TAPECARIA, JANELA_GRADE, TEIA, VELAS, CANDELABRO, JANELA_QUEBRADA,
-	GAIOLA]
+	GAIOLA, LAMPIAO, VAGALUMES]
 ## Arvores que soltam folhas (ambiente.gd, grupo "decoracao_arvore").
 const ARVORES: Array[int] = [ARVORE, ARVORE_JOVEM]
 ## Comprimento da sombra deitada no chao de cada tipo (sem entrada = sem sombra), em px.

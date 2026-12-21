@@ -39,10 +39,13 @@ func atualizar(tela: Vector2) -> void:
 		p[0] = Vector2(fposmod(pos.x, tela.x), fposmod(pos.y, tela.y))
 
 
-## Desenha em 'ci' com a vista 'vista' (o canto da camera no mundo).
-func desenhar(ci: CanvasItem, vista: Rect2) -> void:
+## Desenha em 'ci' com a vista 'vista' (o canto da camera no mundo). coberto: faixa de x do mundo
+## debaixo de teto, onde nada cai.
+func desenhar(ci: CanvasItem, vista: Rect2, coberto := Vector2.ZERO) -> void:
 	for i in particulas.size():
 		var pos: Vector2 = vista.position + (particulas[i][0] as Vector2).floor()
+		if pos.x >= coberto.x and pos.x < coberto.y:
+			continue
 		if tipo == "chuva":
 			ci.draw_line(pos, pos + GOTA_TAM, COR_GOTA, 1.0)
 		else:

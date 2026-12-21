@@ -2,7 +2,7 @@
 fase1, fase2 e fase3. Em cada uma acha um trecho de chao livre na faixa de colunas da tabela e
 poe um pilar falso de 3x3 (ParedeFalsa: sem colisao, desbota com o pato dentro) com a pena no
 meio. As fases da torre ganham a sua pelo proprio gerador (fases_torre_partes.comum).
-Idempotente. Rode depois de fase1_longa.py, brejo_fases.py e mescla_fim.py (eles regravam as
+Idempotente. Rode depois de fase1_longa.py, brejo_longo.py, brejo_fases.py e mescla_fim.py (eles regravam as
 cenas).
 
 Uso: python tools/fases/pena_secreta.py [fase ...]   (sem argumento: as quatro)"""
@@ -18,7 +18,7 @@ from pena_secreta_partes.cena import poe_esconderijo  # noqa: E402
 FAIXAS = {
     "tutorial": (range(182, 192), range(21, 5, -1)),  # atras da ultima lombada: so quem olha para tras
     "fase1": (range(420, 426), range(35, 5, -1)),  # atras da lombada do fim
-    "fase2": (range(60, 110), range(24, 5, -1)),
+    "fase2": (range(266, 269), range(26, 20, -1)),  # debaixo da passarela do barranco
     "fase3": (range(36, 48), range(24, 5, -1)),  # parede entre o lago B e a arena
 }
 

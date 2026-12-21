@@ -13,6 +13,8 @@ const T := 16
 const SOBRA := 8
 const LUZ_JANELA_RAIO := 44.0
 const LUZ_JANELA_FORCA := 0.75
+## Penumbra do trecho escuro: o cenario continua legivel (decisao do dono, 2026-12-21).
+const LUZ_PENUMBRA := Color(0.5, 0.56, 0.68)
 const SEM_CELEIRO := Vector2i(-1, -1)
 ## Passagem entre dois temas: quadriculado parado no mundo, cada vez mais cheio de 'de' a 'ate' (px).
 const SHADER_PASSAGEM := """
@@ -46,6 +48,9 @@ void fragment() {
 ## A fase comeca do lado de fora da torre: a esquerda deste x (px) fica o tema de fora (0 = nao).
 @export var fora_ate := 0.0
 @export var tema_de_fora := TemasFundo.Tema.BREJO_FUNDO
+## Trecho coberto e escuro no meio da fase, em x do mundo (px): comeca a escurecer, coberto de, coberto
+## ate, claro de novo. Ali acendem as luzes e nao chove. (Tudo 0 = nao ha.)
+@export var trecho_escuro := Vector4.ZERO
 
 var _janelas: Array[Vector2] = []
 
@@ -80,21 +85,40 @@ func eh_brejo() -> bool:
 ## Luz ambiente da fase (luz.gd multiplica a cena por ela).
 func luz_ambiente() -> Color:
 	var luz: Color = TemasFundo.do_tema(tema)["luz"]
+	var meio := _meio_da_vista()
+	if trecho_escuro != Vector4.ZERO:
+		return luz.lerp(LUZ_PENUMBRA, escuridao_em(meio))
 	if muda_entre == Vector2.ZERO:
 		return luz
-	var meio := Game.sala.cam_pos.x + Game.sala.view_size.x * 0.5
 	return luz.lerp(TemasFundo.do_tema(tema_do_fim)["luz"], clampf(inverse_lerp(muda_entre.x, muda_entre.y, meio), 0.0, 1.0))
 
 
-## So ha fontes de luz (tochas, janelas, brilho do pato e da chave) no escuro da torre.
+## So ha fontes de luz (tochas, janelas, brilho do pato e da chave) no escuro: torre e trecho escuro.
 func usa_luzes() -> bool:
-	return por_dentro()
+	return por_dentro() or escuridao_em(_meio_da_vista()) > 0.0
+
+
+## 0 (claro) a 1 (penumbra) no x do mundo, pelo trecho_escuro.
+func escuridao_em(x: float) -> float:
+	var trecho := trecho_escuro
+	if trecho == Vector4.ZERO:
+		return 0.0
+	return minf(clampf(inverse_lerp(trecho.x, trecho.y, x), 0.0, 1.0), clampf(inverse_lerp(trecho.w, trecho.z, x), 0.0, 1.0))
+
+
+## Faixa de x (px) debaixo de teto, onde a chuva nao cai (ZERO = nenhuma).
+func trecho_coberto() -> Vector2:
+	return Vector2(trecho_escuro.y, trecho_escuro.z)
 
 
 ## Luz de cada janela: [posicao, raio, cor, forca, true] (true = luz da parede, ver luz.gd).
 func luzes() -> Array:
 	return _janelas.map(func(centro: Vector2) -> Array:
 		return [centro + Vector2(6.0, 14.0), LUZ_JANELA_RAIO, TemasFundo.do_tema(tema)["luz_janela"], LUZ_JANELA_FORCA, true])
+
+
+func _meio_da_vista() -> float:
+	return Game.sala.cam_pos.x + Game.sala.view_size.x * 0.5
 
 
 func _montar_ar_livre(qual: TemasFundo.Tema, faixa: Vector2i, passagem: ShaderMaterial) -> void:

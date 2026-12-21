@@ -12,6 +12,7 @@ const LINHA_DA_NOITE := 4
 ## Pedacos do atlas das nuvens: grande, media e pequena.
 const NUVENS: Array[Rect2i] = [Rect2i(0, 0, 6, 2), Rect2i(6, 0, 4, 2), Rect2i(10, 1, 3, 1)]
 const TETO := Rect2i(0, 2, 12, 4)
+const TETO_LISO := Rect2i(0, 2, 1, 1)  # tile de uma cor so: fecha tudo acima do teto
 const TETO_ALTURA := 12  # linha de baixo do teto de chuva
 const NUVEM_DESDE := 8  # mais baixo que isto ela ficaria atras dos montes
 ## Uma nuvem no maximo por espaco deste tamanho (colunas, linhas).
@@ -82,8 +83,9 @@ static func _nuvens_soltas(camada: CamadaFundo, chance: int, faixa: Vector2i, al
 static func _teto_de_chuva(camada: CamadaFundo, faixa: Vector2i, alto: int) -> void:
 	for coluna in range(faixa.x, faixa.y, TETO.size.x):
 		camada.carimbar(Vector2i(coluna, -TETO_ALTURA - TETO.size.y + 1), TETO, faixa)
+	for coluna in range(faixa.x, faixa.y):
 		for altura in range(TETO_ALTURA + TETO.size.y, alto + 1):
-			camada.carimbar(Vector2i(coluna, -altura), Rect2i(TETO.position, Vector2i(TETO.size.x, 1)), faixa)
+			camada.carimbar(Vector2i(coluna, -altura), TETO_LISO, faixa)
 
 
 ## 0..99, sempre igual para a mesma celula (o ceu de cada fase nao muda de uma vez para a outra).
