@@ -13,8 +13,8 @@ const FASE_DA_PORTA_GRANDE := "fase8"
 ## Musica de cada fase (assets/audio/musica/<nome>.wav, tools/audio/musica.py): uma por
 ## ambiente (pedido 2026-12-13). Fora da lista (laboratorio, fase de testes): a da fazenda.
 const MUSICAS := {"tutorial": "fazenda", "fase1": "caminho", "fase2": "brejo", "fase3": "brejo",
-	"fase4": "torre", "fase5": "torre", "fase6": "torre", "fase7": "torre", "fase8": "poco",
-	"fase_final": "poco"}
+	"fase4": "torre_calma", "fase5": "torre", "fase6": "torre_tensa", "fase7": "torre_tensa",
+	"fase8": "poco", "fase_final": "poco"}
 const MUSICA_FORA_DA_LISTA := "fazenda"
 ## Som ambiente de cada fase (assets/audio/ambiente/<nome>.wav, tools/audio/ambiente.py). Fora
 ## da lista: nenhum.

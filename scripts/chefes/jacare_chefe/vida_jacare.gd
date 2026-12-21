@@ -47,6 +47,7 @@ func ferir(estava: String) -> void:
 	_corpo.caindo_ferido = estava == "salto" and _corpo.posicao.y < _corpo.surface()
 	_corpo.vy = maxf(_corpo.vy, 1.0) if _corpo.caindo_ferido else 0.0
 	_partida.boss_hp = _corpo.hp
+	_tocar_som.call("jacare_dor")
 
 
 ## Ferido. Devolve true quando acaba (ja na agua): o ciclo recomeca.

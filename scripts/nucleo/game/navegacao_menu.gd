@@ -148,7 +148,7 @@ func _bipe_se_a_selecao_mudou(rows: int) -> void:
 	var estado: String = _estado.game_state
 	var selecao: int = _estado.ui_selection
 	if estado == _estado_antes and selecao != _selecao_antes and rows > 0:
-		_audio.play_sfx("select")
+		_audio.tocar_menu("select")
 	_estado_antes = estado
 	_selecao_antes = selecao
 
@@ -157,4 +157,4 @@ func _bipe_se_a_selecao_mudou(rows: int) -> void:
 func _trocar_coluna(coluna: int) -> void:
 	if _espera.tecla_coluna != coluna:
 		_espera.tecla_coluna = coluna
-		_audio.play_sfx("select")
+		_audio.tocar_menu("select")

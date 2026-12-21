@@ -34,6 +34,7 @@ func passo_nadando() -> bool:
 func comecar_aviso() -> void:
 	_corpo.state = "aviso"
 	_corpo.timer = WARN_TIME
+	_tocar_som.call("jacare_bolhas")
 
 
 func escolher_alvo_salto(p: Node2D) -> void:

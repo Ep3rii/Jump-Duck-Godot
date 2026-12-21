@@ -28,6 +28,7 @@ var dano: DanoPato
 var caminhada: CaminhadaPato
 var olhar: OlharPato
 var toques: ToquesPato
+var passos: PassosPato
 
 
 func _init() -> void:
@@ -48,6 +49,7 @@ func _init() -> void:
 	olhar = OlharPato.new(entrada, Game.sala, _listar_grupo)
 	toques = ToquesPato.new(corpo, colisao, dano, caminhada)
 	toques.ligar(Game.estado, _listar_grupo, _coletar, Game.finish_level)
+	passos = PassosPato.new(corpo, colisao, Game.audio.passos.passo, Game.audio.passos.pouso)
 
 
 func _ready() -> void:
@@ -70,6 +72,7 @@ func _physics_process(_delta: float) -> void:
 	colisao.contar_quadro()
 	caminhada.soltar_camera_fora_da_entrada()
 	if _passo_andando_sozinho():
+		passos.verificar(true)
 		return
 	entrada.ler(Engine.get_physics_frames(), Game.estado.resume_frame)
 	if corpo.player_state == "alive":
@@ -81,6 +84,8 @@ func _physics_process(_delta: float) -> void:
 	nado.respirar()
 	dano.conferir_fora_do_mapa()
 	toques.verificar()
+	passos.verificar(corpo.player_state == "alive" and corpo.move != 0)
+	Game.audio.agua.abafar(corpo.swim == "dive")
 	_atualizar_desenho()
 
 

@@ -79,11 +79,11 @@ def _bateria(mx, trilha, seg):
         mx.soma(amostras, (c * PASSOS_POR_COMPASSO + k) * passo, vol)
 
 
-def _masteriza(buf):
-    """Satura de leve (x / (1 + |x|)) e normaliza o pico em 0,8."""
+def _masteriza(buf, pico_final):
+    """Satura de leve (x / (1 + |x|)) e normaliza o pico em pico_final."""
     sat = [x / (1.0 + abs(x)) for x in buf]
     pico = max(1e-6, max(abs(x) for x in sat))
-    return [x * 0.8 / pico for x in sat]
+    return [x * pico_final / pico for x in sat]
 
 
 def renderiza(trilha):
@@ -98,4 +98,4 @@ def renderiza(trilha):
     _baixo(mx, trilha, seg)
     _arpejo(mx, trilha, seg)
     _bateria(mx, trilha, seg)
-    return _masteriza(mx.buf)
+    return _masteriza(mx.buf, trilha.get("pico", 0.8))

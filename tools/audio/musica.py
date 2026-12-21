@@ -6,9 +6,12 @@ Trilhas (assets/audio/musica/<nome>.wav, 22050 Hz, mono, 16 bits; laco do comeco
   fazenda   tutorial (A Fazenda)
   caminho   fase1 (O Caminho)
   brejo     fase2 e fase3 ate a arena
-  torre     fase4 a fase7 (corredor, sala do trono antes do Rei, escadaria, vento)
+  torre     fase5 (sala do trono antes do Rei)
+  torre_calma  fase4 (corredor do rei)
+  torre_tensa  fase6 e fase7 (escadaria, vento forte)
   poco      fase8 e fase_final ate a arena
   chefe     lutas: jacare gigante, Rei na sala do trono e no topo
+  chefe_2, chefe_3  camadas que entram por cima da chefe nas outras fases de vida
   inicial   cutscene inicial
   final     cutscene final e os creditos depois dela
 As partituras ficam em tools/audio/musica_partes/trilhas_*.py.
@@ -27,10 +30,12 @@ from musica_partes.render import BATIDAS_POR_COMPASSO, renderiza  # noqa: E402
 from musica_partes.sintese import TAXA  # noqa: E402
 from musica_partes.trilhas_campo import BREJO, CAMINHO, FAZENDA, MENU  # noqa: E402
 from musica_partes.trilhas_cenas import FINAL, INICIAL  # noqa: E402
-from musica_partes.trilhas_torre import CHEFE, POCO, TORRE  # noqa: E402
+from musica_partes.trilhas_torre import (CHEFE, CHEFE_2, CHEFE_3, POCO, TORRE, TORRE_CALMA,  # noqa: E402
+                                         TORRE_TENSA)
 
 TRILHAS = {"menu": MENU, "fazenda": FAZENDA, "caminho": CAMINHO, "brejo": BREJO, "torre": TORRE,
-           "poco": POCO, "chefe": CHEFE, "inicial": INICIAL, "final": FINAL}
+           "torre_calma": TORRE_CALMA, "torre_tensa": TORRE_TENSA, "poco": POCO, "chefe": CHEFE,
+           "chefe_2": CHEFE_2, "chefe_3": CHEFE_3, "inicial": INICIAL, "final": FINAL}
 DESTINO = os.path.join(os.path.dirname(os.path.dirname(HERE)), "assets", "audio", "musica")
 
 
@@ -64,7 +69,7 @@ def main():
     for nome in nomes:
         confere_compassos(nome, TRILHAS[nome])
         amostras = renderiza(TRILHAS[nome])
-        print("%-8s %5.1f s  pico %.2f" % (nome, len(amostras) / TAXA, max(abs(a) for a in amostras)))
+        print("%-12s %5.1f s  pico %.2f" % (nome, len(amostras) / TAXA, max(abs(a) for a in amostras)))
         if salvar:
             grava_wav(os.path.join(DESTINO, nome + ".wav"), amostras)
 

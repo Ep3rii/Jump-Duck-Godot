@@ -75,6 +75,7 @@ func comecar_aviso() -> void:
 	_corpo.state = "mordida_aviso"
 	_corpo.timer = BITE_WARN_TIME
 	acertou = false
+	_tocar_som.call("jacare_rosnado")
 
 
 ## Sobe ate a superficie com a boca abrindo (bolhas em cima da cabeca); no fim, o bote.
@@ -123,6 +124,7 @@ func atordoar(batido: TroncoBoiando = null) -> void:
 		tronco.mordido(true)
 	_corpo.posicao.y = preso_y()
 	_tocar_som.call("stomp")
+	_tocar_som.call("jacare_gemido")
 
 
 ## Tonto. Devolve true quando passa (volta a nadar).

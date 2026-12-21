@@ -171,7 +171,7 @@ tools/arte/revisao_NN_*.py --salvar` para regravar. Cuidados:
 
 ## Música (`tools/audio/`)
 
-Nove trilhas chiptune originais, sintetizadas em Python puro e gravadas em laço sem emenda
+Treze trilhas chiptune originais, sintetizadas em Python puro e gravadas em laço sem emenda
 (`assets/audio/musica/<nome>.wav`, 22050 Hz, mono):
 
 | Trilha | Onde toca |
@@ -180,9 +180,12 @@ Nove trilhas chiptune originais, sintetizadas em Python puro e gravadas em laço
 | `fazenda` | A Fazenda (tutorial) |
 | `caminho` | O Caminho |
 | `brejo` | O Brejo e O Jacaré Gigante (fora da luta) |
-| `torre` | Corredor do Rei, Sala do Trono, Escadaria, Vento Forte |
+| `torre_calma` | Corredor do Rei |
+| `torre` | Sala do Trono |
+| `torre_tensa` | Escadaria e Vento Forte |
 | `poco` | O Poço Alto e O Topo da Torre (fora da luta) |
 | `chefe` | lutas (a arena troca ao fechar e volta ao vencer ou ao reiniciar) |
+| `chefe_2`, `chefe_3` | camadas da luta, por cima de `chefe`: entram conforme o chefe perde vida (`camadas_luta.gd`) |
 | `inicial` | cutscene inicial |
 | `final` | cutscene final e os créditos depois dela |
 
@@ -192,9 +195,16 @@ A música de cada fase está em `ListaFases.MUSICAS`; a troca (com fade) é
 `python tools/audio/musica.py [nome ...] --salvar` regrava. Para usar uma música composta à mão,
 grave um WAV com o mesmo nome por cima.
 
-**Efeitos** (`tools/audio/efeitos.py` → `assets/audio/efeitos/<nome>.wav`): os 26 sons do jogo
+**Efeitos** (`tools/audio/efeitos.py` → `assets/audio/efeitos/<nome>.wav`): os 48 sons do jogo
 em camadas (tom com curva, ruído filtrado, corpo grave nos impactos, brilho nos itens), com os
-mesmos nomes de `scripts/nucleo/sfx.gd`; sem o WAV, o jogo volta à síntese simples de lá.
+mesmos nomes de `scripts/nucleo/sfx.gd`; sem o WAV, o jogo volta à síntese simples de lá (menos os de `SO_GRAVADOS`, que só existem gravados):
+
+- **Passos** (`passo_<chão>_1/2`): grama, lama, pedra, madeira e tapete, um a cada 30 px andados e um
+  mais forte no pouso. Objeto em que o pato pisa informa o seu com `som_do_chao()`; blocos usam o
+  tileset (`scripts/jogador/player/passos_pato.gd`).
+- **Vozes** (`jacare_*`, `rei_*`): cada ataque de chefe tem o seu som de aviso.
+- **Menu**: `select` (mover), `confirm` e `back` (voltar, NÃO e ESC), num barramento próprio.
+- **Mergulho**: música e efeitos passam por um filtro passa-baixa (`abafador_agua.gd`).
 
 **Som ambiente** (`tools/audio/ambiente.py` → `assets/audio/ambiente/<nome>.wav`, laços de 24 s,
 baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, grilos, gotas),

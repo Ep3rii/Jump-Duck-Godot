@@ -36,6 +36,7 @@ func comecar(p: Node2D) -> void:
 	_corpo.state = "rabada"
 	_corpo.timer = RABADA_TIME
 	_corpo.mouth = 0.0
+	_tocar_som.call("jacare_rabo")
 
 
 ## Quadro da arte (0..15) pelo tempo que passou.

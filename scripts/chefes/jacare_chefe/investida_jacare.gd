@@ -35,7 +35,7 @@ func comecar_mergulho(p: Node2D) -> void:
 	_corpo.state = "mergulho"
 	_corpo.timer = MERGULHO_TIME
 	_corpo.mouth = 0.0
-	_tocar_som.call("splash")
+	_tocar_som.call("jacare_mergulho")
 
 
 ## Fundo, indo para a ponta. Devolve true quando chegou e ja passou o tempo (hora da investida).

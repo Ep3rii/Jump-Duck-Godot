@@ -5,6 +5,9 @@ extends RefCounted
 ## o som, o progresso, as configuracoes, a espera de tecla, o layout dos menus e, como Callables
 ## publicas (ligadas pelo Game antes do primeiro quadro), os passos do fluxo entre menus e fases.
 
+const SOM_VOLTAR := "back"
+const BOTOES_DE_VOLTAR: Array[String] = ["VOLTAR", "NÃO"]
+
 # --- fluxo do Game (Callables sem retorno) ----------------------------------
 var ao_jogar_fase: Callable  # (indice: int, pelo_menu: bool) : fase da lista
 var ao_jogar_sala: Callable  # (sala: String) : partida nova numa sala fora da lista
@@ -74,28 +77,36 @@ func voltar() -> bool:
 	return true
 
 
+## Tecla ESC (ou o voltar do Android): como voltar(), com o som.
+func voltar_pela_tecla() -> bool:
+	if not voltar():
+		return false
+	_audio.tocar_menu(SOM_VOLTAR)
+	return true
+
+
 ## Clique ou confirmar num botao do layout: escolher tecla (CONTROLES), abrir sala (laboratorio),
 ## jogar fase (FASES), aba de OPCOES, chapeu do album ou a acao pelo texto.
 func escolher(botao: Dictionary) -> void:
 	if botao.has("aba"):
-		_audio.play_sfx("confirm")
+		_audio.tocar_menu("confirm")
 		_escolher_aba(botao["aba"])
 		return
 	if botao.has("chapeu"):
-		_audio.play_sfx("confirm" if _progresso.vestir_chapeu(botao["chapeu"]) else "denied")
+		_audio.tocar_menu("confirm" if _progresso.vestir_chapeu(botao["chapeu"]) else "denied")
 		return
 	if botao.has("tecla"):
-		_audio.play_sfx("confirm")
+		_audio.tocar_menu("confirm")
 		_espera.tecla_esperando = botao["tecla"]
 		return
 	if botao.has("room"):
-		_audio.play_sfx("confirm")
+		_audio.tocar_menu("confirm")
 		ao_jogar_sala.call(botao["room"])
 		return
 	if botao.has("level"):
 		_escolher_fase(botao["level"])
 		return
-	_audio.play_sfx("confirm")
+	_audio.tocar_menu(SOM_VOLTAR if botao["label"] in BOTOES_DE_VOLTAR else "confirm")
 	executar(botao["label"])
 
 
@@ -111,9 +122,9 @@ func selecionar_label(label: String) -> void:
 
 func _escolher_fase(indice: int) -> void:
 	if not _progresso.fase_liberada(indice):
-		_audio.play_sfx("denied")
+		_audio.tocar_menu("denied")
 		return
-	_audio.play_sfx("confirm")
+	_audio.tocar_menu("confirm")
 	ao_jogar_fase.call(indice, true)
 
 

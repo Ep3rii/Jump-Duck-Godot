@@ -78,6 +78,11 @@ func _ready() -> void:
 	_origin = position
 
 
+## Som do passo do pato em cima (contrato de PassosPato).
+func som_do_chao() -> String:
+	return "madeira"
+
+
 func get_rect() -> Rect2:
 	return Rect2(position.x, position.y + TOPO, 16.0 * tiles_w, ALTURA)
 

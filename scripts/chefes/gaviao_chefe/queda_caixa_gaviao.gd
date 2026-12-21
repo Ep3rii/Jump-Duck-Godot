@@ -101,7 +101,7 @@ func _derrubar(lado: float) -> void:
 	_emitir_particulas.call("pena", _corpo.posicao + Vector2(0, -8), 6 + _corpo.golpes(), Vector2.ZERO)
 	_emitir_particulas.call("brilho", _corpo.posicao + Vector2(-lado * 12.0, -10.0), 5, Vector2.ZERO)
 	_tocar_som.call("crack")
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_dor")
 
 
 ## Empurrao para o lado, parando nas paredes e nos solidos.

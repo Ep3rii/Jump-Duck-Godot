@@ -1,16 +1,17 @@
 class_name AudioJogo
 extends Node
-## Som do jogo: barramentos Music/SFX e seus volumes, a musica de fundo em laco (uma por fase e
-## situacao, trocada com fade: tocar_musica), a troca suave para a musica tensa, o rodizio de
-## tocadores de efeitos e o blip da caixa de texto.
+## Som do jogo: barramentos Music/SFX/Menu e seus volumes, a musica de fundo em laco (uma por fase
+## e situacao, trocada com fade: tocar_musica), a troca suave para a musica tensa, o rodizio de
+## tocadores de efeitos e o blip da caixa de texto. A musica em camadas da luta (CamadasLuta), o
+## som abafado do mergulho (AbafadorAgua) e os passos (SomPassos) sao modulos daqui.
 ## Filho do Game (roda tambem com a arvore pausada, como ele).
 
 const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 
-## Trilhas sintetizadas (tools/audio/musica.py): menu, fazenda, caminho, brejo, torre, poco,
-## chefe, inicial e final.
+## Trilhas sintetizadas (tools/audio/musica.py), uma por ambiente (ListaFases.MUSICAS) e situacao.
 const MUSICAS_DIR := "res://assets/audio/musica/%s.wav"
+const MUSICA_DA_LUTA := "chefe"  # a unica em camadas (CamadasLuta)
 const MUSICA_INICIAL := "menu"
 const MUSICA_FADE_S := 0.5  # segundos para sair a trilha velha (e outro tanto para entrar a nova)
 ## Som ambiente (tools/audio/ambiente.py): fazenda, brejo, torre e vento, baixinho no SFX.
@@ -22,6 +23,8 @@ const MUSICA_TROCA_S := 0.8  # segundos da troca entre as duas musicas
 const TOCADORES_SFX := 6
 const VOLUME_MINIMO_LINEAR := 0.0001  # linear_to_db(0) da -inf: usa quase-silencio
 const PITCH_VOZ_GRAVE := 0.75
+## Barramentos: os sons do menu tem o seu para nao abafarem debaixo d'agua (mesmo volume do SFX).
+const BARRAMENTOS: Array[String] = ["Music", "SFX", "Menu"]
 
 ## Musica tensa (scripts/nucleo/musica_tensa.gd, sintetizada): toca no lugar da normal no climax
 ## do fim da fase 9 (rei_passagem.gd liga; a porta grande do topo, morrer e comecar uma fase desligam).
@@ -30,6 +33,9 @@ var musica_tensa_ligada := false
 var musica_atual := ""
 ## Som ambiente tocando ("" = nenhum: menu e cutscenes).
 var ambiente_atual := ""
+var luta := CamadasLuta.new()
+var agua := AbafadorAgua.new()
+var passos: SomPassos
 
 var _music: AudioStreamPlayer
 var _music_tensa: AudioStreamPlayer
@@ -41,6 +47,7 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
 var _blip: AudioStreamPlayer  # blip das letras da caixa de texto (BlipLetras)
 var _ambiente: AudioStreamPlayer
+var _menu: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -53,23 +60,35 @@ func _ready() -> void:
 	_blip.stream = BlipLetras.stream()
 	_ambiente = _novo_tocador("SFX")
 	_ambiente.volume_db = linear_to_db(AMBIENTE_VOLUME)
+	_menu = _novo_tocador("Menu")
+	passos = SomPassos.new(_novo_tocador("SFX"))
+	agua.preparar()
 
 
-## Cria os barramentos Music e SFX (se ainda nao existem), mandando para o Master.
+func _process(delta: float) -> void:
+	luta.passo(delta)
+	agua.passo(delta)
+
+
+## Cria os barramentos (se ainda nao existem), mandando para o Master.
 static func criar_barramentos() -> void:
-	for bus_name: String in ["Music", "SFX"]:
+	for bus_name in BARRAMENTOS:
 		if AudioServer.get_bus_index(bus_name) >= 0:
 			continue
 		AudioServer.add_bus()
 		var idx := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, bus_name)
 		AudioServer.set_bus_send(idx, "Master")
+	# musica da luta no nivel 3 + rugido passam de 0 dB: o limitador so age perto do maximo
+	if AudioServer.get_bus_effect_count(0) == 0:
+		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 
 
 ## Volumes de 0 a 10 (0 = mudo).
 func aplicar_volumes(musica: int, sons: int) -> void:
 	_aplicar_volume_do_barramento("Music", musica)
 	_aplicar_volume_do_barramento("SFX", sons)
+	_aplicar_volume_do_barramento("Menu", sons)
 
 
 func play_sfx(sfx_name: String) -> void:
@@ -79,6 +98,14 @@ func play_sfx(sfx_name: String) -> void:
 	_sfx_next = (_sfx_next + 1) % _sfx_players.size()
 	p.stream = Sfx.get_stream(sfx_name)
 	p.play()
+
+
+## Som dos menus: "select" (mover), "confirm", "back" (voltar) e "denied".
+func tocar_menu(sfx_name: String) -> void:
+	if _menu == null:
+		return
+	_menu.stream = Sfx.get_stream(sfx_name)
+	_menu.play()
 
 
 static func caminho_da_musica(nome: String) -> String:
@@ -162,7 +189,9 @@ func musica_tensa(ligar: bool, na_hora := false) -> void:
 	_musica_tween.tween_method(_aplica_mix_musica, _musica_mix, alvo, MUSICA_TROCA_S)
 
 
-func _carregar_musica(nome: String) -> AudioStreamWAV:
+func _carregar_musica(nome: String) -> AudioStream:
+	if nome == MUSICA_DA_LUTA:
+		return luta.montar(func(camada: String) -> AudioStreamWAV: return _laco_wav(caminho_da_musica(camada)))
 	return _laco_wav(caminho_da_musica(nome))
 
 
@@ -178,7 +207,7 @@ func _laco_wav(caminho: String) -> AudioStreamWAV:
 	return stream
 
 
-func _comeca_trilha(stream: AudioStreamWAV) -> void:
+func _comeca_trilha(stream: AudioStream) -> void:
 	_music.stream = stream
 	_music.play()
 

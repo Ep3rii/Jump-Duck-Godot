@@ -34,6 +34,7 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 ## Blocos do tileset (linha * 4 + coluna): plataforma fina e bloquinho sozinho. tileset_grama e
 ## tileset_pedra tem o mesmo arranjo.
 const TILE_ESQ := 8
+const SOM_DO_TILESET := {"tileset_pedra": "pedra", "tileset_brejo": "lama", "tileset_grama": "grama"}
 const TILE_MEIO := 9
 const TILE_DIR := 10
 const TILE_SOZINHO := 7
@@ -94,6 +95,11 @@ func _physics_process(_delta: float) -> void:
 	last_delta = position - old
 	for rider in riders:
 		rider.carry_by(last_delta, self)
+
+
+## Som do passo do pato em cima (contrato de PassosPato).
+func som_do_chao() -> String:
+	return SOM_DO_TILESET[_tileset()]
 
 
 ## Tileset do tema: "tileset_pedra" na torre (ou forcado), "tileset_brejo" no brejo (ou

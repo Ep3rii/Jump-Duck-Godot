@@ -15,7 +15,7 @@ extends Node
 ## Total de check() de uma rodada completa. Se no fim houver menos, alguma secao abortou no meio
 ## (erro de script dentro de um await, no ausente...) e o resto dela nao rodou: acusa como falha.
 ## Atualize ao criar ou remover testes.
-const ESPERADOS := 854
+const ESPERADOS := 883
 ## Vigia: se um await nunca voltar (teste travado), sai com erro depois deste tempo (s).
 const VIGIA_SEGUNDOS := 1500.0
 ## Secoes que rodam na fase de testes (FIXTURE), antes das fases de verdade.
@@ -27,10 +27,10 @@ const ORDEM_FASE_DE_TESTES: Array[String] = ["sons_e_pontuacao", "cutscene_inici
 const CADEIA_DE_FASES: Array[String] = ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase5",
 	"fase6", "fase7", "fase8", "fase_final", "cutscene_final"]
 ## Secoes que fecham a rodada, com a lista de fases de verdade.
-const DEPOIS_DAS_FASES: Array[String] = ["cutscene_sempre", "fim", "migracao", "premios"]
+const DEPOIS_DAS_FASES: Array[String] = ["cutscene_sempre", "fim", "migracao", "premios", "som"]
 ## Trechos avulsos aceitos pelo --so= (alem das fases da cadeia).
 const TRECHOS_AVULSOS: Array[String] = ["fazenda", "olhar", "flores", "fim", "mecanicas", "arena",
-	"abas_e_album", "premios", "cutscene_sempre", "migracao"]
+	"abas_e_album", "premios", "cutscene_sempre", "migracao", "som"]
 
 var _contexto: ContextoTeste
 ## nome -> secao. Guardar as secoes aqui as mantem vivas durante os await.
@@ -103,7 +103,8 @@ func _rodar_base() -> void:
 
 ## Roda so um trecho da bateria (as fases seguem encadeadas ate o fim, como na rodada inteira).
 ## Nao confere ESPERADOS. Nomes: tutorial, fase1..fase8, fase_final, fazenda, olhar, flores,
-## fim, mecanicas, arena, abas_e_album, premios, cutscene_sempre, migracao.
+## fim, mecanicas, arena, abas_e_album, premios, cutscene_sempre, migracao,
+## som.
 func _rodar_so(nome: String, real_levels: Array) -> void:
 	print("-- so o trecho: ", nome)
 	Game.fases.lista = real_levels
@@ -159,6 +160,7 @@ func _cria_secoes(contexto: ContextoTeste) -> Dictionary:
 		"sons_e_pontuacao": SecaoSonsEPontuacao.new(contexto),
 		"abas_e_album": SecaoAbasEAlbum.new(contexto),
 		"premios": SecaoPremios.new(contexto),
+		"som": SecaoSom.new(contexto),
 		"cutscene_inicial": SecaoCutsceneInicial.new(contexto),
 		"pausa_e_dano": SecaoPausaEDano.new(contexto),
 		"colisao_e_itens": SecaoColisaoEItens.new(contexto),

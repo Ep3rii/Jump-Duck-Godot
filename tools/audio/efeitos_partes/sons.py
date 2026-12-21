@@ -2,6 +2,8 @@
 final (pico) de cada um. Mais ricos que a sintese do jogo: tom com curva, ruido filtrado,
 corpo grave no impacto e brilho nos itens."""
 from efeitos_partes.camadas import Camada as C
+from efeitos_partes.sons_chefes import VOZES
+from efeitos_partes.sons_passos import PASSOS
 
 
 def _arpejo(notas, passo, dur_final, forma="triangulo", vol=1.0, ciclo=0.5):
@@ -32,6 +34,7 @@ SONS = {
                  + [C("triangulo", 262, 262, 0.7, 0.7, queda=0.4)]),
     "select": (0.16, [C("quadrada", 880, 880, 0.035, 1.0, queda=0.02, ciclo=0.25)]),
     "confirm": (0.22, _arpejo([660, 990], 0.05, 0.08, forma="quadrada", ciclo=0.25)),
+    "back": (0.20, _arpejo([740, 494], 0.045, 0.07, forma="quadrada", ciclo=0.25)),
     "denied": (0.24, [C("quadrada", 220, 150, 0.14, 1.0, queda=0.1), C("quadrada", 233, 160, 0.14, 0.6)]),
     "pickup": (0.35, [C("triangulo", 400, 700, 0.07, 1.0), C("ruido", 2000, 2000, 0.03, 0.3)]),
     "throw": (0.28, [C("ruido", 3000, 600, 0.14, 1.0, queda=0.06), C("quadrada", 700, 250, 0.1, 0.4, ciclo=0.125)]),
@@ -59,3 +62,5 @@ SONS = {
                      C("quadrada", 140, 90, 0.08, 0.5, atraso=0.03)]),
     "fall": (0.30, [C("ruido", 1500, 200, 0.45, 1.0, queda=0.3), C("seno", 400, 90, 0.4, 0.6)]),
 }
+SONS.update(PASSOS)
+SONS.update(VOZES)

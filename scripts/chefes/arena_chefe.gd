@@ -97,6 +97,8 @@ func _physics_process(_delta: float) -> void:
 	if Game.estado.game_state != "playing":
 		return
 	ciclo.passo(_player())
+	if ciclo.estado == "luta" and Game.partida.boss_visible:
+		Game.audio.luta.mudar_nivel(CamadasLuta.nivel_da_vida(Game.partida.boss_hp, Game.partida.boss_max))
 
 
 ## A chave dourada do Rei foi pega (chave_rei.gd, pelo grupo "arena_chefe").

@@ -54,6 +54,11 @@ func _ready() -> void:
 	texture_filter = Sprites.ART_FILTER
 
 
+## Som do passo do pato em cima (contrato de PassosPato).
+func som_do_chao() -> String:
+	return "madeira"
+
+
 func get_rect() -> Rect2:
 	var topo := global_position.y - 16.0 * altura_tiles
 	return Rect2(global_position.x, topo, LARGURA, 16.0 * altura_tiles + fundo_px)

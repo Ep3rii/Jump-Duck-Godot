@@ -26,6 +26,7 @@ var _investida: InvestidaJacare
 var _partida: Partida
 var _tocar_som: Callable  # (nome: String) -> void
 var _achar_pato: Callable  # () -> Player (null sem pato)
+var _fase_do_rugido := 1  # ruge ao comecar a luta e a cada fase de vida nova
 var _rabada_feita := false  # fase 2: a rabada deste ciclo ja saiu (agora vem a mordida)
 
 
@@ -64,7 +65,8 @@ func comecar_luta() -> void:
 	_corpo.leaps_left = 2
 	_nado.escolher_alvo_salto(_achar_pato.call())
 	_partida.set_boss(DISPLAY_NAME, _corpo.hp, _corpo.max_hp)  # so os valores: o HUD nao desenha mais barra
-	_tocar_som.call("splash")
+	_fase_do_rugido = _corpo.fase_de_vida()
+	_tocar_som.call("jacare_rugido")
 
 
 ## O pato reapareceu fora da arena (checkpoint): tudo como no inicio (o no confere antes se ele
@@ -211,8 +213,12 @@ func _passo_preso(p: Player) -> void:
 
 
 func _passo_ferido(p: Player) -> void:
-	if _vida.passo_ferido():
-		restart_cycle(p)
+	if not _vida.passo_ferido():
+		return
+	restart_cycle(p)
+	if _corpo.fase_de_vida() != _fase_do_rugido:
+		_fase_do_rugido = _corpo.fase_de_vida()
+		_tocar_som.call("jacare_rugido")
 
 
 ## Chegou embaixo do alvo: mais um salto (bolhas de aviso) ou, sem saltos, o ataque da fase de

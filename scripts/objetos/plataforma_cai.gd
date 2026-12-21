@@ -47,6 +47,11 @@ func _ready() -> void:
 		add_to_group("solid")
 
 
+## Som do passo do pato em cima (contrato de PassosPato).
+func som_do_chao() -> String:
+	return "pedra"
+
+
 func get_rect() -> Rect2:
 	return Rect2(global_position.x, global_position.y - 16.0, 16.0 * tiles_w, 16.0)
 

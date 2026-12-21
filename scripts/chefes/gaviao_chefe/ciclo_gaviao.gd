@@ -75,7 +75,7 @@ func comecar_ataques() -> void:
 	_corpo.timer = _ritmo.hover_time()
 	_corpo.dives_left = _ritmo.dives()
 	_partida.set_boss(DISPLAY_NAME, _corpo.hp, _corpo.max_hp)  # so os valores: o HUD nao desenha barra de chefe
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_grito")
 
 
 ## O pato reapareceu fora da arena: tudo volta ao comeco (vida cheia, etapa 1, no lugar).
@@ -189,7 +189,7 @@ func _fim_do_voo(p: Player) -> void:
 	_corpo.state = "aviso"
 	_corpo.timer = _ritmo.warn_time()
 	_corpo.comecar_ataque()
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_aviso")
 
 
 func _pato_entre_as_paredes(p: Player) -> bool:

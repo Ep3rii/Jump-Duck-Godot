@@ -33,9 +33,9 @@ const COR_REI := Color("#feae34")  # falas do Rei Gaviao em amarelo
 const SONS := [
 	[T_ENTREGA + 0.8, "life"],  # a Pata recebe a flor
 	[T_SOMBRA, "wind"],
-	[T_MERGULHO, "screech"],
+	[T_MERGULHO, "rei_grito"],
 	[T_AGARRA, "swoop"],
-	[T_PAIRA + 0.4, "screech"],
+	[T_PAIRA + 0.4, "rei_grito"],
 	[T_PEGA_FLOR + 1.4, "flower"],
 	[T_CORAGEM, "checkpoint"],
 ]

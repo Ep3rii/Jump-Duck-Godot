@@ -93,7 +93,7 @@ func _passo_chegando(p: Player) -> void:
 		return
 	estado = "fala"
 	_t = 0
-	Game.audio.play_sfx("screech")
+	Game.audio.play_sfx("rei_grito")
 	var seg := Game.legendas.legendar(Array(falas), 2.8, true)
 	_espera_fala = int(ceil(seg * 60.0)) + DEPOIS_DA_FALA
 

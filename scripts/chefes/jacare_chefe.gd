@@ -117,6 +117,11 @@ func defeat() -> void:
 	defeated.emit()
 
 
+## Som do passo do pato em cima dele desmaiado (contrato de PassosPato).
+func som_do_chao() -> String:
+	return "lama"
+
+
 ## Dorso do jacare desmaiado (plataforma de mao unica, ver _atualiza_plataforma).
 func get_rect() -> Rect2:
 	return desmaio.plataforma()

@@ -42,6 +42,7 @@ func desmaiar() -> void:
 	_partida.boss_hp = 0
 	_partida.clear_boss()
 	_tocar_som.call("stomp")
+	_tocar_som.call("jacare_gemido")
 	_tocar_som.call("complete")
 
 

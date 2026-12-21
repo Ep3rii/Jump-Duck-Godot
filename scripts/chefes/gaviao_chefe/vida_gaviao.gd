@@ -98,7 +98,7 @@ func recuar(estava: String) -> void:
 	_corpo.state = "subida"
 	_corpo.vel = Vector2.ZERO
 	_corpo.hits_in_stun = 0
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_dor")
 
 
 func levantar_voo() -> void:
@@ -114,7 +114,7 @@ func start_transition() -> void:
 	_corpo.state = "transicao"
 	_corpo.timer = TRANSITION_TIME
 	_corpo.hits_in_stun = 0
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_grito")
 	if _coracao_no_chao():
 		return
 	var heart: Node2D = VidaScene.instantiate()

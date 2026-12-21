@@ -39,12 +39,22 @@ const RECEITAS := {
 	"fall": [[[400.0, 80.0, 0.30]], "noise_square", 0.2],
 }
 
+## Sons que so existem gravados (pedido 2026-12-21, tools/audio/efeitos_partes/): o "voltar" do
+## menu, os passos por tipo de chao e as vozes dos chefes. Sem sintese de reserva.
+const SO_GRAVADOS: Array[String] = ["back",
+	"passo_grama_1", "passo_grama_2", "passo_lama_1", "passo_lama_2", "passo_pedra_1", "passo_pedra_2",
+	"passo_madeira_1", "passo_madeira_2", "passo_tapete_1", "passo_tapete_2",
+	"jacare_rugido", "jacare_bolhas", "jacare_rosnado", "jacare_rabo", "jacare_mergulho", "jacare_dor",
+	"jacare_gemido", "rei_grito", "rei_aviso", "rei_garras", "rei_dor"]
+
 static var _cache: Dictionary = {}
 
 
-## Sintetiza todos os sons de uma vez (Game._ready), para o primeiro de cada um nao travar o jogo.
+## Carrega ou sintetiza todos os sons de uma vez (Game._ready), para o primeiro de cada um nao travar o jogo.
 static func aquecer() -> void:
 	for n: String in RECEITAS:
+		get_stream(n)
+	for n in SO_GRAVADOS:
 		get_stream(n)
 
 
@@ -63,7 +73,7 @@ static func _make(sfx_name: String) -> AudioStreamWAV:
 	if ResourceLoader.exists(caminho):
 		return load(caminho) as AudioStreamWAV
 	if not RECEITAS.has(sfx_name):
-		push_warning("Sfx: som desconhecido '%s' (esperado uma chave de RECEITAS)" % sfx_name)
+		push_warning("Sfx: som desconhecido '%s' (esperado uma chave de RECEITAS ou um WAV em assets/audio/efeitos)" % sfx_name)
 		return _build([[440.0, 440.0, 0.05]], "square", 0.1)
 	var receita: Array = RECEITAS[sfx_name]
 	return _build(receita[0], receita[1], receita[2])

@@ -61,6 +61,11 @@ func _physics_process(_delta: float) -> void:
 		reset_to_start()
 
 
+## Som do passo do pato em cima (contrato de PassosPato).
+func som_do_chao() -> String:
+	return "madeira"
+
+
 ## Retangulo solido (grupo "solid").
 func get_rect() -> Rect2:
 	return corpo.retangulo()

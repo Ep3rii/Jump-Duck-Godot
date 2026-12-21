@@ -40,7 +40,7 @@ func passo_preparar() -> void:
 	_corpo.timer = _ritmo.charge_warn()
 	_corpo.comecar_ataque()
 	_corpo.dir = 1 if _corpo.posicao.x < _corpo.meio_da_arena() else -1
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_garras")
 
 
 ## Raspando as garras no chao: no fim do aviso dispara para o outro lado.

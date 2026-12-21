@@ -1,5 +1,6 @@
-"""Uma camada de efeito: tom com curva de frequencia (quadrada, triangulo, seno) ou ruido com
-filtro passa-baixa, com ataque curto, queda exponencial e atraso. Os efeitos somam camadas."""
+"""Uma camada de efeito: tom com curva de frequencia (quadrada, triangulo, seno, serra) ou ruido
+com filtro passa-baixa, com ataque, queda exponencial, atraso e um tremor de volume opcional (o
+que faz um ronco parecer garganta). Os efeitos somam camadas."""
 import math
 import random
 
@@ -7,13 +8,15 @@ TAXA = 22050
 
 
 class Camada:
-    """forma: quadrada | triangulo | seno | ruido. f0 -> f1 em 'dur' s (curva 'exp' ou 'lin');
-    para ruido, f0/f1 sao o corte do filtro. queda: constante de tempo do volume (s)."""
+    """forma: quadrada | triangulo | seno | serra | ruido. f0 -> f1 em 'dur' s (curva 'exp' ou 'lin');
+    para ruido, f0/f1 sao o corte do filtro. queda: constante de tempo do volume (s).
+    tremor: (Hz, profundidade 0..1) do volume. ataque: s ate o volume cheio."""
 
     def __init__(self, forma, f0, f1, dur, vol, queda=None, atraso=0.0, curva="exp", ciclo=0.5,
-                 vibrato=0.0):
+                 vibrato=0.0, tremor=None, ataque=0.003):
         self.forma, self.f0, self.f1, self.dur, self.vol = forma, f0, f1, dur, vol
         self.queda, self.atraso, self.curva, self.ciclo, self.vibrato = queda, atraso, curva, ciclo, vibrato
+        self.tremor, self.ataque = tremor, ataque
 
     def freq(self, k):
         if self.curva == "lin":
@@ -21,10 +24,16 @@ class Camada:
         return self.f0 * (self.f1 / self.f0) ** k
 
     def ganho(self, t):
-        ataque = min(1.0, t / 0.003)
+        ataque = min(1.0, t / self.ataque)
         fim = min(1.0, (self.dur - t) / 0.015)
         cai = math.exp(-t / self.queda) if self.queda else 1.0
-        return max(0.0, ataque * fim * cai) * self.vol
+        return max(0.0, ataque * fim * cai) * self.vol * self._treme(t)
+
+    def _treme(self, t):
+        if self.tremor is None:
+            return 1.0
+        hz, fundo = self.tremor
+        return 1.0 - fundo * (0.5 + 0.5 * math.sin(2.0 * math.pi * hz * t))
 
 
 def _onda(forma, fase, ciclo):
@@ -32,6 +41,8 @@ def _onda(forma, fase, ciclo):
         return 1.0 if fase < ciclo else -1.0
     if forma == "triangulo":
         return 4.0 * abs(fase - 0.5) - 1.0
+    if forma == "serra":
+        return 2.0 * fase - 1.0
     return math.sin(2.0 * math.pi * fase)
 
 

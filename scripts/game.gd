@@ -47,7 +47,7 @@ func _init() -> void:
 	progresso = ProgressoSalvo.new(fases)
 	config = Configuracoes.new(mapa_teclas, _tela, audio.aplicar_volumes, audio.play_sfx)
 	sala.tremor.permitido = func() -> bool: return config.tremor_camera
-	espera_tecla = EsperaTecla.new(config.definir_tecla, audio.play_sfx)
+	espera_tecla = EsperaTecla.new(config.definir_tecla, audio.tocar_menu)
 	legendas = FilaLegendas.new(audio.tocar_blip, audio.play_sfx, estado)
 	layout_menus = LayoutMenus.new(estado, fases, progresso)
 	acoes_menu = AcoesMenu.new(estado, audio, progresso, config, espera_tecla, layout_menus)
@@ -118,10 +118,11 @@ func _physics_process(delta: float) -> void:
 		partida.level_elapsed_seconds += delta
 	if estado.in_level and estado.game_state == "playing" and esc:
 		_abrir_pausa()
+		audio.tocar_menu("select")
 		return
 	# START do controle e pause e confirm ao mesmo tempo: nos menus ele confirma; na pausa despausa
 	if esc and (not Input.is_action_just_pressed("confirm") or estado.game_state == "pause") \
-			and acoes_menu.voltar():
+			and acoes_menu.voltar_pela_tecla():
 		return
 	# o mouse vem em pixels da tela do jogo (384x216); os botoes estao na grade de 320x180
 	var mouse := get_viewport().get_mouse_position() - TelaJanela.UI_OFS
@@ -224,6 +225,7 @@ func leave_level() -> void:
 	estado.level_started = false
 	audio.musica_tensa(false, true)
 	audio.tocar_ambiente("")
+	audio.agua.abafar(false, true)
 	estado.atualizar_pausa()
 
 
@@ -237,6 +239,7 @@ func begin_level(level: Level) -> void:
 	legendas.limpar()
 	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
 	audio.som_da_fase(level.level_id)
+	audio.agua.abafar(false, true)
 	var flores := get_tree().get_nodes_in_group("flor").filter(level.is_ancestor_of)
 	partida.total_collectibles = maxi(1, flores.size())
 	estado.level_started = true

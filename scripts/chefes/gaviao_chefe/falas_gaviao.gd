@@ -69,7 +69,7 @@ func passo_entrada(p: Node2D) -> bool:
 		return false
 	_pousou = true
 	_corpo.timer = POSE_ENTRADA
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_grito")
 	_emitir_particulas.call("pena", _corpo.posicao + Vector2(0, 6), 6, Vector2.ZERO)
 	return false
 
@@ -99,7 +99,7 @@ func fugir() -> void:
 	_corpo.hp = 0
 	_partida.boss_hp = 0
 	_partida.clear_boss()
-	_tocar_som.call("screech")
+	_tocar_som.call("rei_grito")
 	_emitir_particulas.call("pena", _corpo.posicao + Vector2(0, -8), 14, Vector2.ZERO)
 	_corpo.state = "fuga"
 	_corpo.timer = 9999  # subindo: as falas so comecam no centro
