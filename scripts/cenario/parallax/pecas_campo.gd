@@ -17,14 +17,11 @@ const COR_TERRA_SOMBRA := 0x733e39
 ## estrada nao subir nos arbustos nem virar degraus soltos nas encostas.
 const ESTRADA_JANELA := 16
 const ESTRADA_SUAVE := 10
-## Lago ao longe: a margem de cima fica AGUA_ACIMA px acima da base da tela (com a camera no
-## fundo da sala), cobrindo o pe das montanhas e o da torre media/perto.
+## Lago ao longe: a margem de cima fica AGUA_ACIMA px acima da base da tela, cobrindo o pe das montanhas e o da torre media/perto.
 const AGUA_ACIMA := 86.0
-const AGUA_FATOR_Y := 0.3
 ## Linhas (px abaixo da margem) dos reflexos que piscam no lago.
 const AGUA_REFLEXOS: Array[float] = [5.0, 11.0, 18.0, 26.0, 35.0]
 ## Arvores secas: camada entre as colinas de longe e as de perto.
-const ARVORE_FATOR := 0.35
 const ARVORE_PERIODO := 172.0
 const ARVORE_ACIMA := 40.0
 const ARVORE_DESLOCAMENTO: Array[float] = [12.0, 70.0, 131.0]
@@ -46,8 +43,8 @@ static func desenhar_estrada(v: Vista, cor: Color) -> void:
 	var arte: String = colinas[0]
 	var tam := Sprites.art_size(arte)
 	var trilho := _trilho_estrada(arte)
-	var base := Vista.grade(v.base_da_camada(colinas[2], colinas[3]))
-	var x0 := Vista.grade(v.x - fposmod(v.rolagem_x(colinas[1]), tam.x))
+	var base := Vista.grade(v.base_da_camada(colinas[1]))
+	var x0 := Vista.grade(v.x)
 	var luz := Vista.cor_hex(COR_TERRA_LUZ) * cor
 	var meio := Vista.cor_hex(COR_TERRA) * cor
 	var sombra := Vista.cor_hex(COR_TERRA_SOMBRA) * cor
@@ -104,7 +101,7 @@ static func _media_em_janela(valores: PackedInt32Array, raio: int) -> PackedInt3
 
 
 static func desenhar_agua_longe(v: Vista, cor: Color) -> void:
-	var topo := Vista.grade(v.base_da_camada(AGUA_FATOR_Y, AGUA_ACIMA))
+	var topo := Vista.grade(v.base_da_camada(AGUA_ACIMA))
 	var fundo := v.y + v.altura - topo
 	if fundo <= 0.0:
 		return
@@ -119,7 +116,7 @@ static func desenhar_agua_longe(v: Vista, cor: Color) -> void:
 
 ## Reflexos: tracinhos que piscam trocando de cor (sem alfa), andando devagar.
 static func _desenhar_reflexos(v: Vista, y: float, passo: int, cor: Color) -> void:
-	var desl := fposmod(v.rolagem_x((AGUA_FATOR_Y + 0.05 * passo)) + v.tempo_ms * 0.004 * passo, 48.0)
+	var desl := fposmod(v.tempo_ms * 0.004 * passo, 48.0)
 	var x := v.x - desl
 	var n := 0
 	while x < v.x + v.largura:
@@ -131,9 +128,9 @@ static func _desenhar_reflexos(v: Vista, y: float, passo: int, cor: Color) -> vo
 
 
 static func desenhar_arvores_mortas(v: Vista, cor: Color) -> void:
-	var pe := Vista.grade(v.base_da_camada(CamadasMorro.COLINAS_LONGE[2], ARVORE_ACIMA))
+	var pe := Vista.grade(v.base_da_camada(ARVORE_ACIMA))
 	var c := Vista.cor_hex(0x3e2731) * cor
-	var x := v.x - fposmod(v.rolagem_x(ARVORE_FATOR), ARVORE_PERIODO) - ARVORE_PERIODO
+	var x := v.x - ARVORE_PERIODO
 	while x < v.x + v.largura + ARVORE_PERIODO:
 		for k in 3:
 			var forma: Array = ARVORES_SECAS[k % 2]

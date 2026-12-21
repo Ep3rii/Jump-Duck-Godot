@@ -11,9 +11,9 @@ const CamadasMorro := preload("res://scripts/cenario/parallax/camadas_morro.gd")
 const NUVENS_LONGE := [["fundo/nuvem_pequena", 0.0, 34.0], ["fundo/nuvem_media", 150.0, 20.0],
 	["fundo/nuvem_pequena", 310.0, 50.0]]
 const NUVENS_PERTO := [["fundo/nuvem_grande", 40.0, 58.0], ["fundo/nuvem_media", 300.0, 82.0]]
-## Ritmo de cada fileira: [fator da camera, vento (px por ms), periodo (px)].
-const NUVENS_LONGE_RITMO := [0.04, 0.003, 420.0]
-const NUVENS_PERTO_RITMO := [0.08, 0.006, 520.0]
+## Ritmo de cada fileira: [vento (px por ms), periodo (px)].
+const NUVENS_LONGE_RITMO := [0.003, 420.0]
+const NUVENS_PERTO_RITMO := [0.006, 520.0]
 ## Passarinho distante (fundo/passaro.png: 16 quadros de 8x8, origem no centro).
 const PASSARO_ARTE := "fundo/passaro"
 const PASSARO_FPS := 16.0
@@ -66,10 +66,9 @@ static func desenhar_nuvens_perto(v: Vista, cor: Color) -> void:
 
 ## Fileira de nuvens que se repete a cada 'periodo' px e anda sozinha com o vento.
 static func _desenhar_nuvens(v: Vista, lista: Array, ritmo: Array, cor: Color) -> void:
-	var fator: float = ritmo[0]
-	var vento: float = ritmo[1]
-	var periodo: float = ritmo[2]
-	var x0 := v.x - fposmod(v.rolagem_x(fator) + v.tempo_ms * vento, periodo) - periodo
+	var vento: float = ritmo[0]
+	var periodo: float = ritmo[1]
+	var x0 := v.x - fposmod(v.tempo_ms * vento, periodo) - periodo
 	while x0 < v.x + v.largura:
 		for nuvem: Array in lista:
 			Sprites.draw_art(v.canvas, nuvem[0], Vista.grade(x0 + nuvem[1]), v.y + nuvem[2], 0, 1, cor)

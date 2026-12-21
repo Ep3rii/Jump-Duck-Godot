@@ -21,6 +21,7 @@ func _init(contexto: ContextoTeste) -> void:
 func rodar() -> void:
 	_contador_de_flores()
 	_coracoes_tremem()
+	_coracao_inteiro()
 	_faixa_da_pena()
 	await _pena_na_fase()
 
@@ -91,6 +92,38 @@ func _coracoes_tremem() -> void:
 	verifica.check(coracoes.tremor(4000) == Vector2.ZERO, "com o TREMOR desligado nas opcoes, nao tremem")
 
 
+## A tira do coracao nunca sai cortada pela celula e a batida mantem o centro e a forma.
+func _coracao_inteiro() -> void:
+	print("-- HUD: coracao sem corte (ultima vida)")
+	var tira: Image = load("res://assets/sprites/arte/coracao_hud.png").get_image()
+	var celula := Vector2i(HudCoracoesUi.CELULA)
+	var folga := Vector2i(HudCoracoesUi.FOLGA)
+	verifica.check(tira.get_size() == Vector2i(celula.x * HudCoracoesUi.QUADROS, celula.y * 3), "tira em celulas de 20x24")
+	var tortos := []
+	for q in HudCoracoesUi.QUADROS:
+		var quadro := tira.get_region(Rect2i(Vector2i(q, HudCoracoesUi.LINHA_PULSAR) * celula, celula))
+		var r := quadro.get_used_rect()
+		var centrado := r.position.x + r.end.x == celula.x
+		if not centrado or r.position.y < 2 or r.end.y > 15 or r.position.x < folga.x:
+			tortos.append([q, r])
+	verifica.check(tortos.is_empty(), "a batida fica centrada e dentro do coracao parado (%s)" % [tortos])
+	var cortados := []
+	for q in HudCoracoesUi.QUADROS - 4:  # (os ultimos sao cacos soltos)
+		var quadro := tira.get_region(Rect2i(Vector2i(q, HudCoracoesUi.LINHA_PERDER) * celula, celula))
+		if quadro.get_used_rect().end.y >= celula.y + 1 or _toca_o_fundo(quadro):
+			cortados.append(q)
+	verifica.check(cortados.is_empty(), "as metades caem inteiras, sem corte embaixo (%s)" % [cortados])
+
+
+## Miolo (e nao so contorno) na ultima linha = o desenho continuaria para fora da celula.
+func _toca_o_fundo(quadro: Image) -> bool:
+	for x in quadro.get_width():
+		var cor := quadro.get_pixel(x, quadro.get_height() - 1)
+		if cor.a > 0.0 and cor.r > 0.5:
+			return true
+	return false
+
+
 func _faixa_da_pena() -> void:
 	print("-- HUD: faixa da pena dourada")
 	var fases := ListaFases.new()
@@ -99,7 +132,7 @@ func _faixa_da_pena() -> void:
 	var faixa := FaixaPenaUi.new(null, null, progresso, fases)
 	verifica.check(not faixa.na_tela(), "sem pena nova, nenhuma faixa")
 	faixa.atualiza(_agora, true)
-	faixa.mostrar("fase2")
+	faixa.mostrar("fase2", true)
 	var entrando := faixa.deslocamento()
 	verifica.check(faixa.penas_acesas().count(true) == 1 and entrando < -FaixaPenaUi.ALTURA, "a pena nova entra apagada, com a faixa fora da tela")
 	_passa(1000, func() -> void: faixa.atualiza(_agora, true))
@@ -110,6 +143,10 @@ func _faixa_da_pena() -> void:
 	verifica.check(faixa.na_tela(), "a pausa segura a faixa")
 	_passa(FaixaPenaUi.DURACAO_MS, func() -> void: faixa.atualiza(_agora, true))
 	verifica.check(not faixa.na_tela(), "depois de 2,5 s ela vai embora")
+	faixa.mostrar("fase2", false)
+	verifica.check(faixa.na_tela() and faixa.penas_acesas().count(true) == 2, "pena ja pega antes: aparece acesa, sem ser contada de novo")
+	faixa.cancelar()
+	verifica.check(not faixa.na_tela(), "trocar de fase tira a faixa")
 
 
 func _pena_na_fase() -> void:
@@ -118,11 +155,22 @@ func _pena_na_fase() -> void:
 	Game.room_goto("fase1")
 	await mundo.wait_level()
 	var penas_antes := Game.progresso.penas.duplicate()
+	var chapeu_antes := Game.progresso.chapeu
+	for fase: Dictionary in Game.fases.lista:
+		Game.progresso.penas[fase["id"]] = true
+	Game.progresso.penas.erase("fase1")
+	mundo.player().arte.vestir_chapeu({})
 	var pena: Node = mundo.player().get_tree().get_first_node_in_group("pena_dourada")
 	pena.collect(mundo.player())
 	verifica.check(Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1"), "pegar a pena mostra a faixa")
+	verifica.check(mundo.player().arte.sprite.has_node("Chapeu"), "a ultima pena veste o chapeu na hora, sem esperar a proxima fase")
+	verifica.check(not Game.progresso.registrar_pena("fase1") and Game.progresso.penas.size() == 10, "registrar a mesma pena de novo nao conta")
+	Game.restart_level()
+	await mundo.wait_level()
+	verifica.check(not Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1"), "recomecar a fase tira a faixa e guarda a pena")
 	await comandos.frames(3)
 	Game.progresso.penas = penas_antes
+	Game.progresso.chapeu = chapeu_antes
 	Game.progresso.salvar()
 	Game.go_to_menu()
 	await mundo.wait_room("menu")

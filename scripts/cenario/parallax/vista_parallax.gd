@@ -1,5 +1,5 @@
 extends RefCounted
-## Retrato do quadro que o parallax desenha: o CanvasItem onde desenhar, o canto superior esquerdo
+## Retrato do quadro que o fundo da fase desenha: o CanvasItem onde desenhar, o canto superior esquerdo
 ## da camera (ja na grade de 1 px), o tamanho da tela, o tamanho da sala e o relogio proprio do
 ## fundo. O no principal (parallax.gd) monta um por quadro a partir do autoload Game; as camadas
 ## so leem daqui, sem buscar nada no autoload nem na arvore.
@@ -27,26 +27,10 @@ func _init(onde: CanvasItem, canto_x: float, canto_y: float, tamanho: Vector2, s
 	tempo_ms = relogio_ms
 
 
-## Pedido 2026-12-13: o projeto nao tem mais parallax. As camadas do ceu aberto ficam paradas na
-## tela (um cenario pintado atras da fase); so o vento e o relogio as mexem. Os fatores de cada
-## camada continuam nas tabelas (historico/arte), mas nao deslocam mais nada.
-const SEM_PARALLAX := true
-
-
-## Quanto a camada rola na horizontal com a camera (0 sem parallax: parada na tela).
-func rolagem_x(fator: float) -> float:
-	return 0.0 if SEM_PARALLAX else x * fator
-
-
-## Y da base de uma camada: 'acima' px acima da base da tela (sem parallax ela nao desce quando a
-## camera sobe; com ele, desceria mais devagar que o mundo: fator_y).
-func base_da_camada(fator_y: float, acima: float) -> float:
-	return base_da_camada_em(y, altura, sala_altura, 0.0 if SEM_PARALLAX else fator_y, acima)
-
-
-static func base_da_camada_em(vy: float, vh: float, altura_sala: float, fator_y: float,
-		acima: float) -> float:
-	return vy + vh - acima + (altura_sala - vh - vy) * fator_y
+## Y da base de uma camada do ceu aberto: 'acima' px acima da base da tela. Nao ha parallax
+## (pedido 2026-12-13): as camadas ficam paradas na tela e so o vento e o relogio as mexem.
+func base_da_camada(acima: float) -> float:
+	return y + altura - acima
 
 
 ## Cor da paleta escrita como 0xRRGGBB (como nos scripts de arte).

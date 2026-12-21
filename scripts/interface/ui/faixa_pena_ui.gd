@@ -38,10 +38,16 @@ func _init(ci: CanvasItem, pincel: PincelUi, progresso: ProgressoSalvo, fases: L
 	_fases = fases
 
 
-## Chamado pela pena (pena_dourada.gd), ja gravada no progresso.
-func mostrar(fase_da_pena: String) -> void:
-	_fase_da_pena = fase_da_pena
+## Chamado pela pena (pena_dourada.gd), ja gravada no progresso. nova: so a que ainda nao tinha
+## sido pega acende na faixa; pega de novo, as penas aparecem como estao.
+func mostrar(fase_da_pena: String, nova: bool) -> void:
+	_fase_da_pena = fase_da_pena if nova else ""
 	_ms = 0
+
+
+## Fase nova ou recomecada: a faixa da anterior nao continua nela.
+func cancelar() -> void:
+	_ms = DURACAO_MS
 
 
 func na_tela() -> bool:

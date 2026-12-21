@@ -3,7 +3,6 @@ extends RefCounted
 ## Tutorial (fazenda): placas, cenario, parallax, luz, arte do pato, pulos, degraus e feno.
 ## O resto da fazenda longa fica em SecaoFazendaLonga.
 
-const CamadasMorro := preload("res://scripts/cenario/parallax/camadas_morro.gd")
 const CeleiroFundo := preload("res://scripts/cenario/parallax/celeiro_fundo.gd")
 const VistaParallax := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 
@@ -105,13 +104,25 @@ func _parallax_sombra_e_luz() -> void:
 	var faixa: Rect2 = mundo.node("Decoracao/Moinho").sombra_chao()
 	verifica.check(faixa.size.x > 40.0 and faixa.get_center().x > mundo.node("Decoracao/Moinho").position.x,
 		"sombra do moinho cai para a direita (luz da esquerda)")
-	# as camadas de longe andam mais devagar que as de perto
-	verifica.check(CamadasMorro.MONTANHAS[1] < CamadasMorro.COLINAS_LONGE[1]
-		and CamadasMorro.COLINAS_LONGE[1] < CamadasMorro.COLINAS_PERTO[1] and CamadasMorro.COLINAS_PERTO[1] < 1.0, "parallax: montanhas < colinas de longe < colinas de perto < mundo")
-	var altura_sala := float(Game.sala.room_height)
-	var base_baixo: float = VistaParallax.base_da_camada_em(144.0, 216.0, altura_sala, 0.3, 54.0)
-	var base_alto: float = VistaParallax.base_da_camada_em(44.0, 216.0, altura_sala, 0.3, 54.0)
-	verifica.check(base_alto - 44.0 > base_baixo - 144.0, "camera sobe: a camada desce na tela (parallax vertical)")
+	verifica.check(_nos_de_parallax().is_empty(), "nenhuma cena usa no de parallax (%s)" % [_nos_de_parallax()])
+	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
+	var embaixo := VistaParallax.new(null, 0.0, 144.0, Vector2(384, 216), sala, 0.0)
+	var no_alto := VistaParallax.new(null, 500.0, 44.0, Vector2(384, 216), sala, 0.0)
+	verifica.check(embaixo.base_da_camada(54.0) - 144.0 == no_alto.base_da_camada(54.0) - 44.0,
+		"sem parallax: a camada fica parada na tela com a camera em qualquer lugar")
+
+
+## Cenas com ParallaxBackground, ParallaxLayer ou Parallax2D.
+func _nos_de_parallax() -> Array[String]:
+	var achadas: Array[String] = []
+	for arquivo in ResourceLoader.list_directory("res://scenes"):
+		if not arquivo.ends_with(".tscn"):
+			continue
+		var estado: SceneState = load("res://scenes/" + arquivo).get_state()
+		for i in estado.get_node_count():
+			if String(estado.get_node_type(i)).begins_with("Parallax"):
+				achadas.append(arquivo)
+	return achadas
 
 
 func _tileset_de_grama() -> void:

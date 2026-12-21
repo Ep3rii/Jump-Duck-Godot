@@ -84,9 +84,12 @@ func _init(corpo: CorpoPato) -> void:
 
 
 ## Chapeu de premio na cabeca (filho do sprite: pisca junto com ele). 'dados' = entrada de
-## Chapeus.LISTA; vazio = sem chapeu.
+## Chapeus.LISTA; vazio = sem chapeu. Chamar de novo troca o que ele usa.
 func vestir_chapeu(dados: Dictionary) -> void:
-	if _chapeu != null or dados.is_empty() or not Sprites.has_art(dados["arte"]):
+	if _chapeu != null:
+		_chapeu.free()
+		_chapeu = null
+	if dados.is_empty() or not Sprites.has_art(dados["arte"]):
 		return
 	_chapeu_pos = dados["pos"]
 	_chapeu = Sprite2D.new()

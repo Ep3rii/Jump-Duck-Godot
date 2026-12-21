@@ -93,7 +93,7 @@ for _b, _t in (("galinha", (16, 16)), ("porco", (24, 16)), ("ovelha", (24, 16)),
 CATALOGO.update({
     "galinha_corre": (16, 16, B, "anim"), "balao_fala": (16, 16, B, "anim"),
     "tontura": (12, 12, None, "anim"), "vida": (16, 16, B, "anim"),
-    "coracao_hud": (16, 16, B, "anim"), "estrela_ganha": (16, 16, B, "anim"),
+    "coracao_hud": (20, 24, B, "anim"), "estrela_ganha": (16, 16, B, "anim"),
     "brilho_mini": (8, 8, None, "anim"), "fechadura_abrir": (16, 16, B, "anim"),
     "porta_abrir": (16, 48, None, "anim"), "agua_corpo": (16, 16, None, "anim"),
     "casal_final": (36, 16, H, "anim"), "exclamacao": (16, 16, None, "anim"),

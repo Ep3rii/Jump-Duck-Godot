@@ -237,6 +237,7 @@ func begin_level(level: Level) -> void:
 	partida.zerar_fase()
 	sala.zerar_camera()
 	legendas.limpar()
+	ui.faixa_pena.cancelar()
 	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
 	audio.som_da_fase(level.level_id)
 	audio.agua.abafar(false, true)

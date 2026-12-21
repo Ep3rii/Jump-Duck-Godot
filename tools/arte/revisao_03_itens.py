@@ -13,7 +13,7 @@ Pecas (todas desenhadas pixel a pixel em 1:1; 1 px do arquivo = 1 px do jogo):
   brilho         256x16  16 quadros (sem laco): ponto que abre em cruz, vira anel e solta faiscas
                          que caem e somem. Sem contorno (efeito).
   brilho_mini    128x8   16 fases da estrelinha de item: ponto, cruz, xis, cruz, ponto, some.
-  coracao_hud    256x48  3 linhas de 16 quadros: 0 ganhar (enche de baixo para cima), 1 perder
+  coracao_hud    320x72  3 linhas de 16 quadros de 20x24 (o coracao com folga): 0 ganhar (enche de baixo para cima), 1 perder
                          (racha, as metades caem, fica o vazio), 2 pulsar (ultima vida, laco).
                          Comeca/termina nos desenhos do coracao.png (cheio = quadro 0, vazio = 1).
   estrela_ganha  256x16  16 quadros (sem laco): estrela vazia enchendo, flash, faiscas e assenta

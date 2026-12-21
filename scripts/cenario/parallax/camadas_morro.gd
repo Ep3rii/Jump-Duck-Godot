@@ -7,22 +7,22 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const Vista := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 const ArteFundo := preload("res://scripts/cenario/parallax/arte_fundo.gd")
 
-## Camadas de morro: [arte, velocidade x, velocidade y, px acima da base da tela].
-const MONTANHAS := ["fundo/montanhas", 0.12, 0.15, 56.0]
-const COLINAS_LONGE := ["fundo/colinas_longe", 0.25, 0.3, 54.0]
-const COLINAS_PERTO := ["fundo/colinas_perto", 0.45, 0.55, 22.0]
-## Brejo: tiras no lugar das colinas (mesmas velocidades e alturas delas, para a torre ao fundo
+## Camadas de morro: [arte, px acima da base da tela].
+const MONTANHAS := ["fundo/montanhas", 56.0]
+const COLINAS_LONGE := ["fundo/colinas_longe", 54.0]
+const COLINAS_PERTO := ["fundo/colinas_perto", 22.0]
+## Brejo: tiras no lugar das colinas (mesmas alturas delas, para a torre ao fundo
 ## continuar com o pe escondido).
-const BREJO_LONGE := ["fundo/brejo_longe", 0.25, 0.3, 54.0]
-const BREJO_PERTO := ["fundo/brejo_perto", 0.45, 0.55, 22.0]
+const BREJO_LONGE := ["fundo/brejo_longe", 54.0]
+const BREJO_PERTO := ["fundo/brejo_perto", 22.0]
 
 
-## Tira de morros que se repete na horizontal. camada = [arte, fator x, fator y, altura].
+## Tira de morros que se repete na horizontal. camada = [arte, altura].
 static func desenhar_tira(v: Vista, camada: Array, cor: Color) -> void:
 	var arte: String = camada[0]
 	var tam := Sprites.art_size(arte)
-	var base := v.base_da_camada(camada[2], camada[3])
-	var x := v.x - fposmod(v.rolagem_x(camada[1]), tam.x)
+	var base := v.base_da_camada(camada[1])
+	var x := v.x
 	while x < v.x + v.largura:
 		Sprites.draw_art(v.canvas, arte, Vista.grade(x), Vista.grade(base - tam.y), 0, 1, cor)
 		x += tam.x
@@ -37,4 +37,4 @@ static func desenhar_tira(v: Vista, camada: Array, cor: Color) -> void:
 static func topo_das_montanhas(v: Vista) -> float:
 	var arte: String = MONTANHAS[0]
 	var tam := Sprites.art_size(arte)
-	return v.base_da_camada(MONTANHAS[2], MONTANHAS[3]) - tam.y + ArteFundo.topo(arte)
+	return v.base_da_camada(MONTANHAS[1]) - tam.y + ArteFundo.topo(arte)

@@ -12,8 +12,6 @@ const TerrenoFixo := preload("res://scripts/cenario/parallax/terreno_fixo.gd")
 ## para ler como "perto, mas atras"). Enquanto ela nao foi gravada, usa o celeiro do jogo.
 const CELEIRO_ARTE := "cenario/celeiro_fundo"
 const CELEIRO_ARTE_RESERVA := "cenario/celeiro"
-## Velocidade da camada do celeiro: entre as colinas de perto (0.45) e o mundo (1.0).
-const CELEIRO_FATOR := 1.0  # sem parallax (2026-12-13): preso ao mundo como uma peca do cenario
 ## Px do pe do celeiro escondidos atras do chao, no ponto mais baixo do chao embaixo dele.
 const CELEIRO_AFUNDA := 4.0
 ## Fracao minima da altura do celeiro que precisa aparecer acima do chao.
@@ -59,12 +57,12 @@ static func arte() -> String:
 
 ## X na tela do canto esquerdo do celeiro (inteiro: 1 px do jogo) com a camera em vx.
 static func x_na_tela(cam_meio: float, vx: float, vw: float, w: float) -> float:
-	return floorf(vw * 0.5 - w * 0.5 + (cam_meio - vx) * CELEIRO_FATOR)
+	return floorf(vw * 0.5 - w * 0.5 + (cam_meio - vx))
 
 
 ## Camera em que o celeiro aparece (de -> ate): fora dessa faixa ele esta fora da tela.
 static func alcance_na_tela(vw: float, w: float) -> float:
-	return (vw + w) * 0.5 / CELEIRO_FATOR
+	return (vw + w) * 0.5
 
 
 ## O celeiro centrado na camera 'c' aparece (c - alcance .. c + alcance) com a camera em alguma

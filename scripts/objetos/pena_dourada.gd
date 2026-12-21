@@ -37,14 +37,17 @@ func get_mask() -> Rect2:
 	return Rect2(roundf(position.x) - 6.0, roundf(position.y) - 14.0, 12.0, 14.0)
 
 
-func collect(_player: Node) -> void:
+func collect(pato: Player) -> void:
 	Particulas.emit(get_tree(), "brilho", position + Vector2(0, -8), 18)
 	Game.audio.play_sfx("key")
-	var novas := Game.progresso.registrar_pena(_fase)
-	Game.ui.faixa_pena.mostrar(_fase)
-	if novas and Game.progresso.tem_chapeu(Chapeus.EXPLORADOR):
-		Game.legendas.legendar(["TODAS AS PENAS: O PATO GANHOU UM CHAPÉU!"], 2.6, false)
 	queue_free()
+	if _fase.is_empty():
+		return  # cena sem level_id (laboratorio, testes): nao ha o que guardar
+	var nova := Game.progresso.registrar_pena(_fase)
+	Game.ui.faixa_pena.mostrar(_fase, nova)
+	if nova and Game.progresso.tem_chapeu(Chapeus.EXPLORADOR):
+		pato.arte.vestir_chapeu(Chapeus.dados(Game.progresso.chapeu_vestido()))
+		Game.legendas.legendar(["TODAS AS PENAS: O PATO GANHOU UM CHAPÉU!"], 2.6, false)
 
 
 func _process(delta: float) -> void:

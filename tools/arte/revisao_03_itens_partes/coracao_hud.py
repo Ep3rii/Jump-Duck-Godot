@@ -1,9 +1,12 @@
 """Coracao do HUD: ganhar (enche de baixo para cima) e pulsar (ultima vida, laco). Comeca e
 termina nos desenhos do coracao.png (cheio = quadro 0, vazio = 1)."""
-from revisao_03_itens_partes.coracao_forma import coracao_pinta
-from revisao_03_itens_partes.cores import AMAR, BRANCO, CONT, VERM, VERM_L, VERM_S, VERM_V
+from revisao_03_itens_partes.coracao_batida import batida
+from revisao_03_itens_partes.cores import AMAR, BRANCO, CONT, VERM_L
 from revisao_03_itens_partes.quadros import copia, cruz, png_quadros
-from torre_rei_partes.mascaras import V4
+from torre_rei_partes.mascaras import V4, vazio
+
+# celula da tira coracao_hud.png (HudCoracoesUi.CELULA): o coracao de 16x16 com folga
+CELULA_W, CELULA_H, FOLGA_X = 20, 24, 2
 
 
 def coracao_base(arte):
@@ -35,7 +38,7 @@ def coracao_ganhar(arte):
     cruz(qd, 2, 1, 0, BRANCO, so_vazio=True)
     qs.append(qd)
     qs.append(copia(cheio))
-    return qs
+    return na_celula(qs)
 
 
 def _enchendo(cheio, oco, miolo, nivel, i):
@@ -50,34 +53,17 @@ def _enchendo(cheio, oco, miolo, nivel, i):
 
 
 def coracao_pulsar(arte):
-    """Ultima vida: batida dupla (encolhe 1 px por quadro ate 12 px e volta) com o miolo
-    acendendo, e a pausa com um reflexo descendo. Comeca e termina no coracao cheio."""
-    cheio, oco, miolo = coracao_base(arte)
-    qs = [copia(cheio)]
-    acende = (VERM_L, VERM_V, VERM)
-    for (W, H, var, cores) in ((14, 12, 0, None), (12, 11, 2, acende), (14, 13, 1, acende)):
-        qs.append(coracao_pinta(W, H, (16 - W) // 2, 15 - H - (1 if W < 14 else 0) + 1,
-                                variante=var, cores=cores or (VERM_L, VERM, VERM_S)))
-    qd = copia(cheio)                          # volta cheio, ainda aceso
-    for (x, y) in miolo:
-        if qd[y][x] == VERM:
-            qd[y][x] = VERM_V
-    qs.append(qd)
-    for (W, H, var, cores) in ((14, 12, 3, acende), (13, 11, 1, acende)):
-        qs.append(coracao_pinta(W, H, (16 - W) // 2, 15 - H, variante=var, cores=cores))
-    qd = copia(cheio)                          # assentando: so a borda de cima ainda acesa
-    for (x, y) in miolo:
-        if qd[y][x] == VERM and (x, y - 1) not in miolo:
-            qd[y][x] = VERM_L
-    qs.append(qd)
-    for i in range(8):                         # pausa: reflexo atravessando
-        qs.append(_reflexo_cheio(cheio, miolo, 5 + i * 2))
-    return qs
+    """Ultima vida: batida dupla e pausa, em laco (coracao_batida.py)."""
+    return na_celula(batida(coracao_base(arte)[0]))
 
 
-def _reflexo_cheio(cheio, miolo, k):
-    qd = copia(cheio)
-    for (x, y) in miolo:
-        if k <= x + y <= k + 1 and qd[y][x] == VERM:
-            qd[y][x] = VERM_L if x + y == k + 1 else BRANCO
-    return qd
+def na_celula(quadros):
+    """Quadros de 16x16 na celula da tira, com a folga em que as metades caem inteiras."""
+    return [encaixa(qd) for qd in quadros]
+
+
+def encaixa(qd):
+    celula = vazio(CELULA_W, CELULA_H)
+    for y, linha in enumerate(qd):
+        celula[y][FOLGA_X:FOLGA_X + 16] = linha
+    return celula
