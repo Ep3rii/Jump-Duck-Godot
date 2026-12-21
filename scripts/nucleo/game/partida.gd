@@ -4,6 +4,9 @@ extends RefCounted
 ## folego e a vida do chefe. Modulo do autoload Game (Game.partida), lido e escrito por jogador,
 ## inimigos, itens, chefes e UI.
 
+## Uma pena dourada foi tocada (pena_dourada.gd); nova = ainda nao estava no save. A interface ouve.
+signal pena_encontrada(fase: String, nova: bool)
+
 var max_lives: int = 3
 var player_lives: int = 3
 var invulnerability_remaining: int = 0
@@ -18,6 +21,8 @@ var last_result_is_record: bool = false
 var has_checkpoint: bool = false
 var machucou_na_fase: bool = false  # perdeu algum coracao desde o comeco da fase (elmo de cavaleiro)
 var checkpoint_pos: Vector2 = Vector2.ZERO
+## Itens ja contados nesta tentativa (cada um vale uma vez).
+var coletas := ColetasFase.new()
 
 # --- depuracao (so em builds de debug: F1..F4) ------------------------------
 var debug_invincible: bool = false
@@ -80,6 +85,7 @@ func zerar_fase() -> void:
 	current_collectibles = 0
 	has_checkpoint = false
 	machucou_na_fase = false
+	coletas.zerar()
 
 
 ## Recomecar ou seguir para a proxima fase: vidas cheias se tinham acabado.

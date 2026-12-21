@@ -94,7 +94,7 @@ func _morte_e_fim_de_jogo() -> void:
 		"TENTAR DE NOVO fica na mesma fase, sem recarregar")
 	verifica.check(Game.partida.player_lives == Game.partida.max_lives and Game.estado.game_state == "playing"
 		and mundo.player().corpo.player_state == "alive" and mundo.player().visible, "com vidas cheias e o pato de volta")
-	verifica.check(mundo.player().position == ponto, "reaparece no ultimo checkpoint (%s)" % mundo.player().position)
+	verifica.check(mundo.player().position.distance_to(ponto) <= 2.0, "reaparece no ultimo checkpoint (%s)" % mundo.player().position)
 	verifica.check(Game.partida.current_collectibles == 1 and Game.partida.level_elapsed_seconds >= tempo,
 		"as flores pegas e o relogio continuam")
 

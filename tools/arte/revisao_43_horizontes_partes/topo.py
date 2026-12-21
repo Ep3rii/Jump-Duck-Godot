@@ -8,7 +8,7 @@ from revisao_43_horizontes_partes.relevo import linha_de_crista, pinta_cordilhei
 
 FORA = 260  # y abaixo da peca: onde a cordilheira nao aparece
 PICOS_LONGE = [(0, 78), (22, 66), (48, 90), (60, FORA), (300, FORA), (318, 88), (338, 72), (352, 80),
-               (372, 70), (404, 96), (420, FORA), (438, FORA), (450, 90), (468, 74), (480, 82)]
+               (372, 70), (404, 96), (420, FORA), (438, FORA), (450, 90), (468, 74), (480, 78)]
 ESPINHACOS_LONGE = [(22, 0.6), (338, 0.3), (372, 0.7), (468, 0.5)]
 PICO_GRANDE = [(0, FORA), (140, FORA), (150, 104), (176, 66), (186, 60), (206, 22), (213, 18), (222, 38),
                (236, 52), (246, 50), (272, 88), (284, 112), (300, FORA), (480, FORA)]
@@ -23,16 +23,17 @@ BANCOS_PERTO = [(105, 12, ("branco", "gelo", "nevoa"), 4), (116, 16, ("branco", 
 PINACULOS = [(292, 70, 13, 24), (318, 84, 9, 14)]
 
 
-def horizonte_do_topo() -> Canvas:
+def horizonte_do_topo(com_marco: bool) -> Canvas:
     tela = camada_vazia()
     pinta_cordilheira(tela, linha_de_crista(PICOS_LONGE, 1.0, 71, suave=False), ESPINHACOS_LONGE,
                       ("nevoa", "ardosia"), ("gelo", "nevoa"), 76)
     for banco in BANCOS_LONGE:
         _pinta_banco(tela, *banco)
-    pinta_cordilheira(tela, linha_de_crista(PICO_GRANDE, 1.4, 81, suave=False), ESPINHACOS_DO_PICO,
-                      ("ardosia", "noite"), ("branco", "nevoa"), 44)
-    for pinaculo in PINACULOS:
-        _pinta_pinaculo(tela, *pinaculo)
+    if com_marco:
+        pinta_cordilheira(tela, linha_de_crista(PICO_GRANDE, 1.4, 81, suave=False), ESPINHACOS_DO_PICO,
+                          ("ardosia", "noite"), ("branco", "nevoa"), 44)
+        for pinaculo in PINACULOS:
+            _pinta_pinaculo(tela, *pinaculo)
     for banco in BANCOS_PERTO:
         _pinta_banco(tela, *banco)
     return tela
@@ -54,14 +55,16 @@ def _pinta_banco(tela: Canvas, y_crista: int, raio: int, tons: tuple[str, str, s
 def _crista_de_tufos(y_crista: int, raio: int, semente: int) -> list[tuple[int, float]]:
     """Por coluna: (y do tufo mais alto, posicao -1..1 dentro dele: esquerda negativa)."""
     tufos = []
-    cx = -raio
+    cx = 0.0
     i = 0
-    while cx < LARGURA + raio:
+    while cx < LARGURA:
         tamanho = raio * (0.55 + 0.75 * ruido_fixo(i, 1, semente))
         onda = math.sin(cx / 41.0 + semente * 1.7) * raio * 0.35
         tufos.append((cx, y_crista + raio + onda, tamanho))
         cx += tamanho * (0.9 + 0.5 * ruido_fixo(i, 2, semente))
         i += 1
+    # copias uma largura para cada lado: o banco emenda nas beiradas
+    tufos = [(x + volta * LARGURA, y, tamanho) for volta in (-1, 0, 1) for x, y, tamanho in tufos]
     return [min(_topo_do_tufo(x, *tufo) for tufo in tufos) for x in range(LARGURA)]
 
 

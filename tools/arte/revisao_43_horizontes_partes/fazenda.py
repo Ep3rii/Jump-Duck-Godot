@@ -6,17 +6,17 @@ from revisao_43_horizontes_partes.plantas import pinta_bosque, pinta_moita
 from revisao_43_horizontes_partes.relevo import linha_de_crista, pinta_cordilheira, pinta_encosta
 
 SERRA = [(0, 62), (40, 50), (78, 58), (120, 66), (165, 52), (205, 42), (238, 54), (280, 47),
-         (322, 57), (370, 66), (420, 60), (455, 48), (480, 54)]
+         (322, 57), (370, 66), (420, 60), (455, 52), (480, 62)]
 ESPINHACOS_DA_SERRA = [(40, 0.7), (78, 1.2), (165, 0.6), (205, 0.9), (280, 0.7), (322, 1.3), (455, 0.6)]
 COLINA_LAVRADA = [(0, 78), (60, 88), (120, 92), (185, 70), (232, 78), (285, 74), (350, 90),
-                  (420, 93), (480, 76)]
-COLINA_DA_FRENTE = [(0, 104), (50, 98), (110, 112), (180, 106), (250, 113), (330, 104), (400, 111), (480, 100)]
+                  (420, 93), (480, 78)]
+COLINA_DA_FRENTE = [(0, 104), (50, 98), (110, 112), (180, 106), (250, 113), (330, 104), (400, 111), (480, 104)]
 # talhoes da colina lavrada: (x onde comeca na crista, leira, sulco, px por leira, inclinacao)
 TALHOES = [(-60, "folha", "mata", 3.0, 0.03), (34, "trigo", "palha", 2.6, -0.05),
            (84, "folha", "mata", 3.4, 0.0), (132, "folha", "folha_clara", 3.4, 0.10),
            (172, "trigo", "palha", 2.8, 0.02), (214, "folha", "mata", 3.0, -0.08),
            (252, "folha", "folha_clara", 3.6, 0.05), (312, "trigo", "palha", 2.6, -0.06),
-           (356, "folha", "mata", 3.2, 0.02), (440, "folha", "folha_clara", 3.4, 0.06)]
+           (356, "folha", "mata", 3.2, 0.02)]
 MOINHO_X, CELEIRO_X, SILO_X = 190, 274, 263
 CELEIRO = ["....llllllllllllllll....",
            "..llrrllssssssssssssss..",
@@ -39,7 +39,7 @@ CORES_DO_SILO = {"l": "nevoa", "s": "ardosia", "b": "branco", "g": "gelo", "n": 
 CAPUZ_DO_MOINHO = ["...tte...", "..tttee..", ".ttttteee", "tttttteee"]
 
 
-def horizonte_da_fazenda() -> Canvas:
+def horizonte_da_fazenda(com_marco: bool) -> Canvas:
     tela = camada_vazia()
     serra = linha_de_crista(SERRA, 1.0, 11)
     pinta_cordilheira(tela, serra, ESPINHACOS_DA_SERRA, ("gelo", "nevoa"), ("gelo", "nevoa"), 0)
@@ -48,10 +48,11 @@ def horizonte_da_fazenda() -> Canvas:
     _pinta_talhoes(tela, lavrada)
     for faixa in ((8, 30), (222, 246), (446, 476)):
         pinta_bosque(tela, lavrada, faixa, "folha", "mata", 3)
-    _pinta_moinho(tela, MOINHO_X, lavrada[MOINHO_X] + 2)
-    _pinta_silo(tela, SILO_X, lavrada[SILO_X] + 3)
-    pinta_letras(tela, CELEIRO_X, lavrada[CELEIRO_X + 12] + 3 - len(CELEIRO), CELEIRO, CORES_DO_CELEIRO)
-    pinta_moita(tela, CELEIRO_X + 28, lavrada[CELEIRO_X + 28] + 2, 4, "folha", "mata")
+    if com_marco:
+        _pinta_moinho(tela, MOINHO_X, lavrada[MOINHO_X] + 2)
+        _pinta_silo(tela, SILO_X, lavrada[SILO_X] + 3)
+        pinta_letras(tela, CELEIRO_X, lavrada[CELEIRO_X + 12] + 3 - len(CELEIRO), CELEIRO, CORES_DO_CELEIRO)
+        pinta_moita(tela, CELEIRO_X + 28, lavrada[CELEIRO_X + 28] + 2, 4, "folha", "mata")
     frente = linha_de_crista(COLINA_DA_FRENTE)
     pinta_encosta(tela, frente, "folha_clara", "folha", "mata")
     for faixa in ((128, 160), (318, 344)):

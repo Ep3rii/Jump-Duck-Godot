@@ -53,8 +53,19 @@ func bloqueado(r: Rect2, snap: Array, pe := NAN) -> bool:
 	return p != null and r.intersects(p.get_mask())
 
 
-## Voando: caindo, pousa tambem nos degraus finos (mao unica); subindo, atravessa.
+## Voando: caindo, pousa tambem nos degraus finos (mao unica) e na cabeca do pato (antes ela o
+## atravessava e virava solida com ele dentro: encostado numa parede ele nao andava mais); subindo,
+## atravessa.
 func bate_voando(snap: Array, r: Rect2, caindo: bool) -> bool:
-	if caindo:
-		return Solids.hits_pe(snap, r, roundf(_corpo.posicao.y), _sem_a_caixa)
-	return bate(snap, r)
+	if not caindo:
+		return bate(snap, r)
+	return Solids.hits_pe(snap, r, roundf(_corpo.posicao.y), _sem_a_caixa) or _cai_no_pato(r)
+
+
+## Chega no pato por cima agora (quem ja estava sobreposto passa: ela esta saindo do colo dele).
+func _cai_no_pato(r: Rect2) -> bool:
+	var pato: Player = _achar_pato.call()
+	if pato == null:
+		return false
+	var mascara := pato.get_mask()
+	return r.intersects(mascara) and not _corpo.retangulo().intersects(mascara)

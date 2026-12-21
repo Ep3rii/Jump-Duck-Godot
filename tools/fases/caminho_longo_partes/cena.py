@@ -11,6 +11,7 @@ CENAS = ("block", "decoracao", "agua", "plataforma", "flor", "vida", "caixa", "c
 SCRIPTS = {"level": "nucleo/level", "fundo": "cenario/parallax", "camera": "nucleo/camera"}
 GRAMA = "res://assets/tilesets/grama_solida.tres"
 FUNDO_DO_LAGO = 3  # blocos de agua
+CENARIO_SOBE = 64  # px: os montes ficam entre a estrada (altura 0) e a ponte (altura 8 a 12)
 
 
 def _res(ident):
@@ -39,7 +40,8 @@ def _level_e_moldura(c, head, celulas):
     c.no("Level", "Node2D", props=[("script", _res("level")), ("level_id", '"fase1"'),
                                    ("room_size", "Vector2i(%d, %d)" % (COLS * T, ROWS * T))])
     c.no("Parallax", "Node2D", ".", props=[("z_index", -990), ("script", _res("fundo")),
-                                           ("mostrar_torre", "true"), ("mostrar_celeiro", "false")])
+                                           ("mostrar_torre", "true"), ("mostrar_celeiro", "false"),
+                                           ("cenario_sobe", "%.1f" % CENARIO_SOBE)])
     _grupo(c, "Moldura", -800)
     _poe(c, "Moldura", "block", "ParedeEsq", -16, ROWS * T, [("tiles_h", ROWS + 8)])
     _poe(c, "Moldura", "block", "ParedeDir", COLS * T, ROWS * T, [("tiles_h", ROWS + 8)])

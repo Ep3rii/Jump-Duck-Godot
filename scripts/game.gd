@@ -10,7 +10,6 @@ const Sfx := preload("res://scripts/nucleo/sfx.gd")
 const ENDING_SCENE := "cutscene_final"
 ## Cutscene do comeco (o Rei Gaviao leva a Pata): abre o jogo novo e termina no tutorial.
 const INTRO_SCENE := "cutscene_inicial"
-const FADE_TIME := 0.2
 ## Camadas de CanvasLayer: menus/HUD, controles de toque acima deles e o fade acima de tudo.
 const CAMADA_UI := 10
 const CAMADA_TOQUE := 15
@@ -32,6 +31,8 @@ var espera_tecla: EsperaTecla
 var legendas: FilaLegendas
 var layout_menus: LayoutMenus
 var acoes_menu: AcoesMenu
+## Troca de cena (maquina de estados, fade e titulo da fase).
+var transicao: TransicaoSalas
 ## Menus e HUD desenhados (relogio_ms troca o relogio das animacoes nas capturas).
 var ui: InterfaceJogo = null
 var toque: ControlesToque = null  # controles de toque na tela
@@ -53,6 +54,8 @@ func _init() -> void:
 	acoes_menu = AcoesMenu.new(estado, audio, progresso, config, espera_tecla, layout_menus)
 	_ligar_fluxo_dos_menus()
 	_navegacao = NavegacaoMenu.new(estado, acoes_menu, layout_menus, config, espera_tecla, audio)
+	transicao = TransicaoSalas.new(get_tree, _fade, estado)
+	transicao.trocando.connect(_limpar_sala_anterior)
 	_depuracao = TeclasDepuracao.new(partida, restart_level, finish_level)
 
 
@@ -129,30 +132,23 @@ func _physics_process(delta: float) -> void:
 	_navegacao.passo(NavegacaoMenu.entrada_do_quadro(mouse))
 
 
-## Troca de cena com fade. Pausa tudo enquanto a tela esta escura.
-func room_goto(room_name: String) -> void:
-	if estado.transitioning:
-		return
-	estado.transitioning = true
-	estado.in_level = false
-	estado.level_started = false
-	estado.atualizar_pausa()
-	await _fade.escurecer(FADE_TIME)
-	get_tree().change_scene_to_file("res://scenes/%s.tscn" % room_name)
-	await get_tree().scene_changed
-	estado.transitioning = false
-	estado.atualizar_pausa()
-	_fade.clarear(FADE_TIME)
+## Troca de cena com fade (o titulo aparece na tela preta).
+func room_goto(room_name: String, titulo := "") -> void:
+	await transicao.ir_para(room_name, titulo)
 
 
 ## Partida nova direto numa sala fora da lista de fases (o laboratorio, pelo menu FASES).
 func jogar_sala(room_name: String) -> void:
+	if not transicao.aceita(room_name):
+		return
 	partida.reiniciar()
 	estado.game_state = "playing"
-	room_goto(room_name)
+	room_goto(room_name, fases.titulo(room_name))
 
 
 func start_new_game() -> void:
+	if not transicao.aceita(INTRO_SCENE):
+		return
 	partida.reiniciar()
 	audio.tocar_musica("inicial")
 	estado.abrir("cutscene")
@@ -173,16 +169,16 @@ func play_level(index: int, pelo_menu := false) -> void:
 ## Fim de jogo -> TENTAR DE NOVO: o pato volta ao ultimo checkpoint (DanoPato); sem pato, recomeca.
 func continuar_do_checkpoint() -> void:
 	var p := get_tree().get_first_node_in_group("player") as Player
-	if p != null and estado.in_level:
-		p.dano.voltar_do_fim_de_jogo()
-	else:
+	if p == null or not estado.in_level:
 		restart_level()
+		return
+	p.dano.voltar_do_fim_de_jogo()
 
 
 ## Recomeca a fase atual (pausa, "jogar novamente", F3).
 ## Vidas cheias se tinham acabado; um resultado ja registrado desta fase e descartado.
 func restart_level() -> void:
-	if estado.current_level_name.is_empty():
+	if estado.current_level_name.is_empty() or not transicao.aceita(estado.current_level_name):
 		return
 	partida.descartar_resultado_de(estado.current_level_name)
 	_ir_para_fase(estado.current_level_name)
@@ -193,11 +189,14 @@ func go_to_next_level() -> void:
 	if next.is_empty():
 		go_to_menu()
 		return
-	_ir_para_fase(next)
+	if transicao.aceita(next):
+		_ir_para_fase(next, fases.titulo(next))
 
 
 ## Cutscene final (o pato encontra a Pata no topo da torre).
 func play_ending() -> void:
+	if not transicao.aceita(ENDING_SCENE):
+		return
 	audio.tocar_musica("final")  # segue nos creditos depois dela
 	estado.abrir("cutscene")
 	room_goto(ENDING_SCENE)
@@ -205,6 +204,8 @@ func play_ending() -> void:
 
 ## Fim da cutscene (ou pulou): creditos com "FIM" sobre o menu.
 func finish_ending() -> void:
+	if not transicao.aceita("menu"):
+		return
 	if not progresso.zerado:
 		progresso.zerado = true
 		progresso.salvar()
@@ -214,12 +215,14 @@ func finish_ending() -> void:
 
 
 func go_to_menu() -> void:
+	if not transicao.aceita("menu"):
+		return
 	audio.tocar_musica("menu")
 	estado.abrir("main")
 	room_goto("menu")
 
 
-## Chamado pelas cenas fora de fase (menu.gd, cutscenes).
+## Cenas fora de fase (menu.gd, cutscenes).
 func leave_level() -> void:
 	estado.in_level = false
 	estado.level_started = false
@@ -235,9 +238,7 @@ func begin_level(level: Level) -> void:
 	estado.current_level_name = level.level_id
 	estado.dialogo_congelado = false
 	partida.zerar_fase()
-	sala.zerar_camera()
-	legendas.limpar()
-	ui.faixa_pena.cancelar()
+	_limpar_sala_anterior(level.level_id)
 	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
 	audio.som_da_fase(level.level_id)
 	audio.agua.abafar(false, true)
@@ -261,11 +262,9 @@ func finish_level() -> void:
 	estado.level_started = false
 	estado.abrir("complete")
 	audio.play_sfx("complete")
-	Registro.info("fase_concluida", {"fase": estado.current_level_name,
-		"pontos": resultado["score"]})
+	Registro.info("fase_concluida", {"fase": estado.current_level_name, "pontos": resultado["score"]})
 
 
-## Os passos do fluxo que os botoes dos menus disparam.
 func _ligar_fluxo_dos_menus() -> void:
 	acoes_menu.ao_jogar_fase = play_level
 	acoes_menu.ao_jogar_sala = jogar_sala
@@ -275,6 +274,14 @@ func _ligar_fluxo_dos_menus() -> void:
 	acoes_menu.ao_proxima_fase = go_to_next_level
 	acoes_menu.ao_ver_final = play_ending
 	acoes_menu.ao_sair = func() -> void: get_tree().quit()
+
+
+## Nada da sala anterior continua na seguinte: camera presa, falas, faixa da pena e dedos na tela.
+func _limpar_sala_anterior(_sala_nova: String) -> void:
+	sala.zerar_camera()
+	legendas.limpar()
+	ui.faixa_pena.cancelar()
+	toque.soltar_tudo()
 
 
 func _pausar_arvore(pausada: bool) -> void:
@@ -287,8 +294,7 @@ func _abrir_pausa() -> void:
 	estado.abrir("pause")
 
 
-## Recomecar ou seguir para a proxima: vidas cheias se tinham acabado.
-func _ir_para_fase(id: String) -> void:
+func _ir_para_fase(id: String, titulo := "") -> void:
 	partida.voltar_a_jogar()
 	estado.game_state = "playing"
-	room_goto(id)
+	room_goto(id, titulo)

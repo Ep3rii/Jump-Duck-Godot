@@ -3,6 +3,9 @@ extends RefCounted
 ## da camera (ja na grade de 1 px), o tamanho da tela, o tamanho da sala e o relogio proprio do
 ## fundo. O no principal (parallax.gd) monta um por quadro a partir do autoload Game; as camadas
 ## so leem daqui, sem buscar nada no autoload nem na arvore.
+##
+## Duas referencias: a TELA (o ceu: longe demais para andar com a camera) e o NIVEL (prender_ao_nivel:
+## o que tem lugar no chao). As camadas usam base_da_camada() e inicio_da_tira() e servem para as duas.
 
 var canvas: CanvasItem
 var x: float
@@ -13,6 +16,10 @@ var sala_largura: float
 var sala_altura: float
 ## Tempo proprio do fundo (para de contar quando o jogo pausa: as nuvens nao "pulam").
 var tempo_ms: float
+
+var _no_nivel := false
+var _base := 0.0
+var _origem := 0.0
 
 
 func _init(onde: CanvasItem, canto_x: float, canto_y: float, tamanho: Vector2, sala: Vector2,
@@ -27,10 +34,24 @@ func _init(onde: CanvasItem, canto_x: float, canto_y: float, tamanho: Vector2, s
 	tempo_ms = relogio_ms
 
 
-## Y da base de uma camada do ceu aberto: 'acima' px acima da base da tela. Nao ha parallax
-## (pedido 2026-12-13): as camadas ficam paradas na tela e so o vento e o relogio as mexem.
+## Passa a medir a partir do nivel: 'base' = y do mundo da base do cenario; 'origem' = x do mundo onde
+## a primeira tira comeca.
+func prender_ao_nivel(base: float, origem: float) -> void:
+	_no_nivel = true
+	_base = base
+	_origem = origem
+
+
+## Y da base de uma camada: 'acima' px acima da base da tela ou do cenario do nivel.
 func base_da_camada(acima: float) -> float:
-	return y + altura - acima
+	return (_base if _no_nivel else y + altura) - acima
+
+
+## X do mundo onde desenhar a primeira repeticao de uma tira de 'periodo' px que ja andou 'andou' px
+## sozinha (vento). Na tela, 'fator' diz quanto ela acompanha a camera (0 = parada, 1 = no nivel).
+func inicio_da_tira(periodo: float, andou := 0.0, fator := 0.0) -> float:
+	var rolou := x - _origem if _no_nivel else x * fator
+	return x - fposmod(rolou + andou, periodo)
 
 
 ## Cor da paleta escrita como 0xRRGGBB (como nos scripts de arte).

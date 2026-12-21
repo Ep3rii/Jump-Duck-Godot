@@ -9,10 +9,10 @@ from revisao_43_horizontes_partes.relevo import linha_de_crista, pinta_cordilhei
 
 # penhascos de topo chato e paredes a pique (o miolo fica baixo para o marco aparecer)
 PENHASCOS = [(0, 26), (34, 24), (42, 36), (70, 38), (78, 54), (96, 57), (104, 68), (150, 70), (190, 66),
-             (300, 68), (338, 62), (346, 50), (384, 48), (392, 42), (436, 44), (444, 30), (480, 27)]
+             (300, 68), (338, 62), (346, 50), (384, 48), (392, 42), (436, 44), (444, 30), (480, 26)]
 FENDAS = [(8, 0.05), (22, -0.04), (40, 0.12), (56, 0.0), (76, 0.15), (92, 0.1), (120, 0.3), (160, 0.2),
           (300, -0.2), (340, -0.1), (362, 0.05), (386, 0.1), (410, 0.0), (440, 0.08), (462, 0.0)]
-CHAO = [(0, 80), (90, 84), (170, 79), (235, 76), (300, 80), (390, 84), (480, 79)]
+CHAO = [(0, 80), (90, 84), (170, 79), (235, 76), (300, 80), (390, 84), (480, 80)]
 # aqueduto: trechos em pe (x do primeiro pilar, vaos, px de tabuleiro sobrando em cada ponta)
 PILAR_LARGURA, VAO = 7, 24
 TRECHOS = [(112, 3, 6), (290, 1, 9)]
@@ -33,15 +33,17 @@ RAIZES = [([(228, 74), (214, 80), (204, 90)], 5.0, 1.5), ([(238, 74), (252, 80),
 MUSGOS = [(190, 34, 9), (194, 35, 5), (208, 28, 8), (257, 23, 10), (262, 24, 6), (247, 48, 7)]
 
 
-def horizonte_do_pantano() -> Canvas:
+def horizonte_do_pantano(com_marco: bool) -> Canvas:
     tela = camada_vazia()
     penhascos = linha_de_crista(PENHASCOS, 0.8, 61, suave=False)
     pinta_cordilheira(tela, penhascos, FENDAS, ("nevoa", "ardosia"), ("nevoa", "ardosia"), 0,
                       tremor=0.45)
     _pinta_estratos(tela, penhascos)
-    _pinta_aqueduto(tela)
+    if com_marco:
+        _pinta_aqueduto(tela)
     pinta_encosta(tela, linha_de_crista(CHAO, 0.7, 9), "ardosia", "noite", "noite")
-    _pinta_arvore_oca(tela)
+    if com_marco:
+        _pinta_arvore_oca(tela)
     tela.fill(tela.mask_rect(0, AGUA_Y, LARGURA, ALTURA - AGUA_Y), COR["breu"])
     pinta_reflexos(tela, AGUA_Y, 14, 5, "noite", 6)
     return tela

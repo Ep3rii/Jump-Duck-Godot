@@ -4,34 +4,35 @@ import math
 from pixelkit.canvas import Canvas
 from revisao_43_horizontes_partes.formas import camada_vazia, pinta_reflexos
 from revisao_43_horizontes_partes.medidas import ALTURA, COR, LARGURA
-from revisao_43_horizontes_partes.plantas import pinta_copa_caida
+from revisao_43_horizontes_partes.plantas import pinta_copa_caida, que_emenda
 from revisao_43_horizontes_partes.relevo import linha_de_crista, pinta_encosta
 
-MORROS_LONGE = [(0, 56), (50, 48), (105, 66), (160, 58), (220, 64), (290, 54), (350, 66), (410, 62), (480, 50)]
-MORROS_MEIO = [(0, 72), (60, 78), (110, 80), (180, 73), (240, 78), (320, 74), (390, 80), (440, 76), (480, 70)]
+MORROS_LONGE = [(0, 56), (50, 48), (105, 66), (160, 58), (220, 64), (290, 54), (350, 66), (410, 62), (480, 56)]
+MORROS_MEIO = [(0, 72), (60, 78), (110, 80), (180, 73), (240, 78), (320, 74), (390, 80), (440, 76), (480, 72)]
 AGUA_Y = 82
 # arvores (x, chao, altura, meia largura da copa): as de longe palidas, as de perto verdes
 ARVORES_LONGE = [(28, 72, 34, 15), (70, 78, 22, 11), (172, 74, 30, 14), (206, 78, 20, 9),
                  (312, 76, 28, 13), (344, 78, 20, 10), (462, 72, 32, 14)]
-ARVORES_PERTO = [(8, 88, 48, 19), (152, 86, 40, 17), (450, 88, 28, 13), (478, 88, 44, 17)]
+ARVORES_PERTO = [(8, 88, 48, 19), (152, 86, 40, 17), (440, 88, 28, 13)]
 CASA_X, PISO_Y = 244, 66
 PONTE_X0, PONTE_X1, VAO_DA_PONTE = 262, 337, 25
 
 
-def horizonte_do_brejo() -> Canvas:
+def horizonte_do_brejo(com_marco: bool) -> Canvas:
     tela = camada_vazia()
     pinta_encosta(tela, linha_de_crista(MORROS_LONGE), "gelo", "nevoa", "nevoa")
     pinta_encosta(tela, linha_de_crista(MORROS_MEIO), "ardosia", "ardosia", "ardosia")
-    for x, chao, altura, meia in ARVORES_LONGE:
+    for x, chao, altura, meia in que_emenda(ARVORES_LONGE):
         pinta_copa_caida(tela, x, chao, altura, meia, ("ardosia", "ardosia", "noite"))
     tela.fill(tela.mask_rect(0, AGUA_Y, LARGURA, ALTURA - AGUA_Y), COR["noite"])
     pinta_reflexos(tela, AGUA_Y, 12, 4, "ardosia", 2)
-    for x, chao, altura, meia in ARVORES_PERTO:
+    for x, chao, altura, meia in que_emenda(ARVORES_PERTO):
         pinta_copa_caida(tela, x, chao, altura, meia, ("folha", "mata", "mata_funda"))
-    _pinta_ponte_de_tabuas(tela)
-    _pinta_palafita(tela, CASA_X, PISO_Y)
-    _pinta_paredes(tela, CASA_X, PISO_Y)
-    _pinta_telhado(tela, CASA_X, PISO_Y)
+    if com_marco:
+        _pinta_ponte_de_tabuas(tela)
+        _pinta_palafita(tela, CASA_X, PISO_Y)
+        _pinta_paredes(tela, CASA_X, PISO_Y)
+        _pinta_telhado(tela, CASA_X, PISO_Y)
     return tela
 
 

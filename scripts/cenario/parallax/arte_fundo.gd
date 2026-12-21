@@ -10,12 +10,12 @@ static var _topo: Dictionary = {}
 static var _cristas: Dictionary = {}
 
 
-## Cor da ultima linha da tira (enche a tela abaixo dela em salas altas).
-static func cor_da_base(arte: String) -> Color:
-	if not _cor_da_base.has(arte):
-		var textura := Sprites.art(arte)
-		_cor_da_base[arte] = textura.get_image().get_pixel(0, textura.get_height() - 1)
-	return _cor_da_base[arte]
+## Cor da ultima linha da tira (pintada embaixo dela, em salas altas).
+static func cor_da_base_da_textura(textura: Texture2D) -> Color:
+	var id := textura.get_rid()
+	if not _cor_da_base.has(id):
+		_cor_da_base[id] = textura.get_image().get_pixel(0, textura.get_height() - 1)
+	return _cor_da_base[id]
 
 
 ## Primeira linha com pixel da arte (o pico mais alto de uma tira de morros).

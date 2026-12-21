@@ -37,14 +37,19 @@ func get_mask() -> Rect2:
 	return Rect2(roundf(position.x) - 6.0, roundf(position.y) - 14.0, 12.0, 14.0)
 
 
+## A contagem de penas e uma so, no save (ProgressoSalvo.penas: no maximo uma por fase, na aventura
+## inteira). Aqui so se registra e se avisa; quem mostra e a interface (Partida.pena_encontrada).
 func collect(pato: Player) -> void:
+	if not Game.partida.coletas.registrar(self, "pena"):
+		return
 	Particulas.emit(get_tree(), "brilho", position + Vector2(0, -8), 18)
 	Game.audio.play_sfx("key")
 	queue_free()
 	if _fase.is_empty():
 		return  # cena sem level_id (laboratorio, testes): nao ha o que guardar
 	var nova := Game.progresso.registrar_pena(_fase)
-	Game.ui.faixa_pena.mostrar(_fase, nova)
+	Registro.info("pena_encontrada", {"fase": _fase, "nova": nova, "total": Game.progresso.penas.size()})
+	Game.partida.pena_encontrada.emit(_fase, nova)
 	if nova and Game.progresso.tem_chapeu(Chapeus.EXPLORADOR):
 		pato.arte.vestir_chapeu(Chapeus.dados(Game.progresso.chapeu_vestido()))
 		Game.legendas.legendar(["TODAS AS PENAS: O PATO GANHOU UM CHAPÉU!"], 2.6, false)

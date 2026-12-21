@@ -71,6 +71,15 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
   para fora do mapa volta ao lugar inicial.
 - **Placa de pressão:** fica apertada com o pato ou uma caixa em cima e liga seus `alvos`
   (portas e plataformas móveis).
+- **Pato nunca preso:** a caixa arremessada pousa na cabeça dele em vez de o envolver, e
+  `desencrave_pato.gd` o tira de dentro de qualquer sólido; sem lugar, a caixa volta ao início ou ele
+  perde 1 vida e reaparece.
+- **Cenário e céu:** montes, marcos e torre são `Sprite2D` presos ao nível (`cenario_fixo.gd`); o céu é
+  um módulo à parte (`ceu_da_fase.gd`). No nó `Parallax` de cada fase, `ceu_modo` escolhe o que as
+  nuvens fazem (fixas na tela, parallax lento ou presas ao nível) e `cenario_sobe` ajusta a altura.
+- **Troca de cena:** só por `Game.transicao` (`transicao_salas.gd`): um pedido por vez, tela preta com o
+  nome da fase e limpeza do que era da sala anterior.
+- **Penas:** uma por fase, contadas no save (a aventura inteira); pegar de novo não soma.
 - **Caixa nunca se perde:** onde só se passa com caixa há uma guarda (`guarda_caixas.gd`, tabelas nos
   geradores): se ela para onde o pato não alcança, volta para o lugar de origem em 1 s.
 - **HUD discreto:** os corações ficam sempre (e tremem 1 px ao perder vida, se o TREMOR estiver

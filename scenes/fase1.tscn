@@ -34,6 +34,7 @@ z_index = -990
 script = ExtResource("fundo")
 mostrar_torre = true
 mostrar_celeiro = false
+cenario_sobe = 64.0
 tema = 2
 tema_seguinte = 12
 transicao = 1600.0

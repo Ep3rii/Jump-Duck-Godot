@@ -7,7 +7,9 @@ extends RefCounted
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
-const TITULO := "PENA DOURADA"
+## O numero e o total da aventura (uma pena por fase), nao o desta partida.
+const TITULO_NOVA := "PENA DOURADA: %d DE %d"
+const TITULO_REPETIDA := "PENA JÁ ENCONTRADA"
 const DURACAO_MS := 2500
 const DESLIZA_MS := 250
 const ACENDE_MS := 400  # a pena nova espera a faixa assentar
@@ -25,7 +27,7 @@ var _pincel: PincelUi
 var _icones: IconesUi
 var _progresso: ProgressoSalvo
 var _fases: ListaFases
-var _fase_da_pena := ""
+var _fase_da_pena := ""  # "" = repetida: nenhuma acende
 var _ms := DURACAO_MS  # tempo da faixa: so anda jogando (a pausa segura)
 var _agora := 0
 
@@ -38,7 +40,7 @@ func _init(ci: CanvasItem, pincel: PincelUi, progresso: ProgressoSalvo, fases: L
 	_fases = fases
 
 
-## Chamado pela pena (pena_dourada.gd), ja gravada no progresso. nova: so a que ainda nao tinha
+## Ouve Partida.pena_encontrada (a pena ja esta gravada no progresso). nova: so a que ainda nao tinha
 ## sido pega acende na faixa; pega de novo, as penas aparecem como estao.
 func mostrar(fase_da_pena: String, nova: bool) -> void:
 	_fase_da_pena = fase_da_pena if nova else ""
@@ -52,6 +54,12 @@ func cancelar() -> void:
 
 func na_tela() -> bool:
 	return _ms < DURACAO_MS
+
+
+func titulo() -> String:
+	if _fase_da_pena.is_empty():
+		return TITULO_REPETIDA
+	return TITULO_NOVA % [penas_acesas().count(true), _fases.lista.size()]
 
 
 ## A pena de cada fase, na ordem do mapa: acesa ou ainda apagada.
@@ -81,7 +89,7 @@ func desenha(w: int) -> void:
 		return
 	var acesas := penas_acesas()
 	var largura_das_penas := acesas.size() * PASSO_DAS_PENAS - (PASSO_DAS_PENAS - IconesUi.LADO)
-	var largura := maxf(largura_das_penas, PixelFont.width(TITULO) + 20.0) + MARGEM * 2.0
+	var largura := maxf(largura_das_penas, PixelFont.width(titulo()) + 20.0) + MARGEM * 2.0
 	var x := floorf((w - largura) * 0.5)
 	var y := TOPO_Y + deslocamento()
 	_desenha_fundo(x, y, largura)
@@ -99,11 +107,12 @@ func _desenha_fundo(x: float, y: float, largura: float) -> void:
 
 
 func _desenha_titulo(centro_x: float, y: float) -> void:
-	var largura := PixelFont.width(TITULO)
+	var texto := titulo()
+	var largura := PixelFont.width(texto)
 	var x := floorf(centro_x - (largura + 20.0) * 0.5)
 	if Sprites.has_art(PENA_GRANDE):
 		Sprites.draw_frame(_ci, PENA_GRANDE, Rect2(x, y + 5.0, 16, 16), int(_ms / 1000.0 * PENA_GRANDE_FPS) % 16)
-	_pincel.texto_fonte_normal(x + 20.0, y + 13.0, TITULO, CoresUi.COL_YELLOW, PixelFont.LEFT)
+	_pincel.texto_fonte_normal(x + 20.0, y + 13.0, texto, CoresUi.COL_YELLOW, PixelFont.LEFT)
 
 
 func _desenha_pena(i: int, acesa: bool, x: float, y: float) -> void:

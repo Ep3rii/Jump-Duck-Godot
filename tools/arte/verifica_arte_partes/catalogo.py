@@ -164,10 +164,10 @@ CATALOGO.update({
     "cenario/vaso": (16, 20, B, "estatico", 2), "cenario/mesa_mapa": (40, 24, B, "estatico", 1),
     "cenario/gaiola": (20, 32, P, "anim", 16),
 })
-# --- horizontes pintados, um por fase ao ar livre (revisao_43_horizontes.py)
+# --- horizontes pintados (tira continua) e o marco, um por fase ao ar livre (revisao_43_horizontes.py)
 CATALOGO.update({
-    "fundo/horizonte_%s" % fase: (480, 190, None, "estatico")
-    for fase in ("fazenda", "caminho", "brejo", "pantano", "topo")
+    "fundo/%s_%s" % (peca, fase): (480, 190, None, "estatico")
+    for peca in ("horizonte", "marco") for fase in ("fazenda", "caminho", "brejo", "pantano", "topo")
 })
 
 

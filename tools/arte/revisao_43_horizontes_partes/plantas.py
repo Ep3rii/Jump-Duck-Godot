@@ -1,6 +1,12 @@
 """Arvores vistas de longe: moitas redondas, pinheiros e a arvore de copa caida do brejo."""
 from pixelkit.canvas import Canvas
-from revisao_43_horizontes_partes.medidas import COR, ruido_fixo
+from revisao_43_horizontes_partes.medidas import COR, LARGURA, ruido_fixo
+
+
+def que_emenda(arvores: list[tuple]) -> list[tuple]:
+    """As arvores (x primeiro) e as copias uma largura para cada lado: a cortada na beirada
+    continua do outro lado e a tira emenda."""
+    return [(arvore[0] + volta * LARGURA, *arvore[1:]) for volta in (-1, 0, 1) for arvore in arvores]
 
 
 def pinta_moita(tela: Canvas, x: int, chao: int, raio: int, luz: str, base: str) -> None:

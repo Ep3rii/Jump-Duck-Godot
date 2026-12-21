@@ -29,6 +29,7 @@ var caminhada: CaminhadaPato
 var olhar: OlharPato
 var toques: ToquesPato
 var passos: PassosPato
+var desencrave: DesencravePato
 
 
 func _init() -> void:
@@ -49,6 +50,7 @@ func _init() -> void:
 	olhar = OlharPato.new(entrada, Game.sala, _listar_grupo)
 	toques = ToquesPato.new(corpo, colisao, dano, caminhada)
 	toques.ligar(Game.estado, _listar_grupo, _coletar, Game.finish_level)
+	desencrave = DesencravePato.new(corpo, colisao, dano.reaparecer)
 	passos = PassosPato.new(corpo, colisao, Game.audio.passos.passo, Game.audio.passos.pouso)
 
 
@@ -74,6 +76,8 @@ func _physics_process(_delta: float) -> void:
 	if _passo_andando_sozinho():
 		passos.verificar(true)
 		return
+	if corpo.player_state != "dead":
+		desencrave.verificar()
 	entrada.ler(Engine.get_physics_frames(), Game.estado.resume_frame)
 	if corpo.player_state == "alive":
 		andar_pular.passo()

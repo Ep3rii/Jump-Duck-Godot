@@ -141,11 +141,26 @@ func _parallax_sombra_e_luz() -> void:
 	verifica.check(faixa.size.x > 40.0 and faixa.get_center().x > mundo.node("Decoracao/Moinho").position.x,
 		"sombra do moinho cai para a direita (luz da esquerda)")
 	verifica.check(_nos_de_parallax().is_empty(), "nenhuma cena usa no de parallax (%s)" % [_nos_de_parallax()])
-	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
-	var embaixo := VistaParallax.new(null, 0.0, 144.0, Vector2(384, 216), sala, 0.0)
-	var no_alto := VistaParallax.new(null, 500.0, 44.0, Vector2(384, 216), sala, 0.0)
-	verifica.check(embaixo.base_da_camada(54.0) - 144.0 == no_alto.base_da_camada(54.0) - 44.0,
-		"sem parallax: a camada fica parada na tela com a camera em qualquer lugar")
+	_cenario_preso_ao_nivel()
+
+
+## Pedido 2026-12-21: montes, marcos e torre sao Sprite2D parados no nivel; so o ceu acompanha a tela,
+## e o que as nuvens fazem e uma escolha por fase.
+func _cenario_preso_ao_nivel() -> void:
+	var fixo: Node2D = mundo.node("Parallax/CenarioFixo")
+	var sprites := fixo.find_children("*", "Sprite2D", false, false)
+	verifica.check(sprites.size() >= 4 and fixo.global_position == Vector2.ZERO, "cenario em Sprite2D no nivel (%d)" % sprites.size())
+	var marcos := sprites.filter(func(s: Sprite2D) -> bool: return s.texture.resource_path.ends_with("marco_fazenda.png"))
+	verifica.check(marcos.size() >= 2 and marcos.size() <= 4, "o moinho do fundo aparece de vez em quando, nao em toda tela (%d)" % marcos.size())
+	var vista := VistaParallax.new(null, 1000.0, 100.0, Vector2(384, 216), Vector2(3264, 352), 0.0)
+	var andou := VistaParallax.new(null, 1064.0, 60.0, Vector2(384, 216), Vector2(3264, 352), 0.0)
+	verifica.check(vista.base_da_camada(0.0) - 100.0 == andou.base_da_camada(0.0) - 60.0, "o ceu e medido pela tela")
+	verifica.check(vista.inicio_da_tira(420.0) - 1000.0 == andou.inicio_da_tira(420.0) - 1064.0
+		and vista.inicio_da_tira(420.0, 0.0, 1.0) == andou.inicio_da_tira(420.0, 0.0, 1.0),
+		"nuvens: fixas na tela (fator 0) ou presas ao nivel (fator 1)")
+	vista.prender_ao_nivel(312.0, 0.0)
+	andou.prender_ao_nivel(312.0, 0.0)
+	verifica.check(vista.base_da_camada(54.0) == 258.0 and andou.base_da_camada(54.0) == 258.0, "o resto e medido pelo nivel")
 
 
 ## Cenas com ParallaxBackground, ParallaxLayer ou Parallax2D.

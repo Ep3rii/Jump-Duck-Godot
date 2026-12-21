@@ -63,6 +63,12 @@ func indice(id: String) -> int:
 	return -1
 
 
+## Titulo da fase na troca de cena ("2. O CAMINHO"); "" fora da lista (menu, laboratorio).
+func titulo(id: String) -> String:
+	var i := indice(id)
+	return "" if i < 0 else "%d. %s" % [i + 1, lista[i]["name"]]
+
+
 ## Proxima fase depois de 'id' ("" = era a ultima ou esta fora da lista).
 func proxima(id: String) -> String:
 	var i := indice(id)

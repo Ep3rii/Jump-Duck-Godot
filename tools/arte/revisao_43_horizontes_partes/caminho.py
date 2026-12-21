@@ -10,11 +10,11 @@ from revisao_43_horizontes_partes.relevo import linha_de_crista, pinta_cordilhei
 # macico largo de pico duplo e um chifre torto a direita (nada de piramides iguais)
 MACICO = [(0, 58), (28, 46), (52, 60), (92, 72), (128, 62), (150, 42), (164, 45), (184, 17),
           (196, 24), (206, 20), (226, 44), (240, 54), (262, 50), (292, 24), (302, 21), (310, 38),
-          (330, 58), (372, 70), (420, 66), (452, 52), (480, 60)]
+          (330, 58), (372, 70), (420, 66), (452, 52), (480, 58)]
 ESPINHACOS = [(28, 0.5), (92, -0.3), (150, -0.5), (184, 0.1), (206, 0.7), (262, -0.6), (302, -0.15),
               (330, 0.8), (420, 0.2), (452, 0.4)]
-PINHEIRAL = [(0, 82), (60, 76), (120, 86), (180, 80), (236, 82), (280, 78), (330, 74), (400, 88), (480, 78)]
-VALE = [(0, 92), (70, 97), (140, 88), (200, 88), (250, 83), (300, 80), (350, 84), (410, 97), (480, 90)]
+PINHEIRAL = [(0, 82), (60, 76), (120, 86), (180, 80), (236, 82), (280, 78), (330, 74), (400, 88), (480, 82)]
+VALE = [(0, 92), (70, 97), (140, 88), (200, 88), (250, 83), (300, 80), (350, 84), (410, 97), (480, 92)]
 # rio: (x do meio, y, meia largura), do fundo do vale para a frente
 RIO = [(292, 81, 0.6), (312, 85, 1.4), (300, 89, 2.2), (252, 95, 4.0), (250, 104, 9.0),
        (252, 111, 11.0), (296, 124, 14.0), (250, 145, 20.0), (230, 190, 26.0)]
@@ -23,7 +23,7 @@ PONTE_X0, PONTE_X1, PONTE_Y = 212, 290, 94
 ARCOS = [(226, 7, 9), (251, 13, 17), (276, 7, 9)]
 
 
-def horizonte_do_caminho() -> Canvas:
+def horizonte_do_caminho(com_marco: bool) -> Canvas:
     tela = camada_vazia()
     macico = linha_de_crista(MACICO, 1.6, 23, suave=False)
     pinta_cordilheira(tela, macico, ESPINHACOS, ("nevoa", "ardosia"), ("branco", "gelo"), 56)
@@ -35,8 +35,9 @@ def horizonte_do_caminho() -> Canvas:
     meia_encosta = [y + 8 for y in vale]
     for faixa in ((108, 136), (180, 194), (332, 354)):
         pinta_pinheiral(tela, meia_encosta, faixa, "mata", "mata_funda", 17)
-    _pinta_rio(tela)
-    _pinta_ponte(tela)
+    if com_marco:
+        _pinta_rio(tela)
+        _pinta_ponte(tela)
     return tela
 
 

@@ -36,6 +36,8 @@ func get_mask() -> Rect2:
 
 
 func collect(_player: Node) -> void:
+	if not Game.partida.coletas.registrar(self, "flor"):
+		return
 	var fx := EfeitoScene.instantiate()
 	fx.position = Vector2(position.x, position.y - 6.0)
 	get_parent().add_child(fx)

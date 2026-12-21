@@ -56,19 +56,19 @@ static func desenhar_astro(v: Vista, hora: Dictionary) -> void:
 	Sprites.draw_art(v.canvas, "fundo/sol", c.x - 24.0, c.y - 24.0, quadro, 16, hora["astro_tinta"])
 
 
-static func desenhar_nuvens_longe(v: Vista, cor: Color) -> void:
-	_desenhar_nuvens(v, NUVENS_LONGE, NUVENS_LONGE_RITMO, cor)
+static func desenhar_nuvens_longe(v: Vista, cor: Color, fator: float) -> void:
+	_desenhar_nuvens(v, NUVENS_LONGE, NUVENS_LONGE_RITMO, cor, fator)
 
 
-static func desenhar_nuvens_perto(v: Vista, cor: Color) -> void:
-	_desenhar_nuvens(v, NUVENS_PERTO, NUVENS_PERTO_RITMO, cor)
+static func desenhar_nuvens_perto(v: Vista, cor: Color, fator: float) -> void:
+	_desenhar_nuvens(v, NUVENS_PERTO, NUVENS_PERTO_RITMO, cor, fator)
 
 
 ## Fileira de nuvens que se repete a cada 'periodo' px e anda sozinha com o vento.
-static func _desenhar_nuvens(v: Vista, lista: Array, ritmo: Array, cor: Color) -> void:
+static func _desenhar_nuvens(v: Vista, lista: Array, ritmo: Array, cor: Color, fator: float) -> void:
 	var vento: float = ritmo[0]
 	var periodo: float = ritmo[1]
-	var x0 := v.x - fposmod(v.tempo_ms * vento, periodo) - periodo
+	var x0 := v.inicio_da_tira(periodo, v.tempo_ms * vento, fator) - periodo
 	while x0 < v.x + v.largura:
 		for nuvem: Array in lista:
 			Sprites.draw_art(v.canvas, nuvem[0], Vista.grade(x0 + nuvem[1]), v.y + nuvem[2], 0, 1, cor)

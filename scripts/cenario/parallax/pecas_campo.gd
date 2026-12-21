@@ -17,7 +17,8 @@ const COR_TERRA_SOMBRA := 0x733e39
 ## estrada nao subir nos arbustos nem virar degraus soltos nas encostas.
 const ESTRADA_JANELA := 16
 const ESTRADA_SUAVE := 10
-## Lago ao longe: a margem de cima fica AGUA_ACIMA px acima da base da tela, cobrindo o pe das montanhas e o da torre media/perto.
+## Lago ao longe: a margem de cima fica AGUA_ACIMA px acima da base do cenario,
+## cobrindo o pe das montanhas e o da torre media/perto.
 const AGUA_ACIMA := 86.0
 ## Linhas (px abaixo da margem) dos reflexos que piscam no lago.
 const AGUA_REFLEXOS: Array[float] = [5.0, 11.0, 18.0, 26.0, 35.0]
@@ -36,33 +37,37 @@ const ARVORES_SECAS := [
 
 ## Trilho da estrada por arte (lido uma vez: a arte nao muda durante o jogo).
 static var _trilhos: Dictionary = {}
+static var _colinas_com_estrada: Texture2D = null
 
 
-static func desenhar_estrada(v: Vista, cor: Color) -> void:
-	var colinas := CamadasMorro.COLINAS_PERTO
-	var arte: String = colinas[0]
-	var tam := Sprites.art_size(arte)
+## A tira das colinas de perto com a estrada pintada (a arte nao muda: feita uma vez).
+static func colinas_com_estrada() -> Texture2D:
+	if _colinas_com_estrada == null:
+		_colinas_com_estrada = _pintar_estrada(CamadasMorro.COLINAS_PERTO[0])
+	return _colinas_com_estrada
+
+
+static func _pintar_estrada(arte: String) -> Texture2D:
+	var imagem := Sprites.art(arte).get_image()
 	var trilho := _trilho_estrada(arte)
-	var base := Vista.grade(v.base_da_camada(colinas[1]))
-	var x0 := Vista.grade(v.x)
-	var luz := Vista.cor_hex(COR_TERRA_LUZ) * cor
-	var meio := Vista.cor_hex(COR_TERRA) * cor
-	var sombra := Vista.cor_hex(COR_TERRA_SOMBRA) * cor
-	for i in int(v.largura) + 1:
-		var sx := v.x + i
-		var col := posmod(int(sx - x0), int(tam.x))
-		if trilho[col] >= int(tam.y) - 4:
+	var largura := imagem.get_width()
+	for x in largura:
+		if trilho[x] >= imagem.get_height() - 4:
 			continue
-		var y := base - tam.y + trilho[col] + ESTRADA_FUNDO
+		var y := trilho[x] + int(ESTRADA_FUNDO)
 		# degrau de mais de 1 px para a coluna anterior: emenda com terra para nao abrir buraco
-		var antes: int = trilho[posmod(col - 1, int(tam.x))]
-		var salto := float(antes - trilho[col])
-		if absf(salto) > 1.0:
-			var y0 := minf(y, y + salto)
-			v.canvas.draw_rect(Rect2(sx, y0, 1.0, absf(salto) + 1.0), meio)
-		v.canvas.draw_rect(Rect2(sx, y, 1.0, 1.0), luz)
-		v.canvas.draw_rect(Rect2(sx, y + 1.0, 1.0, 1.0), meio)
-		v.canvas.draw_rect(Rect2(sx, y + 2.0, 1.0, 1.0), sombra)
+		var antes := trilho[posmod(x - 1, largura)] + int(ESTRADA_FUNDO)
+		if absi(antes - y) > 1:
+			_coluna_de_terra(imagem, x, mini(antes, y), maxi(antes, y))
+		imagem.set_pixel(x, y, Vista.cor_hex(COR_TERRA_LUZ))
+		imagem.set_pixel(x, y + 1, Vista.cor_hex(COR_TERRA))
+		imagem.set_pixel(x, y + 2, Vista.cor_hex(COR_TERRA_SOMBRA))
+	return ImageTexture.create_from_image(imagem)
+
+
+static func _coluna_de_terra(imagem: Image, x: int, de: int, ate: int) -> void:
+	for y in range(de, ate + 1):
+		imagem.set_pixel(x, y, Vista.cor_hex(COR_TERRA))
 
 
 static func _trilho_estrada(arte: String) -> PackedInt32Array:
@@ -116,8 +121,7 @@ static func desenhar_agua_longe(v: Vista, cor: Color) -> void:
 
 ## Reflexos: tracinhos que piscam trocando de cor (sem alfa), andando devagar.
 static func _desenhar_reflexos(v: Vista, y: float, passo: int, cor: Color) -> void:
-	var desl := fposmod(v.tempo_ms * 0.004 * passo, 48.0)
-	var x := v.x - desl
+	var x := v.inicio_da_tira(48.0, v.tempo_ms * 0.004 * passo)
 	var n := 0
 	while x < v.x + v.largura:
 		var aceso := posmod(int(v.tempo_ms / 500.0) + n + passo, 3) != 0
@@ -130,7 +134,7 @@ static func _desenhar_reflexos(v: Vista, y: float, passo: int, cor: Color) -> vo
 static func desenhar_arvores_mortas(v: Vista, cor: Color) -> void:
 	var pe := Vista.grade(v.base_da_camada(ARVORE_ACIMA))
 	var c := Vista.cor_hex(0x3e2731) * cor
-	var x := v.x - ARVORE_PERIODO
+	var x := v.inicio_da_tira(ARVORE_PERIODO) - ARVORE_PERIODO
 	while x < v.x + v.largura + ARVORE_PERIODO:
 		for k in 3:
 			var forma: Array = ARVORES_SECAS[k % 2]

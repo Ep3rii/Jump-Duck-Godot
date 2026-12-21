@@ -44,6 +44,7 @@ mostrar_torre = true
 torre_distancia = 0
 tema = 1
 tema_seguinte = 2
+cenario_sobe = 40.0
 
 [node name="Moldura" type="Node2D" parent="." unique_id=1457679479]
 z_index = -800

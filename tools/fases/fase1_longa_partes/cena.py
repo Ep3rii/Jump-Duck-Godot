@@ -15,7 +15,9 @@ def _level_e_moldura(c, head, cells):
                                    ("room_size", "Vector2i(%d, %d)" % (COLS * T, ROWS * T))])
     c.no("Parallax", "Node2D", ".", props=[("z_index", -990), ("script", 'ExtResource("2_210s6")'),
                                            ("hora", 0), ("mostrar_torre", "true"), ("torre_distancia", 0),
-                                           ("tema", 1), ("tema_seguinte", 2)])
+                                           ("tema", 1), ("tema_seguinte", 2),
+                                           # (do alto do penhasco os montes ainda cobrem o pe do ceu)
+                                           ("cenario_sobe", "40.0")])
     c.no("Moldura", "Node2D", ".", props=[("z_index", -800)])
     blk = [("script", 'ExtResource("4_qbchm")')]
     c.no("ParedeEsq", "Node2D", "Moldura", "3_5qvs7", props=[("position", pos(-16, ROWS * T))] + blk + [("tiles_h", 30)])

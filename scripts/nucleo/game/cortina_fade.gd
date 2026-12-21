@@ -1,9 +1,15 @@
 class_name CortinaFade
 extends ColorRect
 ## Cortina preta do fade entre cenas (acima de tudo). O alfa vira cortina de blocos 2x2 em
-## dither (PixelFx), na cor mais escura da paleta, para o fade continuar pixelado.
+## dither (PixelFx), na cor mais escura da paleta, para o fade continuar pixelado. Com a tela
+## fechada mostra o titulo da fase que vai comecar.
 
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
+const PixelFont := preload("res://scripts/interface/pixel_font.gd")
+
+var _titulo: Control  # filho: sem o dither da cortina
+var _texto := ""
+var _tween: Tween
 
 
 func _init() -> void:
@@ -11,14 +17,45 @@ func _init() -> void:
 	material = PixelFx.material_cortina()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_titulo = Control.new()
+	_titulo.name = "Titulo"
+	_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_titulo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_titulo.draw.connect(_desenhar_titulo)
+	add_child(_titulo)
 
 
-## Escurece a tela toda em 'segundos' (use com await).
-func escurecer(segundos: float) -> void:
-	var tw := create_tween()
-	tw.tween_property(self, "color:a", 1.0, segundos)
-	await tw.finished
+## Escurece a tela toda em 'segundos' (use com await) e mostra o titulo.
+func escurecer(segundos: float, titulo := "") -> void:
+	await _animar(1.0, segundos)
+	_mostrar(titulo)
 
 
 func clarear(segundos: float) -> void:
-	create_tween().tween_property(self, "color:a", 0.0, segundos)
+	_mostrar("")
+	await _animar(0.0, segundos)
+
+
+func titulo_na_tela() -> String:
+	return _texto
+
+
+## Um fade novo assume de onde o anterior parou; o anterior nao termina por cima dele.
+func _animar(alfa: float, segundos: float) -> void:
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "color:a", alfa, segundos)
+	await _tween.finished
+
+
+func _mostrar(titulo: String) -> void:
+	_texto = titulo
+	_titulo.queue_redraw()
+
+
+func _desenhar_titulo() -> void:
+	if _texto.is_empty():
+		return
+	var meio := (_titulo.size * 0.5).floor()
+	PixelFont.draw_plain(_titulo, meio.x, meio.y, _texto, CoresUi.COL_YELLOW, PixelFont.CENTER)

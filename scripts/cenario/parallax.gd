@@ -1,25 +1,24 @@
 class_name ParallaxFase
 extends Node2D
-## Fundo das fases em camadas (parallax), arte de assets/sprites/arte/fundo/ (tools/arte/fundos.py),
-## desenhado relativo ao canto superior esquerdo da camera (Game.sala.cam_pos). Este no le o
-## autoload e a arvore e repassa a cada modulo de scripts/cenario/parallax/: ceu aberto, torre por
-## dentro, celeiro de fundo (celeiro_fundo.gd) e a transicao entre temas (transicao_tema.gd).
+## Fundo das fases, arte de assets/sprites/arte/fundo/. Este no le o autoload e a arvore e monta os
+## modulos de scripts/cenario/parallax/ (o nome ficou de quando havia parallax):
+## - ar livre: o CEU (ceu_da_fase.gd) e desenhado aqui, pela tela; o CENARIO (cenario_fixo.gd) sao
+##   Sprite2D filhos, presos ao nivel;
+## - torre por dentro: a parede, as janelas e as colunas, tambem presas ao nivel.
+## Mais o celeiro de fundo (celeiro_fundo.gd) e a transicao entre temas (transicao_tema.gd).
 ##
 ## 'hora' muda as cores do ceu, o tom das camadas e a luz da fase (ver luz.gd e horas_ceu.gd).
 ##
-## PAISAGEM QUE MUDA: com 'tema_seguinte', perto do fim da fase (a 'transicao' px da placa de
-## saida) o fundo vai virando o da proxima fase. O tema seguinte e desenhado por um filho
-## ("TemaSeguinte", este mesmo script) por cima deste, em quadriculado (PixelFx.material_dither:
-## cada pixel e de um fundo ou do outro, nada de cor fora da paleta), cada vez mais cheio ate a
-## placa. 'tema' acrescenta as pecas do tema da propria fase, para a fase seguinte comecar com o
-## mesmo fundo em que a anterior terminou (corrente de temas em temas_parallax.gd).
+## PAISAGEM QUE MUDA: com 'tema_seguinte', perto da placa de saida (a 'transicao' px) o fundo vai
+## virando o da proxima fase: um filho ("TemaSeguinte", este mesmo script) por cima deste, em
+## quadriculado (PixelFx.material_dither) cada vez mais cheio (temas em temas_parallax.gd).
 
 const FilhosTema := preload("res://scripts/cenario/parallax/filhos_tema.gd")
-const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 const Vista := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 const TemasParallax := preload("res://scripts/cenario/parallax/temas_parallax.gd")
 const HorasCeu := preload("res://scripts/cenario/parallax/horas_ceu.gd")
-const CeuAberto := preload("res://scripts/cenario/parallax/ceu_aberto.gd")
+const CeuDaFase := preload("res://scripts/cenario/parallax/ceu_da_fase.gd")
+const MontagemArLivre := preload("res://scripts/cenario/parallax/montagem_ar_livre.gd")
 const TorreEnorme := preload("res://scripts/cenario/parallax/torre_enorme.gd")
 const TorrePorDentro := preload("res://scripts/cenario/parallax/torre_por_dentro.gd")
 const TerrenoFixo := preload("res://scripts/cenario/parallax/terreno_fixo.gd")
@@ -35,19 +34,14 @@ const TransicaoTema := preload("res://scripts/cenario/parallax/transicao_tema.gd
 @export_enum("Manhã", "Dia", "Tarde", "Entardecer", "Noite", "Brejo", "Tarde sombria") var hora := 1
 ## Tamanho da torre ao fundo: ela cresce de fase em fase, conforme o pato chega perto.
 @export_enum("Muito longe", "Longe", "Média", "Perto") var torre_distancia := 0
-## Por dentro da torre: em que altura a fase fica. As janelas mostram o lado de fora cada vez
-## mais do alto (0 = colinas logo abaixo ... 3 = acima das nuvens, 4 = topo, mar de nuvens).
+## Por dentro da torre: a altura que as janelas mostram (0 = colinas ... 3 = acima das nuvens).
 @export_range(0, 4) var andar := 0
-## Celeiro ao fundo (ceu aberto). So na fazenda (tutorial, em chao plano ao lado da cerca): na
-## fase 1 o chao do comeco acaba num buraco logo depois da cerca (o pe dele passaria flutuando) e
-## no lago e no pantano do jacare ele boiaria atras da agua. Fases com celeiro no plano do jogo
-## (Decoracao "Celeiro") nao ganham outro ao fundo.
+## Celeiro ao fundo (ceu aberto). So na fazenda: nas outras o pe dele passaria por cima de buraco ou
+## de agua. Fase com celeiro no plano do jogo (Decoracao "Celeiro") nao ganha outro ao fundo.
 @export var mostrar_celeiro := true
-## X da camera (canto esquerdo) em que o celeiro fica no meio da tela. Negativo = escolhe
-## sozinho um trecho de chao firme sem itens, placas e decoracao na frente (celeiro_fundo.gd).
+## X da camera em que o celeiro fica no meio da tela. Negativo = escolhe sozinho (celeiro_fundo.gd).
 @export var celeiro_camera_x := -1.0
-## Pecas extras do tema da propria fase (so as pecas: hora, torre e andar continuam vindo dos
-## campos acima). Nenhum = so os campos acima.
+## Pecas do tema da propria fase (hora, torre e andar continuam vindo dos campos acima).
 @export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
 	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema := 0
 ## Tema da PROXIMA fase: perto da placa de saida o fundo vai virando ele. Nenhum = nao muda.
@@ -55,18 +49,20 @@ const TransicaoTema := preload("res://scripts/cenario/parallax/transicao_tema.gd
 	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema_seguinte := 0
 ## A quantos px da placa de saida (do meio da tela ate ela) a paisagem comeca a mudar (~2 telas).
 @export var transicao := 768.0
-## Quando a PROXIMA fase comeca ao ar livre (ex.: fase3 -> fase4): x NA TELA (px) da fachada dela
-## no primeiro quadro (anterior_ate - camera inicial). Na placa, a parede da torre entra pela
-## direita so ate ali, atras da margem do brejo. Negativo = a parede cobre a tela toda na placa.
+## Quando a PROXIMA fase comeca ao ar livre (fase3 -> fase4): x NA TELA (px) da fachada dela no
+## primeiro quadro; na placa a parede da torre entra pela direita so ate ali. Negativo = cobre tudo.
 @export var comeco_seguinte := -1.0
-## Tema da fase ANTERIOR, ao ar livre, no COMECO da fase (ex.: fase4 comeca na beira do brejo e
-## entra na torre): a esquerda da fachada (anterior_ate) aparece o tema anterior inteiro, a
-## direita o tema desta fase. Nenhum = a fase comeca no proprio tema.
+## Tema da fase ANTERIOR, ao ar livre, no COMECO da fase (fase4: beira do brejo -> torre): ele aparece
+## a esquerda da fachada (anterior_ate). Nenhum = a fase comeca no proprio tema.
 @export_enum("Nenhum", "Fazenda", "Caminho", "Lago", "Pântano", "Base da torre", "Corredor",
 	"Trono", "Escadaria", "Vento", "Poço", "Topo", "Brejo", "Brejo fundo") var tema_anterior := 0
-## X do mundo (px) da fachada que separa o lado de fora (tema_anterior) do lado de dentro: fica
-## atras da coluna de tiles da fachada, entao a troca nao aparece. Negativo = sem tema anterior.
+## X do mundo (px) da fachada, atras da coluna de tiles dela. Negativo = sem tema anterior.
 @export var anterior_ate := -1.0
+## O que as nuvens fazem com a camera andando (CeuDaFase.Modo). O cenario nao muda: e preso ao nivel.
+@export_enum("Fixo na tela", "Parallax lento", "Preso ao nível") var ceu_modo := 0
+## Px que a base do cenario sobe em relacao ao fundo da sala: em fase alta (ponte, bosque) os montes
+## ficam na altura do caminho.
+@export var cenario_sobe := 0.0
 
 ## 0..1 (em degraus de 1/16): quanto do tema seguinte ja aparece.
 var progresso_tema := 0.0
@@ -87,11 +83,11 @@ var _anterior: ParallaxFase = null
 var _recorte: Node2D = null
 ## X do mundo da fachada, no filho TemaAnterior e no RecorteAnterior.
 var _fachada_x := -1.0
+var _montagem: MontagemArLivre
 var _terreno: TerrenoFixo
 var _enfeites: EnfeitesTorre
 var _celeiro: CeleiroFundo
 var _transicao := TransicaoTema.new()
-var _ceu_aberto := CeuAberto.new()
 
 
 func _init() -> void:
@@ -101,11 +97,14 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	if _eh_seguinte or _eh_anterior:
+		_montar_cenario()
 	if _eh_seguinte or _eh_anterior or _eh_recorte:
 		return
 	add_to_group("luz")
 	if TemasParallax.tema_valido(tema):
 		_pecas = TemasParallax.pecas_do_tema(tema)
+	_montar_cenario()  # (antes dos temas vizinhos, que ficam por cima)
 	if TemasParallax.tema_valido(tema_seguinte) and transicao > 0.0:
 		_seguinte = FilhosTema.criar_tema_seguinte(tema_seguinte)
 		add_child(_seguinte)
@@ -113,6 +112,35 @@ func _ready() -> void:
 		_recorte = FilhosTema.criar_recorte_anterior(tema_anterior, anterior_ate)
 		_anterior = _recorte.get_node("TemaAnterior") as ParallaxFase
 		add_child(_recorte)
+
+
+## Os Sprite2D do ar livre (montagem_ar_livre.gd).
+func _montar_cenario() -> void:
+	if cenario != 0:
+		return
+	var papel := MontagemArLivre.Papel.PRINCIPAL
+	if _eh_seguinte or _eh_anterior:
+		papel = MontagemArLivre.Papel.SEGUINTE if _eh_seguinte else MontagemArLivre.Papel.ANTERIOR
+	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
+	_montagem = MontagemArLivre.new(papel, sala, Game.sala.cam_pos, cenario_sobe, _vista, _parede_na_frente())
+	add_child(_montagem.montar(_pecas, HorasCeu.HORAS[hora]["tinta"], torre_distancia if mostrar_torre else -1,
+		_desenhar_torre_enorme, _desenhar_celeiro))
+
+
+func _parede_na_frente() -> bool:
+	return _eh_seguinte and _comeco_seguinte() < 0.0
+
+
+func _desenhar_celeiro(canvas: CanvasItem) -> void:
+	CeleiroFundo.desenhar(_vista(canvas), celeiro_lugar(), HorasCeu.HORAS[hora]["tinta"])
+
+
+## (no fim do brejo, sem a tinta verde dele: na placa os tijolos ficam iguais aos do Corredor, que a
+## luz ambiente propria do tema escurece do mesmo jeito)
+func _desenhar_torre_enorme(canvas: CanvasItem) -> void:
+	var v := _vista(canvas)
+	var cor: Color = Color.WHITE if _parede_na_frente() else HorasCeu.HORAS[hora]["tinta"]
+	TorreEnorme.desenhar(v, _beira_torre_enorme(v), cor)
 
 
 ## Filho criado por filhos_tema.gd: so desenha ('papel' = "seguinte", "anterior" ou "recorte"),
@@ -145,25 +173,13 @@ func fracao_anterior() -> float:
 	return clampf((anterior_ate - Game.sala.cam_pos.x) / maxf(1.0, Game.sala.view_size.x), 0.0, 1.0)
 
 
-## Distancia do meio da tela ate a placa de saida -> 0..1 (regras em transicao_tema.gd).
+## Quanto do tema seguinte aparece agora, 0..1 (regras em transicao_tema.gd).
 func _progresso_da_transicao() -> float:
 	var ex := _placa_de_saida()
-	if ex == null:
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if ex == null or p == null:
 		return 0.0
-	var tela: Vector2 = CameraJogo.view_size()
-	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
-	var ajuste := Vector2(0.0, Game.sala.camera_offset_y)
-	var alvo := TransicaoTema.meio_da_tela_em(ex.global_position + ajuste, tela, sala)
-	if not _transicao.tem_alcance():
-		var p := get_tree().get_first_node_in_group("player") as Player
-		if p == null:
-			return 0.0
-		var ini: Vector2 = p.caminhada.ponto_inicial()
-		# meio da tela no comeco (a camera centra o pato, presa nos limites da sala)
-		var d0 := TransicaoTema.meio_da_tela_em(ini + ajuste, tela, sala).distance_to(alvo)
-		_transicao.medir_alcance(transicao, d0)
-	var meio: Vector2 = Game.sala.cam_pos + Game.sala.view_size * 0.5
-	return _transicao.progresso(meio.distance_to(alvo))
+	return _transicao.progresso_ate(ex.global_position, p.caminhada.ponto_inicial(), transicao, Game.sala)
 
 
 ## A fase tem esta peca no proprio tema ("brejo", "estrada", ...)? (ambiente.gd e plataforma.gd
@@ -203,18 +219,18 @@ func luzes() -> Array:
 		return _seguinte.luzes()
 	if cenario != 1:
 		return []
-	var pontos := _enfeites.pontos_na_tela(_vista_do_quadro(), "dourado" in _pecas)
+	var pontos := _enfeites.pontos_na_tela(_vista(self), "dourado" in _pecas)
 	return TorrePorDentro.luzes_das_janelas(pontos[0], hora)
 
 
-func _vista_do_quadro() -> Vista:
+func _vista(canvas: CanvasItem) -> Vista:
 	var sala := Vector2(Game.sala.room_width, Game.sala.room_height)
-	return Vista.new(self, floorf(Game.sala.cam_pos.x), floorf(Game.sala.cam_pos.y), Game.sala.view_size, sala,
+	return Vista.new(canvas, floorf(Game.sala.cam_pos.x), floorf(Game.sala.cam_pos.y), Game.sala.view_size, sala,
 		_time_ms)
 
 
 func _draw() -> void:
-	var v := _vista_do_quadro()
+	var v := _vista(self)
 	if _eh_recorte:
 		# mascara do clip_children: a parte da tela a esquerda da fachada
 		var fx := minf(floorf(_fachada_x), v.x + v.largura)
@@ -226,19 +242,17 @@ func _draw() -> void:
 		TorrePorDentro.desenhar(v, hora, andar, TorrePorDentro.arte_da_parede(_pecas), dourado,
 			_enfeites.pontos_na_tela(v, dourado))
 		return
-	_ceu_aberto.hora = hora
-	_ceu_aberto.pecas = _pecas
-	_ceu_aberto.mostrar_torre = mostrar_torre
-	_ceu_aberto.torre_distancia = torre_distancia
-	_ceu_aberto.celeiro = celeiro_lugar()
-	_ceu_aberto.parede_por_ultimo = _eh_seguinte and _comeco_seguinte() < 0.0
-	if "torre_enorme" in _pecas:
-		_ceu_aberto.beira_torre_enorme = _beira_torre_enorme(v)
-	_ceu_aberto.desenhar(v)
+	CeuDaFase.desenhar(v, hora, _modo_do_ceu(), not "brejo" in _pecas)
 
 
-## Beira da parede enorme: no filho do tema seguinte entra com o quadriculado; nos outros fica a
-## uma fracao da distancia ate a placa (ou ate a fachada, no TemaAnterior).
+## Os temas vizinhos usam o modo da fase.
+func _modo_do_ceu() -> CeuDaFase.Modo:
+	var pai := get_parent() as ParallaxFase
+	return (pai.ceu_modo if _eh_seguinte and pai != null else ceu_modo) as CeuDaFase.Modo
+
+
+## Beira da parede enorme: no tema seguinte entra com o quadriculado; nos outros, pela distancia ate
+## a placa (ou na fachada, no TemaAnterior).
 func _beira_torre_enorme(v: Vista) -> float:
 	var pai := get_parent() as ParallaxFase
 	if _eh_seguinte and pai != null:
