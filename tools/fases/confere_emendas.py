@@ -1,11 +1,7 @@
-"""Confere as EMENDAS entre as fases (regra do dono: a paisagem e o chao do FIM de cada fase sao
-o COMECO da seguinte). Nao mexe em nada; so le as cenas.
+"""Confere as EMENDAS entre as fases (regra do dono: o chao do FIM de cada fase e o COMECO da
+seguinte; o fundo e de cada fase, sem passagem entre elas desde 2026-12-21). Nao mexe em nada; so le as cenas.
 
 Para cada par (fase A -> fase B):
-  - paisagem: o tema_seguinte de A e o tema de B (ou o tema_anterior de B, se B comeca ao ar
-    livre); a hora, o cenario, o andar, a torre e a distancia dela no Parallax de B batem com o
-    tema (TEMAS de scripts/cenario/parallax/temas_parallax.gd); se B comeca ao ar livre, A tem
-    comeco_seguinte = x na tela da fachada de B no 1o quadro (parallax.gd);
   - chao: o que forma o chao junto da borda (tileset de cada camada solida, estrada por cima,
     tapete) nas 2 ultimas colunas de A e nas 2 primeiras de B (linha do chao e as 2 de baixo);
   - porta: altura da abertura na parede da borda (fases da torre);
@@ -13,7 +9,7 @@ Para cada par (fase A -> fase B):
     vem do camera_offset_y e da altura da sala).
 
 Uso: python tools/fases/confere_emendas.py [--cenas DIR]   (DIR: pasta com as .tscn; padrao
-     scenes/). Sai com 1 se alguma emenda de paisagem, chao ou porta falha.
+     scenes/). Sai com 1 se alguma emenda de chao ou porta falha.
 """
 import base64
 import itertools
@@ -26,15 +22,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ORDEM = ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase5", "fase6", "fase7", "fase8",
          "fase_final"]
 T = 16
-TEMAS_GD = os.path.join(ROOT, "scripts", "cenario", "parallax", "temas_parallax.gd")
 TELA_GD = os.path.join(ROOT, "scripts", "nucleo", "game", "tela_janela.gd")
 CAMERA_GD = os.path.join(ROOT, "scripts", "nucleo", "camera.gd")
 CAMADAS_SOLIDAS = ("Terreno", "TerrenoUmido", "TerrenoSeguinte", "TerrenoBrejo")
 CAMADAS_ESTRADA = ("ChaoSeguinte", "ChaoAnterior")  # enfeite por cima (level.gd: estrada)
-# padroes do scripts/cenario/parallax.gd (o que a cena nao grava)
-PADRAO = {"cenario": 0, "hora": 1, "mostrar_torre": False, "torre_distancia": 0, "andar": 0,
-          "tema": 0, "tema_seguinte": 0, "tema_anterior": 0, "anterior_ate": -1.0,
-          "comeco_seguinte": -1.0}
 NOMES_TS = {"grama_solida": "grama", "grama_umida_solida": "grama umida",
             "brejo_solida": "brejo", "pedra_solida": "pedra"}
 
@@ -61,20 +52,6 @@ def _off_x():
 
 TELA = _tela()
 OFF_X = _off_x()
-
-
-def temas():
-    """TEMAS de temas_parallax.gd: lista de dicts (indice 0 = Nenhum)."""
-    txt = open(TEMAS_GD, encoding="utf-8").read()
-    bloco = txt[re.search(r"^const TEMAS\b[^=]*= \[", txt, re.M).start():]
-    bloco = bloco[:bloco.index("\n]")]
-    out = [{}]
-    for m in re.finditer(r'\{"cenario": (\d), "hora": (\d), "torre": (true|false), "dist": (\d), '
-                         r'"andar": (\d)', bloco):
-        out.append({"cenario": int(m.group(1)), "hora": int(m.group(2)),
-                    "mostrar_torre": m.group(3) == "true", "torre_distancia": int(m.group(4)),
-                    "andar": int(m.group(5))})
-    return out
 
 
 class Cena:
@@ -150,20 +127,11 @@ class Cena:
         return None
 
     def jogador(self):
-        m = re.search(r'\[node name="[^"]+" type="Node2D" parent="Jogador"[^\n]*\]\nposition = (Vector2\([^)]*\))', self.s)
+        m = re.search(r'\[node name="[^"]+"[^\n]* parent="Jogador"[^\n]*\]\nposition = (Vector2\([^)]*\))', self.s)
         return self.vec(m.group(1))
 
     def saida(self):
         return self.no_com_pos(r"Saida$")
-
-    def parallax(self):
-        out = dict(PADRAO)
-        for k in PADRAO:
-            v = self.prop("Parallax", k)
-            if v is None:
-                continue
-            out[k] = v == "true" if isinstance(PADRAO[k], bool) else type(PADRAO[k])(float(v))
-        return out
 
     def camera(self, x, y):
         """Canto da camera centrada no pato em (x, y) (camera.gd _alvo_livre)."""
@@ -199,9 +167,8 @@ def fmt_comp(c):
     return ", ".join("%s %.0f%%" % (k, 100 * v) for k, v in sorted(c.items(), key=lambda kv: -kv[1]))
 
 
-def emenda(a, b, tms):
+def emenda(a, b):
     erros, avisos, linhas = [], [], []
-    _emenda_paisagem(a, b, tms, erros, linhas)
     sx, sy = a.saida()
     jx, jy = b.jogador()
     la, lb = int(sy // T), int(jy // T)
@@ -216,38 +183,6 @@ def emenda(a, b, tms):
         avisos.append("altura do chao na tela muda %.0f px (camera_offset_y %s: %.0f, %s: %.0f)"
                       % (gb - ga, a.nome, a.off_y, b.nome, b.off_y))
     return erros, avisos, linhas
-
-
-def _emenda_paisagem(a, b, tms, erros, linhas):
-    pa, pb = a.parallax(), b.parallax()
-    ts = pa["tema_seguinte"]
-    alvo = pb["tema_anterior"] if pb["tema_anterior"] > 0 and pb["anterior_ate"] > 0 else pb["tema"]
-    linhas.append("paisagem: %s tema_seguinte %d -> %s %s %d" % (
-        a.nome, ts, b.nome, "tema_anterior" if alvo != pb["tema"] else "tema", alvo))
-    if ts != alvo:
-        erros.append("tema_seguinte de %s (%d) nao e o comeco de %s (%d)" % (a.nome, ts, b.nome, alvo))
-    if 0 < pb["tema"] < len(tms):
-        _confere_tema(b.nome, pb, tms[pb["tema"]], erros)
-    if alvo != pb["tema"]:
-        _confere_ar_livre(a, b, pa, pb, erros, linhas)
-
-
-def _confere_tema(nome_b, pb, t, erros):
-    """O Parallax de B bate com o tema dele (a distancia da torre so conta se ela aparece)."""
-    for k in ("cenario", "hora", "andar", "mostrar_torre", "torre_distancia"):
-        if t[k] != pb[k] and not (k == "torre_distancia" and not t["mostrar_torre"]):
-            erros.append("Parallax de %s: %s = %s, o tema %d pede %s" % (nome_b, k, pb[k], pb["tema"], t[k]))
-
-
-def _confere_ar_livre(a, b, pa, pb, erros, linhas):
-    """B comeca ao ar livre: o comeco_seguinte de A e a fachada de B na tela no 1o quadro."""
-    cam0, _ = b.camera(*b.jogador())
-    esperado = pb["anterior_ate"] - cam0
-    linhas.append("  %s comeca ao ar livre: fachada na tela em x %.0f; %s comeco_seguinte = %.0f"
-                  % (b.nome, esperado, a.nome, pa["comeco_seguinte"]))
-    if abs(pa["comeco_seguinte"] - esperado) > 0.5:
-        erros.append("%s: comeco_seguinte %.1f, devia ser %.1f (o 1o quadro de %s)"
-                     % (a.nome, pa["comeco_seguinte"], esperado, b.nome))
 
 
 def _emenda_chao(a, b, la, lb, erros, linhas):
@@ -280,11 +215,10 @@ def main():
     pasta = os.path.join(ROOT, "scenes")
     if "--cenas" in sys.argv:
         pasta = sys.argv[sys.argv.index("--cenas") + 1]
-    tms = temas()
     cenas = [Cena(pasta, n) for n in ORDEM]
     total = 0
     for a, b in zip(cenas, cenas[1:]):
-        erros, avisos, linhas = emenda(a, b, tms)
+        erros, avisos, linhas = emenda(a, b)
         print("== %s -> %s: %s" % (a.nome, b.nome, "OK" if not erros else "FALHA"))
         for l in linhas:
             print("   " + l)

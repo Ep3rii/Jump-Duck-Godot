@@ -1,10 +1,7 @@
 class_name SecaoTutorial
 extends RefCounted
-## Tutorial (fazenda): placas, cenario, parallax, luz, arte do pato, pulos, degraus e feno.
+## Tutorial (fazenda): placas, cenario, fundo, luz, arte do pato, pulos, degraus e feno.
 ## O resto da fazenda longa fica em SecaoFazendaLonga.
-
-const CeleiroFundo := preload("res://scripts/cenario/parallax/celeiro_fundo.gd")
-const VistaParallax := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 
 ## Comandos, teclas e pecas da solucao que nenhuma placa ou bicho da fazenda pode dizer.
 const PALAVRAS_DE_RESPOSTA: Array[String] = ["PEGAR", "EMPURR", "LEVANT", "CARREG", "ARREMESS", "PUL",
@@ -30,7 +27,7 @@ func _init(contexto: ContextoTeste) -> void:
 func rodar() -> void:
 	await _carrega_a_fazenda()
 	_pecas_na_escala_do_pato()
-	_parallax_sombra_e_luz()
+	_fundo_sombra_e_luz()
 	_tileset_de_grama()
 	await _arte_nova_do_pato()
 	await _placa_de_dica()
@@ -96,7 +93,7 @@ func _placas_da_cena(id: String) -> int:
 
 
 func _pecas_na_escala_do_pato() -> void:
-	print("-- cenario na escala do pato, parallax e luz (ceu aberto)")
+	print("-- cenario na escala do pato, fundo e luz (ceu aberto)")
 	var spr = load("res://scripts/nucleo/sprites.gd")
 	for peca in ["cenario/arvore_copa", "cenario/arvore_tronco", "cenario/arvore_jovem_copa",
 			"cenario/arbusto", "cenario/cerca", "cenario/celeiro", "cenario/moinho_corpo",
@@ -113,13 +110,13 @@ func _pecas_na_escala_do_pato() -> void:
 	verifica.check(spr.art_size("cenario/cerca", 3) == Vector2(16, 24), "cerca: 1 bloco de largura e 1,5 pato de altura")
 
 
-func _parallax_sombra_e_luz() -> void:
-	var par0: Node = mundo.node("Parallax")
-	verifica.check(par0.hora == 0 and par0.cenario == 0, "tutorial: manha, ceu aberto")
+func _fundo_sombra_e_luz() -> void:
+	var fundo: FundoFase = mundo.node("Fundo")
+	verifica.check(fundo.tema == TemasFundo.Tema.FAZENDA and not fundo.por_dentro(), "tutorial: fazenda, ceu aberto")
 	verifica.check(mundo.node("Sombras") != null and mundo.node("Luz") != null, "fase cria as sombras e a luz")
 	verifica.check(mundo.node("Luz").ambiente() == Color.WHITE and not mundo.node("Luz").get_child(0).visible,
 		"de dia a luz ambiente e branca e a pelicula fica desligada")
-	verifica.check(not par0.usa_luzes() and par0.luzes().is_empty(), "ao ar livre nao ha fontes de luz")
+	verifica.check(not fundo.usa_luzes() and fundo.luzes().is_empty(), "ao ar livre nao ha fontes de luz")
 	verifica.check(mundo.player().is_in_group("sombra"), "o pato faz sombra")
 	var som: Node2D = mundo.node("Sombras")
 	som._snap = load("res://scripts/nucleo/solids.gd").snapshot(arvore)
@@ -129,51 +126,22 @@ func _parallax_sombra_e_luz() -> void:
 		"muito alto nao ha sombra")
 	var decos := arvore.get_nodes_in_group("sombra_cenario")
 	verifica.check(decos.size() >= 4, "arvores, moinho e arbustos fazem sombra no chao (%d)" % decos.size())
-	# o celeiro do tutorial e de fundo (parallax), pontual, num trecho limpo da fase
+	# o celeiro do tutorial e do fundo, pontual, num trecho limpo da fase
 	verifica.check(arvore.current_scene.get_node_or_null("Decoracao/Celeiro") == null,"tutorial sem celeiro no plano do jogo")
-	var cel: Array = par0.celeiro_lugar()
-	verifica.check(cel.size() == 2 and cel[0] > 0.0 and cel[0] < float(Game.sala.room_width),
-		"tutorial ganha o celeiro de fundo no parallax (%s)" % [cel])
-	verifica.check(CeleiroFundo.na_arena(500.0, 100.0, [[550.0, 700.0]])
-		and not CeleiroFundo.na_arena(300.0, 100.0, [[550.0, 700.0]]),
-		"celeiro de fundo nunca aparece com a camera presa na arena do chefe")
+	var celeiro: TileMapLayer = mundo.node("Fundo/Celeiro")
+	verifica.check(celeiro != null and celeiro.get_used_rect().position == fundo.celeiro, "tutorial ganha o celeiro no fundo")
 	var faixa: Rect2 = mundo.node("Decoracao/Moinho").sombra_chao()
 	verifica.check(faixa.size.x > 40.0 and faixa.get_center().x > mundo.node("Decoracao/Moinho").position.x,
 		"sombra do moinho cai para a direita (luz da esquerda)")
-	verifica.check(_nos_de_parallax().is_empty(), "nenhuma cena usa no de parallax (%s)" % [_nos_de_parallax()])
-	_cenario_preso_ao_nivel()
+	_marco_de_vez_em_quando()
 
 
-## Pedido 2026-12-21: montes, marcos e torre sao Sprite2D parados no nivel; so o ceu acompanha a tela,
-## e o que as nuvens fazem e uma escolha por fase.
-func _cenario_preso_ao_nivel() -> void:
-	var fixo: Node2D = mundo.node("Parallax/CenarioFixo")
-	var sprites := fixo.find_children("*", "Sprite2D", false, false)
-	verifica.check(sprites.size() >= 4 and fixo.global_position == Vector2.ZERO, "cenario em Sprite2D no nivel (%d)" % sprites.size())
-	var marcos := sprites.filter(func(s: Sprite2D) -> bool: return s.texture.resource_path.ends_with("marco_fazenda.png"))
-	verifica.check(marcos.size() >= 2 and marcos.size() <= 4, "o moinho do fundo aparece de vez em quando, nao em toda tela (%d)" % marcos.size())
-	var vista := VistaParallax.new(null, 1000.0, 100.0, Vector2(384, 216), Vector2(3264, 352), 0.0)
-	var andou := VistaParallax.new(null, 1064.0, 60.0, Vector2(384, 216), Vector2(3264, 352), 0.0)
-	verifica.check(vista.base_da_camada(0.0) - 100.0 == andou.base_da_camada(0.0) - 60.0, "o ceu e medido pela tela")
-	verifica.check(vista.inicio_da_tira(420.0) - 1000.0 == andou.inicio_da_tira(420.0) - 1064.0
-		and vista.inicio_da_tira(420.0, 0.0, 1.0) == andou.inicio_da_tira(420.0, 0.0, 1.0),
-		"nuvens: fixas na tela (fator 0) ou presas ao nivel (fator 1)")
-	vista.prender_ao_nivel(312.0, 0.0)
-	andou.prender_ao_nivel(312.0, 0.0)
-	verifica.check(vista.base_da_camada(54.0) == 258.0 and andou.base_da_camada(54.0) == 258.0, "o resto e medido pelo nivel")
-
-
-## Cenas com ParallaxBackground, ParallaxLayer ou Parallax2D.
-func _nos_de_parallax() -> Array[String]:
-	var achadas: Array[String] = []
-	for arquivo in ResourceLoader.list_directory("res://scenes"):
-		if not arquivo.ends_with(".tscn"):
-			continue
-		var estado: SceneState = load("res://scenes/" + arquivo).get_state()
-		for i in estado.get_node_count():
-			if String(estado.get_node_type(i)).begins_with("Parallax"):
-				achadas.append(arquivo)
-	return achadas
+func _marco_de_vez_em_quando() -> void:
+	var marco: TileMapLayer = mundo.node("Fundo/Marco")
+	var telas := ceili(Game.sala.room_width / 480.0)
+	var tiles_da_peca := marco.tile_set.get_source(CamadaFundo.FONTE).get_tiles_count()
+	var pecas := ceili(marco.get_used_cells().size() / float(tiles_da_peca))
+	verifica.check(pecas >= 1 and pecas < telas, "o moinho do fundo nao aparece em toda tela (%d em %d telas)" % [pecas, telas])
 
 
 func _tileset_de_grama() -> void:

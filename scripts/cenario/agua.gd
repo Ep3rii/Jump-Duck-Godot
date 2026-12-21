@@ -28,7 +28,7 @@ const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 		_aplicar_estilo()
 		queue_redraw()
 
-const Z_FUNDO := -980  # atras de tudo, na frente do parallax
+const Z_FUNDO := -980  # atras de tudo, na frente do fundo da fase
 const BLOCO := 16.0
 
 var _time := 0.0

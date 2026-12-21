@@ -7,7 +7,7 @@ extends CanvasLayer
 ## outra em quadriculado, preso ao mundo (nao "anda" com a camera), como luz de pixel art.
 ##
 ## Quem ilumina: nos do grupo "luz" com a funcao luzes() -> Array de [posicao (mundo), raio (px),
-## cor, forca 0..1]. A luz ambiente vem do Parallax da fase (luz_ambiente(), pela 'hora').
+## cor, forca 0..1]. A luz ambiente vem do Fundo da fase (luz_ambiente()).
 ## De dia, ao ar livre, a luz ambiente e branca e nao ha luzes: a pelicula fica desligada.
 
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
@@ -57,7 +57,7 @@ static var _sh: Shader
 
 var _rect: ColorRect
 var _mat: ShaderMaterial
-var _parallax: ParallaxFase
+var _fundo: FundoFase
 ## O que a pelicula usa agora (para luz_em()): luz ambiente e luzes enviadas ao shader.
 var _amb := Color.WHITE
 var _ativas: Array = []
@@ -76,7 +76,7 @@ func _ready() -> void:
 	_mat.shader = _sh
 	_rect.material = _mat
 	add_child(_rect)
-	_parallax = get_parent().get_node_or_null("Parallax") as ParallaxFase
+	_fundo = get_parent().get_node_or_null("Fundo") as FundoFase
 	_update()
 
 
@@ -86,13 +86,13 @@ func _process(_delta: float) -> void:
 
 ## Luz ambiente da fase (branco = dia claro).
 func ambiente() -> Color:
-	if _parallax != null:
-		return _parallax.luz_ambiente()
+	if _fundo != null:
+		return _fundo.luz_ambiente()
 	return Color.WHITE
 
 
 ## Luzes acesas agora: [posicao, raio, cor, forca] de todo no do grupo "luz". Contrato (sem
-## classe base comum): quem entra no grupo implementa luzes() -> Array -- parallax.gd (janelas),
+## classe base comum): quem entra no grupo implementa luzes() -> Array -- fundo_fase.gd (janelas),
 ## decoracao.gd (tochas), player.gd, chave.gd, chave_rei.gd, saida.gd,
 ## porta_trono.gd, rei_passagem.gd e gaviao_chefe.gd.
 func coletar() -> Array:
@@ -115,7 +115,7 @@ func _update() -> void:
 	_amb = Color.WHITE if claro else amb
 	if claro:
 		return
-	var luzes := coletar() if _parallax.usa_luzes() else []
+	var luzes := coletar() if _fundo != null and _fundo.usa_luzes() else []
 	var pos := PackedVector3Array()
 	var cor := PackedColorArray()
 	for l: Array in luzes:

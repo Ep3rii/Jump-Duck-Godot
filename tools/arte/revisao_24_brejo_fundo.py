@@ -1,4 +1,4 @@
-"""Revisao de arte, lote 24 (BREJO): camadas do parallax do brejo (scripts/cenario/parallax.gd, peca
+"""Revisao de arte, lote 24 (BREJO): camadas do fundo do brejo (peca
 "brejo" dos temas Brejo e Base da torre).
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255; tiras que emendam na
@@ -6,13 +6,13 @@ horizontal, como fundo/colinas_longe.png e colinas_perto.png):
   fundo/brejo_longe.png  512x90  no lugar das colinas de longe: brejo raso e plano (terra baixa
                          3a4466 com espelhos d'agua 5a6988) e silhuetas de arvores mortas e de
                          mangues ao longe (262b44/3a4466) com galhos finos. A ultima linha e a cor
-                         que o parallax usa para encher embaixo da tira.
+                         que o fundo usa para encher embaixo da tira.
   fundo/brejo_perto.png  512x75  no lugar das colinas de perto: margem escura do brejo com
                          mangues de raiz-escora (193c3e/265c42), moitas de junco e taboa
                          (265c42/3e8948 com espigas 733e39) e poças com reflexo.
   fundo/nevoa.png        128x16  faixa de nevoa em quadriculado (pixels c0cbdc soltos em dither
                          ordenado, cada vez mais ralos para cima e para baixo; alfa 0/255) que
-                         o parallax desenha em faixas baixas rolando devagar.
+                         o fundo desenha em faixas baixas.
 
 Uso: python tools/arte/revisao_24_brejo_fundo.py [--salvar]
   sem argumento: previa em tools/arte/saida/revisao_24_brejo_fundo.png (as camadas montadas
@@ -222,7 +222,7 @@ def main():
     longe = brejo_longe()
     perto = brejo_perto()
     nev = nevoa()
-    # previa: ceu do brejo (faixas da hora "Brejo" do parallax), longe, nevoa, perto, nevoa
+    # previa: ceu do brejo (faixas da hora "Brejo"), longe, nevoa, perto, nevoa
     ceu = ["3a4466", "5a6988", "8b9bb4", "8b9bb4", "c0cbdc"]
     faixas = [0.0, 0.24, 0.44, 0.6, 0.74]
     vw, vh = 384, 216

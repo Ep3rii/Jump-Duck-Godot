@@ -8,7 +8,7 @@ contorno de 1 px sai sozinho em volta da silhueta.
                      emblema do gaviao e fechadura dourada. 0 = trancada; 1-3 = a fechadura
                      brilha, gira e solta; 4-15 = as folhas abrem para dentro; 15 = toda aberta
   chave_dourada      16 quadros 16x16: a chave especial (cabeca com rubi) girando e brilhando
-  torre_muito_longe  1 quadro 12x45: a torre do fundo ainda mais longe (parallax)
+  torre_muito_longe  1 quadro 12x45: a torre do fundo ainda mais longe (fundo)
   trono              16 quadros 48x48: trono de pedra e ouro, almofada vermelha, asas no
                      espaldar; um brilho corre no ouro e as joias pulsam
   estandarte         16 quadros 16x48: estandarte vermelho com gaviao dourado balancando

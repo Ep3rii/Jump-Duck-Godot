@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/nucleo/level.gd" id="1_level"]
-[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2_parallax"]
+[ext_resource type="Script" path="res://scripts/cenario/fundo/fundo_fase.gd" id="2_fundo"]
 [ext_resource type="TileSet" path="res://assets/tilesets/pedra_solida.tres" id="3_tileset"]
 [ext_resource type="TileSet" path="res://assets/tilesets/brejo_solida.tres" id="4_ts_brejo_solida"]
 [ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="5_camera"]
@@ -29,16 +29,11 @@ level_id = "fase4"
 room_size = Vector2i(3072, 288)
 entrada_andando = true
 
-[node name="Parallax" type="Node2D" parent="."]
+[node name="Fundo" type="Node2D" parent="."]
 z_index = -990
-script = ExtResource("2_parallax")
-cenario = 1
-hora = 3
-andar = 0
-tema = 6
-tema_seguinte = 7
-tema_anterior = 5
-anterior_ate = 304.0
+script = ExtResource("2_fundo")
+tema = 5
+fora_ate = 304.0
 
 [node name="Moldura" type="Node2D" parent="."]
 z_index = -800

@@ -1,0 +1,35 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/arte/fundo/tiles/marco_brejo.png" id="1_nmt6e"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqsjp"]
+texture = ExtResource("1_nmt6e")
+15:1/0 = 0
+16:1/0 = 0
+14:2/0 = 0
+15:2/0 = 0
+16:2/0 = 0
+13:3/0 = 0
+14:3/0 = 0
+15:3/0 = 0
+16:3/0 = 0
+17:3/0 = 0
+18:3/0 = 0
+14:4/0 = 0
+15:4/0 = 0
+16:4/0 = 0
+17:4/0 = 0
+18:4/0 = 0
+19:4/0 = 0
+20:4/0 = 0
+21:4/0 = 0
+14:5/0 = 0
+15:5/0 = 0
+16:5/0 = 0
+17:5/0 = 0
+18:5/0 = 0
+19:5/0 = 0
+21:5/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_vqsjp")

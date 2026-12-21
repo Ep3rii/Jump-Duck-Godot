@@ -31,7 +31,7 @@ func quadro(fps: float) -> int:
 	return int(fposmod(tempo * fps + posicao.x * FASE_X, float(QUADROS)))
 
 
-## Quadro (0..15) de uma chama a 'fps' (mesmo ritmo da tocha antiga do parallax).
+## Quadro (0..15) de uma chama a 'fps'.
 func quadro_chama(fps: float) -> int:
 	return int(fposmod(tempo * fps + posicao.x * FASE_X_CHAMA, float(QUADROS)))
 

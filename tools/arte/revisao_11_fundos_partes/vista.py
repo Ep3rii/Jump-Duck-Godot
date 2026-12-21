@@ -7,7 +7,7 @@ from revisao_11_fundos_partes.vista_formas import (NUVEM, NUVEM_S, VERDE, VERDE_
                                                    VERDE_L, VH, VW, arvore, mar_de_nuvens,
                                                    morro, nuvem_faixa, serra)
 
-# faixa (y0, y1) de cada andar que emenda na horizontal e o codigo rola (parallax/janela_vista.gd JANELA_FAIXA)
+# faixa (y0, y1) de cada andar que emenda na horizontal
 FAIXAS = [(5, 10), (9, 14), (13, 19), (9, 12), (11, 13)]
 
 

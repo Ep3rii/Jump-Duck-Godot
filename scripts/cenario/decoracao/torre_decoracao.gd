@@ -78,17 +78,20 @@ const CAIXA_TORRE := {
 	TipoDecoracao.GAIOLA: Rect2(-10, 0, 20, 32),
 }
 const CAIXA_TOCHA := Rect2(-6, -16, 12, 20)
+const CAIXA_ESTANDARTE := Rect2(-8, 0, 16, 48)
 
 
-## A peca ocupa um pedaco da parede da torre (peca da torre ou tocha)?
+## A peca ocupa um pedaco da parede da torre (peca da torre, estandarte ou tocha)?
 static func ocupa_parede(tipo: int) -> bool:
-	return CAIXA_TORRE.has(tipo) or tipo == TipoDecoracao.TOCHA
+	return caixa_na_parede(tipo).has_area()
 
 
 ## Caixa em volta da origem que a peca ocupa na parede; vazia nas outras.
 static func caixa_na_parede(tipo: int) -> Rect2:
 	if tipo == TipoDecoracao.TOCHA:
 		return CAIXA_TOCHA
+	if tipo == TipoDecoracao.ESTANDARTE:
+		return CAIXA_ESTANDARTE
 	return CAIXA_TORRE.get(tipo, Rect2())
 
 

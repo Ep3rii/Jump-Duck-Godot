@@ -1,7 +1,7 @@
 @tool
 class_name FundoAgua
 extends RefCounted
-## Fundo opaco do lago (atras de tudo, na frente do parallax: sem ele os morros do fundo
+## Fundo opaco do lago (atras de tudo, na frente do fundo da fase: sem ele os morros do fundo
 ## apareciam "dentro" d'agua) com os raios de luz num shader so (atras do pato). Com a arte nova
 ## (agua_corpo.png, tools/arte/revisao_07_agua.py) o corpo inteiro e o tile animado do lago; sem
 ## ela, as duas faixas chapadas de antes (metade de cima e metade funda).

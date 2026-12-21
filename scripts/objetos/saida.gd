@@ -48,7 +48,7 @@ func _ready() -> void:
 
 
 ## Uma luz pequena e quente na tabua (luz.gd): nas fases escuras da torre a placa aparece de
-## longe, como o portal antigo (luz.gd so acende luzes quando Parallax.usa_luzes()).
+## longe, como o portal antigo (luz.gd so acende luzes quando FundoFase.usa_luzes()).
 func luzes() -> Array:
 	return [[global_position + Vector2(0, -16), 34.0, Color(1.0, 0.92, 0.75), 0.8]]
 

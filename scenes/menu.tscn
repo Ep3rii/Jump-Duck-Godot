@@ -1,11 +1,11 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/interface/menu.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/cenario/fundo/fundo_fase.gd" id="2"]
 
 [node name="Menu" type="Node2D"]
 script = ExtResource("1")
 
-[node name="Parallax" type="Node2D" parent="."]
+[node name="Fundo" type="Node2D" parent="."]
 z_index = -990
 script = ExtResource("2")

@@ -1,4 +1,4 @@
-"""Revisao de arte, lote 15: tocha de parede no CENARIO (sai do parallax).
+"""Revisao de arte, lote 15: tocha de parede no CENARIO (sai do fundo).
 
 Peca (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
   cenario/tocha_parede.png  128x16  16 quadros de 8x16. Placa de ferro presa na parede (com dois

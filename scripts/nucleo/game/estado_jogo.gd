@@ -5,7 +5,7 @@ extends RefCounted
 ## escrito pelo fluxo do Game e pelas acoes dos menus.
 ##
 ## Pausa: numa fase, fora do estado "playing", a arvore inteira e pausada (get_tree().paused).
-## O Game e a UI rodam com PROCESS_MODE_ALWAYS; jogador, inimigos, itens, efeitos e paralaxe
+## O Game e a UI rodam com PROCESS_MODE_ALWAYS; jogador, inimigos, itens e efeitos
 ## param sozinhos. Durante o fade entre cenas e com uma fala esperando o jogador tambem.
 
 ## main | levels | album | credits | settings | controls | pause | playing | complete | gameover |

@@ -33,12 +33,12 @@ const RESERVA: Array = [
 const COR_SOMBRA := Color("#181425")
 
 
-## Tema da caixa na cena atual: pedra dentro da torre (Parallax.cenario = 1), madeira no resto.
+## Tema da caixa na cena atual: pedra dentro da torre (FundoFase.por_dentro), madeira no resto.
 static func tema_da_cena(tree: SceneTree) -> int:
 	if tree == null or tree.current_scene == null:
 		return MADEIRA
-	var par := tree.current_scene.get_node_or_null("Parallax") as ParallaxFase
-	if par != null and par.cenario == 1:
+	var fundo := tree.current_scene.get_node_or_null("Fundo") as FundoFase
+	if fundo != null and fundo.por_dentro():
 		return PEDRA
 	return MADEIRA
 

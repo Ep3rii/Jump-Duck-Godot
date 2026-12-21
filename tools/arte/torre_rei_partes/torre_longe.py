@@ -1,4 +1,4 @@
-"""Torre do fundo ainda mais longe (parallax), 1 quadro 12x45."""
+"""Torre do fundo ainda mais longe (fundo), 1 quadro 12x45."""
 from fundos_partes.torres_longe import TORRES, torre
 from torre_rei_partes.mascaras import vazio
 

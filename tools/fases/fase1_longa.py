@@ -14,8 +14,7 @@ paredao) e copiado do Terreno que ja esta na cena, menos as celulas de TIRA_COPI
 paredao do feno mais baixos para o pulo de 30 px); o resto e montado aqui.
 Pulo do pato (spd_pulo -3.75): o simples sobe 1 bloco e o duplo 3 (60 px); revalidado com
 tools/fases/revalida_fases.py tutorial. No fim fica o mesmo trecho final de antes, deslocado: placa de saida (Saida),
-estrada da camada ChaoSeguinte (tools/fases/mescla_fim.py, chamado daqui com as colunas novas)
-e o Parallax com tema_seguinte.
+estrada da camada ChaoSeguinte (tools/fases/mescla_fim.py, chamado daqui com as colunas novas).
 
 Idempotente: pode rodar de novo (so le as colunas 0..75 da cena atual).
 Uso: python tools/fases/fase1_longa.py          grava scenes/tutorial.tscn e mostra o mapa
@@ -55,8 +54,8 @@ def principal(gravar):
         sys.exit("nao gravei: corrija os erros acima")
     cu.gravar(FASE, poe_guardas(monta_cena(antiga, cells), GUARDAS))
     # estrada do fim (ChaoSeguinte) nas colunas novas, com o mesmo codigo de antes
-    entrada, tema, seguinte, (tipo, _, _), aberturas = FASES_MESCLA[FASE]
-    FASES_MESCLA[FASE] = (entrada, tema, seguinte, (tipo, ESTRADA[0], ESTRADA[1]), aberturas)
+    entrada, (tipo, _, _), aberturas = FASES_MESCLA[FASE]
+    FASES_MESCLA[FASE] = (entrada, (tipo, ESTRADA[0], ESTRADA[1]), aberturas)
     mescla(FASE)
     print("gravado:", cu.caminho(FASE))
 

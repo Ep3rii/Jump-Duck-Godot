@@ -1,7 +1,7 @@
 class_name SecaoHud
 extends RefCounted
 ## HUD (pedido 2026-12-21): contador de flores que some e pula, coracoes que tremem ao perder
-## vida e a faixa da pena dourada com uma pena por fase. Os tempos rodam num relogio de teste.
+## vida e a faixa da pena dourada com as penas da fase. Os tempos rodam num relogio de teste.
 
 const QUADRO_MS := 16
 
@@ -126,25 +126,23 @@ func _toca_o_fundo(quadro: Image) -> bool:
 
 func _faixa_da_pena() -> void:
 	print("-- HUD: faixa da pena dourada")
-	var fases := ListaFases.new()
-	var progresso := ProgressoSalvo.new(fases)
-	progresso.penas = {"tutorial": true, "fase2": true}
-	var faixa := FaixaPenaUi.new(null, null, progresso, fases)
+	var faixa := FaixaPenaUi.new(null, null)
 	verifica.check(not faixa.na_tela(), "sem pena nova, nenhuma faixa")
 	faixa.atualiza(_agora, true)
-	faixa.mostrar("fase2", true)
+	faixa.mostrar(2, 3)
 	var entrando := faixa.deslocamento()
 	verifica.check(faixa.penas_acesas().count(true) == 1 and entrando < -FaixaPenaUi.ALTURA, "a pena nova entra apagada, com a faixa fora da tela")
 	_passa(1000, func() -> void: faixa.atualiza(_agora, true))
 	var acesas := faixa.penas_acesas()
-	verifica.check(acesas.size() == 10 and acesas.count(true) == 2 and acesas[0] and acesas[2] and faixa.deslocamento() == 0.0,
-		"dez penas, na ordem das fases, as encontradas acesas (%s)" % [acesas])
+	verifica.check(acesas == ([true, true, false] as Array[bool]) and faixa.deslocamento() == 0.0,
+		"so as penas da fase, as pegas acesas (%s)" % [acesas])
 	_passa(5000, func() -> void: faixa.atualiza(_agora, false))
 	verifica.check(faixa.na_tela(), "a pausa segura a faixa")
 	_passa(FaixaPenaUi.DURACAO_MS, func() -> void: faixa.atualiza(_agora, true))
 	verifica.check(not faixa.na_tela(), "depois de 2,5 s ela vai embora")
-	faixa.mostrar("fase2", false)
-	verifica.check(faixa.na_tela() and faixa.penas_acesas().count(true) == 2, "pena ja pega antes: aparece acesa, sem ser contada de novo")
+	faixa.mostrar(1, 1)
+	_passa(1000, func() -> void: faixa.atualiza(_agora, true))
+	verifica.check(faixa.titulo() == "PENAS DA FASE: 1 DE 1", "uma pena na fase: 1 de 1 (%s)" % faixa.titulo())
 	faixa.cancelar()
 	verifica.check(not faixa.na_tela(), "trocar de fase tira a faixa")
 
@@ -162,12 +160,14 @@ func _pena_na_fase() -> void:
 	mundo.player().arte.vestir_chapeu({})
 	var pena: Node = mundo.player().get_tree().get_first_node_in_group("pena_dourada")
 	pena.collect(mundo.player())
-	verifica.check(Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1"), "pegar a pena mostra a faixa")
+	verifica.check(Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1") and Game.partida.penas_pegas() == 1
+		and Game.partida.total_penas == 1, "pegar a pena mostra a faixa: 1 de 1 na fase")
 	verifica.check(mundo.player().arte.sprite.has_node("Chapeu"), "a ultima pena veste o chapeu na hora, sem esperar a proxima fase")
 	verifica.check(not Game.progresso.registrar_pena("fase1") and Game.progresso.penas.size() == 10, "registrar a mesma pena de novo nao conta")
 	Game.restart_level()
 	await mundo.wait_level()
-	verifica.check(not Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1"), "recomecar a fase tira a faixa e guarda a pena")
+	verifica.check(not Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1") and Game.partida.penas_pegas() == 0,
+		"recomecar a fase tira a faixa, volta a conta da fase a 0 e guarda a pena no save")
 	await comandos.frames(3)
 	Game.progresso.penas = penas_antes
 	Game.progresso.chapeu = chapeu_antes

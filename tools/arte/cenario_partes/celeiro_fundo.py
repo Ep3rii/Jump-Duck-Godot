@@ -1,4 +1,4 @@
-"""Celeiro de fundo: o mesmo celeiro, menor e um tom abaixo, para a camada de parallax."""
+"""Celeiro de fundo: o mesmo celeiro, menor e um tom abaixo, para o fundo."""
 from itertools import product
 
 from cenario_partes.celeiro import CONTORNOS_CELEIRO, JUNTAS_CELEIRO, celeiro16, sombra_da_aba
@@ -30,7 +30,7 @@ def _portao_e_janela_fundo(d, H):
 
 def celeiro_fundo():
     """O mesmo celeiro, menor (cerca de 2/3: 104x76 px do jogo) e com menos detalhe, para a
-    camada de parallax mais perto da tela (scripts/cenario/parallax.gd). Desenhado de novo nesta
+    camada do fundo mais perto da tela (scripts/cenario/fundo/). Desenhado de novo nesta
     medida (nada de reduzir a peca grande): tabuas, friso, portao com X e janela do sotao."""
     W, H = 208, 152
     d = Desenho(W, H)

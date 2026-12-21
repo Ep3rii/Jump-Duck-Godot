@@ -37,7 +37,7 @@ func _brejo_carregado() -> void:
 	verifica.check(clima.tipo == "chuva" and clima.particulas.size() == ClimaAmbiente.GOTAS,
 		"no brejo cai uma chuvinha (%s)" % clima.tipo)
 	verifica.check(Game.fases.lista[Game.fases.indice("fase2")]["name"] == "O BREJO", "a fase 3 se chama O BREJO")
-	verifica.check((mundo.node("Ambiente") as Ambiente).tipo == TipoAmbiente.Tipo.BREJO and mundo.node("Parallax").tema == 12,
+	verifica.check((mundo.node("Ambiente") as Ambiente).tipo == TipoAmbiente.Tipo.BREJO and mundo.node("Fundo").tema == TemasFundo.Tema.BREJO,
 		"brejo inteiro: vaga-lumes, nevoa e a paisagem do brejo")
 	verifica.check(arvore.get_nodes_in_group("agua").all(func(a: AguaFase) -> bool: return a.estilo == "brejo"), "agua turva do brejo")
 	var terreno_b: TileMapLayer = mundo.node("Terreno")

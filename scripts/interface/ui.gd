@@ -38,7 +38,7 @@ func _ready() -> void:
 	pincel = PincelUi.new(self)
 	hud = HudUi.new(self, pincel, Game.partida, Game.progresso, Game.estado, _pato_parado,
 		func() -> bool: return Game.config.tremor_camera)
-	faixa_pena = FaixaPenaUi.new(self, pincel, Game.progresso, Game.fases)
+	faixa_pena = FaixaPenaUi.new(self, pincel)
 	Game.partida.pena_encontrada.connect(faixa_pena.mostrar)
 	legenda = LegendaUi.new(self, Game.legendas, _tema_da_caixa)
 	menus = MenusUi.new(self, pincel, Game.estado, Game.layout_menus)

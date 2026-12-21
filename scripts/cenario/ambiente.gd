@@ -23,7 +23,6 @@ const FOLHA_MARGEM_VISTA := 40.0
 const FOLHA_ESPALHA := 22.0
 ## Margem da vista em que os detalhes do chao ainda sao desenhados.
 const DETALHE_MARGEM_VISTA := 16.0
-const PARALLAX_TORRE_POR_DENTRO := 1
 
 var tipo: TipoAmbiente.Tipo = TipoAmbiente.Tipo.FAZENDA
 var detalhes := DetalhesChaoAmbiente.new()
@@ -67,10 +66,10 @@ func _draw() -> void:
 
 
 func _tipo_da_fase() -> TipoAmbiente.Tipo:
-	var par := get_parent().get_node_or_null("Parallax") as ParallaxFase
-	if par != null and par.cenario == PARALLAX_TORRE_POR_DENTRO:
+	var fundo := get_parent().get_node_or_null("Fundo") as FundoFase
+	if fundo != null and fundo.por_dentro():
 		return TipoAmbiente.Tipo.TORRE
-	if _fase_do_brejo(par):
+	if _fase_do_brejo(fundo):
 		return TipoAmbiente.Tipo.BREJO
 	if not get_tree().get_nodes_in_group("agua").is_empty():
 		return TipoAmbiente.Tipo.LAGO
@@ -85,12 +84,12 @@ func _quantos_bichos() -> int:
 	return BICHOS_AO_AR_LIVRE
 
 
-## Fase do brejo: o parallax tem a peca "brejo" no tema PRINCIPAL (o tema seguinte nao conta),
+## Fase do brejo: o fundo e do brejo (o tema do fim da fase nao conta),
 ## todas as aguas sao do estilo "brejo" (a fase 2 so tem uma lagoa assim, no fim) ou o Terreno principal usa o tileset do brejo. As camadas extras
 ## (TerrenoSeguinte, ChaoSeguinte, mescla gradual da fase 2) nao mudam a fase inteira: so os bichos
 ## da regiao delas (BichosAmbiente.tipo_em).
-func _fase_do_brejo(par: ParallaxFase) -> bool:
-	if par != null and par.tem_peca("brejo"):
+func _fase_do_brejo(fundo: FundoFase) -> bool:
+	if fundo != null and fundo.eh_brejo():
 		return true
 	var aguas := get_tree().get_nodes_in_group("agua")
 	if not aguas.is_empty() and aguas.all(func(agua: AguaFase) -> bool: return agua.estilo == "brejo"):

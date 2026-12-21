@@ -56,7 +56,7 @@ func ligar_telas(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, li
 	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, abas, config, _estado)
 	resultado = TelaResultadoUi.new(ci, _pincel, moldura, icones, partida)
 	pausa = TelaPausaUi.new(_pincel, moldura, icones)
-	pausa.ligar(_estado, partida, progresso, lista_fases)
+	pausa.ligar(_estado, partida, lista_fases)
 	album = TelaAlbumUi.new(ci, _pincel, moldura, botao, icones)
 	album.ligar(progresso, lista_fases)
 	fim_de_jogo = TelaFimDeJogoUi.new(ci, _pincel, moldura, partida)

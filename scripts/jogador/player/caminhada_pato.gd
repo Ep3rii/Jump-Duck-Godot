@@ -75,7 +75,7 @@ func entrar_andando(lado: int) -> void:
 
 
 ## Onde o pato fica parado no comeco da fase (durante a entrada andando, o ponto inicial para
-## onde ele vai; parallax.gd mede dali o comeco da paisagem que muda).
+## onde ele vai).
 func ponto_inicial() -> Vector2:
 	if _corpo.player_state == "chegando":
 		return Vector2(_chegada_x, _corpo.posicao.y)

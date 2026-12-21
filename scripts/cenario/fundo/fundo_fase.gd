@@ -1,0 +1,136 @@
+class_name FundoFase
+extends Node2D
+## Cenario de fundo de uma fase, todo em TileMapLayer parados no nivel (pedido 2026-12-21: nao ha
+## parallax nenhum no jogo; nada aqui segue a camera nem anda). Ao _ready le o tema e monta as camadas:
+## ar livre = CeuFundo (ceu pela fase, nuvens pelo clima) + ArLivreFundo; torre por dentro = TorreFundo.
+##
+## Este no e a borda com o autoload Game. De fora perguntam: por_dentro(), eh_brejo() (tilesets,
+## ambiente, caixa de texto) e a luz (luz.gd: luz_ambiente, usa_luzes, luzes).
+
+const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
+const T := 16
+## Tiles alem da sala para cada lado: menu e cutscenes mostram um pouco alem dela.
+const SOBRA := 8
+const LUZ_JANELA_RAIO := 44.0
+const LUZ_JANELA_FORCA := 0.75
+const SEM_CELEIRO := Vector2i(-1, -1)
+## Passagem entre dois temas: quadriculado parado no mundo, cada vez mais cheio de 'de' a 'ate' (px).
+const SHADER_PASSAGEM := """
+shader_type canvas_item;
+uniform float de;
+uniform float ate;
+varying vec2 mundo;
+//BAYER
+
+void vertex() {
+	mundo = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+void fragment() {
+	float k = clamp((mundo.x - de) / (ate - de), 0.0, 1.0);
+	if (k <= bayer4(mundo)) {
+		discard;
+	}
+}
+"""
+
+@export var tema := TemasFundo.Tema.CAMPO
+## Tiles que a base do fundo sobe em relacao ao fundo da sala (fase alta: os montes na altura do
+## caminho).
+@export var sobe := 0
+## Celula do mundo do canto de cima/esquerda do celeiro do fundo ((-1, -1) = sem celeiro).
+@export var celeiro := SEM_CELEIRO
+## Tema que toma o lugar do primeiro entre estes dois x do mundo (0, 0 = a fase tem um tema so).
+@export var tema_do_fim := TemasFundo.Tema.CAMPO
+@export var muda_entre := Vector2.ZERO
+## A fase comeca do lado de fora da torre: a esquerda deste x (px) fica o tema de fora (0 = nao).
+@export var fora_ate := 0.0
+@export var tema_de_fora := TemasFundo.Tema.BREJO_FUNDO
+
+var _janelas: Array[Vector2] = []
+
+
+func _ready() -> void:
+	add_to_group("luz")
+	var colunas := ceili(Game.sala.room_width / float(T))
+	var fachada := int(fora_ate / T)
+	if TemasFundo.por_dentro(tema):
+		_montar_torre(Vector2i(fachada if fachada > 0 else -SOBRA, colunas + SOBRA))
+		if fachada > 0:
+			_montar_ar_livre(tema_de_fora, Vector2i(-SOBRA, fachada), null)
+		return
+	var faixa := Vector2i(-SOBRA, colunas + SOBRA)
+	_montar_ar_livre(tema, faixa, null)
+	if muda_entre != Vector2.ZERO:
+		_montar_ar_livre(tema_do_fim, Vector2i(int(muda_entre.x / T), faixa.y), _material_da_passagem())
+	if celeiro != SEM_CELEIRO:
+		var camada := CamadaFundo.new("Celeiro", "celeiro", TemasFundo.do_tema(tema)["tinta"])
+		camada.carimbar(celeiro, Rect2i(Vector2i.ZERO, camada.tamanho()), faixa)
+		add_child(camada)
+
+
+func por_dentro() -> bool:
+	return TemasFundo.por_dentro(tema)
+
+
+func eh_brejo() -> bool:
+	return TemasFundo.eh_brejo(tema)
+
+
+## Luz ambiente da fase (luz.gd multiplica a cena por ela).
+func luz_ambiente() -> Color:
+	var luz: Color = TemasFundo.do_tema(tema)["luz"]
+	if muda_entre == Vector2.ZERO:
+		return luz
+	var meio := Game.sala.cam_pos.x + Game.sala.view_size.x * 0.5
+	return luz.lerp(TemasFundo.do_tema(tema_do_fim)["luz"], clampf(inverse_lerp(muda_entre.x, muda_entre.y, meio), 0.0, 1.0))
+
+
+## So ha fontes de luz (tochas, janelas, brilho do pato e da chave) no escuro da torre.
+func usa_luzes() -> bool:
+	return por_dentro()
+
+
+## Luz de cada janela: [posicao, raio, cor, forca, true] (true = luz da parede, ver luz.gd).
+func luzes() -> Array:
+	return _janelas.map(func(centro: Vector2) -> Array:
+		return [centro + Vector2(6.0, 14.0), LUZ_JANELA_RAIO, TemasFundo.do_tema(tema)["luz_janela"], LUZ_JANELA_FORCA, true])
+
+
+func _montar_ar_livre(qual: TemasFundo.Tema, faixa: Vector2i, passagem: ShaderMaterial) -> void:
+	var dados := TemasFundo.do_tema(qual)
+	var base := Game.sala.room_height - sobe * T
+	var camadas := CeuFundo.montar(dados, ListaFases.clima_da_fase(Game.sala.room), faixa, ceili(base / float(T)) + SOBRA)
+	camadas.append_array(ArLivreFundo.montar(dados, faixa, sobe + SOBRA))
+	for camada in camadas:
+		camada.position.y = base
+		camada.material = passagem
+		add_child(camada, true)
+
+
+## As janelas esperam o terreno da fase existir para escolher onde cabem.
+func _montar_torre(faixa: Vector2i) -> void:
+	for camada in TorreFundo.parede(TemasFundo.do_tema(tema), faixa, ceili(Game.sala.room_height / float(T))):
+		add_child(camada)
+	_montar_enfeites_da_torre.call_deferred(faixa)
+
+
+func _montar_enfeites_da_torre(faixa: Vector2i) -> void:
+	if not is_inside_tree():
+		return
+	var dados := TemasFundo.do_tema(tema)
+	var sala := Rect2(faixa.x * T, 0.0, (faixa.y - faixa.x) * T, Game.sala.room_height)
+	var lugares := LugaresTorre.new(TerrenoFixo.new(get_tree)).escolher(sala, dados.get("dourado", false))
+	_janelas = lugares[0]
+	for camada in TorreFundo.enfeites(dados, lugares[0], lugares[1], faixa, ceili(Game.sala.room_height / float(T))):
+		add_child(camada)
+
+
+func _material_da_passagem() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = PixelFx.com_bayer(SHADER_PASSAGEM)
+	var material_novo := ShaderMaterial.new()
+	material_novo.shader = shader
+	material_novo.set_shader_parameter("de", muda_entre.x)
+	material_novo.set_shader_parameter("ate", muda_entre.y)
+	return material_novo

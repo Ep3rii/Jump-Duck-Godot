@@ -49,8 +49,8 @@ func _fase_carregada() -> void:
 	verifica.check(Game.audio.musica_atual == "caminho" and Game.audio.ambiente_atual == "fazenda",
 		"musica e ambiente do caminho (%s, %s)" % [Game.audio.musica_atual, Game.audio.ambiente_atual])
 	verifica.check((mundo.node("Ambiente") as Ambiente).clima.tipo == "", "no caminho nao chove")
-	var fundo: Node = mundo.node("Parallax")
-	verifica.check(fundo.mostrar_torre and fundo.hora == 1 and fundo.torre_distancia == 1, "dia claro, torre longe ao fundo")
+	var fundo: FundoFase = mundo.node("Fundo")
+	verifica.check(fundo.tema == TemasFundo.Tema.CAMINHO and fundo.has_node("Torre"), "dia claro, torre longe ao fundo")
 	var inimigos := arvore.get_nodes_in_group("enemy")
 	var aguias := inimigos.filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
 	verifica.check(inimigos.size() == 9 and aguias.is_empty(), "7 raposas e 2 cobras, sem aguia (%d)" % inimigos.size())
@@ -178,8 +178,12 @@ func _transicao_para_o_brejo() -> void:
 	var lama: TileMapLayer = mundo.node("TerrenoSeguinte")
 	verifica.check(mundo.node("TerrenoUmido") != null and lama.tile_set.resource_path.ends_with("brejo_solida.tres"),
 		"o chao vai ficando umido e termina na lama do brejo")
-	verifica.check(mundo.node("Parallax").tema_seguinte >= 0 and mundo.node("Parallax").transicao >= 1000.0,
-		"a paisagem muda aos poucos ao longo da fase (transicao %.0f)" % mundo.node("Parallax").transicao)
+	var fundo: FundoFase = mundo.node("Fundo")
+	verifica.check(fundo.tema_do_fim == TemasFundo.Tema.BREJO and fundo.muda_entre.y - fundo.muda_entre.x >= 480.0,
+		"o fundo passa do campo para o brejo aos poucos (%s)" % fundo.muda_entre)
+	# (sem janela o Godot nao compila shader: aqui se confere que a funcao do quadriculado foi junto)
+	var passagem := (fundo.get_child(fundo.get_child_count() - 1) as CanvasItem).material as ShaderMaterial
+	verifica.check(passagem != null and passagem.shader.code.contains("float bayer4("), "a passagem e em quadriculado")
 	await comandos.frames(3)
 	var celula: Vector2i = lama.get_used_cells()[0]
 	verifica.check(ambiente.bichos.tipo_em(Vector2(celula.x * 16 + 8, celula.y * 16 - 24)) == TipoAmbiente.Tipo.BREJO

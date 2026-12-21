@@ -1,15 +1,13 @@
 class_name FaixaPenaUi
 extends RefCounted
-## Faixa da pena dourada (pedido 2026-12-21): desce do alto por alguns segundos, sem parar o
-## jogo, com uma pena pequena por fase: as encontradas em dourado e as que faltam apagadas. A que
-## acabou de ser pega acende com um pulinho quando a faixa chega.
+## Faixa da pena dourada (pedidos 2026-12-21): desce do alto por alguns segundos, sem parar o jogo,
+## com as penas DESTA fase: as pegas em dourado e as que faltam apagadas. A que acabou de ser pega
+## acende com um pulinho quando a faixa chega. A conta da aventura inteira fica no mapa e no album.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
-## O numero e o total da aventura (uma pena por fase), nao o desta partida.
-const TITULO_NOVA := "PENA DOURADA: %d DE %d"
-const TITULO_REPETIDA := "PENA JÁ ENCONTRADA"
+const TITULO := "PENAS DA FASE: %d DE %d"
 const DURACAO_MS := 2500
 const DESLIZA_MS := 250
 const ACENDE_MS := 400  # a pena nova espera a faixa assentar
@@ -25,25 +23,22 @@ const QUADRO_MAXIMO_MS := 50
 var _ci: CanvasItem
 var _pincel: PincelUi
 var _icones: IconesUi
-var _progresso: ProgressoSalvo
-var _fases: ListaFases
-var _fase_da_pena := ""  # "" = repetida: nenhuma acende
+var _pegas := 0  # a ultima delas e a que acende
+var _total := 0
 var _ms := DURACAO_MS  # tempo da faixa: so anda jogando (a pausa segura)
 var _agora := 0
 
 
-func _init(ci: CanvasItem, pincel: PincelUi, progresso: ProgressoSalvo, fases: ListaFases) -> void:
+func _init(ci: CanvasItem, pincel: PincelUi) -> void:
 	_ci = ci
 	_pincel = pincel
 	_icones = IconesUi.new(ci)
-	_progresso = progresso
-	_fases = fases
 
 
-## Ouve Partida.pena_encontrada (a pena ja esta gravada no progresso). nova: so a que ainda nao tinha
-## sido pega acende na faixa; pega de novo, as penas aparecem como estao.
-func mostrar(fase_da_pena: String, nova: bool) -> void:
-	_fase_da_pena = fase_da_pena if nova else ""
+## Ouve Partida.pena_encontrada: quantas penas desta fase ja foram pegas (com a de agora) e quantas ha.
+func mostrar(pegas: int, total: int) -> void:
+	_pegas = pegas
+	_total = total
 	_ms = 0
 
 
@@ -57,17 +52,14 @@ func na_tela() -> bool:
 
 
 func titulo() -> String:
-	if _fase_da_pena.is_empty():
-		return TITULO_REPETIDA
-	return TITULO_NOVA % [penas_acesas().count(true), _fases.lista.size()]
+	return TITULO % [penas_acesas().count(true), _total]
 
 
-## A pena de cada fase, na ordem do mapa: acesa ou ainda apagada.
+## As penas da fase, na ordem em que foram pegas: acesa ou ainda apagada.
 func penas_acesas() -> Array[bool]:
 	var acesas: Array[bool] = []
-	for fase: Dictionary in _fases.lista:
-		var id: String = fase["id"]
-		acesas.append(_progresso.tem_pena(id) and (id != _fase_da_pena or _ms >= ACENDE_MS))
+	for i in _total:
+		acesas.append(i < _pegas - 1 or (i == _pegas - 1 and _ms >= ACENDE_MS))
 	return acesas
 
 
@@ -117,6 +109,6 @@ func _desenha_titulo(centro_x: float, y: float) -> void:
 
 func _desenha_pena(i: int, acesa: bool, x: float, y: float) -> void:
 	var pulo := 0
-	if _fases.lista[i]["id"] == _fase_da_pena:
+	if i == _pegas - 1:
 		pulo = PuloUi.altura(_ms - ACENDE_MS)
 	_icones.desenha(IconesUi.PENA if acesa else IconesUi.PENA_FALTA, x, y + pulo)

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.." || exit 2
 GODOT="${GODOT:-/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe}"
 PASTA="$(mktemp -d)"
 PARTES=("--so=base" "--so=tutorial --ate=fase1" "--so=fase2 --ate=fase3" "--so=fase4 --ate=fase5"
-  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som" "--so=hud" "--so=softlocks" "--so=pato_preso" "--so=transicao")
+  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som" "--so=hud" "--so=softlocks" "--so=pato_preso" "--so=transicao" "--so=fundo")
 
 roda_parte() {
   local i="$1" args="$2"
@@ -26,6 +26,14 @@ abre_direto() {
   APPDATA="$(cygpath -w "$PASTA/direto_$cena")" timeout 120 "$GODOT" --headless --fixed-fps 60 --quit-after 300 \
     --path . "res://scenes/$cena.tscn" > "$PASTA/direto_$cena.txt" 2>&1
 }
+
+# Script que nao compila faria todas as partes esperarem ate o limite de tempo: para aqui.
+quebrados="$("$GODOT" --headless --path . --import 2>&1 | grep -aE 'Parse Error|Compile Error')"
+if [ -n "$quebrados" ]; then
+  echo "$quebrados"
+  echo "== scripts com erro: bateria nao comecou"
+  exit 1
+fi
 
 for i in "${!PARTES[@]}"; do roda_parte "$i" "${PARTES[$i]}" & done
 wait

@@ -74,7 +74,7 @@ def _enfeita_sala(f):
 
 
 def sala_do_trono():
-    f = Fase("fase5", 118, 18, hora=3, andar=1, tema=7, tema_seguinte=8)
+    f = Fase("fase5", 118, 18, tema=6)
     m = f.mapa
     m.moldura()
     Y = px(F)

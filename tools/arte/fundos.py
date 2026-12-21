@@ -1,4 +1,4 @@
-"""Camadas de fundo (parallax) na base de estilo (tools/arte/estilo.py). Regra da distancia:
+"""Camadas de fundo na base de estilo (tools/arte/estilo.py). Regra da distancia:
 quanto mais longe, mais claro e azulado, sem contorno e com menos detalhe. Luz de cima e da
 esquerda (face direita dos morros e das torres no tom de sombra).
 Gravadas direto na grade (2 px = 1 px do jogo) em assets/sprites/arte/fundo/. As tiras de

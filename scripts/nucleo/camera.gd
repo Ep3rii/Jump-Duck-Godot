@@ -17,7 +17,7 @@ extends Camera2D
 ## limite), fica ali e, ao soltar, volta deslizando ate seguir o pato. O seguir normal continua
 ## por baixo; so a exibicao e misturada. Sem soltar, volta sozinha depois de MOSTRAR_MAX quadros.
 ## A posicao do canto superior esquerdo da view vai para Game.sala.cam_pos e o tamanho da area
-## mostrada para Game.sala.view_size (paralaxe).
+## mostrada para Game.sala.view_size (quem desenha a tela).
 ##
 ## A tela do jogo tem 384x216 pixels (TelaJanela.TELA), ampliada por fatores inteiros. Pedido
 ## 2026-12-13: nas fases a camera fica 0,25 mais longe (ZOOM 0,8: mostra 480x270 do mundo). O modo

@@ -244,6 +244,7 @@ func begin_level(level: Level) -> void:
 	audio.agua.abafar(false, true)
 	var flores := get_tree().get_nodes_in_group("flor").filter(level.is_ancestor_of)
 	partida.total_collectibles = maxi(1, flores.size())
+	partida.total_penas = get_tree().get_nodes_in_group("pena_dourada").filter(level.is_ancestor_of).size()
 	estado.level_started = true
 	# Rodar a cena da fase direto pelo editor (F6) cai aqui com o estado "main".
 	if estado.game_state == "main":

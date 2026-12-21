@@ -1,6 +1,6 @@
 class_name SecaoFimDeFase
 extends RefCounted
-## Pecas novas do fim de fase e da torre: tocha de parede, placa, estrada e paisagem que muda.
+## Pecas novas do fim de fase e da torre: tocha de parede, placa, estrada e fundo da torre.
 
 const Solids := preload("res://scripts/nucleo/solids.gd")
 
@@ -24,10 +24,9 @@ func rodar() -> void:
 	_arte_nova()
 	await _estrada_no_tutorial()
 	await _pedra_misturada()
-	_paisagem_vira_a_torre()
 	await _poco_alto()
 	await _tocha_de_parede()
-	await _parallax_da_torre()
+	await _luz_das_janelas_da_torre()
 
 
 func _arte_nova() -> void:
@@ -75,18 +74,8 @@ func _pedra_misturada() -> void:
 	verifica.check(blocos == 0, "sem blocos de pedra salpicados na lama do fim do brejo (%d)" % blocos)
 
 
-func _paisagem_vira_a_torre() -> void:
-	print("-- fase 4: no fim da arena a paisagem vira a parede da torre")
-	var par3: Node = mundo.node("Parallax")
-	verifica.check(par3.tema == 13 and par3.tema_seguinte == 5, "arena do brejo -> base da torre")
-	par3.progresso_tema = 1.0
-	verifica.check(par3.luz_ambiente().is_equal_approx(Color(0.66, 0.62, 0.8)),
-		"com a paisagem mudada toda, a luz e a do corredor da torre (%s)" % [par3.luz_ambiente()])
-	par3.progresso_tema = 0.0
-
-
 func _poco_alto() -> void:
-	print("-- fase 8 (poco alto): luz da placa e fundo sem paisagem que muda")
+	print("-- fase 8 (poco alto): luz da placa e fundo so de parede")
 	Game.room_goto("fase8")
 	await mundo.wait_level()
 	for i in 200:
@@ -94,15 +83,12 @@ func _poco_alto() -> void:
 		if mundo.player().corpo.player_state == "alive":
 			break
 	await comandos.frames(5)
-	var par: Node = mundo.node("Parallax")
-	# pedido 2026-12-13: dentro da torre so a parede de fundo; o terraco nao aparece antes da porta
-	verifica.check(par.tema_seguinte == 0 and par.progresso_tema == 0.0,
-		"fase 9 sem paisagem que muda (tema seguinte %d)" % par.tema_seguinte)
 	_saida_fase8 = mundo.node("Itens/Saida")
 	mundo.reset_player(_saida_fase8.position + Vector2(-60, 0))
 	await comandos.frames(40)
-	verifica.check(par.progresso_tema == 0.0 and par.cenario == 1,
-		"junto da porta do topo o fundo continua a parede da torre (%.2f)" % par.progresso_tema)
+	# pedido 2026-12-13: dentro da torre so a parede de fundo; o terraco nao aparece antes da porta
+	var fundo: FundoFase = mundo.node("Fundo")
+	verifica.check(fundo.por_dentro() and not fundo.has_node("Ceu"), "junto da porta do topo o fundo continua a parede da torre")
 	# a placa da fase 9 fica escondida logo depois da porta do topo: ela nao acende
 	var luz_placa := (mundo.node("Luz").coletar() as Array).any(func(l): return l[0] == _saida_fase8.global_position + Vector2(0, -16))
 	verifica.check(_saida_fase8.invisivel and _saida_fase8.is_in_group("exit") and not _saida_fase8.is_in_group("luz") and not luz_placa,
@@ -125,13 +111,15 @@ func _tocha_de_parede() -> void:
 	tocha.queue_free()
 
 
-func _parallax_da_torre() -> void:
-	print("-- torre: o parallax nao tem mais tochas, so janelas")
+func _luz_das_janelas_da_torre() -> void:
+	print("-- torre: a luz do fundo e so a das janelas")
 	Game.room_goto("fase6")
 	await mundo.wait_level()
-	var par6: Node = mundo.node("Parallax")
-	verifica.check(par6.cenario == 1 and (par6.luzes() as Array).all(func(l): return l[1] == 44.0),
-		"luzes do parallax da torre: so janelas (%d)" % (par6.luzes() as Array).size())
+	await comandos.frames(3)
+	var fundo: FundoFase = mundo.node("Fundo")
+	var luzes := fundo.luzes()
+	verifica.check(not luzes.is_empty() and luzes.all(func(l: Array) -> bool: return l[1] == FundoFase.LUZ_JANELA_RAIO),
+		"luzes do fundo da torre: so janelas (%d)" % luzes.size())
 	Game.go_to_menu()
 	await mundo.wait_room("menu")
 

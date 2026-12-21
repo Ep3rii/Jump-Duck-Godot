@@ -45,7 +45,7 @@ def colinas_perto():
     jogavel #63c74d fica sempre mais clara e mais viva).
     Sem plantacoes: em amarelo pareciam feno jogavel, e em trigo/madeira pareciam caixa ou cerca
     (revisao das capturas 16x16). O morro fica so verde, com as moitas.
-    Sem faixa escura na base: a ultima linha e o corpo #265c42, e o parallax.gd preenche abaixo
+    Sem faixa escura na base: a ultima linha e o corpo #265c42, e o fundo preenche abaixo
     da tira com ela. Assim os vaos entre os blocos de chao mostram o morro continuando, sem o
     degrau reto para um bloco #193c3e (revisao das capturas 15 e 16)."""
     alt = perfil(37, [(14, 2, 1.0), (6, 5, 0.3), (2, 9, 2.2)])

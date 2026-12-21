@@ -66,7 +66,7 @@ func _ready() -> void:
 	if TochaDecoracao.ilumina(tipo):
 		add_to_group("luz")  # luz.gd abre uma clareira em volta da chama (ou da janela)
 	if TorreDecoracao.ocupa_parede(tipo):
-		add_to_group("enfeite_torre")  # parallax.gd tira janela e estandarte do fundo de cima dele
+		add_to_group("enfeite_torre")  # o fundo nao poe janela nem estandarte atras dele
 
 
 func _process(delta: float) -> void:
@@ -89,7 +89,7 @@ func luzes() -> Array:
 
 
 ## Retangulo no mundo que a peca da torre (ou a tocha) ocupa na parede; vazio nas outras.
-## parallax.gd nao poe janela nem estandarte do fundo atras dele (nada sobreposto).
+## o fundo (LugaresTorre) nao poe janela nem estandarte do fundo atras dele (nada sobreposto).
 func caixa_enfeite() -> Rect2:
 	var r := TorreDecoracao.caixa_na_parede(tipo)
 	if r.size == Vector2.ZERO:

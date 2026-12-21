@@ -13,11 +13,9 @@ def _level_e_moldura(c, head, cells):
         c.linhas.append('[ext_resource type="%s" path="%s" id="%s"]' % (tipo, path, i))
     c.no("Level", "Node2D", props=[("script", 'ExtResource("1_feaue")'), ("level_id", '"tutorial"'),
                                    ("room_size", "Vector2i(%d, %d)" % (COLS * T, ROWS * T))])
-    c.no("Parallax", "Node2D", ".", props=[("z_index", -990), ("script", 'ExtResource("2_210s6")'),
-                                           ("hora", 0), ("mostrar_torre", "true"), ("torre_distancia", 0),
-                                           ("tema", 1), ("tema_seguinte", 2),
-                                           # (do alto do penhasco os montes ainda cobrem o pe do ceu)
-                                           ("cenario_sobe", "40.0")])
+    # (sobe: do alto do penhasco os montes ainda cobrem o pe do ceu)
+    c.no("Fundo", "Node2D", ".", props=[("z_index", -990), ("script", 'ExtResource("2_210s6")'),
+                                        ("tema", 1), ("sobe", 2), ("celeiro", "Vector2i(52, 14)")])
     c.no("Moldura", "Node2D", ".", props=[("z_index", -800)])
     blk = [("script", 'ExtResource("4_qbchm")')]
     c.no("ParedeEsq", "Node2D", "Moldura", "3_5qvs7", props=[("position", pos(-16, ROWS * T))] + blk + [("tiles_h", 30)])

@@ -22,7 +22,7 @@ Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
   fundo/janela_vista.png 120x46   5 quadros de 24x46, um por andar (0 a 4): o lado de fora visto
                                   pela janela da torre, com as formas das camadas de fundo
                                   (montanhas, colinas, nuvens, mar de nuvens). O ceu e
-                                  transparente (o parallax.gd pinta o ceu da hora atras). A faixa
+                                  transparente (o fundo pinta o ceu da hora atras). A faixa
                                   JANELA_FAIXA de cada andar emenda na horizontal (periodo 24): o
                                   codigo rola essa faixa 1 px a cada ~400 ms. Origem: topo-esquerda
                                   da abertura da janela.

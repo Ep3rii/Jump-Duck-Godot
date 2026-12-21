@@ -1,6 +1,6 @@
 """Fase 10 (fase_final): O TOPO DA TORRE (ver a docstring do fases_torre.py). Desde o pedido de
 2026-12-13 e o TERRACO a ceu aberto: sem teto, com ameias (decoracao tipo 37) ao longo do
-caminho e da arena, numa TARDE SOMBRIA (parallax hora 6, ceu aberto). O pato comeca na porta da
+caminho e da arena, numa TARDE SOMBRIA (TemasFundo TOPO, ceu aberto). O pato comeca na porta da
 casinha da escada (sem entrar andando pela borda: atravessaria a parede da casinha). Sem a porta
 grande (pedido 2026-12-13: ela agora fecha o fim da fase 9): o corredor leva direto a arena do
 Rei, ABERTA como a do jacare (barreira invisivel, sem grades) e mais larga que ela. Nada
@@ -108,7 +108,7 @@ def _arena(f, Y):
 
 
 def topo_da_torre():
-    f = Fase("fase_final", COLUNAS_FASE, LINHAS_FASE, hora=6, andar=4, tema=11, cenario=0,
+    f = Fase("fase_final", COLUNAS_FASE, LINHAS_FASE, tema=10,
              entrada_andando=False)
     m = f.mapa
     m.moldura()

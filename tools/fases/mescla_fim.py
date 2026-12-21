@@ -5,7 +5,6 @@ Para cada fase:
   - Saida vira a PLACA COM SETA (saida.gd): tira o "portal" antigo; some a decoracao SetaSaida
     (a placa agora e a propria saida);
   - Level: liga entrada_andando (o pato entra andando pela borda);
-  - Parallax: tema (pecas da propria fase) e tema_seguinte (paisagem que muda no fim);
   - chao do fim se mescla com o da proxima fase:
       "pedra":  as ultimas colunas do Terreno passam para a camada solida "TerrenoSeguinte"
                 (pedra_solida.tres), em quadriculado CELULA A CELULA (Bayer 4x4: cada vez mais
@@ -18,8 +17,7 @@ Para cada fase:
                 com lajes de pedra): lajes de pedra ("TerrenoSeguinte", pedra_solida.tres) na
                 lama, celula a celula no MESMO Bayer 4x4 da fase4 (corredor_do_rei._pedra_na_lama),
                 cada vez mais ate a borda; a fracao na ultima coluna emenda com a da coluna 0
-                da fase4 (ver LAJES_SEGUINTE). O Parallax ganha comeco_seguinte (parallax.gd):
-                na placa a paisagem fica igual ao primeiro quadro da fase4;
+                da fase4 (ver LAJES_SEGUINTE);
       "brejo":  transicao GRADUAL fazenda -> brejo (fase1, a fase 2 do jogo). O Terreno continua
                 com o tileset de grama (a fase segue sendo FAZENDA para o ambiente.gd). Primeiro
                 colunas inteiras vao para a camada solida "TerrenoUmido" (grama_umida_solida.tres),
@@ -30,7 +28,7 @@ Para cada fase:
                 Bayer 4x4 um xadrez de 16 px) e depois inteira. No COMECO, a camada de enfeite
                 "ChaoAnterior" continua a estrada do fim da fase anterior e some aos poucos
                 (level.gd troca os blocos pela estrada). Colunas em MESCLA_BREJO;
-      "nenhum": o chao ja e o da proxima fase (fase2 -> fase3: brejo e brejo); so a paisagem muda;
+      "nenhum": o chao ja e o da proxima fase (fase2 -> fase3: brejo e brejo);
   - aberturas: celulas tiradas da parede para o pato entrar/sair andando (a Moldura, fora da
     sala, continua segurando o pato).
 

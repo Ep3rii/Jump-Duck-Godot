@@ -46,10 +46,10 @@ func _comeca_na_casinha_da_escada() -> void:
 	verifica.check(Game.estado.current_level_name == "fase_final" and Game.partida.total_collectibles == 3, "fase final carregada com 3 flores")
 	print("-- fase 10: o terraco e o corredor ate a arena")
 	_arena_corredor = mundo.node("Mecanicas/ArenaChefe")
-	var parallax: Node2D = mundo.node("Parallax")
+	var fundo: FundoFase = mundo.node("Fundo")
 	# pedido 2026-12-13: terraco a ceu aberto numa tarde sombria
-	verifica.check(parallax.cenario == 0 and parallax.hora == 6, "fase 10: ceu aberto, tarde sombria")
-	verifica.check(parallax.celeiro_lugar().is_empty(), "nada de celeiro da fazenda no alto da torre")
+	verifica.check(fundo.tema == TemasFundo.Tema.TOPO and not fundo.por_dentro(), "fase 10: ceu aberto, tarde sombria")
+	verifica.check(not fundo.has_node("Celeiro"), "nada de celeiro da fazenda no alto da torre")
 	var porta_casinha: Node2D = mundo.node("Mecanicas/PortaCasinha")
 	verifica.check(porta_casinha.is_open and mundo.player().get_tree().current_scene.get_node_or_null("Mecanicas/PortaoTopo") == null,
 		"a fase 10 comeca na porta aberta da casinha da escada (sem o portao antigo)")

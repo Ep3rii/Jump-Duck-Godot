@@ -1,4 +1,4 @@
-"""Texto do .tscn de uma fase: ext_resources, Level, Parallax, Moldura, camadas de tiles, grupos
+"""Texto do .tscn de uma fase: ext_resources, Level, Fundo, Moldura, camadas de tiles, grupos
 de objetos e a Camera, nesta ordem."""
 from gerar_partes.catalogo_objetos import CENAS, GRUPO, Z
 from gerar_partes.tiles import T
@@ -16,7 +16,7 @@ def _ext_resources(fase):
         ids[key] = "%d_%s" % (len(ext) + 1, key)
         ext.append('[ext_resource type="%s" path="%s" id="%s"]' % (kind, path, ids[key]))
     add_ext("Script", "res://scripts/nucleo/level.gd", "level")
-    add_ext("Script", "res://scripts/cenario/parallax.gd", "parallax")
+    add_ext("Script", "res://scripts/cenario/fundo/fundo_fase.gd", "fundo")
     add_ext("TileSet", "res://assets/tilesets/%s.tres" % fase.tileset, "tileset")
     for ts in sorted({e[2] for e in fase.extras}):
         add_ext("TileSet", "res://assets/tilesets/%s.tres" % ts, "ts_" + ts)
@@ -36,22 +36,12 @@ def _no_level(fase, ids, largura, altura):
     return lvl + [""]
 
 
-def _no_parallax(fase, ids):
-    par = ['[node name="Parallax" type="Node2D" parent="."]', "z_index = -990",
-           'script = ExtResource("%s")' % ids["parallax"], "cenario = %d" % fase.cenario,
-           "hora = %d" % fase.hora, "andar = %d" % fase.andar]
-    if fase.cenario == 0:
-        par.append("mostrar_celeiro = false")  # o celeiro de fundo e so da fazenda e do caminho
-    if fase.tema:
-        par.append("tema = %d" % fase.tema)
-    if fase.tema_seguinte:
-        par.append("tema_seguinte = %d" % fase.tema_seguinte)
-    if fase.transicao is not None:
-        par.append("transicao = %s" % gd(float(fase.transicao)))
-    if fase.tema_anterior and fase.anterior_ate is not None:
-        par.append("tema_anterior = %d" % fase.tema_anterior)
-        par.append("anterior_ate = %s" % gd(float(fase.anterior_ate)))
-    return par + [""]
+def _no_fundo(fase, ids):
+    fundo = ['[node name="Fundo" type="Node2D" parent="."]', "z_index = -990",
+             'script = ExtResource("%s")' % ids["fundo"], "tema = %d" % fase.tema]
+    if fase.fora_ate is not None:
+        fundo.append("fora_ate = %s" % gd(float(fase.fora_ate)))
+    return fundo + [""]
 
 
 def _moldura(ids, largura, altura):
@@ -115,7 +105,7 @@ def tscn(fase):
     ext, ids = _ext_resources(fase)
     out = ["[gd_scene format=4]", ""] + ext + [""]
     out += _no_level(fase, ids, largura, altura)
-    out += _no_parallax(fase, ids)
+    out += _no_fundo(fase, ids)
     out += _moldura(ids, largura, altura)
     out += _poligonos(fase)
     out += _camadas(fase, ids)

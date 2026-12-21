@@ -1,6 +1,6 @@
 """Desenho das fases da torre feitas por codigo (gerar.py monta as cenas).
   fase4      -> Fase 5  O CORREDOR DO REI: comeca do lado de fora, na beira do brejo (lama com
-                lajes de pedra, juncos, nevoa; Parallax com o tema anterior Base da torre a esquerda
+                lajes de pedra, juncos, nevoa; Fundo com o brejo a esquerda
                 da fachada); o pato entra pelo arco da base da torre e segue um corredor real
                 (piso com tapete, estandartes, tochas, escadas) ate a porta da sala do trono.
   fase5      -> Fase 6  A SALA DO TRONO: poucos inimigos; no fim, a arena do trono: fala curta do
@@ -26,8 +26,8 @@ nunca entre plataformas na diagonal (no meio de um lance ou no vao de um pulo en
 Placas (pedido 2026-11-28d): so as de historia/aviso e a da mecanica nova (degraus finos).
 
 Todas: saida = placa com seta perto da borda direita (o pato sai andando por uma abertura na
-parede), entrada andando pela abertura da parede esquerda, Parallax com tema e tema_seguinte
-(temas de parallax.gd: 6 Corredor, 7 Trono, 8 Escadaria, 9 Vento, 10 Poco, 11 Topo), chao do fim
+parede), entrada andando pela abertura da parede esquerda, Fundo com o tema
+(TemasFundo.Tema: 5 Corredor, 6 Trono, 7 Escadaria, 8 Vento, 9 Poco, 10 Topo), chao do fim
 com o piso de tapete ate a borda (pedra com pedra) e tochas de parede espalhadas (tochas_auto).
 
 ESCADAS VAI-E-VOLTA (vai_e_volta): escada de servico entre duas paredes (colunas lw e rw), uma

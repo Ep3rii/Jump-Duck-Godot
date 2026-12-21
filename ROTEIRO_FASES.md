@@ -51,13 +51,9 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   de longe. A fase seguinte começa com ele entrando andando pela borda
   da tela (`entrada_andando` no nó raiz, `level.gd`). Os portais (`cenario/portal_*.png`)
   saíram do jogo.
-- **Paisagem que muda:** `tema_seguinte` no `Parallax` (`parallax.gd`): nas últimas ~2 telas
-  (`transicao`; nunca antes de o pato sair do ponto inicial; a sala do poço usa 300 px; parado
-  na placa, mesmo com a câmera presa na borda da sala, a mudança já está completa) o
-  fundo vira o da próxima fase em quadriculado (fazenda → caminho com a estrada; caminho → lago
-  com a água ao longe; lago → pântano com árvores secas e o céu entardecendo; pântano → torre
-  com a parede da torre enorme e a noite; dentro da torre, a vista das janelas do andar
-  seguinte; corredor → trono com friso dourado e estandartes).
+- **Fundo de cada fase:** cada fase tem o seu (`tema` no nó `Fundo`), parado no nível; ele não vira
+  mais o da fase seguinte perto da placa. Só O Caminho muda no meio, do campo para o brejo
+  (`muda_entre`), em quadriculado.
 - **Chão do fim misturado:** fazenda, caminho e lago terminam com estrada de terra batida no
   topo do chão (`ChaoSeguinte`, blocos de topo `cenario/estrada.png`,
   `tools/arte/revisao_16_estrada.py`; sem tufos de grama por cima); o pântano do jacaré passa
@@ -189,9 +185,9 @@ Sala do Trono, fase6/fase7 = A Escadaria/Vento Forte, fase8 = O Poço Alto, fina
   estrelinhas, sem machucar quem encosta. É a hora do pisão (no dorso ou na cabeça). Ao soltar,
   20 quadros sem machucar enquanto mergulha.
 - **Fase 5 (`fase4.tscn`):** começa na lama do brejo com lajes e névoa (`TerrenoBrejo`), a
-  paisagem do brejo e a parede da torre entrando pela direita, até a porta da torre; o resto do
+  paisagem do brejo até a porta da torre, onde começa a parede de dentro; o resto do
   corredor andou 352 px. O fim da fase 4 (`fase3.tscn`) já termina na lama com lajes e névoa,
-  emendando com ele (`Parallax.comeco_seguinte`).
+  emendando com ele.
 - **Fase 6 (`fase5.tscn`):** depois do duelo uma pequena subida (escada de 3 degraus) até o
   patamar da placa de saída.
 - **Fases 7 e 8 (`fase6`/`fase7`):** cenário cheio com 13 enfeites novos (`decoracao.gd` tipos
@@ -264,7 +260,9 @@ Sala do Trono, fase6/fase7 = A Escadaria/Vento Forte, fase8 = O Poço Alto, fina
   das placas); cobra no Caminho (bote) e corvo na Escadaria (rasante); pena dourada secreta em cada
   fase, dentro de um pilar falso (ParedeFalsa: o pato atravessa e ele desbota), e com as 10 o pato
   ganha o chapéu. Arte em `revisao_40_ideias.py`.
-- **Pendente:** tirar o parallax de todas as fases (céu parado + cenário de fundo no mundo).
+- **Sem parallax (2026-12-21):** saiu do jogo inteiro. O fundo é feito de TileSets
+  (`revisao_46_tilesets_fundo.py`), com céu pela fase e nuvens pelo clima.
+- **Penas por fase (2026-12-21):** a faixa e a pausa contam só as da fase aberta, a partir de 0.
 
 ## Como cada coisa nova funciona (decidido)
 
@@ -308,7 +306,7 @@ Inimigos voadores da família do gavião, em dois tipos:
 
 ### Interior da torre (Fases 4 a 8)
 - TileSet de pedra (`assets/tilesets/pedra_solida.tres`, arte `tileset_pedra.png`) e fundo
-  `cenario` = "Torre por dentro" na paralaxe (tijolos, janelas com céu e tochas).
+  `tema` do andar no nó `Fundo` (parede, janelas com céu e estandartes).
 - Fases verticais (A Escadaria, Vento Forte, O Poço Alto): o pato sobe de baixo para cima,
   de andar em andar, com pulos, correntes de ar, pedras que caem e alguns cipós. O Corredor do
   Rei, a Sala do Trono e o Topo da Torre são horizontais, com escadas.
@@ -401,19 +399,17 @@ Sem acessórios no pato e sem tema medieval: o estilo é o do original, só que 
 e sombra (luz da esquerda) e a cor "de longe". Todo sprite novo (cenário, fundos, inimigos, itens,
 chefes) é desenhado com ela, para sair igual ao pato e ao tileset.
 
-### Cenário, parallax, luz e sombra (aprovados em 25/11/2026)
+### Cenário, fundo, luz e sombra (aprovados em 25/11/2026; fundo em tiles desde 21/12/2026)
 
 - **Cenário na escala do pato** (`tools/arte/cenario.py` → `assets/sprites/arte/cenario/`): moinho
   (corpo + 8 quadros das pás, sem girar pixel), celeiro, árvore e árvore jovem (tronco + copa que
   balança meio pixel), arbusto e cerca (ponta esquerda, meio, ponta direita). `decoracao.gd` usa
   essa arte; placa de saída, junco e pilar ainda são desenhados em código.
-- **Parallax** (`tools/arte/fundos.py` → `assets/sprites/arte/fundo/`, desenhado por `parallax.gd`):
-  céu em 5 faixas chapadas, sol (ou lua e estrelas), nuvens de longe, montanhas, nuvens de perto,
-  torre do gavião, colinas de longe, pássaros e colinas de perto. Cada camada anda numa velocidade
-  na horizontal e na vertical. A torre cresce de fase em fase (longe → média → perto).
-  Por dentro da torre: parede de tijolos, janelas com o céu da hora, tochas animadas, estandartes
-  e colunas numa camada mais à frente.
-- **Hora do dia** (`hora` no nó Parallax de cada fase): A Fazenda de manhã, O Caminho de dia,
+- **Fundo** (`scripts/cenario/fundo/`, TileSets em `assets/tilesets/fundo/`): céu em 5 faixas
+  chapadas, sol, nuvens, horizonte e marco da fase, torre ao longe e colinas de perto, tudo parado no
+  nível. A torre cresce de fase em fase (longe → média → perto). Por dentro da torre: a parede do
+  andar, janelas com o céu da hora, estandartes e colunas.
+- **Hora do dia** (linha do céu em `temas_fundo.gd`): A Fazenda de manhã, O Caminho de dia,
   O Lago à tarde, O Jacaré Gigante ao entardecer; torre 1 e 2 com o entardecer nas janelas e
   torre 3 em diante de noite.
 - **Luz** (`luz.gd`): uma película que multiplica a cena pela luz ambiente da hora e abre
@@ -422,7 +418,7 @@ chefes) é desenhado com ela, para sair igual ao pato e ao tileset.
 - **Sombra** (`sombras.gd`): sombra no chão embaixo do pato, dos inimigos, caixas e itens (encolhe
   e desliza para a direita conforme sobem) e faixa de sombra deitada à direita de árvores, moinho,
   celeiro e arbustos.
-- O lago ganhou um fundo opaco: os morros do parallax apareciam "dentro" d'água.
+- O lago ganhou um fundo opaco: os morros do fundo apareciam "dentro" d'água.
 
 ### Arte nova aprovada e já no jogo
 

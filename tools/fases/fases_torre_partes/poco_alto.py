@@ -128,9 +128,8 @@ def poco_alto():
         claraboia e provoca (rei_passagem.gd, valores padrao); o vao com 3 pedras e a PORTA
         GRANDE DO TOPO (abre com a chave dourada do Rei; logo atras dela, a saida invisivel).
     6 flores, 1 vida, 5 checkpoints."""
-    # sem tema seguinte (pedido 2026-12-13: dentro da torre so a parede de fundo; a porta grande
-    # fecha a vista do terraco, que so aparece na fase 10)
-    f = Fase("fase8", COLS, ROWS, hora=4, andar=3, tema=10)
+    # pedido 2026-12-13: dentro da torre so a parede de fundo (o terraco so aparece na fase 10)
+    f = Fase("fase8", COLS, ROWS, tema=9)
     _estrutura(f, f.mapa)
     _correntes_e_vento(f)
     for andar in (_andar_a, _andar_b, _andar_c, _andar_d, _alto):

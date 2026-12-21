@@ -91,24 +91,15 @@ func _cada_item_conta_uma_vez() -> void:
 	item.free()
 
 
-## Jogo novo comeca em 0; cada fase soma no maximo 1; pegar de novo nao soma e a faixa diz isso.
+## A conta e de cada fase (0 ao entrar, com o save cheio ou nao); a do save so soma uma por fase.
 func _contador_de_penas() -> void:
-	print("-- penas: 0 no jogo novo, uma por fase")
+	print("-- penas: conta por fase, save uma por fase")
 	var fases := ListaFases.new()
 	var progresso := ProgressoSalvo.new(fases)
 	progresso.save_path = SAVE_DE_TESTE
-	var faixa := FaixaPenaUi.new(null, null, progresso, fases)
 	verifica.check(progresso.penas.is_empty(), "jogo novo: 0 penas")
-	var titulos: Array[String] = []
-	for id: String in ["tutorial", "fase1", "fase2", "fase2"]:
-		var nova := progresso.registrar_pena(id)
-		faixa.mostrar(id, nova)
-		faixa.atualiza(0, true)
-		for ms in range(0, 700, 40):
-			faixa.atualiza(ms, true)
-		titulos.append(faixa.titulo())
-	verifica.check(titulos == ["PENA DOURADA: 1 DE 10", "PENA DOURADA: 2 DE 10", "PENA DOURADA: 3 DE 10", "PENA JÁ ENCONTRADA"],
-		"a faixa conta 1, 2, 3 e avisa a repetida (%s)" % [titulos])
+	var novas := ["tutorial", "fase1", "fase1"].map(progresso.registrar_pena)
+	verifica.check(novas == [true, true, false] and progresso.penas.size() == 2, "o save guarda uma por fase (%s)" % [novas])
 	progresso.apagar()
 	var relido := ProgressoSalvo.new(fases)
 	relido.save_path = SAVE_DE_TESTE
@@ -116,15 +107,17 @@ func _contador_de_penas() -> void:
 	verifica.check(relido.penas.is_empty(), "APAGAR PROGRESSO volta a 0, tambem no arquivo")
 	ArquivosTeste.apagar(SAVE_DE_TESTE)
 	var avisos: Array = []
-	var ouvinte := func(fase: String, nova: bool) -> void: avisos.append([fase, nova])
+	var ouvinte := func(pegas: int, total: int) -> void: avisos.append([pegas, total])
 	Game.partida.pena_encontrada.connect(ouvinte)
 	var pena: Node = arvore.get_first_node_in_group("pena_dourada")
 	var penas_antes := Game.progresso.penas.duplicate()
-	Game.progresso.penas.erase(Game.estado.current_level_name)
+	for fase: Dictionary in fases.lista:
+		Game.progresso.penas[fase["id"]] = true
+	Game.partida.coletas.zerar()
 	pena.collect(mundo.player())
 	pena.collect(mundo.player())
 	Game.partida.pena_encontrada.disconnect(ouvinte)
-	verifica.check(avisos == [[Game.estado.current_level_name, true]], "duas chamadas na mesma pena: um evento so (%s)" % [avisos])
+	verifica.check(avisos == [[1, 1]], "save cheio e duas chamadas na mesma pena: um evento so, 1 de 1 na fase (%s)" % [avisos])
 	Game.progresso.penas = penas_antes
 	Game.progresso.salvar()
 	await comandos.frames(2)

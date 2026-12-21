@@ -8,10 +8,11 @@ from fase1_longa_partes.texto_cena import Cena, fmt, pos, uids_atuais
 
 CENAS = ("block", "decoracao", "agua", "plataforma", "flor", "vida", "caixa", "checkpoint", "saida",
          "raposa", "cobra", "animal", "player")
-SCRIPTS = {"level": "nucleo/level", "fundo": "cenario/parallax", "camera": "nucleo/camera"}
+SCRIPTS = {"level": "nucleo/level", "fundo": "cenario/fundo/fundo_fase", "camera": "nucleo/camera"}
 GRAMA = "res://assets/tilesets/grama_solida.tres"
 FUNDO_DO_LAGO = 3  # blocos de agua
-CENARIO_SOBE = 64  # px: os montes ficam entre a estrada (altura 0) e a ponte (altura 8 a 12)
+VIRA_BREJO = (5600, 6500)  # px: entre estes x o fundo passa do campo para o brejo
+FUNDO_SOBE = 4  # blocos: os montes ficam entre a estrada (altura 0) e a ponte (altura 8 a 12)
 
 
 def _res(ident):
@@ -39,9 +40,9 @@ def _poe(c, grupo, cena, nome, x, y, extras=()):
 def _level_e_moldura(c, head, celulas):
     c.no("Level", "Node2D", props=[("script", _res("level")), ("level_id", '"fase1"'),
                                    ("room_size", "Vector2i(%d, %d)" % (COLS * T, ROWS * T))])
-    c.no("Parallax", "Node2D", ".", props=[("z_index", -990), ("script", _res("fundo")),
-                                           ("mostrar_torre", "true"), ("mostrar_celeiro", "false"),
-                                           ("cenario_sobe", "%.1f" % CENARIO_SOBE)])
+    c.no("Fundo", "Node2D", ".", props=[("z_index", -990), ("script", _res("fundo")), ("tema", 2),
+                                        ("sobe", FUNDO_SOBE), ("tema_do_fim", 3),
+                                        ("muda_entre", "Vector2(%d, %d)" % VIRA_BREJO)])
     _grupo(c, "Moldura", -800)
     _poe(c, "Moldura", "block", "ParedeEsq", -16, ROWS * T, [("tiles_h", ROWS + 8)])
     _poe(c, "Moldura", "block", "ParedeDir", COLS * T, ROWS * T, [("tiles_h", ROWS + 8)])

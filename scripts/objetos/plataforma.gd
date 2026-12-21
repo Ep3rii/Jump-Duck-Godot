@@ -22,8 +22,8 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 @export var espera := 30
 ## Desligada: so anda enquanto receber set_active(true).
 @export var ativa := true
-## Aparencia: Auto usa a pedra da torre nas fases "Torre por dentro" (parallax.gd cenario = 1), o
-## tileset do brejo nas fases do brejo (parallax com a peca "brejo", ver parallax.gd tem_peca) e
+## Aparencia: Auto usa a pedra da torre nas fases por dentro da torre, o
+## tileset do brejo nas fases do brejo (FundoFase.eh_brejo) e
 ## a grama no resto; Grama, Pedra e Brejo forcam o tileset. (Plataforma de tronco boiando, que
 ## so afunda e balanca: scripts/objetos/tronco_boiando.gd.)
 @export_enum("Auto", "Grama", "Pedra", "Brejo") var tema := 0:
@@ -111,9 +111,9 @@ func _tileset() -> String:
 	var pedra := tema == 2
 	var brejo := tema == 3
 	if tema == 0 and is_inside_tree():
-		var fundo := _parallax_da_fase()
-		pedra = fundo != null and fundo.cenario == 1
-		brejo = fundo != null and not pedra and fundo.tem_peca("brejo")
+		var fundo := _fundo_da_fase()
+		pedra = fundo != null and fundo.por_dentro()
+		brejo = fundo != null and not pedra and fundo.eh_brejo()
 	if pedra and Sprites.has_art("tileset_pedra"):
 		return "tileset_pedra"
 	if brejo and Sprites.has_art("tileset_brejo"):
@@ -121,10 +121,10 @@ func _tileset() -> String:
 	return "tileset_grama"
 
 
-## O Parallax principal da fase (o unico ParallaxFase no grupo "luz"), ou null.
-func _parallax_da_fase() -> ParallaxFase:
+## O fundo da fase (no grupo "luz"), ou null.
+func _fundo_da_fase() -> FundoFase:
 	for n in get_tree().get_nodes_in_group("luz"):
-		if n is ParallaxFase:
+		if n is FundoFase:
 			return n
 	return null
 

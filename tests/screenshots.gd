@@ -163,9 +163,9 @@ func _run() -> void:
 	Input.action_release("down")
 	await quadros_fisica(40)
 	# celeiro de fundo (so na fazenda)
-	var cel: Array = get_tree().current_scene.get_node("Parallax").celeiro_lugar()
-	if not cel.is_empty():
-		p.position = Vector2(cel[0] + 192.0, 260)
+	var fundo: FundoFase = get_tree().current_scene.get_node("Fundo")
+	if fundo.celeiro != FundoFase.SEM_CELEIRO:
+		p.position = Vector2(fundo.celeiro.x * 16.0 + 48.0, 260)
 		await frames(60)
 		await shot("07d_tutorial_celeiro_fundo")
 	# placa: perto aparece so a setinha; CIMA abre o texto letra a letra

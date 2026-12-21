@@ -4,14 +4,17 @@ extends RefCounted
 ## folego e a vida do chefe. Modulo do autoload Game (Game.partida), lido e escrito por jogador,
 ## inimigos, itens, chefes e UI.
 
-## Uma pena dourada foi tocada (pena_dourada.gd); nova = ainda nao estava no save. A interface ouve.
-signal pena_encontrada(fase: String, nova: bool)
+## Uma pena dourada foi pega (pena_dourada.gd): quantas desta fase ja foram e quantas ela tem. A
+## interface ouve.
+signal pena_encontrada(pegas: int, total: int)
 
 var max_lives: int = 3
 var player_lives: int = 3
 var invulnerability_remaining: int = 0
 var current_collectibles: int = 0
 var total_collectibles: int = 3
+## Penas douradas escondidas na fase aberta (Game.begin_level conta); as pegas ficam em 'coletas'.
+var total_penas: int = 0
 var level_elapsed_seconds: float = 0.0
 ## O pato encostou na saida e caminha sozinho para o portal (o relogio da fase para).
 var saindo: bool = false
@@ -63,6 +66,11 @@ func set_checkpoint(pos: Vector2) -> void:
 
 func collect_flower() -> void:
 	current_collectibles += 1
+
+
+## Penas pegas nesta fase (pedido 2026-12-21: a conta e de cada fase e comeca em 0 a cada entrada).
+func penas_pegas() -> int:
+	return coletas.quantas("pena")
 
 
 ## Partida nova: vidas cheias, sem pontos nem historico.

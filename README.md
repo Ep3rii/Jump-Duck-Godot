@@ -74,17 +74,20 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
 - **Pato nunca preso:** a caixa arremessada pousa na cabeça dele em vez de o envolver, e
   `desencrave_pato.gd` o tira de dentro de qualquer sólido; sem lugar, a caixa volta ao início ou ele
   perde 1 vida e reaparece.
-- **Cenário e céu:** montes, marcos e torre são `Sprite2D` presos ao nível (`cenario_fixo.gd`); o céu é
-  um módulo à parte (`ceu_da_fase.gd`). No nó `Parallax` de cada fase, `ceu_modo` escolhe o que as
-  nuvens fazem (fixas na tela, parallax lento ou presas ao nível) e `cenario_sobe` ajusta a altura.
+- **Cenário de fundo:** o jogo não tem parallax. O nó `Fundo` de cada fase (`fundo_fase.gd`) monta
+  tudo em `TileMapLayer` parados no nível, com os TileSets de `assets/tilesets/fundo/`. O céu vem do
+  `tema` da fase (`temas_fundo.gd`) e as nuvens, do clima dela (`ceu_fundo.gd`): soltas no tempo
+  aberto, muitas com vento e um teto carregado, sem sol, na chuva.
 - **Troca de cena:** só por `Game.transicao` (`transicao_salas.gd`): um pedido por vez, tela preta com o
   nome da fase e limpeza do que era da sala anterior.
-- **Penas:** uma por fase, contadas no save (a aventura inteira); pegar de novo não soma.
+- **Penas:** a faixa e a pausa mostram só as penas da fase aberta, a partir de 0 a cada entrada; o
+  save guarda uma por fase, para o mapa, o álbum e o chapéu.
 - **Caixa nunca se perde:** onde só se passa com caixa há uma guarda (`guarda_caixas.gd`, tabelas nos
   geradores): se ela para onde o pato não alcança, volta para o lugar de origem em 1 s.
 - **HUD discreto:** os corações ficam sempre (e tremem 1 px ao perder vida, se o TREMOR estiver
   ligado); o contador de flores some depois de 4 s e volta ao pegar uma flor, com o pato parado ou
-  na pausa. A pena dourada mostra uma faixa com as penas de todas as fases (`faixa_pena_ui.gd`).
+  na pausa. A pena dourada mostra uma faixa com as penas daquela fase (`faixa_pena_ui.gd`): a
+  conta começa em 0 a cada entrada na fase; o total da aventura fica no mapa e no álbum.
 - **Chave e porta trancada:** a chave vai para o bolso (aparece no HUD, embaixo dos corações);
   encostar numa porta com fechadura gasta 1 chave e abre a porta para sempre.
 - **Chave dourada do Rei:** cai na Sala do Trono depois do duelo, fica no save e é a única que
@@ -239,7 +242,7 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
   (`Mapa.lance`, `Mapa.patamar`), tochas de parede (decoração `Tocha`, `Fase.tochas_auto`: uma
   a cada ~10 colunas, 40 px acima do piso, longe de itens, placas e portas), aberturas nas
   paredes para o pato entrar e sair andando, `entrada_andando`, a placa de saída a 120 px da
-  borda direita e `tema`/`tema_seguinte`/`transicao` no `Parallax`; o chão do fim é o tapete
+  borda direita e `tema` no `Fundo`; o chão do fim é o tapete
   até a borda (pedra com pedra).
 - `fases_torre.py` é a **fonte** das cenas `fase4` (O Corredor do Rei), `fase5` (A Sala do
   Trono), `fase6` (A Escadaria), `fase7` (Vento Forte) e `fase_final` (O Topo da Torre): mapa
@@ -296,17 +299,14 @@ godot --path . res://tests/screenshots.tscn
 ## Criando uma fase nova
 
 1. Duplique `scenes/fase_base.tscn` (modelo vazio 640x360 com moldura, chão, jogador, câmera,
-   paralaxe, saída e uma camada `TilesChao` com o TileSet `assets/tilesets/grama_solida.tres`,
+   fundo, saída e uma camada `TilesChao` com o TileSet `assets/tilesets/grama_solida.tres`,
    já marcado como sólido: é só pintar).
 2. No nó raiz ajuste `room_size`; `level_id` pode ficar vazio (usa o nome do arquivo).
    `entrada_andando` = o pato entra andando pela borda da tela até o ponto inicial
    (`entrada_lado`: automático, pela esquerda ou pela direita; o trecho da borda até o ponto
-   inicial deve ser chão plano). No `Parallax`: `tema` (peças do tema da própria fase),
-   `tema_seguinte` (o fundo vai virando o da próxima fase perto da placa de saída) e
-   `transicao` (a quantos px da placa a mudança começa; padrão 768 = ~2 telas; a mudança nunca
-   começa antes de o pato sair do ponto inicial: em sala pequena ou vertical o alcance encolhe
-   sozinho para 85% da distância do começo até a placa; a distância é medida até onde a câmera
-   chega perto da placa, então parado na placa a paisagem já mudou toda). Para o chão do
+   inicial deve ser chão plano). No `Fundo`: `tema` (o fundo da fase),
+   `sobe` (tiles que os montes sobem numa fase alta), `celeiro` (onde ele aparece) e, se o fundo muda no
+   meio da fase, `tema_do_fim` com `muda_entre` (dois x do mundo). Para o chão do
    fim se misturar com o da próxima fase, uma segunda camada `TerrenoSeguinte` (grupo
    `solid_tiles`, outro TileSet; o auto-tile emenda as duas) ou uma camada de enfeite
    `ChaoSeguinte` (fora do grupo, z -799: vira estrada de terra batida com os blocos de topo de
@@ -349,8 +349,8 @@ godot --path . res://tests/screenshots.tscn
    `gaviao_chefe` (limites da arena, `porta_entrada` que fecha na luta; `duelo`, `falas_inicio`,
    `falas_fim`), `jacare_chefe` (use `alvos_ao_derrotar` para abrir a porta da arena; todo
    inimigo tem esse campo) e `jacare` (vive numa `agua`; `comeca_mergulhado` alterna o ciclo
-   entre jacarés). A paralaxe tem `mostrar_torre` para a torre aparecer ao fundo e `cenario` =
-   "Torre por dentro" (parede de tijolos com janelas e tochas). Para as fases da torre use o
+   entre jacarés). O `tema` do `Fundo` também
+   escolhe a parede de cada andar da torre (com janelas e estandartes). Para as fases da torre use o
    TileSet `assets/tilesets/pedra_solida.tres` (mesma grade do de grama).
    Alturas de referência: pulo simples sobe ~34 px (2 tiles), pulo duplo ~68 px (4 tiles);
    5 tiles só com uma caixa embaixo; queda de 6 tiles (96 px) ou mais machuca.
@@ -379,7 +379,7 @@ godot --path . res://tests/screenshots.tscn
 | `obj_flor01` / `obj_efeito` | `scenes/flor.tscn` / `scenes/efeito.tscn` |
 | `obj_blocoPiso01` | `scenes/block.tscn` (`tiles_w` / `tiles_h` = image_xscale/yscale) |
 | `obj_camera` | `scripts/nucleo/camera.gd` (Camera2D) |
-| `obj_parallax` | `scripts/cenario/parallax.gd` |
+| `obj_parallax` | `scripts/cenario/fundo/fundo_fase.gd` (sem parallax: tiles parados) |
 | rooms `menu`, `tutorial_fase1` | `scenes/menu.tscn`, `scenes/testes/fase_teste.tscn` (o tutorial original; hoje só serve aos testes) |
 | `place_meeting` contra sólidos | `scripts/nucleo/solids.gd` (blocos + tiles com custom data `solid`) |
 | sprites | `assets/sprites/arte/*.png` (arte nova em 1:1, tiras horizontais; geradores em `tools/arte/`) |

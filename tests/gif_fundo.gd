@@ -1,5 +1,5 @@
 extends Node
-## Grava quadros do pato andando (para montar GIFs do parallax, da luz e das sombras):
+## Grava quadros do pato andando (para montar GIFs do fundo, da luz e das sombras):
 ##   godot --path . res://tests/gif_fundo.tscn
 ## (precisa de janela). Salva em user://gif/<nome>/NNN.png; tools/arte/gif_jogo.py monta o GIF.
 

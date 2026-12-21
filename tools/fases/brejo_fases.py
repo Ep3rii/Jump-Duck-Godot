@@ -2,13 +2,13 @@
 aqui, tem gerador proprio desde 2026-12-21: caminho_longo.py.)
 
 Pedido de 28/11/2026 (itens 4, 5 e 6), na numeracao do jogo:
-  fase 3 (fase2.tscn)  BREJO inteiro: tileset do brejo, agua turva (Agua estilo "brejo"), parallax
-                       Brejo -> Brejo fundo, decoracao do brejo, vitorias-regias, dois troncos
+  fase 3 (fase2.tscn)  BREJO inteiro: tileset do brejo, agua turva (Agua estilo "brejo"), fundo
+                       Brejo, decoracao do brejo, vitorias-regias, dois troncos
                        boiando. A coluna de pedra de nadar por baixo virou RAIZES DE MANGUE
                        (raizes_mangue.tscn: mesmo desafio, mergulhar por baixo; o tronco vai ate o
                        teto da sala para ninguem pular por cima).
-  fase 4 (fase3.tscn)  arena do jacare no brejo: tileset do brejo, agua turva, parallax Brejo
-                       fundo -> Base da torre. A arena nao e mais fechada por barrancos de terra
+  fase 4 (fase3.tscn)  arena do jacare no brejo: tileset do brejo, agua turva, fundo
+                       Brejo fundo. A arena nao e mais fechada por barrancos de terra
                        (sem as colunas 50-51 e 72-73 do teto): barreira INVISIVEL
                        (ArenaChefe.portoes_invisiveis). As plataformas flutuantes (linha 16, 48 px
                        acima d'agua) viraram TRONCOS BOIANDO na superficie (tronco_boiando.tscn).
@@ -18,7 +18,7 @@ Pulo de 30 px (spd_pulo -3.75, pedido 2026-11-28d): os pulos obrigatorios das du
 revalidados por tools/fases/revalida_fases.py (simulacao da fisica do player.gd).
 
 Idempotente: pode rodar de novo (tira e refaz os nos que cria; as celulas mexidas sao fixas).
-Chama mescla_fim.mescla() de cada fase no fim (chao do fim, paisagem, hora).
+Chama mescla_fim.mescla() de cada fase no fim (chao do fim).
 Uso: python tools/fases/brejo_fases.py            grava as 2 cenas, mostra os mapas e confere
      python tools/fases/brejo_fases.py --previa   so mostra e confere (nao grava)
 As partes ficam em tools/fases/brejo_fases_partes/ (tabelas, cena, terreno, montagem, mapa,

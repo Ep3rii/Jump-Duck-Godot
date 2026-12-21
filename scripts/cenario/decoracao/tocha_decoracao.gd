@@ -4,7 +4,7 @@ extends RefCounted
 ## Tocha de parede (tools/arte/revisao_15_tochas.py) e as luzes da decoracao. A tocha fica presa
 ## na parede da torre: a origem e o ponto de fixacao (o meio da placa de ferro), a chama fica
 ## 9 px acima. Tocha, velas, candelabro e janela com grade acendem o escuro da torre (grupo
-## "luz", luzes() lida por luz.gd), como as tochas antigas do parallax.
+## "luz", luzes() lida por luz.gd).
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const QUADROS := PecaDecoracao.QUADROS
@@ -13,7 +13,7 @@ const QUADROS := PecaDecoracao.QUADROS
 ## cabo ficam parados, so a chama muda.
 const TOCHA_ARTE := "cenario/tocha_parede"
 const TOCHA_FIXACAO := Vector2(4.0, 13.0)
-const FPS_TOCHA := 12.0  # chama da tocha (o mesmo ritmo da tocha antiga do parallax)
+const FPS_TOCHA := 12.0  # chama da tocha
 ## Chama em relacao a origem (onde a luz nasce) e a luz dela, iguais as da tocha antiga.
 const TOCHA_CHAMA := Vector2(0.0, -9.0)
 const TOCHA_RAIO := 60.0
@@ -47,7 +47,7 @@ func tocha(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 
 
 ## Luzes da peca em 'origem' (mundo) para luz.gd: [posicao (mundo), raio, cor, forca, true]. O
-## ultimo campo marca luz da parede (como as tochas e janelas do parallax): as pedras que caem
+## ultimo campo marca luz da parede (como as janelas do fundo): as pedras que caem
 ## nao se deixam clarear por ela (plataforma_cai.gd). Tipos que nao iluminam devolvem [].
 static func luzes(tipo: int, origem: Vector2, tempo: float) -> Array:
 	if LUZ_TORRE.has(tipo):

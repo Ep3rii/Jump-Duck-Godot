@@ -82,7 +82,7 @@ def escadaria():
       para a esquerda -> E, 2 lances ate o patamar 16 -> salao do topo (16) e a placa na direita.
     Os pilares tem passagens nas linhas das passarelas. Pedras em 4 patamares; vida e uma flor
     em ressaltos finos (linha 43) fora do caminho, alcancados com pulo duplo."""
-    f = Fase("fase6", 40, 81, hora=4, andar=2, tema=8, tema_seguinte=9, transicao=400)
+    f = Fase("fase6", 40, 81, tema=7)
     m = f.mapa
     m.moldura()
     _torres_e_passarelas(f, m)

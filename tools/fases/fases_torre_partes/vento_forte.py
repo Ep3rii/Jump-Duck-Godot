@@ -95,7 +95,7 @@ def vento_forte():
     parede: atravessando as pedras durante a rajada (~47 quadros) elas caem (~160 px, com dano);
     a dica do patamar 50 avisa para esperar a calmaria (as listras avisam 40 quadros antes) ou
     pular direto para o lance de cima (pulo duplo)."""
-    f = Fase("fase7", 32, 95, hora=4, andar=3, tema=9, tema_seguinte=10, transicao=400)
+    f = Fase("fase7", 32, 95, tema=8)
     m = f.mapa
     m.moldura()
     _torres_e_ventos(f, m)

@@ -1,0 +1,11 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/arte/fundo/tiles/lua.png" id="1_fvsll"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pv5tt"]
+texture = ExtResource("1_fvsll")
+0:0/size_in_atlas = Vector2i(2, 2)
+0:0/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_pv5tt")

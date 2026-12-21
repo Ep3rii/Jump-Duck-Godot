@@ -70,8 +70,8 @@ func _do_brejo_a_torre() -> void:
 		col_min = mini(col_min, c.x)
 	verifica.check(brejo4.tile_set.resource_path.ends_with("brejo_solida.tres") and col_min == 0
 		and col_max * 16 < 400, "o corredor comeca na lama do brejo, so ate a entrada da torre (ate x=%d)" % (col_max * 16 + 16))
-	verifica.check(mundo.node("Parallax").tema_anterior >= 0 and mundo.node("Parallax").anterior_ate > 200.0,
-		"a paisagem do comeco ainda e a do brejo (a parede da torre entra pela direita)")
+	verifica.check(mundo.node("Fundo").tema_de_fora == TemasFundo.Tema.BREJO_FUNDO and mundo.node("Fundo").fora_ate > 200.0,
+		"a paisagem do comeco ainda e a do brejo (a parede da torre comeca na fachada)")
 
 
 func _escadas() -> void:

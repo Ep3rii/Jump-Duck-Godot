@@ -12,7 +12,7 @@ from gerar_partes.valores_godot import NP, NPA
 
 def nos_emitidos(fase):
     """Caminhos (relativos ao Level) de todos os nos que tscn() escreve."""
-    nos = {"", "Parallax", "Moldura", "Moldura/ParedeEsq", "Moldura/ParedeDir", "Moldura/Teto",
+    nos = {"", "Fundo", "Moldura", "Moldura/ParedeEsq", "Moldura/ParedeDir", "Moldura/Teto",
            "Terreno", "Camera"}
     nos |= {nome for nome, m, z in fase.camadas_finas()}
     nos |= {nome for nome, m, ts in fase.extras}

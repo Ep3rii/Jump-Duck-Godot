@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/nucleo/level.gd" id="1_kasyk"]
-[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="2_u552n"]
+[ext_resource type="Script" path="res://scripts/cenario/fundo/fundo_fase.gd" id="2_u552n"]
 [ext_resource type="PackedScene" path="res://scenes/agua.tscn" id="3_ivx85"]
 [ext_resource type="Script" path="res://scripts/cenario/agua.gd" id="4_paa5j"]
 [ext_resource type="PackedScene" path="res://scenes/block.tscn" id="5_vhgpi"]
@@ -39,15 +39,11 @@ room_size = Vector2i(1952, 416)
 camera_offset_y = 0.0
 entrada_andando = true
 
-[node name="Parallax" type="Node2D" parent="." unique_id=1552973298]
+[node name="Fundo" type="Node2D" parent="." unique_id=1552973298]
 z_index = -990
 script = ExtResource("2_u552n")
-mostrar_torre = true
-hora = 5
-torre_distancia = 2
-mostrar_celeiro = false
-tema = 12
-tema_seguinte = 13
+tema = 3
+sobe = 3
 
 [node name="Agua" type="Node2D" parent="." unique_id=892584029]
 z_index = -480

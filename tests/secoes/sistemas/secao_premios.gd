@@ -1,11 +1,8 @@
 class_name SecaoPremios
 extends RefCounted
 ## Premios e enfeites do pedido de 2026-12-21: chapeus por conquista, bichos do album, chave
-## dourada no HUD, tremor da camera e o fundo proprio de cada fase.
+## dourada no HUD e tremor da camera.
 
-const TemasParallax := preload("res://scripts/cenario/parallax/temas_parallax.gd")
-const HorizonteFundo := preload("res://scripts/cenario/parallax/horizonte_fundo.gd")
-const TorrePorDentro := preload("res://scripts/cenario/parallax/torre_por_dentro.gd")
 const SAVE_PREMIOS := "user://teste_premios.cfg"
 
 var verifica: VerificacaoTeste
@@ -21,7 +18,6 @@ func rodar() -> void:
 	_bichos_do_album()
 	_chave_dourada_na_fase_da_porta()
 	_tremor_da_camera()
-	_fundo_proprio_por_fase()
 	ArquivosTeste.apagar(SAVE_PREMIOS)
 
 
@@ -141,17 +137,3 @@ func _tremor_da_camera() -> void:
 	Game.config.tremor_camera = ligado
 	Game.config.salvar()
 	Game.sala.tremor.parar()
-
-
-func _fundo_proprio_por_fase() -> void:
-	print("-- fundo proprio de cada fase")
-	var horizontes := {}
-	for tema in [1, 2, TemasParallax.TEMA_BREJO, TemasParallax.TEMA_BREJO_FUNDO, 11]:
-		horizontes[HorizonteFundo.arte_das_pecas(TemasParallax.pecas_do_tema(tema))] = true
-	verifica.check(horizontes.size() == 5 and not horizontes.has(""), "5 fases ao ar livre, 5 horizontes (%s)" % [horizontes.keys()])
-	var paredes := {}
-	for tema in range(6, 11):
-		paredes[TorrePorDentro.arte_da_parede(TemasParallax.pecas_do_tema(tema))] = true
-	verifica.check(paredes.size() == 5 and not paredes.has(TorrePorDentro.PAREDE_COMUM),
-		"5 andares da torre, 5 paredes (%s)" % [paredes.keys()])
-	verifica.check(HorizonteFundo.arte_das_pecas([]).is_empty(), "menu e cutscenes seguem com as montanhas de sempre")

@@ -15,9 +15,8 @@ from gerar_partes.valores_godot import NPA, R2, V2
 # andando pela borda esquerda na lama do brejo (camada TerrenoBrejo, brejo_solida.tres), com
 # soleira de pedra inteira junto da fachada, juncos, taboas, arvore morta e
 # nevoa baixa; a fachada da torre (colunas FACHADA, 4 blocos de grossura, do teto ate o arco) tem
-# o arco de 3 blocos de altura por onde ele passa para dentro. O Parallax mostra o tema anterior
-# (Base da torre: brejo com a parede da torre crescendo) a esquerda da face de fora da fachada
-# (anterior_ate) e o Corredor a direita dela (parallax.gd tema_anterior).
+# o arco de 3 blocos de altura por onde ele passa para dentro. O Fundo mostra o brejo a
+# esquerda da face de fora da fachada (fora_ate) e a parede do Corredor a direita dela.
 DX4 = 22  # colunas do comeco ao ar livre (o corredor antigo comecava na coluna 0)
 FACHADA = (19, 22)  # colunas da fachada (a ultima e a parede antiga da entrada)
 # Pedido 2026-12-13 (transicao da entrada da torre): sem tijolos salpicados na lama. So lama ate
@@ -140,8 +139,7 @@ def _enfeita_corredor(f):
 
 
 def corredor_do_rei():
-    f = Fase("fase4", 170 + DX4, 18, hora=3, andar=0, tema=6, tema_seguinte=7,
-             tema_anterior=5, anterior_ate=px(FACHADA[0]))
+    f = Fase("fase4", 170 + DX4, 18, tema=5, fora_ate=px(FACHADA[0]))
     m = f.mapa
     m.moldura()
     Y = px(F)

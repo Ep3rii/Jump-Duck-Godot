@@ -1,8 +1,8 @@
 extends Node2D
 ## Pena dourada secreta (ideias extras de 2026-12-13): uma por fase, escondida atras de uma
-## ParedeFalsa. Pegar grava no save (Game.progresso.penas) e mostra a faixa (FaixaPenaUi); com as penas de todas as fases o pato
-## ganha o chapeu (ArtePato desenha chapeu_pato.png na cabeca). Ja pega antes: aparece apagada
-## (quadriculado) e nao conta de novo.
+## ParedeFalsa. Pegar mostra a faixa com as penas DESTA fase (FaixaPenaUi) e grava no save
+## (Game.progresso.penas); com as penas de todas as fases o pato ganha o chapeu (ArtePato desenha
+## chapeu_pato.png na cabeca). Ja pega em outra visita: aparece apagada (quadriculado).
 ## Arte: assets/sprites/arte/pena_dourada.png (16 quadros de 16x16 girando, tools/arte/
 ## revisao_40_ideias.py). Origem = meio da base (no chao).
 
@@ -37,8 +37,8 @@ func get_mask() -> Rect2:
 	return Rect2(roundf(position.x) - 6.0, roundf(position.y) - 14.0, 12.0, 14.0)
 
 
-## A contagem de penas e uma so, no save (ProgressoSalvo.penas: no maximo uma por fase, na aventura
-## inteira). Aqui so se registra e se avisa; quem mostra e a interface (Partida.pena_encontrada).
+## Duas contas separadas: a da fase (Partida.penas_pegas, do zero a cada entrada), que a interface
+## mostra, e a da aventura (ProgressoSalvo.penas), so para o mapa, o album e o chapeu.
 func collect(pato: Player) -> void:
 	if not Game.partida.coletas.registrar(self, "pena"):
 		return
@@ -48,8 +48,8 @@ func collect(pato: Player) -> void:
 	if _fase.is_empty():
 		return  # cena sem level_id (laboratorio, testes): nao ha o que guardar
 	var nova := Game.progresso.registrar_pena(_fase)
-	Registro.info("pena_encontrada", {"fase": _fase, "nova": nova, "total": Game.progresso.penas.size()})
-	Game.partida.pena_encontrada.emit(_fase, nova)
+	Registro.info("pena_encontrada", {"fase": _fase, "nova": nova, "pegas": Game.partida.penas_pegas()})
+	Game.partida.pena_encontrada.emit(Game.partida.penas_pegas(), Game.partida.total_penas)
 	if nova and Game.progresso.tem_chapeu(Chapeus.EXPLORADOR):
 		pato.arte.vestir_chapeu(Chapeus.dados(Game.progresso.chapeu_vestido()))
 		Game.legendas.legendar(["TODAS AS PENAS: O PATO GANHOU UM CHAPÉU!"], 2.6, false)

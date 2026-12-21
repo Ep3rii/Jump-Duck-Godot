@@ -1,6 +1,6 @@
 class_name CenarioFazendaCutscene
 extends RefCounted
-## Cenario da cutscene inicial: o fundo das fases de ceu aberto (parallax.gd: manha, torre do
+## Cenario da cutscene inicial: o fundo das fases de ceu aberto (FundoFase, tema Campo: manha, torre do
 ## gaviao bem longe) e, na frente dele, o celeiro, a arvore, a cerca e o chao de grama.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
@@ -19,13 +19,9 @@ func _init(relogio: RelogioCutscene) -> void:
 	_relogio = relogio
 
 
-## O fundo e um no proprio (desenha relativo a camera), atras de tudo.
-static func criar_fundo() -> ParallaxFase:
-	var fundo := ParallaxFase.new()
-	fundo.hora = 0
-	fundo.mostrar_torre = true
-	fundo.torre_distancia = 0
-	fundo.mostrar_celeiro = false
+## O fundo e um no proprio (tiles parados), atras de tudo.
+static func criar_fundo() -> FundoFase:
+	var fundo := FundoFase.new()
 	fundo.z_index = -10
 	return fundo
 

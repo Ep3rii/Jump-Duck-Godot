@@ -30,9 +30,9 @@ Origens dos objetos (ver os scripts): porta, placa, block, plataforma, plataform
 perigo e vento no canto INFERIOR esquerdo; o resto no pe/centro (pato, caixa, flor,
 chave, checkpoint...). A tocha de parede (decoracao tipo 16) fica no meio da placa de ferro.
 
-Fim de fase (saida.gd / level.gd / parallax.gd): a saida e a placa com seta (sem portal); a
-fase comeca com o pato entrando andando pela borda (entrada_andando); o Parallax recebe tema e
-tema_seguinte (e 'transicao' quando a mudanca deve ficar so nas ultimas telas); o chao do fim
+Fim de fase (saida.gd / level.gd): a saida e a placa com seta (sem portal); a
+fase comeca com o pato entrando andando pela borda (entrada_andando); o Fundo recebe o
+tema da fase (scripts/cenario/fundo/temas_fundo.gd); o chao do fim
 de pedra com pedra e o tapete da linha 11 ate a borda (Mapa.tapete com ponta_dir=False).
 
 As pecas ficam em tools/fases/gerar_partes/ (Fase, Mapa, tochas, decoracao, conferencias, .tscn,

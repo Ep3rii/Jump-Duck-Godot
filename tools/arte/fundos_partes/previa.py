@@ -48,7 +48,7 @@ def _interior(cv, p):
 
 
 def composicao(p, out):
-    """Conferencia das camadas como no jogo (parallax.gd, hora 'Dia'): ceu em faixas, montanhas,
+    """Conferencia das camadas de dia: ceu em faixas, montanhas,
     colinas_longe e colinas_perto empilhadas pela base (56, 54 e 22 px acima da base da tela),
     ja no resultado final 16x16. Grava tools/arte/saida/comp_colinas2.png (escala 3)."""
     from previa16 import final16  # so aqui: o previa16 importa os geradores

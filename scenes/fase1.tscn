@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/nucleo/level.gd" id="level"]
-[ext_resource type="Script" path="res://scripts/cenario/parallax.gd" id="fundo"]
+[ext_resource type="Script" path="res://scripts/cenario/fundo/fundo_fase.gd" id="fundo"]
 [ext_resource type="Script" path="res://scripts/nucleo/camera.gd" id="camera"]
 [ext_resource type="TileSet" path="res://assets/tilesets/grama_solida.tres" id="grama"]
 [ext_resource type="PackedScene" path="res://scenes/block.tscn" id="cena_block"]
@@ -29,17 +29,13 @@ level_id = "fase1"
 room_size = Vector2i(7040, 576)
 entrada_andando = true
 
-[node name="Parallax" type="Node2D" parent="." unique_id=930163551]
+[node name="Fundo" type="Node2D" parent="." unique_id=930163551]
 z_index = -990
 script = ExtResource("fundo")
-mostrar_torre = true
-mostrar_celeiro = false
-cenario_sobe = 64.0
 tema = 2
-tema_seguinte = 12
-transicao = 1600.0
-hora = 1
-torre_distancia = 1
+sobe = 4
+tema_do_fim = 3
+muda_entre = Vector2(5600, 6500)
 
 [node name="Moldura" type="Node2D" parent="." unique_id=363326828]
 z_index = -800

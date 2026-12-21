@@ -121,7 +121,7 @@ PLAYER = (88, 304)
 # ext_resources: id -> (tipo, caminho); os da cena antiga mantem o id
 EXT = [
     ("1_feaue", "Script", "res://scripts/nucleo/level.gd"),
-    ("2_210s6", "Script", "res://scripts/cenario/parallax.gd"),
+    ("2_210s6", "Script", "res://scripts/cenario/fundo/fundo_fase.gd"),
     ("3_5qvs7", "PackedScene", "res://scenes/block.tscn"),
     ("4_qbchm", "Script", "res://scripts/objetos/block.gd"),
     ("5_gxgfo", "TileSet", "res://assets/tilesets/grama_solida.tres"),
