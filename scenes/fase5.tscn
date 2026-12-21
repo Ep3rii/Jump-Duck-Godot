@@ -21,7 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/plataforma_cai.tscn" id="19_plataforma_cai"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="20_player"]
 [ext_resource type="PackedScene" path="res://scenes/porta.tscn" id="21_porta"]
-[ext_resource type="PackedScene" path="res://scenes/registro_agua.tscn" id="22_registro_agua"]
+[ext_resource type="PackedScene" path="res://scenes/acionador_toque.tscn" id="22_acionador_toque"]
 [ext_resource type="PackedScene" path="res://scenes/rei_passagem.tscn" id="23_rei_passagem"]
 [ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="24_saida"]
 [ext_resource type="PackedScene" path="res://scenes/tanque_agua.tscn" id="25_tanque_agua"]
@@ -1257,15 +1257,15 @@ position = Vector2(4304, 400)
 estilo_grade = true
 abre_com_sinal = false
 
-[node name="RegistroEntrada" type="Node2D" parent="Mecanicas" instance=ExtResource("22_registro_agua")]
+[node name="RegistroEntrada" type="Node2D" parent="Mecanicas" instance=ExtResource("22_acionador_toque")]
 position = Vector2(3560, 400)
 alvos = Array[NodePath]([NodePath("../../Agua/TanqueEntrada")])
 
-[node name="RegistroFonte" type="Node2D" parent="Mecanicas" instance=ExtResource("22_registro_agua")]
+[node name="RegistroFonte" type="Node2D" parent="Mecanicas" instance=ExtResource("22_acionador_toque")]
 position = Vector2(4168, 256)
 alvos = Array[NodePath]([NodePath("../../Agua/TanqueFonte"), NodePath("../../Mecanicas/ComportaTunel")])
 
-[node name="RegistroSaida" type="Node2D" parent="Mecanicas" instance=ExtResource("22_registro_agua")]
+[node name="RegistroSaida" type="Node2D" parent="Mecanicas" instance=ExtResource("22_acionador_toque")]
 position = Vector2(4504, 400)
 alvos = Array[NodePath]([NodePath("../../Agua/TanqueSaida"), NodePath("../../Mecanicas/ComportaSaida")])
 

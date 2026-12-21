@@ -410,7 +410,7 @@ func _run() -> void:
 	p = get_tree().get_first_node_in_group("player") as Player
 	await quadros_fisica(80)
 	await shot("22l0_fase4_brejo_entrada_torre")  # o comeco: a lama do brejo virando a torre
-	p.position = Vector2(260, 336)
+	p.position = Vector2(260, 544)
 	await quadros_fisica(40)
 	await shot("22l1_fase4_porta_da_torre")
 	# gaviaozinho novo: patrulha baixa e o "!" crescendo enquanto ele olha o pato
@@ -420,7 +420,7 @@ func _run() -> void:
 	gv.corpo.cooldown = 0
 	gv.corpo.state = "voo"
 	Game.partida.debug_invincible = true
-	p.position = Vector2(gv.corpo.start_x + 44.0, 288)
+	p.position = Vector2(gv.corpo.start_x + 44.0, 496)
 	gv.corpo.avistar = 24.0
 	await quadros_fisica(2)
 	await shot("22l2_fase4_gaviaozinho_avistando")
@@ -440,9 +440,9 @@ func _run() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.set_physics_process(false)
 		e.position = Vector2(-500, -500)
-	for pt in [[Vector2(582, 320), "22m_fase4_escada"], [Vector2(992, 336), "22n_fase4_chave_porta"],
-			[Vector2(1128, 336), "22n1_fase4_checkpoint_invisivel"],
-			[Vector2(5800, 336), "22o_fase4_caixa_placa"], [Vector2(3300, 336), "22p_fase4_plataforma"]]:
+	for pt in [[Vector2(582, 528), "22m_fase4_escada"], [Vector2(992, 544), "22n_fase4_chave_porta"],
+			[Vector2(1128, 544), "22n1_fase4_checkpoint_invisivel"],
+			[Vector2(6040, 544), "22o_fase4_caixa_placa"], [Vector2(3300, 544), "22p_fase4_plataforma"]]:
 		p.position = pt[0]
 		p.corpo.player_state = "alive"
 		await frames(70)

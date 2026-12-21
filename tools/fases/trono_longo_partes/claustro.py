@@ -36,9 +36,9 @@ def objetos_do_claustro(f):
     tunel = "../../" + f.add("porta", px(TUNEL[0]), px(FUNDO), nome="ComportaTunel", estilo_grade=True)
     saida = "../../" + f.add("porta", px(TUNEL[1]), px(FUNDO), nome="ComportaSaida", estilo_grade=True,
                              abre_com_sinal=False)
-    f.add("registro_agua", meio(222), px(FUNDO), nome="RegistroEntrada", alvos=NPA([tanques["TanqueEntrada"]]))
-    f.add("registro_agua", meio(260), Y, nome="RegistroFonte", alvos=NPA([tanques["TanqueFonte"], tunel]))
-    f.add("registro_agua", meio(281), px(FUNDO), nome="RegistroSaida", alvos=NPA([tanques["TanqueSaida"], saida]))
+    f.add("acionador_toque", meio(222), px(FUNDO), nome="RegistroEntrada", alvos=NPA([tanques["TanqueEntrada"]]))
+    f.add("acionador_toque", meio(260), Y, nome="RegistroFonte", alvos=NPA([tanques["TanqueFonte"], tunel]))
+    f.add("acionador_toque", meio(281), px(FUNDO), nome="RegistroSaida", alvos=NPA([tanques["TanqueSaida"], saida]))
     f.add("checkpoint", meio(229), Y)
     f.add("checkpoint", meio(287), Y)
     f.add("flor", meio(268), Y)

@@ -146,6 +146,8 @@ CATALOGO.update({
     # corredor do rei (revisao_49_corredor.py)
     "lustre": (48, 24, P, "anim", 16), "lustre_elo": (4, 4, P, "estatico"),
     "grade_levadica": (16, 48, P, "anim", 16),
+    "estante_deslizante": (48, 48, B, "estatico"), "trilho": (16, 4, None, "estatico"),  # revisao_53_corredor.py
+    "alavanca": (16, 24, B, "anim", 16),
     # sala do trono (revisao_50_trono.py)
     "barril_rolando": (16, 16, B, "anim", 16), "parede_fragil": (16, 16, None, "anim", 16),
     "mesa_banquete": (16, 16, None, "estatico"), "cenario/cadeira": (16, 32, B, "estatico"),

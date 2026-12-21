@@ -22,8 +22,9 @@ const CAIXAS_PERDIDAS := {
 		["Caixa1", Vector2(4160, 368), Vector2(3992, 416)]],
 	"fase3": [["Caixa1", Vector2(2608, 48), Vector2(2380, 112)],
 		["Caixa1", Vector2(2300, 308), Vector2(2380, 112)]],
-	"fase4": [["Caixa1", Vector2(6060, 336), Vector2(5800, 336)],
-		["CaixaGrade", Vector2(5460, 336), Vector2(4650, 336)]],
+	"fase4": [["Caixa1", Vector2(6220, 544), Vector2(6040, 544)],
+		["CaixaGrade", Vector2(6000, 544), Vector2(5700, 544)],
+		["CaixaEstante1", Vector2(3110, 544), Vector2(2720, 288)]],
 	"fase6": [["CaixaPeso0", Vector2(120, 2608), Vector2(300, 2752)],
 		["CaixaPeso2", Vector2(136, 2608), Vector2(300, 2464)]],
 }
@@ -33,7 +34,7 @@ const CAIXAS_EM_USO := {
 	"fase1": [["Caixa1", Vector2(3352, 336), Vector2(3300, 336)], ["Caixa3", Vector2(5912, 496), Vector2(5700, 496)]],
 	"fase2": [["Caixa1", Vector2(4128, 436), Vector2(3992, 416)]],
 	"fase3": [["Caixa1", Vector2(2551, 112), Vector2(2380, 112)]],
-	"fase4": [["Caixa1", Vector2(5864, 336), Vector2(5800, 336)], ["CaixaGrade", Vector2(4720, 336), Vector2(4650, 336)]],
+	"fase4": [["Caixa1", Vector2(6088, 544), Vector2(6040, 544)], ["CaixaGrade", Vector2(4832, 544), Vector2(5700, 544)]],
 	"fase6": [["CaixaPeso0", Vector2(200, 2752), Vector2(300, 2752)]],
 }
 

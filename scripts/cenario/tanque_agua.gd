@@ -1,7 +1,7 @@
 @tool
 class_name TanqueAgua
 extends AguaFase
-## Tanque do claustro (Sala do Trono, fase 6): agua que enche e esvazia pelo RegistroAgua
+## Tanque do claustro (Sala do Trono, fase 6): agua que enche e esvazia pelo AcionadorToque
 ## (set_active). O nivel anda um bloco por vez e o pato que boia sobe ou desce com ele; vazio, da para
 ## andar no fundo. 'tiles_h' na cena e o tanque cheio.
 

@@ -1,7 +1,7 @@
 """Enfeites do Corredor do Rei longo: brejo do lado de fora, estandartes, estantes e pecas da torre."""
 import enfeites_torre as et
-from corredor_longo_partes.medidas import (ANTECAMARA, BIBLIOTECA, F, FACHADA, LUSTRES, TETO_ANTECAMARA,
-                                           TETO_CORREDOR, TETO_LUSTRES, Y)
+from corredor_longo_partes import antecamara, portaria
+from corredor_longo_partes.medidas import ANTECAMARA, BIBLIOTECA, FACHADA, LUSTRES, Y
 from fases_torre_partes.comum import estandartes
 from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, ESCUDO, ESTANTE, QUADROS, RETRATO,
                                       TAPECARIA, VASO)
@@ -18,9 +18,8 @@ def brejo_e_arco(f):
 
 
 def _estandartes(f):
-    estandartes(f, [26, 44, 58, 88], y=px(TETO_CORREDOR + 1) + 16)
-    estandartes(f, [104, 142, 186], y=48)
-    estandartes(f, [292, 312, 344, 362, 390], y=px(TETO_ANTECAMARA + 1) + 16)
+    estandartes(f, [26, 44, 58, 78], y=px(portaria.TETO + 1) + 16)
+    estandartes(f, [312, 324, 344, 356, 390], y=px(antecamara.TETO + 1) + 16)
 
 
 def enfeita(f):

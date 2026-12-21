@@ -10,14 +10,12 @@ from alcance_pulo_partes.medidas import altura_dupla, altura_simples, sobe, vao_
 
 # (fase, ponto, queda_blocos (neg = sobe), vao_px, pulos minimos que o desenho pede)
 P = [
- ("fase4", "buraco de 3 blocos (colunas 73-75)", 0, 48, 1),
- ("fase4", "ressalto da chave (sobe 3 = 48 px, obrigatorio p/ a porta)", -3, 16, 2),
- ("fase4", "estantes da biblioteca (sobe 3, vao 48)", -3, 48, 2),
- ("fase4", "estante -> estante macica (cai 1, vao 32)", 1, 32, 1),
+ ("fase4", "alcapao da sala da guarda (80 px, nivelado)", 0, 80, 1),
+ ("fase4", "ressalto da chave, estante e apoios (sobe 3)", -3, 16, 2),
+ ("fase4", "apoio -> andar de cima (sobe 2, vao 48)", -2, 48, 2),
+ ("fase4", "estante de ponte -> outro lado (cai 3, vao 112)", 3, 112, 2),
  ("fase4", "chao -> lustre (sobe 1, vao ate 64)", -1, 64, 1),
- ("fase4", "lustre -> lustre (vao ate 128, nivelado)", 0, 128, 2),
- ("fase4", "lustre -> lustre (sobe 1, vao ate 128)", -1, 128, 2),
- ("fase4", "plataforma movel -> lustre (sobe 1, vao ate 88)", -1, 88, 2),
+ ("fase4", "lustre -> lustre (sobe 1, vao ate 136)", -1, 136, 2),
  ("fase4", "lustre -> chao (cai 1, vao ate 96)", 1, 96, 1),
  ("fase5", "chao -> laje solta (sobe 1, vao 32)", -1, 32, 1),
  ("fase5", "laje -> chao (cai 1, vao ate 32)", 1, 32, 1),

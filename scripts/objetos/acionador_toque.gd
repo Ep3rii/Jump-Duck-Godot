@@ -1,10 +1,12 @@
 @tool
-class_name RegistroAgua
+class_name AcionadorToque
 extends Node2D
-## Registro das comportas do claustro (Sala do Trono, fase 6): encostou, o volante gira e os alvos
-## (tanques e comportas) recebem set_active; encostar de novo, depois de se afastar, desfaz. Decisao do
-## dono (2026-12-21): o nivel novo FICA, nao volta sozinho; o desafio e pensar, nao correr.
-## Origem = meio da base. Arte: registro.png (tools/arte/revisao_52_registro.py).
+## Peca que o pato gira ou puxa so de encostar e que avisa os alvos com set_active: o registro das
+## comportas do claustro (fase 6) e a alavanca do Salao dos Lustres (fase 5). Encostar de novo, depois de
+## se afastar, desfaz (com 'so_liga', nao). Decisao do dono (2026-12-21): o que mudou FICA, nada volta
+## sozinho; o desafio e pensar, nao correr.
+## Origem = meio da base. Arte: registro.png e alavanca.png (tools/arte/revisao_52_registro.py e
+## revisao_53_corredor.py).
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const AlvosAcionados := preload("res://scripts/nucleo/alvos_acionados.gd")
@@ -15,6 +17,12 @@ const FOLGA_PARA_REARMAR := 12.0  # px de lado que o pato se afasta para poder g
 const QUADROS := 16
 const QUADRO_PASSO := 0.5
 
+@export_enum("registro", "alavanca") var aparencia := "registro":
+	set(v):
+		aparencia = v
+		queue_redraw()
+## Ligado uma vez, nao desliga mais (a grade da alavanca nao pode fechar com o pato do outro lado).
+@export var so_liga := false
 ## Nos que recebem set_active(girado).
 @export var alvos: Array[NodePath] = []
 
@@ -42,6 +50,8 @@ func _confere_pato() -> void:
 	if pato == null or pato.corpo.player_state != "alive":
 		return
 	var mascara := pato.get_mask()
+	if girado and so_liga:
+		return
 	if _armado and mascara.intersects(get_rect()):
 		_girar()
 	elif absf(pato.position.x - global_position.x) > TAMANHO.x + FOLGA_PARA_REARMAR:
@@ -53,8 +63,8 @@ func _girar() -> void:
 	girado = not girado
 	Game.audio.play_sfx("unlock")
 	for caminho in AlvosAcionados.acionar(self, alvos, girado):
-		push_warning("registro %s: alvo '%s' nao existe (esperado um tanque ou uma comporta)" % [name, caminho])
+		push_warning("acionador %s: alvo '%s' nao existe (esperado um tanque ou uma comporta)" % [name, caminho])
 
 
 func _draw() -> void:
-	Sprites.draw_art(self, "registro", -TAMANHO.x * 0.5, -TAMANHO.y, int(_quadro), QUADROS)
+	Sprites.draw_art(self, aparencia, -TAMANHO.x * 0.5, -TAMANHO.y, int(_quadro), QUADROS)

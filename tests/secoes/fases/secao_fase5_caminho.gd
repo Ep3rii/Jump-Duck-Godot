@@ -178,7 +178,7 @@ func _espera_tanque(tanque: TanqueAgua) -> void:
 func _registro_enche_e_esvazia() -> void:
 	print("-- fase 6: o registro enche o tanque e o nivel fica")
 	var tanque: TanqueAgua = mundo.node("Agua/TanqueEntrada")
-	var registro: RegistroAgua = mundo.node("Mecanicas/RegistroEntrada")
+	var registro: AcionadorToque = mundo.node("Mecanicas/RegistroEntrada")
 	var p := mundo.player()
 	verifica.check(tanque.tiles_h == 0 and not tanque.visible, "comeca vazio")
 	mundo.reset_player(registro.position)
