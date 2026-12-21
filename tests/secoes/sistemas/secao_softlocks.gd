@@ -22,7 +22,8 @@ const CAIXAS_PERDIDAS := {
 		["Caixa1", Vector2(4160, 368), Vector2(3992, 416)]],
 	"fase3": [["Caixa1", Vector2(2608, 48), Vector2(2380, 112)],
 		["Caixa1", Vector2(2300, 308), Vector2(2380, 112)]],
-	"fase4": [["Caixa1", Vector2(1640, 240), Vector2(1128, 240)]],
+	"fase4": [["Caixa1", Vector2(6060, 336), Vector2(5800, 336)],
+		["CaixaGrade", Vector2(5460, 336), Vector2(4650, 336)]],
 }
 ## fase -> lugares em que a caixa ainda serve: a guarda nao pode mexer nela.
 const CAIXAS_EM_USO := {
@@ -30,7 +31,7 @@ const CAIXAS_EM_USO := {
 	"fase1": [["Caixa1", Vector2(3352, 336), Vector2(3300, 336)], ["Caixa3", Vector2(5912, 496), Vector2(5700, 496)]],
 	"fase2": [["Caixa1", Vector2(4128, 436), Vector2(3992, 416)]],
 	"fase3": [["Caixa1", Vector2(2551, 112), Vector2(2380, 112)]],
-	"fase4": [["Caixa1", Vector2(1480, 240), Vector2(1400, 240)]],
+	"fase4": [["Caixa1", Vector2(5864, 336), Vector2(5800, 336)], ["CaixaGrade", Vector2(4720, 336), Vector2(4650, 336)]],
 }
 
 var arvore: SceneTree

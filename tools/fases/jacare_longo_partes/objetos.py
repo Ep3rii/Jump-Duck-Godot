@@ -35,7 +35,7 @@ DECORACAO = [
     (JUNCO, _arena(50), None, {"nome": "JuncoBarrancoEntrada"}), (VITORIA, _arena(78), 0, NA_AGUA),
     (JUNCO, _arena(81), None, {"nome": "JuncoBarrancoSaida"}), (TABOA, _arena(83), None, {}),
     (ARVORE_MORTA, _arena(87), None, {}), (COGUMELOS, _arena(89), None, {}), (MANGUE, _arena(91), None, {"tiles_h": 3}),
-    # nevoa baixa ate a borda: emenda com a do comeco da fase4 (fases_torre_partes.corredor_do_rei)
+    # nevoa baixa ate a borda: emenda com a do comeco da fase4 (corredor_longo_partes.enfeites)
     (NEVOA, _arena(97), None, {"tiles_w": 11, "dy": -10}), (NEVOA, _arena(99), None, {"tiles_w": 9, "dy": -22}),
 ]
 FLORES = [

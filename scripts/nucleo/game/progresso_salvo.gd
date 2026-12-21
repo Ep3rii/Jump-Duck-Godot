@@ -10,8 +10,8 @@ extends RefCounted
 ## checkpoints invisiveis, jacare da mordida presa e torre redecorada, 6 = jacare das fases de
 ## vida, porta do topo e terraco aberto, 7 = fazenda mais curta, 8 = caminho longo,
 ## 9 = brejo longo,
-## 10 = caminho ate o jacare (ver _migrar).
-const SAVE_VERSAO := 10
+## 10 = caminho ate o jacare, 11 = corredor do rei longo (ver _migrar).
+const SAVE_VERSAO := 11
 ## Fases cujo conteudo mudou em cada versao do save: recordes e flores antigos nao valem mais.
 ## Versao 2 (reforma da torre): fase4, fase5 e fase_final reconstruidas. Versao 3: a escadaria
 ## (fase6) e o vento forte (fase7) refeitas com escadas de degraus finos. Versao 4: a fazenda
@@ -23,11 +23,12 @@ const SAVE_VERSAO := 10
 ## (fase8) e o terraco a ceu aberto com a arena aberta do Rei (fase_final). Versao 7: a fazenda
 ## ficou um terco mais curta, sem os trechos que repetiam licao (tutorial). Versao 8: o caminho
 ## (fase1) refeito, tres vezes mais longo. Versao 9: o brejo (fase2) refeito, com aldeia e canal.
-## Versao 10: o caminho ate a arena do jacare (fase3).
+## Versao 10: o caminho ate a arena do jacare (fase3). Versao 11: o corredor do rei (fase4) em
+## quatro trechos.
 const FASES_REFEITAS := {2: ["fase4", "fase5", "fase_final"], 3: ["fase6", "fase7"],
 	4: ["tutorial", "fase1", "fase2", "fase3", "fase6", "fase7", "fase8", "fase_final"],
 	5: ["tutorial", "fase1", "fase3", "fase4", "fase5", "fase6", "fase7", "fase8", "fase_final"],
-	6: ["fase3", "fase8", "fase_final"], 7: ["tutorial"], 8: ["fase1"], 9: ["fase2"], 10: ["fase3"]}
+	6: ["fase3", "fase8", "fase_final"], 7: ["tutorial"], 8: ["fase1"], 9: ["fase2"], 10: ["fase3"], 11: ["fase4"]}
 const SECAO := "progress"
 
 ## Caminho do arquivo (variavel para os testes usarem um arquivo proprio).

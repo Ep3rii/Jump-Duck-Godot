@@ -23,7 +23,7 @@ FASES = {
 # (a fase8 saiu daqui: desde 2026-12-13 ela e gerada por gerar.py + fases_torre_partes.poco_alto,
 # que ja faz o tapete do comeco e do fim)
 # tipo "lajes": fase seguinte (que comeca ao ar livre) e a fracao de pedra da
-# coluna 0 dela (corredor_do_rei._pedra_na_lama(0)), para conferir a emenda
+# coluna 0 dela (corredor_longo_partes.medidas.pedra_na_lama(0)), para conferir a emenda
 LAJES_SEGUINTE = {"fase3": ("fase4", 0.0)}
 # tipo "brejo": estrada do comeco (inteira antes de e0, some ate e1) e grama umida (comeca em
 # u0, inteira de u1 em diante); o brejo usa as colunas de FASES (b0, b1)

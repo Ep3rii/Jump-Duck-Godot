@@ -63,16 +63,7 @@ func set_active(on: bool) -> void:
 ## Quem esta em cima (pato e caixas paradas): pe encostando no topo da plataforma. Contrato:
 ## Player e Caixa implementam carry_by(delta, plataforma).
 func _riders() -> Array:
-	var r := get_rect()
-	var probe := Rect2(r.position.x, r.position.y - 1.0, r.size.x, 1.0)
-	var out := []
-	for p: Player in get_tree().get_nodes_in_group("player"):
-		if p.corpo.player_state != "dead" and probe.intersects(p.get_mask()) and not r.intersects(p.get_mask()):
-			out.append(p)
-	for c: Caixa in get_tree().get_nodes_in_group("caixa"):
-		if c.corpo.state == "idle" and probe.intersects(c.get_rect()) and not r.intersects(c.get_rect()):
-			out.append(c)
-	return out
+	return PassageirosPlataforma.em_cima(get_tree(), get_rect())
 
 
 func _physics_process(_delta: float) -> void:

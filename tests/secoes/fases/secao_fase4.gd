@@ -1,6 +1,7 @@
 class_name SecaoFase4
 extends RefCounted
-## Fase 5 do jogo (id fase4): o corredor do rei (escadas, chave, placa, saida pela placa).
+## Fase 5 do jogo (id fase4): o corredor do rei (escadas, chave, placa, saida pela placa). Os trechos
+## novos (segunda chave, estantes, lustres e grades) ficam em SecaoFase4Corredor.
 
 const Solids := preload("res://scripts/nucleo/solids.gd")
 
@@ -9,6 +10,7 @@ var verifica: VerificacaoTeste
 var comandos: ComandosTeste
 var mundo: MundoTeste
 var torre: ConferenciaTorreTeste
+var _corredor: SecaoFase4Corredor
 
 
 func _init(contexto: ContextoTeste) -> void:
@@ -17,6 +19,7 @@ func _init(contexto: ContextoTeste) -> void:
 	comandos = contexto.comandos
 	mundo = contexto.mundo
 	torre = contexto.torre
+	_corredor = SecaoFase4Corredor.new(contexto)
 
 
 ## Pena dourada secreta (ideias extras de 2026-12-13): escondida atras de uma ParedeFalsa (celulas
@@ -44,6 +47,7 @@ func rodar() -> void:
 	_do_brejo_a_torre()
 	await _escadas()
 	await _chave_e_porta()
+	await _corredor.rodar()
 	await _caixa_na_placa()
 	await _pena_dourada()  # (depois da chegada: o teste move o pato)
 	await _saida_pela_placa()
@@ -52,11 +56,11 @@ func rodar() -> void:
 
 func _chegada_e_gaviaozinho() -> void:
 	print("-- fase 5: o corredor do rei (escadas, chave, placa, saida pela placa)")
-	verifica.check(Game.estado.current_level_name == "fase4" and Game.partida.total_collectibles == 3, "corredor do rei carregado com 3 flores")
+	verifica.check(Game.estado.current_level_name == "fase4" and Game.partida.total_collectibles == 6, "corredor do rei carregado com 6 flores")
 	verifica.check(arvore.current_scene.get_node_or_null("PortalChegada") == null and arvore.current_scene.entrada_andando,
 		"sem portal de chegada: o pato entra andando pela borda")
-	await torre.confere_chegada(Vector2(72, 240))
-	await _gaviaozinho(mundo.node("Entidades/Gaviaozinho1"), 192.0)
+	await torre.confere_chegada(Vector2(72, 336))
+	await _gaviaozinho(mundo.node("Entidades/Gaviaozinho1"), 288.0)
 	mundo.parar_inimigos()
 
 
@@ -77,7 +81,7 @@ func _do_brejo_a_torre() -> void:
 func _escadas() -> void:
 	var p := mundo.player()
 	print("-- escadas (blocos diagonais)")
-	mundo.reset_player(Vector2(552, 240))
+	mundo.reset_player(Vector2(552, 336))
 	Input.action_press("right")
 	var no_ar := 0
 	for i in 70:
@@ -85,8 +89,8 @@ func _escadas() -> void:
 		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
 			no_ar += 1
 	Input.action_release("right")
-	verifica.check(p.position.y == 192.0 and no_ar == 0, "escada: sobe 3 blocos andando, sem sair do chao (%s, %d no ar)" % [p.position, no_ar])
-	mundo.reset_player(Vector2(772, 192))
+	verifica.check(p.position.y == 288.0 and no_ar == 0, "escada: sobe 3 blocos andando, sem sair do chao (%s, %d no ar)" % [p.position, no_ar])
+	mundo.reset_player(Vector2(772, 288))
 	Input.action_press("right")
 	no_ar = 0
 	for i in 70:
@@ -94,17 +98,17 @@ func _escadas() -> void:
 		if not p.colisao.place_meeting(p.position.x, p.position.y + 1.0):
 			no_ar += 1
 	Input.action_release("right")
-	verifica.check(p.position.y == 240.0 and no_ar == 0, "e desce do outro lado sem cair (%s, %d no ar)" % [p.position, no_ar])
+	verifica.check(p.position.y == 336.0 and no_ar == 0, "e desce do outro lado sem cair (%s, %d no ar)" % [p.position, no_ar])
 
 
 func _chave_e_porta() -> void:
 	print("-- chave e porta trancada")
 	var porta: Node2D = mundo.node("Mecanicas/Porta1")
 	verifica.check(Game.partida.keys == 0 and porta.trancada and not porta.is_open, "comeca sem chave e com a porta trancada")
-	mundo.reset_player(Vector2(984, 192))
+	mundo.reset_player(Vector2(984, 288))
 	await comandos.frames(3)
 	verifica.check(Game.partida.keys == 1, "pega a chave no ressalto")
-	mundo.reset_player(Vector2(1042, 240))
+	mundo.reset_player(Vector2(1042, 336))
 	Input.action_press("right")
 	await comandos.frames(30)
 	Input.action_release("right")
@@ -117,7 +121,7 @@ func _caixa_na_placa() -> void:
 	var porta_placa: Node2D = mundo.node("Mecanicas/PortaPlaca")
 	var caixa: Caixa = mundo.node("Itens/Caixa1")
 	verifica.check(not porta_placa.is_open, "porta da placa fechada")
-	caixa.position = Vector2(1480, 240)
+	caixa.position = Vector2(5864, 336)
 	await comandos.frames(40)
 	verifica.check(porta_placa.is_open, "a caixa na placa segura a porta aberta")
 

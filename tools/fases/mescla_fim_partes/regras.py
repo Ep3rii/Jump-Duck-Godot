@@ -49,7 +49,7 @@ def fracao_lajes(col, c0, c1):
 
 
 def entra_laje(col, lin, c0, c1):
-    """Mesma regra da fase4 (fases_torre_partes.corredor_do_rei): BAYER4[lin % 4][col % 4] / 16 abaixo
+    """Mesma regra da fase4 (corredor_longo_partes.medidas): BAYER4[lin % 4][col % 4] / 16 abaixo
     da fracao. Com a largura da sala multipla de 4 as fases ficam em fase no Bayer."""
     return BAYER4[lin % 4][col % 4] / 16.0 < fracao_lajes(col, c0, c1)
 

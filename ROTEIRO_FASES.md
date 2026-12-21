@@ -29,7 +29,7 @@ mudou na reforma (ver "Reforma da torre").
 | 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (7040 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, plataformas móveis (na horizontal e na vertical), uma caixa e depois duas empilhadas | raposas e cobras |
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (6720 px desde 21/12/2026) | **nadar** (novo), troncos boiando, mergulho por baixo das raízes de mangue, palafitas com tábuas podres, caixa que boia, canal em penumbra | 7 jacarés e 2 cobras |
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (6400 px desde 21/12/2026) | rastros, aqueduto em ruínas, travessia com emboscada, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras + **mini-chefe jacaré** |
-| 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: corredor real | **escadas**, chave + porta trancada, caixa na placa, plataforma móvel | gaviõezinhos |
+| 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria, biblioteca, salão dos lustres e antecâmara (6400 px desde 21/12/2026) | **escadas**, duas chaves, caixas empilhadas, **lustres que balançam**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: sala do trono | duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, ~6 telas) | **escadas vai-e-volta** (degraus finos numa camada só, BAIXO + PULO desce), **pedras que caem** (novas) nas passarelas e patamares | gaviõezinhos + águia |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, ~7 telas) | escadas vai-e-volta com **vento** (novo) soprando nos lances, correntes de ar entre as torres, pedras que caem | gaviõezinhos + 2 águias |
@@ -67,7 +67,8 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   dir., 47 meio sem enfeite).
 - **Fases 5, 6, 7, 8 e 10 geradas** por `tools/fases/gerar.py` + `fases_torre.py`: O Corredor do
   Rei (`fase4`), A Sala do Trono (`fase5`), A Escadaria (`fase6`), Vento Forte (`fase7`) e O Topo
-  da Torre (`fase_final`). Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
+  da Torre (`fase_final`); desde 21/12/2026 o Corredor sai do `corredor_longo.py`, com as mesmas
+  peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
   de parede 8x16 (uma a cada ~10 colunas, 2-3 blocos acima do piso), placa de saída a ~120 px da
   borda direita, entrada andando pela abertura da parede esquerda e tapete até a borda no fim.
 - **Escadas vai-e-volta (A Escadaria e Vento Forte, 3º pedido de 28/11):** os lances não se
@@ -127,6 +128,13 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   mudou, só andou 292 colunas. Decidido pelo dono: a bocada da travessia (`emboscada_jacare.gd`) tira
   **1 coração**, sempre com 1 s de aviso (bolhas e tronco tremendo), e nunca ataca as ilhas; **chuva mais
   forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
+- **Fase 5, O Corredor do Rei refeito em 21/12/2026** (`tools/fases/corredor_longo.py`, sai do
+  `fases_torre.py`): portaria com a segunda chave no nicho da sala da guarda, biblioteca (estantes,
+  estante maciça com a pena num nicho ao pé, galeria e duas caixas que empilhadas alcançam a
+  prateleira alta), salão dos lustres e antecâmara. Decidido pelo dono: os **lustres** (`lustre.gd`)
+  são só plataformas, nunca machucam; a **grade levadiça** (`porta.gd`, `estilo_grade` e
+  `fecha_depois`) segura **4 s** depois que a placa solta, descendo aos poucos. A segunda grade fica
+  longe demais da placa para correr: a caixa resolve.
 - **Fase 4 (arena do jacaré):** tileset do brejo, água turva, fundo Brejo fundo → Base da torre;
   a coluna de pedra do lago B também virou raízes de mangue. A arena **não é mais fechada por
   barrancos de terra**: saíram as colunas 50-51 e 72-73 que desciam do teto e os portões viraram

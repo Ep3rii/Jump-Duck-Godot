@@ -1,8 +1,5 @@
 """Desenho das fases da torre feitas por codigo (gerar.py monta as cenas).
-  fase4      -> Fase 5  O CORREDOR DO REI: comeca do lado de fora, na beira do brejo (lama com
-                lajes de pedra, juncos, nevoa; Fundo com o brejo a esquerda
-                da fachada); o pato entra pelo arco da base da torre e segue um corredor real
-                (piso com tapete, estandartes, tochas, escadas) ate a porta da sala do trono.
+  (fase4 = Fase 5 O CORREDOR DO REI tem gerador proprio desde 2026-12-21: corredor_longo.py)
   fase5      -> Fase 6  A SALA DO TRONO: poucos inimigos; no fim, a arena do trono: fala curta do
                 Rei Gaviao, duelo de 5 golpes so com mergulhos; ele desafia o pato, deixa cair a
                 chave dourada e voa para o topo. Depois da arena, uma escada curta (3 degraus)
@@ -40,12 +37,11 @@ As torres tem passagens nos pilares (pilar) nas linhas das passarelas/correntes.
 
 O desenho de cada fase fica em tools/fases/fases_torre_partes/ (um modulo por fase, mais as
 escadas e as pecas comuns); aqui so o catalogo que o gerar.py usa."""
-from fases_torre_partes.corredor_do_rei import corredor_do_rei
 from fases_torre_partes.escadaria import escadaria
 from fases_torre_partes.poco_alto import poco_alto
 from fases_torre_partes.sala_do_trono import sala_do_trono
 from fases_torre_partes.topo_da_torre import topo_da_torre
 from fases_torre_partes.vento_forte import vento_forte
 
-FASES = {"fase4": corredor_do_rei, "fase5": sala_do_trono, "fase6": escadaria,
+FASES = {"fase5": sala_do_trono, "fase6": escadaria,
          "fase7": vento_forte, "fase8": poco_alto, "fase_final": topo_da_torre}

@@ -38,6 +38,16 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 const CERCA_QUADROS := 16
 const CERCA_PASSO := 0.75  # quadros da animacao por quadro de fisica (~0,35 s para abrir)
 
+## Grade levadica de ferro (Corredor do Rei) em vez da porta de madeira: sobe para abrir
+## (grade_levadica.png, 16 quadros de 16x48, tools/arte/revisao_49_corredor.py).
+@export var estilo_grade := false:
+	set(v):
+		estilo_grade = v
+		queue_redraw()
+## Quadros que ela ainda fica aberta depois que o sinal solta (0 = fecha na hora). Decisao do dono
+## (2026-12-21): a grade do Salao dos Lustres segura 4 s; nesse tempo ela vai descendo aos poucos.
+@export var fecha_depois := 0
+
 ## Porta de madeira animada (tools/arte/revisao_06_mecanismos.py): porta_abrir.png, 16 quadros de
 ## 16x48 (0 fechada .. 15 aberta, so o batente); a faixa de 16 px de cima e o topo, a do meio o
 ## meio (repete nas portas altas) e a de baixo a base. Sem a peca, volta para porta.png.
@@ -58,6 +68,7 @@ var _want_open := false
 var _touching := false  # pato encostado sem chave (para o "negado" tocar uma vez so)
 var _cerca_q := 0.0  # quadro atual da porta/porteira (0 fechada .. 15 aberta), todos os estilos
 var _tranca_q := -1.0  # quadro do cadeado abrindo (-1 = parado)
+var _fechando := 0  # quadros que faltam para fechar depois que o sinal soltou (fecha_depois)
 
 
 func _ready() -> void:
@@ -75,7 +86,13 @@ func get_rect() -> Rect2:
 func set_active(on: bool) -> void:
 	if trancada:
 		return
-	_want_open = on if abre_com_sinal else not on
+	var quer_aberta := on if abre_com_sinal else not on
+	if not quer_aberta and fecha_depois > 0 and _want_open:
+		if _fechando == 0:
+			_fechando = fecha_depois
+		return
+	_fechando = 0
+	_want_open = quer_aberta
 
 
 ## Trancada: o pato encostado de lado (1 px) com uma chave abre a porta.
@@ -130,6 +147,7 @@ func _physics_process(_delta: float) -> void:
 		queue_redraw()
 	elif trancada and not is_open:
 		_try_unlock()
+	_conta_para_fechar()
 	if _want_open and not is_open:
 		_apply(true)
 	elif not _want_open and is_open and not Solids.corpo_em(get_tree(), get_rect()):
@@ -137,17 +155,31 @@ func _physics_process(_delta: float) -> void:
 	# quadro da animacao de abrir/fechar (porteira ou porta de madeira); a logica (solida ou nao)
 	# continua instantanea
 	var alvo := CERCA_QUADROS - 1.0 if is_open else 0.0
+	if is_open and _fechando > 0:
+		alvo = (CERCA_QUADROS - 1.0) * float(_fechando) / fecha_depois
 	if _cerca_q != alvo:
 		_cerca_q = move_toward(_cerca_q, alvo, CERCA_PASSO)
 		queue_redraw()
 
 
+## Sinal solto com fecha_depois: conta os quadros e fecha no fim (se nada estiver no caminho).
+func _conta_para_fechar() -> void:
+	if _fechando <= 0:
+		return
+	_fechando -= 1
+	if _fechando == 0:
+		_want_open = false
+
+
 func _draw_cerca() -> void:
+	var alta := tiles_h >= 6 and Sprites.has_art("cerca_portao_alta")
+	_draw_tiras("cerca_portao_alta" if alta else "cerca_portao", 96.0 if alta else 48.0)
+
+
+## Porteira e grade: tiras de 'seg' px de altura empilhadas de baixo para cima, no quadro atual.
+func _draw_tiras(arte: String, seg: float) -> void:
 	var q := int(_cerca_q) if not Engine.is_editor_hint() else 0
 	var h := 16.0 * tiles_h
-	var alta := tiles_h >= 6 and Sprites.has_art("cerca_portao_alta")
-	var arte := "cerca_portao_alta" if alta else "cerca_portao"
-	var seg := 96.0 if alta else 48.0
 	var tex := Sprites.art(arte)
 	if tex == null:
 		return
@@ -188,6 +220,9 @@ func _draw_fechadura() -> void:
 func _draw() -> void:
 	if estilo_cerca:
 		_draw_cerca()
+		return
+	if estilo_grade and Sprites.has_art("grade_levadica"):
+		_draw_tiras("grade_levadica", 48.0)
 		return
 	if Sprites.has_art(PORTA_ARTE):
 		_draw_porta_anim()

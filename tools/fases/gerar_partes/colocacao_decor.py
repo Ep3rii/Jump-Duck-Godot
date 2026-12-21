@@ -32,6 +32,9 @@ def _caixa_do_objeto(obj):
         return _caixa_da_decoracao(ox, oy, props)
     if tipo in ("plataforma_cai", "plataforma"):
         return _caixa_da_plataforma(tipo, ox, oy, props)
+    if tipo == "lustre":  # o balanco inteiro, da pendura ate embaixo do aro
+        folga = 24 + props.get("amplitude", 24.0)
+        return ("obj", (ox - folga, oy, ox + folga, oy + props.get("comprimento", 128.0) + 16))
     if tipo not in CAIXA_OBJ:
         return None
     a, b, c, d = CAIXA_OBJ[tipo]

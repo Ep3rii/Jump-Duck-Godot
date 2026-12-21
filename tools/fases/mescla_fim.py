@@ -15,7 +15,7 @@ Para cada fase:
                 ambiente de cima dela;
       "lajes":  fim do brejo -> base da torre (fase3 -> fase4, que COMECA ao ar livre na lama
                 com lajes de pedra): lajes de pedra ("TerrenoSeguinte", pedra_solida.tres) na
-                lama, celula a celula no MESMO Bayer 4x4 da fase4 (corredor_do_rei._pedra_na_lama),
+                lama, celula a celula no MESMO Bayer 4x4 da fase4 (corredor_longo_partes.medidas.pedra_na_lama),
                 cada vez mais ate a borda; a fracao na ultima coluna emenda com a da coluna 0
                 da fase4 (ver LAJES_SEGUINTE);
       "brejo":  transicao GRADUAL fazenda -> brejo (fase1, a fase 2 do jogo). O Terreno continua

@@ -15,7 +15,7 @@ CENAS = {
     "gaviao_chefe": "gaviao_chefe", "porta_trono": "porta_trono", "perigo": "perigo",
     "rei_passagem": "rei_passagem", "animal": "animal",
     "corvo": "corvo", "cobra": "cobra", "pena_dourada": "pena_dourada",
-    "parede_falsa": "parede_falsa", "guarda_caixas": "guarda_caixas",
+    "parede_falsa": "parede_falsa", "guarda_caixas": "guarda_caixas", "lustre": "lustre",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -26,7 +26,7 @@ GRUPO = {
     "flor": "Itens", "vida": "Itens",
     "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades", "aguia": "Entidades",
     "corvo": "Entidades", "cobra": "Entidades", "pena_dourada": "Itens", "parede_falsa": "Mecanicas",
-    "guarda_caixas": "Mecanicas",
+    "guarda_caixas": "Mecanicas", "lustre": "Mecanicas",
     "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
     "player": "Jogador",
 }
