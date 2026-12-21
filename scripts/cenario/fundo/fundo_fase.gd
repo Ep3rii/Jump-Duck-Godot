@@ -51,6 +51,10 @@ void fragment() {
 ## Trecho coberto e escuro no meio da fase, em x do mundo (px): comeca a escurecer, coberto de, coberto
 ## ate, claro de novo. Ali acendem as luzes e nao chove. (Tudo 0 = nao ha.)
 @export var trecho_escuro := Vector4.ZERO
+## Patio a ceu aberto no meio de uma fase por dentro da torre (claustro da fase 6), em x do mundo
+## (px): ali o fundo e o ceu de 'tema_do_ceu' e so ali chove. (ZERO = nao ha.)
+@export var ceu_aberto := Vector2.ZERO
+@export var tema_do_ceu := TemasFundo.Tema.TOPO
 
 var _janelas: Array[Vector2] = []
 
@@ -63,6 +67,8 @@ func _ready() -> void:
 		_montar_torre(Vector2i(fachada if fachada > 0 else -SOBRA, colunas + SOBRA))
 		if fachada > 0:
 			_montar_ar_livre(tema_de_fora, Vector2i(-SOBRA, fachada), null)
+		if ceu_aberto != Vector2.ZERO:
+			_montar_ar_livre(tema_do_ceu, Vector2i(int(ceu_aberto.x / T), ceili(ceu_aberto.y / T)), null)
 		return
 	var faixa := Vector2i(-SOBRA, colunas + SOBRA)
 	_montar_ar_livre(tema, faixa, null)
@@ -111,6 +117,11 @@ func trecho_coberto() -> Vector2:
 	return Vector2(trecho_escuro.y, trecho_escuro.z)
 
 
+## Faixa de x (px) a ceu aberto numa fase por dentro: a chuva so cai nela (ZERO = em toda parte).
+func trecho_aberto() -> Vector2:
+	return ceu_aberto
+
+
 ## Luz de cada janela: [posicao, raio, cor, forca, true] (true = luz da parede, ver luz.gd).
 func luzes() -> Array:
 	return _janelas.map(func(centro: Vector2) -> Array:
@@ -145,9 +156,23 @@ func _montar_enfeites_da_torre(faixa: Vector2i) -> void:
 	var dados := TemasFundo.do_tema(tema)
 	var sala := Rect2(faixa.x * T, 0.0, (faixa.y - faixa.x) * T, Game.sala.room_height)
 	var lugares := LugaresTorre.new(TerrenoFixo.new(get_tree)).escolher(sala, dados.get("dourado", false))
-	_janelas = lugares[0]
+	if ceu_aberto != Vector2.ZERO:
+		lugares[0] = lugares[0].filter(func(lugar: Vector2) -> bool: return not _no_ceu_aberto(lugar.x))
+	_janelas.assign(lugares[0])
 	for camada in TorreFundo.enfeites(dados, lugares[0], lugares[1], faixa, ceili(Game.sala.room_height / float(T))):
+		_tira_do_ceu_aberto(camada)
 		add_child(camada)
+
+
+func _no_ceu_aberto(x: float) -> bool:
+	return ceu_aberto != Vector2.ZERO and x >= ceu_aberto.x and x < ceu_aberto.y
+
+
+## Janelas, estandartes e colunas da parede nao aparecem na frente do ceu do claustro.
+func _tira_do_ceu_aberto(camada: TileMapLayer) -> void:
+	for celula in camada.get_used_cells():
+		if _no_ceu_aberto(celula.x * T + T * 0.5):
+			camada.erase_cell(celula)
 
 
 func _material_da_passagem() -> ShaderMaterial:

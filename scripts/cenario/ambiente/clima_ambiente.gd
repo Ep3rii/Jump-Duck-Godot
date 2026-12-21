@@ -47,11 +47,13 @@ func atualizar(tela: Vector2) -> void:
 
 
 ## Desenha em 'ci' com a vista 'vista' (o canto da camera no mundo). coberto: faixa de x do mundo
-## debaixo de teto, onde nada cai.
-func desenhar(ci: CanvasItem, vista: Rect2, coberto := Vector2.ZERO) -> void:
+## debaixo de teto, onde nada cai; aberto: se nao for ZERO, so ali cai (patio no meio da torre).
+func desenhar(ci: CanvasItem, vista: Rect2, coberto := Vector2.ZERO, aberto := Vector2.ZERO) -> void:
 	for i in particulas.size():
 		var pos: Vector2 = vista.position + (particulas[i][0] as Vector2).floor()
 		if pos.x >= coberto.x and pos.x < coberto.y:
+			continue
+		if aberto != Vector2.ZERO and (pos.x < aberto.x or pos.x >= aberto.y):
 			continue
 		if chove():
 			ci.draw_line(pos, pos + CHUVAS[tipo]["risco"], COR_GOTA, 1.0)

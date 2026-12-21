@@ -19,6 +19,8 @@ class Fase:
         self.extras = []  # (nome, Mapa, tileset): outras camadas solidas (outro tileset)
         self.tema = tema  # TemasFundo.Tema (scripts/cenario/fundo/temas_fundo.gd)
         self.fora_ate = fora_ate  # x da fachada: a esquerda dela o fundo e o lado de fora da torre
+        self.z_camada = {}  # z_index das camadas extras que nao ficam no z do Terreno
+        self.fundo_extra = {}  # outras propriedades do no Fundo (ex.: ceu_aberto do claustro da fase 6)
         self.entrada_andando = entrada_andando
         self.camera_offset_y = camera_offset_y
         self.tileset = tileset
@@ -27,12 +29,14 @@ class Fase:
         self.sem_enfeite = []  # retangulos (x0, y0, x1, y1) px onde a decoracao da torre nao vai
         self.poligonos = []  # (nome, z, cor "r, g, b, a", [(x, y), ...]): Polygon2D lisos
 
-    def camada(self, nome, tileset):
+    def camada(self, nome, tileset, z=None):
         """Outra camada solida de blocos de 16 (grupo solid_tiles, z do Terreno) com outro
         tileset (ex.: brejo_solida no comeco da fase4); o auto-tile do level.gd emenda os
         vizinhos de todas as camadas. Devolve o Mapa dela."""
         m = Mapa(self.mapa.cols, self.mapa.rows)
         self.extras.append((nome, m, tileset))
+        if z is not None:  # ex.: parede dentro d'agua, na frente da linha da agua (-480)
+            self.z_camada[nome] = z
         return m
 
     def proximo_numero(self, base):

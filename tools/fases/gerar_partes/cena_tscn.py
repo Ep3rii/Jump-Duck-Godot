@@ -4,7 +4,7 @@ from gerar_partes.catalogo_objetos import CENAS, GRUPO, Z
 from gerar_partes.tiles import T
 from gerar_partes.valores_godot import V2, gd
 
-ORDEM_GRUPOS = ["Decoracao", "Mecanicas", "Itens", "Entidades", "Dicas", "Jogador"]
+ORDEM_GRUPOS = ["Decoracao", "Mecanicas", "Agua", "Itens", "Entidades", "Dicas", "Jogador"]
 
 
 def _ext_resources(fase):
@@ -41,6 +41,7 @@ def _no_fundo(fase, ids):
              'script = ExtResource("%s")' % ids["fundo"], "tema = %d" % fase.tema]
     if fase.fora_ate is not None:
         fundo.append("fora_ate = %s" % gd(float(fase.fora_ate)))
+    fundo += ["%s = %s" % (k, gd(v)) for k, v in fase.fundo_extra.items()]
     return fundo + [""]
 
 
@@ -76,7 +77,7 @@ def _camada_tiles(nome, z, mapa, id_tileset):
 def _camadas(fase, ids):
     out = _camada_tiles("Terreno", -800, fase.mapa, ids["tileset"])
     for nome, m, ts in fase.extras:
-        out += _camada_tiles(nome, -800, m, ids["ts_" + ts])
+        out += _camada_tiles(nome, fase.z_camada.get(nome, -800), m, ids["ts_" + ts])
     for nome, m, z in fase.camadas_finas():
         out += _camada_tiles(nome, z, m, ids["tileset"])
     return out
@@ -92,6 +93,9 @@ def _objeto(grupo, tipo, nome, x, y, props, ids):
 
 def _grupos(fase, ids):
     presentes = {GRUPO[o[0]] for o in fase.objs}
+    fora_da_ordem = presentes - set(ORDEM_GRUPOS)
+    if fora_da_ordem:  # um grupo fora da lista sumiria da cena sem aviso
+        raise ValueError("%s: grupos sem lugar em ORDEM_GRUPOS: %s" % (fase.level_id, sorted(fora_da_ordem)))
     out = []
     for g in [g for g in ORDEM_GRUPOS if g in presentes]:
         out += ['[node name="%s" type="Node2D" parent="."]' % g, "z_index = %d" % Z[g], ""]

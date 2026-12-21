@@ -34,6 +34,7 @@ var _desenho_bichos: DesenhoBichosAmbiente
 var _time := 0.0
 var _leaf_timer := 0
 var _coberto := Vector2.ZERO  # faixa de x sem chuva (FundoFase.trecho_coberto)
+var _aberto := Vector2.ZERO  # faixa de x a ceu aberto numa fase por dentro (FundoFase.trecho_aberto)
 
 
 func _ready() -> void:
@@ -47,6 +48,7 @@ func _ready() -> void:
 	var fase := String(get_parent().get("level_id")) if get_parent() is Level else ""
 	var fundo := get_parent().get_node_or_null("Fundo") as FundoFase
 	_coberto = fundo.trecho_coberto() if fundo != null else Vector2.ZERO
+	_aberto = fundo.trecho_aberto() if fundo != null else Vector2.ZERO
 	clima = ClimaAmbiente.new(ListaFases.clima_da_fase(fase), Game.sala.view_size)
 
 
@@ -65,7 +67,7 @@ func _draw() -> void:
 	var v := _view()
 	_desenho_detalhes.desenhar(self, v.grow(DETALHE_MARGEM_VISTA), detalhes.lista, _time)
 	_desenho_bichos.desenhar(self, bichos.lista, _time, _mapa)
-	clima.desenhar(self, v, _coberto)
+	clima.desenhar(self, v, _coberto, _aberto)
 
 
 func _tipo_da_fase() -> TipoAmbiente.Tipo:

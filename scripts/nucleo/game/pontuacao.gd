@@ -11,7 +11,7 @@ const TEMPO_PERDA_S := 270.0
 ## longas): o tempo de quem joga bem, sem pressa e sem morrer. Pontos de tempo cheios ate ele;
 ## depois caem ate 0 em 3x o alvo (perde em 2x o alvo).
 const TEMPOS_ALVO := {"tutorial": 130.0, "fase1": 180.0, "fase2": 210.0, "fase3": 230.0,
-	"fase4": 150.0, "fase5": 110.0, "fase6": 130.0, "fase7": 140.0, "fase8": 150.0,
+	"fase4": 150.0, "fase5": 160.0, "fase6": 130.0, "fase7": 140.0, "fase8": 150.0,
 	"fase_final": 150.0}
 const PONTOS_TEMPO := 50.0
 const PONTOS_FLORES := 50.0

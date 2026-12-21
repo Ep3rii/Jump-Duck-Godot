@@ -30,7 +30,7 @@ mudou na reforma (ver "Reforma da torre").
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (6720 px desde 21/12/2026) | **nadar** (novo), troncos boiando, mergulho por baixo das raízes de mangue, palafitas com tábuas podres, caixa que boia, canal em penumbra | 7 jacarés e 2 cobras |
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (6400 px desde 21/12/2026) | rastros, aqueduto em ruínas, travessia com emboscada, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria, biblioteca, salão dos lustres e antecâmara (6400 px desde 21/12/2026) | **escadas**, duas chaves, caixas empilhadas, **lustres que balançam**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
-| 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: sala do trono | duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
+| 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete, adega, claustro a céu aberto e antessala (6400 px desde 21/12/2026) | lajes soltas, **barris que rolam**, **parede frágil**, mergulho na fonte; duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, ~6 telas) | **escadas vai-e-volta** (degraus finos numa camada só, BAIXO + PULO desce), **pedras que caem** (novas) nas passarelas e patamares | gaviõezinhos + águia |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, ~7 telas) | escadas vai-e-volta com **vento** (novo) soprando nos lances, correntes de ar entre as torres, pedras que caem | gaviõezinhos + 2 águias |
 | 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | redesenhada (13/12/2026): quatro andares ligados por correntes de ar, pedras de 3 blocos, rajada, pilar do pulo duplo, chaves; o Rei passa e provoca; **portão do topo** que só abre com a chave | gaviõezinhos + águias |
@@ -128,6 +128,13 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   mudou, só andou 292 colunas. Decidido pelo dono: a bocada da travessia (`emboscada_jacare.gd`) tira
   **1 coração**, sempre com 1 s de aviso (bolhas e tronco tremendo), e nunca ataca as ilhas; **chuva mais
   forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
+- **Fase 6, A Sala do Trono refeita em 21/12/2026** (`tools/fases/trono_longo.py`, sai do
+  `fases_torre.py`): banquete, adega, claustro e antessala antes do duelo, que não mudou (só andou
+  286 colunas e 6 linhas). Decidido pelo dono: o **barril** (`barril_rolando.gd`) tira **1 coração**,
+  empurrando e derrubando, sempre depois do aviso (`barril_aviso`, o barril treme no lugar); o
+  **claustro** é a céu aberto com **garoa fina** só ali (`FundoFase.ceu_aberto`). Só o barril quebra a
+  parede frágil (`parede_fragil.gd`) que esconde a pena. O Rei passa voando no claustro
+  (`rei_passagem.gd`) e provoca, sem atacar.
 - **Fase 5, O Corredor do Rei refeito em 21/12/2026** (`tools/fases/corredor_longo.py`, sai do
   `fases_torre.py`): portaria com a segunda chave no nicho da sala da guarda, biblioteca (estantes,
   estante maciça com a pena num nicho ao pé, galeria e duas caixas que empilhadas alcançam a

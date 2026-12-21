@@ -20,6 +20,8 @@ extends RefCounted
 ## - Quadros (24x24, 3 pinturas) e Janela quebrada (24x32, cortina ao vento): PAREDE. Vaso
 ##   (16x20, 2) e Mesa com mapa (40x24): CHAO. Gaiola (20x32): TETO, balanca. (revisao_44)
 ## - Ameia (16x24, 2 desenhos; revisao_39_ameia.py): CHAO, parada; o parapeito do terraco.
+## - Cadeira (16x32, 2 desenhos: virada para cada lado) e Fonte (48x48, o jato animado): CHAO, sala
+##   do trono (revisao_50_trono.py).
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const QUADROS := PecaDecoracao.QUADROS
@@ -35,6 +37,8 @@ const TORRE_CHAO := {
 	TipoDecoracao.AMEIA: ["cenario/ameia", 2],
 	TipoDecoracao.VASO: ["cenario/vaso", 2],
 	TipoDecoracao.MESA_MAPA: ["cenario/mesa_mapa", 1],
+	TipoDecoracao.CADEIRA: ["cenario/cadeira", 2],
+	TipoDecoracao.FONTE: ["cenario/fonte", 16],
 }
 ## Pecas de parede (origem no meio da borda de cima): arte, quadros e fps (0 = parada).
 const TORRE_PAREDE := {
@@ -76,6 +80,8 @@ const CAIXA_TORRE := {
 	TipoDecoracao.VASO: Rect2(-8, -20, 16, 20),
 	TipoDecoracao.MESA_MAPA: Rect2(-20, -24, 40, 24),
 	TipoDecoracao.GAIOLA: Rect2(-10, 0, 20, 32),
+	TipoDecoracao.CADEIRA: Rect2(-8, -32, 16, 32),
+	TipoDecoracao.FONTE: Rect2(-24, -48, 48, 48),
 }
 const CAIXA_TOCHA := Rect2(-6, -16, 12, 20)
 const CAIXA_ESTANDARTE := Rect2(-8, 0, 16, 48)

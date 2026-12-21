@@ -16,6 +16,8 @@ CENAS = {
     "rei_passagem": "rei_passagem", "animal": "animal",
     "corvo": "corvo", "cobra": "cobra", "pena_dourada": "pena_dourada",
     "parede_falsa": "parede_falsa", "guarda_caixas": "guarda_caixas", "lustre": "lustre",
+    "lancador_barris": "lancador_barris", "parede_fragil": "parede_fragil", "agua": "agua",
+    "passarela": "passarela",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -27,10 +29,11 @@ GRUPO = {
     "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades", "aguia": "Entidades",
     "corvo": "Entidades", "cobra": "Entidades", "pena_dourada": "Itens", "parede_falsa": "Mecanicas",
     "guarda_caixas": "Mecanicas", "lustre": "Mecanicas",
+    "lancador_barris": "Mecanicas", "parede_fragil": "Mecanicas", "agua": "Agua", "passarela": "Mecanicas",
     "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
     "player": "Jogador",
 }
-Z = {"Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidades": -600, "Dicas": -450,
+Z = {"Agua": -480, "Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidades": -600, "Dicas": -450,
      "Jogador": -500}
 # objetos que ficam em pe no chao (conferir_apoio) e meia largura que a tocha evita na frente
 EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica", "animal", "pena_dourada")

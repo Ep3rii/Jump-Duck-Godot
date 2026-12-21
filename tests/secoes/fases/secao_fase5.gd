@@ -1,6 +1,12 @@
 class_name SecaoFase5
 extends RefCounted
-## Fase 6 do jogo (id fase5): a sala do trono, duelo com o Rei Gaviao e a chave dourada.
+## Fase 6 do jogo (id fase5): a sala do trono, duelo com o Rei Gaviao e a chave dourada. Os trechos antes
+## do duelo (banquete, adega, claustro e antessala, 2026-12-21) ficam em SecaoFase5Caminho.
+
+## Onde a arena andou desde a fase antiga (trono_longo.py): as coordenadas dos testes do duelo sao as de
+## antes somadas a estes.
+const X0 := 4576.0
+const Y0 := 96.0
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -12,6 +18,7 @@ var espera_chefe: EsperaChefeTeste
 var _rei: Node2D
 var _arena: ArenaChefe
 var _saida_fase: Node2D
+var _caminho: SecaoFase5Caminho
 
 
 func _init(contexto: ContextoTeste) -> void:
@@ -22,10 +29,12 @@ func _init(contexto: ContextoTeste) -> void:
 	percurso = contexto.percurso
 	torre = contexto.torre
 	espera_chefe = contexto.espera_chefe
+	_caminho = SecaoFase5Caminho.new(contexto)
 
 
 func rodar() -> void:
 	await _sala_do_trono()
+	await _caminho.rodar()
 	await _subida_ate_a_saida()
 	await _falas_antes_do_duelo()
 	await _so_mergulhos()
@@ -36,7 +45,7 @@ func rodar() -> void:
 
 func _sala_do_trono() -> void:
 	print("-- fase 6: a sala do trono (duelo com o Rei Gaviao)")
-	verifica.check(Game.estado.current_level_name == "fase5" and Game.partida.total_collectibles == 3, "sala do trono carregada com 3 flores")
+	verifica.check(Game.estado.current_level_name == "fase5" and Game.partida.total_collectibles == 6, "sala do trono carregada com 6 flores")
 	Game.progresso.chave_rei = false
 	_rei = mundo.node("Entidades/Gaviao")
 	_arena = mundo.node("Mecanicas/ArenaChefe")
@@ -47,7 +56,7 @@ func _sala_do_trono() -> void:
 		checkpoint_antes = checkpoint_antes or (c.position.x < portao_x and c.position.x > portao_x - 128.0)
 	verifica.check(checkpoint_antes, "checkpoint logo antes da sala do Rei (portao em x=%.0f)" % portao_x)
 	verifica.check(_rei.position.y < _arena.retangulo.position.y, "antes da luta o Rei esta fora da sala, no alto (y=%.0f)" % _rei.position.y)
-	await torre.confere_chegada(Vector2(72, 240))
+	await torre.confere_chegada(Vector2(72, 240 + Y0))
 	mundo.parar_inimigos()
 	_saida_fase = mundo.node("Itens/Saida")
 	mundo.reset_player(_saida_fase.position + Vector2(4, 0))  # ja passou da placa
@@ -59,16 +68,16 @@ func _sala_do_trono() -> void:
 
 func _subida_ate_a_saida() -> void:
 	print("-- depois do Rei, uma pequena subida ate a saida")
-	mundo.reset_player(Vector2(1578, 240))
-	var sub := await percurso.andar_ate(KEY_RIGHT, func(): return mundo.player().position.x >= 1700.0, 120)
-	verifica.check(_saida_fase.position.y == 192.0 and mundo.player().position.y == 192.0 and sub["no_ar"] == 0,
+	mundo.reset_player(Vector2(1578 + X0, 240 + Y0))
+	var sub := await percurso.andar_ate(KEY_RIGHT, func(): return mundo.player().position.x >= 1700.0 + X0, 120)
+	verifica.check(_saida_fase.position.y == 192.0 + Y0 and mundo.player().position.y == 192.0 + Y0 and sub["no_ar"] == 0,
 		"escada de 3 degraus depois da arena ate o patamar da placa (%s, %d no ar)" % [mundo.player().position, sub["no_ar"]])
 	Game.legendas.pular_todas()
 
 
 func _falas_antes_do_duelo() -> void:
 	print("-- falas antes do duelo")
-	mundo.reset_player(Vector2(1260, 240))
+	mundo.reset_player(Vector2(1260 + X0, 240 + Y0))
 	var viu_entrada := false
 	var falou_antes_de_pousar := false
 	for i in 400:
@@ -112,17 +121,17 @@ func _so_mergulhos() -> void:
 		if _rei.corpo.state == "atordoado":
 			break
 	Game.partida.debug_invincible = false
-	verifica.check(_rei.corpo.state == "atordoado" and _rei.position.y == 232.0 and not seen.has("investida") and seen.has("mergulho"),
+	verifica.check(_rei.corpo.state == "atordoado" and _rei.position.y == 232.0 + Y0 and not seen.has("investida") and seen.has("mergulho"),
 		"mergulho e ele fica atordoado no chao, sem investida (%s)" % [seen.keys()])
 
 
 func _pisao_no_mergulho() -> void:
 	print("-- duelo: o pisao vale tambem no meio do mergulho")
 	_rei._hurt_until = -1
-	_rei.position = Vector2(1376, 180)
+	_rei.position = Vector2(1376 + X0, 180 + Y0)
 	_rei.corpo.vel = Vector2(0, 4)
 	_rei.ciclo.force_state("mergulho", 999)
-	mundo.reset_player(Vector2(1376, 167))
+	mundo.reset_player(Vector2(1376 + X0, 167 + Y0))
 	mundo.player().corpo.spdv = 6.0
 	await comandos.frames(4)
 	verifica.check(_rei.hp == 4 and _rei.corpo.state == "subida" and Game.partida.player_lives == Game.partida.max_lives,
@@ -134,9 +143,9 @@ func _pisao_no_mergulho() -> void:
 		if not is_instance_valid(_rei) or _rei.corpo.state == "fuga":
 			break
 		_rei._hurt_until = -1
-		_rei.position = Vector2(1376, 232)
+		_rei.position = Vector2(1376 + X0, 232 + Y0)
 		_rei.ciclo.force_state("atordoado", 999)
-		mundo.reset_player(Vector2(1376, 198))
+		mundo.reset_player(Vector2(1376 + X0, 198 + Y0))
 		mundo.player().corpo.spdv = 2.0
 		await comandos.frames(14)
 		if k == 0:

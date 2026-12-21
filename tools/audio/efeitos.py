@@ -3,7 +3,8 @@ camadas (tom com curva, ruido filtrado, corpo grave e brilho) e gravados em
 assets/audio/efeitos/<nome>.wav (22050 Hz, mono, 16 bits). Mesmos nomes de
 scripts/nucleo/sfx.gd RECEITAS: o jogo usa o WAV quando existe e a sintese antiga como reserva.
 As receitas ficam em tools/audio/efeitos_partes/: sons.py (os do jogo), sons_passos.py (passos
-por tipo de chao) e sons_chefes.py (vozes e avisos dos chefes).
+por tipo de chao) e sons_chefes.py (vozes e avisos dos chefes) e
+sons_torre.py (o barril da adega).
 
 Uso: python tools/audio/efeitos.py [nome ...] [--salvar]"""
 import os

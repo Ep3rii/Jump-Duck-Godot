@@ -4,6 +4,7 @@ corpo grave no impacto e brilho nos itens."""
 from efeitos_partes.camadas import Camada as C
 from efeitos_partes.sons_chefes import VOZES
 from efeitos_partes.sons_passos import PASSOS
+from efeitos_partes.sons_torre import TORRE
 
 
 def _arpejo(notas, passo, dur_final, forma="triangulo", vol=1.0, ciclo=0.5):
@@ -64,3 +65,4 @@ SONS = {
 }
 SONS.update(PASSOS)
 SONS.update(VOZES)
+SONS.update(TORRE)

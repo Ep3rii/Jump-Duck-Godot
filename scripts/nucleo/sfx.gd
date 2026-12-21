@@ -45,7 +45,7 @@ const SO_GRAVADOS: Array[String] = ["back",
 	"passo_grama_1", "passo_grama_2", "passo_lama_1", "passo_lama_2", "passo_pedra_1", "passo_pedra_2",
 	"passo_madeira_1", "passo_madeira_2", "passo_tapete_1", "passo_tapete_2",
 	"jacare_rugido", "jacare_bolhas", "jacare_rosnado", "jacare_rabo", "jacare_mergulho", "jacare_dor",
-	"jacare_gemido", "rei_grito", "rei_aviso", "rei_garras", "rei_dor"]
+	"jacare_gemido", "rei_grito", "rei_aviso", "rei_garras", "rei_dor", "barril_aviso", "barril_quebra"]
 
 static var _cache: Dictionary = {}
 

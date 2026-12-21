@@ -8,6 +8,7 @@ ESTANTE, BARRIL, PILHA_BARRIS, ARMADURA, CORRENTES, TAPECARIA = 24, 25, 26, 27, 
 CAIXOTES, RETRATO, JANELA_GRADE, TEIA, VELAS, CANDELABRO, ESCUDO = 30, 31, 32, 33, 34, 35, 36
 AMEIA = 37  # terraco da fase 10 (revisao_39_ameia.py)
 QUADROS, JANELA_QUEBRADA, VASO, MESA_MAPA, GAIOLA = 38, 39, 40, 41, 42  # revisao_44_torre_andares.py
+CADEIRA, FONTE = 48, 49  # revisao_50_trono.py
 DECOR_TORRE = {
     ESTANTE: ("chao", (-16, 16, -48, 0)), BARRIL: ("chao", (-8, 8, -18, 0)),
     PILHA_BARRIS: ("chao", (-20, 20, -32, 0)), ARMADURA: ("chao", (-12, 18, -46, 0)),
@@ -19,6 +20,7 @@ DECOR_TORRE = {
     QUADROS: ("parede", (-12, 12, 0, 24)), JANELA_QUEBRADA: ("parede", (-12, 12, 0, 32)),
     VASO: ("chao", (-8, 8, -20, 0)), MESA_MAPA: ("chao", (-20, 20, -24, 0)),
     GAIOLA: ("teto", (-10, 10, 0, 32)),
+    CADEIRA: ("chao", (-8, 8, -32, 0)), FONTE: ("chao", (-24, 24, -48, 0)),
 }
 # pecas que acendem (contam no limite de luzes por tela de luz.gd)
 DECOR_LUZ = (VELAS, CANDELABRO, JANELA_GRADE)
@@ -26,7 +28,8 @@ DECOR_LUZ = (VELAS, CANDELABRO, JANELA_GRADE)
 DECOR_LETRA = {ESTANTE: "e", BARRIL: "b", PILHA_BARRIS: "b", ARMADURA: "a", CAIXOTES: "c",
                VELAS: "v", CANDELABRO: "v", RETRATO: "r", JANELA_GRADE: "j", ESCUDO: "s",
                TAPECARIA: "~", CORRENTES: "|", TEIA: "w", AMEIA: "m",
-               QUADROS: "q", JANELA_QUEBRADA: "j", VASO: "u", MESA_MAPA: "M", GAIOLA: "g"}
+               QUADROS: "q", JANELA_QUEBRADA: "j", VASO: "u", MESA_MAPA: "M", GAIOLA: "g",
+               CADEIRA: "h", FONTE: "F"}
 
 
 def caixa_decor(tipo, props):
