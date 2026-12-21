@@ -11,7 +11,7 @@ TERRA = [(1, 3), (1, 5), (2, 5), (1, 3), (0, 5), (1, 3), (3, 5)]  # blocos de te
 # Temas (parallax.gd): 1 Fazenda, 2 Caminho, 3 Lago, 4 Pantano, 5 Base da torre, 10 Poco, 11 Topo
 #        12 Brejo, 13 Brejo fundo (cadeia do brejo: ver o comeco do parallax.gd)
 FASES = {
-    "tutorial": (False, 1, 2, ("terra", 194, 202), []),
+    "tutorial": (False, 1, 2, ("terra", 186, 194), []),
     # brejo inteiro a partir da coluna 126 (onde a camera para no fim): a ultima tela e so
     # brejo, como o comeco da fase2 (antes 105..135 deixava grama umida na beira da tela)
     "fase1": (True, 2, 12, ("brejo", 100, 126), []),

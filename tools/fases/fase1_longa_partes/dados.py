@@ -2,7 +2,7 @@
 
 FASE = "tutorial"
 T = 16
-COLS = 212           # 3392 px (eram 5120: pedido 2026-12-21, sem trechos que repetem licao)
+COLS = 204           # 3264 px (eram 5120: pedido 2026-12-21, sem trechos que repetem licao)
 ROWS = 22            # 352 px, igual a antiga
 COPIA_ATE = 75       # colunas 0..75 vem da cena atual
 QUEDA_DANO = 96      # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
@@ -32,9 +32,9 @@ RELEVO = [
     (144, 147, 15),
     (148, 155, 17),   # caixa 3
     (156, 167, 19),   # cercado da raposa 2 (2 abaixo)
-    (168, 185, 17),   # checkpoint 2, aguia e caixa 6
-    (186, 189, 14),   # lombada com flor (pulo duplo); a pena fica atras dela
-    (190, COLS - 1, 17),  # fazenda do fim e estrada
+    (168, 177, 17),   # checkpoint 2 (sem a aguia, pedido 2026-12-21, o trecho encolheu)
+    (178, 181, 14),   # lombada com flor (pulo duplo); a pena fica atras dela
+    (182, COLS - 1, 17),  # fazenda do fim e estrada
 ]
 # Ajustes do comeco copiado (pulo de 30 px, pedido 2026-11-28d): celulas tiradas das colunas
 # 0..75 (idempotente: tirar de novo nao muda nada).
@@ -65,11 +65,10 @@ DECORACAO = [
     ("Espantalho2", 2248, 208, {"tipo": 12, "tiles_w": 1}),
     ("Milho2", 2408, 272, {"tipo": 9, "tiles_w": 1}),
     ("Arvore3", 2720, 272, {"tipo": 3}),
-    ("Cerca5", 2832, 272, {"tipo": 2, "tiles_w": 3}),
-    ("Arbusto3", 2920, 272, {"tipo": 4}),
-    ("Arvore4", 3104, 272, {"tipo": 3}),
-    ("Cerca6", 3120, 272, {"tipo": 2, "tiles_w": 4}),
-    ("ArvoreJovem2", 3216, 272, {"tipo": 8}),
+    ("Arbusto3", 2800, 272, {"tipo": 4}),
+    ("Arvore4", 2976, 272, {"tipo": 3}),
+    ("Cerca6", 2992, 272, {"tipo": 2, "tiles_w": 4}),
+    ("ArvoreJovem2", 3088, 272, {"tipo": 8}),
 ]
 FLORES = [
     ("Flor1", 336, 288),   # em cima do murinho
@@ -77,13 +76,12 @@ FLORES = [
     ("Flor3", 1704, 272),  # depois da raposa 1
     ("Flor5", 2200, 208),  # no alto do paredao da caixa
     ("Flor6", 2568, 304),  # no cercado da raposa
-    ("Flor8", 3000, 224),  # na lombada (pulo duplo)
+    ("Flor8", 2872, 224),  # na lombada (pulo duplo)
 ]
 CAIXAS = [
     ("Feno1", 856, 304, {"aparencia": 1}),  # empurrar ate o paredao
     ("Caixa2", 1976, 272, {}),   # carregar por cima do murinho
     ("Caixa3", 2440, 272, {}),   # arremessar na raposa
-    ("Caixa6", 2776, 272, {}),   # contra a aguia
 ]
 # guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado), uma por paredao que so se sobe
 # com caixa: coluna 61 (x 976) e coluna 136 (x 2176)
@@ -92,16 +90,15 @@ GUARDAS = [
     ("GuardaCaixa2", ["Caixa2"], (1776, 0, 393, 352), (976, 0, 1200, 352)),
 ]
 CHECKPOINTS = [("Checkpoint1", 1032, 240), ("Checkpoint2", 2712, 272)]
-VIDAS = [("Vida1", 3056, 272)]
+VIDAS = [("Vida1", 2928, 272)]
 SAIDA = (COLS * T - 120, 272)
 INIMIGOS = [  # (no, cena, x, y)
     ("Raposa1", "raposa", 1728, 272),
     ("Raposa2", "raposa", 2600, 304),
-    ("Aguia1", "aguia", 2880, 176),
 ]
 # Placas (pedido 2026-12-21): so as 2 de historia. As mecanicas se aprendem pelo relevo (flor em
-# cima do murinho, feno na frente do paredao, degraus no penhasco) e pelos bichos, que so falam com
-# quem quiser conversar.
+# cima do murinho, feno na frente do paredao, degraus no penhasco), por tentativa. Os bichos so falam
+# com quem quiser conversar e nunca dizem tecla, comando ou solucao.
 DICAS = [
     ("Dica1", 120, 304, "A FAZENDA DO PATO|E DA PATA"),
     ("Dica6", 656, 176, "O REI GAVIÃO LEVOU A PATA|PARA O TOPO DA TORRE!"),
@@ -112,11 +109,11 @@ ANIMAIS = [  # (no, bicho, x, y, olha_esquerda, falas)
     ("Vaca", "vaca", 496, 256, True,
      ["MUUU... A PATA SEMPRE|PASSEAVA AQUI COM VOCÊ", "A TORRE FICA DEPOIS|DO CAMINHO E DO LAGO"]),
     ("Ovelha", "ovelha", 1256, 272, False,
-     ["BÉÉÉ... A PATA ADORA|FLORES, SABIA?", "COLHA AS FLORES DO CAMINHO|PARA ENTREGAR A ELA!"]),
-    # ao lado da caixa do murinho: e quem conta que da para levantar (o botao PEGAR)
+     ["BÉÉÉ... A PATA ADORA|FLORES, SABIA?", "QUEM SABE UM BUQUÊ|A FAÇA SORRIR, BÉÉÉ..."]),
+    # no trecho em que e preciso uma caixa: so uma duvida, nunca a solucao (pedido 2026-12-21)
     ("Galinha2", "galinha", 1912, 272, False,
-     ["CÓ! AS CAIXAS SÃO DO|CELEIRO, PODE PEGAR!", "COM UMA NO COLO|VOCÊ AINDA PULA, CÓ CÓ!"]),
-    ("Ovelha2", "ovelha", 3176, 272, True,
+     ["CÓ... EU SÓ QUERIA VER|O OUTRO LADO DO MURO.", "SERÁ QUE ALGO POR AQUI|AJUDARIA? CÓ CÓ..."]),
+    ("Ovelha2", "ovelha", 3048, 272, True,
      ["BÉÉÉ... A ESTRADA LEVA|AO CAMINHO DA TORRE", "VOLTE COM A PATA!|A FAZENDA ESPERA, BÉÉÉ!"]),
 ]
 PLAYER = (88, 304)
@@ -149,8 +146,6 @@ EXT = [
     ("26_agua", "Script", "res://scripts/cenario/agua.gd"),
     ("27_vida", "PackedScene", "res://scenes/vida.tscn"),
     ("28_vida", "Script", "res://scripts/objetos/vida.gd"),
-    ("29_aguia", "PackedScene", "res://scenes/aguia.tscn"),
-    ("30_aguia", "Script", "res://scripts/inimigos/aguia.gd"),
     ("90_animal", "PackedScene", "res://scenes/animal.tscn"),
 ]
-CENA_INIMIGO = {"raposa": ("18_liift", "19_2urjh"), "aguia": ("29_aguia", "30_aguia")}
+CENA_INIMIGO = {"raposa": ("18_liift", "19_2urjh")}

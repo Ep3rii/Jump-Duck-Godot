@@ -193,8 +193,8 @@ func _run() -> void:
 			[Vector2(880, 304), "10_tutorial_feno"], [Vector2(1400, 278), "10b_tutorial_laguinho"],
 			[Vector2(1700, 272), "11_tutorial_raposa"],
 			[Vector2(1958, 272), "11c_tutorial_caixa_murinho"], [Vector2(2168, 256), "11d_tutorial_caixa_paredao"],
-			[Vector2(2452, 272), "11e_tutorial_cercado_raposa"], [Vector2(2840, 272), "11h_tutorial_aguia"],
-			[Vector2(3172, 272), "12_tutorial_saida"]]:
+			[Vector2(2452, 272), "11e_tutorial_cercado_raposa"], [Vector2(2780, 272), "11h_tutorial_lombada"],
+			[Vector2(3044, 272), "12_tutorial_saida"]]:
 		p.position = spot[0]
 		await frames(45)
 		await shot(spot[1])

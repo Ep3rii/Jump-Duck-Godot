@@ -6,6 +6,10 @@ extends RefCounted
 const CeleiroFundo := preload("res://scripts/cenario/parallax/celeiro_fundo.gd")
 const VistaParallax := preload("res://scripts/cenario/parallax/vista_parallax.gd")
 
+## Comandos, teclas e pecas da solucao que nenhuma placa ou bicho da fazenda pode dizer.
+const PALAVRAS_DE_RESPOSTA: Array[String] = ["PEGAR", "EMPURR", "LEVANT", "CARREG", "ARREMESS", "PUL",
+	"CAIXA", "FENO", "COLO", "SEGURE", "APERTE", "BAIXO", "CIMA", "TECLA", "BOTÃO", "PISE", "MERGULH"]
+
 var arvore: SceneTree
 var verifica: VerificacaoTeste
 var comandos: ComandosTeste
@@ -43,7 +47,7 @@ func _carrega_a_fazenda() -> void:
 	await mundo.wait_level()
 	verifica.check(Game.estado.current_level_name == "tutorial", "JOGAR comeca pelo tutorial")
 	verifica.check(Game.partida.total_collectibles == 6, "fazenda com 6 flores (veio %d)" % Game.partida.total_collectibles)
-	verifica.check(Game.sala.room_width == 3392, "fazenda um terco mais curta que os 5120 de antes (%d px)" % Game.sala.room_width)
+	verifica.check(Game.sala.room_width == 3264, "fazenda um terco mais curta que os 5120 de antes (%d px)" % Game.sala.room_width)
 	var placas := arvore.get_nodes_in_group("dica")
 	verifica.check(placas.size() == 2, "so as 2 placas de historia, nenhuma de instrucao (%d)" % placas.size())
 	var de_historia := placas.filter(func(d): return "REI GAVIÃO" in d.texto or "FAZENDA" in d.texto)
@@ -57,11 +61,28 @@ func _carrega_a_fazenda() -> void:
 		if sp.ends_with("placa.tscn") or sp.ends_with("porta.tscn") or sp.ends_with("chave.tscn"):
 			sem_torre = false
 	verifica.check(sem_torre, "fazenda sem placa de pressao, porta ou chave")
+	_descoberta_sem_resposta()
 	var placas_do_jogo := {}
 	for fase: Dictionary in Game.fases.lista.slice(1):
 		placas_do_jogo[fase["id"]] = _placas_da_cena(fase["id"])
 	verifica.check(placas_do_jogo.values().reduce(func(a, b): return a + b) <= 3,
 		"no maximo 3 placas nas outras nove fases (%s)" % [placas_do_jogo])
+
+
+## Pedido 2026-12-21: sem a aguia (ela so aparece da torre em diante) e nenhum texto da fase
+## entrega tecla, comando ou solucao.
+func _descoberta_sem_resposta() -> void:
+	var aguias := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool:
+		return e.scene_file_path.ends_with("aguia.tscn"))
+	verifica.check(aguias.is_empty() and Game.legendas.atual().is_empty(), "sem aguia e sem texto que abre sozinho")
+	var textos: Array[String] = []
+	for placa: Node in arvore.get_nodes_in_group("dica"):
+		textos.append(placa.texto)
+	for bicho: Node in arvore.get_nodes_in_group("falante"):
+		textos.append_array(bicho.falas)
+	var entregam := textos.filter(func(texto: String) -> bool:
+		return PALAVRAS_DE_RESPOSTA.any(func(palavra: String) -> bool: return palavra in texto))
+	verifica.check(textos.size() >= 10 and entregam.is_empty(), "nenhum texto entrega a solucao (%s)" % [entregam])
 
 
 func _placas_da_cena(id: String) -> int:

@@ -65,7 +65,7 @@ def tutorial(erros):
         ("paredao de 4 de cima da caixa 2 (x 2168)", (2168, 256), (2176, 208, 2288), [caixa(2168, 272)], True),
         # cercado da raposa 2 (2 abaixo): volta com o duplo
         ("sair do cercado da raposa 2 (sobe 2)", (2668, 304), (2688, 272, 2788), [], True),
-        ("lombada de 3 com flor (coluna 186)", (2956, 272), (2976, 224, 3031), [], True),
+        ("lombada de 3 com flor (coluna 178)", (2828, 272), (2848, 224, 2903), [], True),
     ]
     deu = confere_passagens(m, passagens, erros)
     for (p, x, y, rot) in deu:

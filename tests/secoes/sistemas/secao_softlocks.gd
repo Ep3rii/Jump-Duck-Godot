@@ -41,6 +41,7 @@ func _init(contexto: ContextoTeste) -> void:
 func rodar() -> void:
 	for fase: String in CAIXAS_PERDIDAS:
 		await _caixas_da_fase(fase)
+	await _feno_volta_com_a_fase()
 	await _chave_do_rei_no_chao()
 	_save_depois_do_trono()
 	Game.go_to_menu()
@@ -71,6 +72,25 @@ func _caixas_da_fase(fase: String) -> void:
 			"%s: %s em uso em %s fica onde esta (%s)" % [fase, caso[0], caso[1], caixa.position])
 		caixa.reset_to_start()
 	Game.partida.debug_invincible = false
+
+
+## O feno do primeiro paredao: longe do pato ele volta tanto depois de reaparecer quanto ao
+## recomecar a fase, e o pato nunca fica sem ele.
+func _feno_volta_com_a_fase() -> void:
+	print("-- softlock: feno da fazenda ao reaparecer e ao recomecar")
+	await _abrir_fase("tutorial")
+	var feno: Caixa = mundo.node("Itens/Feno1")
+	var inicio := feno.corpo.inicio
+	feno.position = Vector2(1000, 240)
+	mundo.player().dano.reaparecer(false)
+	await comandos.frames(ESPERA_DA_GUARDA)
+	verifica.check(feno.position.distance_to(inicio) < 1.0, "pato no comeco da fase: o feno volta (%s)" % feno.position)
+	feno.position = Vector2(1000, 240)
+	Game.restart_level()
+	await mundo.wait_level()
+	await comandos.frames(3)
+	feno = mundo.node("Itens/Feno1")
+	verifica.check(feno.position.distance_to(inicio) < 1.0 and feno.corpo.state == "idle", "recomecar poe o feno no lugar (%s)" % feno.position)
 
 
 func _deixar(caixa: Caixa, onde: Vector2, pato: Vector2) -> void:

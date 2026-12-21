@@ -97,9 +97,9 @@ func _caixas_empilham() -> void:
 	print("-- caixas: uma em cima da outra")
 	mundo.larga_caixa()
 	var de_baixo: Caixa = mundo.node("Itens/Caixa3")
-	var de_cima: Caixa = mundo.node("Itens/Caixa6")
-	de_baixo.position = Vector2(2800, 272)
-	de_cima.position = Vector2(2800, 250)
+	var de_cima: Caixa = mundo.node("Itens/Caixa2")
+	de_baixo.position = Vector2(2420, 272)
+	de_cima.position = Vector2(2420, 250)
 	await comandos.frames(20)
 	verifica.check(de_cima.position.y == 256.0 and de_cima.corpo.state == "idle",
 		"uma caixa fica empilhada em cima da outra (y=%.0f)" % de_cima.position.y)
@@ -109,7 +109,7 @@ func _lombada_da_ultima_flor() -> void:
 	print("-- fazenda: lombada de 3 com a ultima flor")
 	mundo.larga_caixa()
 	var flores := Game.partida.current_collectibles
-	mundo.reset_player(Vector2(2956, 272))
+	mundo.reset_player(Vector2(2828, 272))
 	await comandos.double_jump_right(50)
 	verifica.check(mundo.player().position.y == 224.0 and Game.partida.current_collectibles == flores + 1,
 		"pulo duplo sobe a lombada e pega a flor (%s)" % [mundo.player().position])

@@ -6,7 +6,7 @@ placas de historia e os bichos, que falam com quem quiser):
                      raso, pisar na raposa;
   caixas             empurrar o feno ate o paredao, carregar a caixa por cima do murinho ate o outro
                      paredao, arremessar na raposa do cercado;
-  fim                uma aguia (com caixa por perto) e a lombada da ultima flor.
+  fim                a lombada da ultima flor.
 Empilhar caixas ficou para uma fase seguinte. Sem placa de pressao, porta nem chave (so na torre).
 
 O comeco (colunas 0..75: moinho, murinho, pulo duplo, escada, penhasco com degraus, feno e
