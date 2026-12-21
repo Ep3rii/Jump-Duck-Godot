@@ -125,17 +125,17 @@ def fase3(erros):
     m = Mundo.da_cena("fase3")
     print("== fase3 (arena do jacare)")
     lig = []
-    # arena (agua 816..1168, de portao a portao): troncos 880-928, 960-1024 e 1056-1104 (topo
-    # 298). A mordida presa no tronco pede pular do tronco mordido para o vizinho e voltar para
-    # pisar no jacare preso (o dorso dele fica rente ao topo do tronco).
-    passagens = [
-        ("margem esquerda -> tronco 1 (vao 64)", (800, 304), (882, 298, 926), [], True),
-        ("tronco 1 -> tronco 2 (vao 32)", (920, 298), (962, 298, 1022), [], True),
-        ("tronco 2 -> tronco 1", (968, 298), (882, 298, 926), [], True),
-        ("tronco 2 -> tronco 3 (vao 32)", (1016, 298), (1058, 298, 1102), [], True),
-        ("tronco 3 -> tronco 2", (1064, 298), (962, 298, 1022), [], True),
-        ("tronco 3 -> margem direita (vao 64)", (1096, 298), (1170, 304, 1300), [], True),
-        ("nadando -> tronco 2", (944, 310), (962, 298, 1022), [], True),
+    # arena (agua 816..1296): cinco troncos de 32 px com 48 px de agua entre eles (topo 298). A
+    # mordida presa no tronco pede pular do tronco mordido para o vizinho e voltar para pisar no
+    # jacare preso (o dorso dele fica rente ao topo do tronco).
+    troncos = (864, 944, 1024, 1104, 1184)
+    passagens = [("margem esquerda -> tronco 1", (800, 304), (866, 298, 894), [], True)]
+    for i, (a, b) in enumerate(zip(troncos, troncos[1:])):
+        passagens.append(("tronco %d -> tronco %d" % (i + 1, i + 2), (a + 28, 298), (b + 2, 298, b + 30), [], True))
+        passagens.append(("tronco %d -> tronco %d" % (i + 2, i + 1), (b + 4, 298), (a + 2, 298, a + 30), [], True))
+    passagens += [
+        ("tronco 5 -> margem direita (vao 80)", (1212, 298), (1298, 304, 1420), [], True),
+        ("nadando -> tronco 3", (1008, 310), (1026, 298, 1054), [], True),
     ]
     for (p, x, y, rot) in confere_passagens(m, passagens, erros):
         lig.append(_lig(p, (x, y), rot))

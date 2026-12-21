@@ -10,7 +10,7 @@ from brejo_fases_partes.texto_cena import filhos
 # grupo da cena -> letra fixa (None = letra pelo nome do no)
 PAIS_DE_OBJETOS = (("Itens", None), ("Entidades", None), ("Dicas", "?"), ("Animais", "a"))
 LETRA_POR_NOME = {"Flor": "*", "Vida": "V", "Caixa": "b", "Checkpoint": "C", "Saida": "S",
-                  "Raposa": "R", "Jacare": "J"}
+                  "Raposa": "R", "Jacare": "J", "PenaDourada": "p"}
 
 
 def _letra_do_objeto(nome, marca):

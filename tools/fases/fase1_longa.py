@@ -31,9 +31,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cena_util as cu  # noqa: E402
 from fase1_longa_partes.cena import monta_cena  # noqa: E402
 from fase1_longa_partes.conferencia import confere  # noqa: E402
-from fase1_longa_partes.dados import ANIMAIS, COLS, DICAS, ESTRADA, FASE, FLORES, ROWS, T  # noqa: E402
+from fase1_longa_partes.dados import ANIMAIS, COLS, DICAS, ESTRADA, FASE, FLORES, GUARDAS, ROWS, T  # noqa: E402
 from fase1_longa_partes.mapa import mapa  # noqa: E402
 from fase1_longa_partes.terreno import monta_terreno  # noqa: E402
+from guardas_caixa import poe_guardas  # noqa: E402
 from mescla_fim_partes.config import FASES as FASES_MESCLA  # noqa: E402
 from mescla_fim_partes.mescla import mescla  # noqa: E402
 
@@ -54,7 +55,7 @@ def principal(gravar):
         return
     if erros:
         sys.exit("nao gravei: corrija os erros acima")
-    cu.gravar(FASE, monta_cena(antiga, cells))
+    cu.gravar(FASE, poe_guardas(monta_cena(antiga, cells), GUARDAS))
     # estrada do fim (ChaoSeguinte) nas colunas novas, com o mesmo codigo de antes
     entrada, tema, seguinte, (tipo, _, _), aberturas = FASES_MESCLA[FASE]
     FASES_MESCLA[FASE] = (entrada, tema, seguinte, (tipo, ESTRADA[0], ESTRADA[1]), aberturas)

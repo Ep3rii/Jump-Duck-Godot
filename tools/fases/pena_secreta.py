@@ -19,7 +19,7 @@ FAIXAS = {
     "tutorial": (range(250, 300), range(21, 5, -1)),
     "fase1": (range(80, 130), range(21, 5, -1)),
     "fase2": (range(60, 110), range(24, 5, -1)),
-    "fase3": (range(20, 48), range(24, 5, -1)),
+    "fase3": (range(36, 48), range(24, 5, -1)),  # parede entre o lago B e a arena
 }
 
 
@@ -28,7 +28,8 @@ def main():
     for fase in fases:
         colunas, linhas = FAIXAS[fase]
         s = cu.ler(fase)
-        s = cu.tira_no(s, "ParedeFalsa")  # (versao antiga: pilar de 3x3 sobre o chao)
+        # (a pena de antes ocuparia o proprio esconderijo e mudaria de lugar a cada rodada)
+        s = cu.tira_no(cu.tira_no(s, "ParedeFalsa"), "PenaDourada")
         achado = lugar(s, colunas, linhas)
         if achado is None:
             sys.exit("%s: sem parede nem chao para a pena (colunas %s, linhas %s)" % (fase, colunas, linhas))

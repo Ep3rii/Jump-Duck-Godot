@@ -20,7 +20,9 @@ var _tocador: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(tocador: AudioStreamPlayer) -> void:
+## Ligado no _ready do AudioJogo. O modulo ja existe antes: rodando a fase direto pelo editor (F6),
+## o pato e criado antes do _ready dos autoloads e guarda passo() e pouso() no _init.
+func ligar(tocador: AudioStreamPlayer) -> void:
 	_tocador = tocador
 
 

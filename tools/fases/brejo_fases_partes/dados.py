@@ -62,12 +62,7 @@ F1_DECOR = [
     ("Mangue1", MANGUE, 2344, {"tiles_h": 3}),
 ]
 F1_CAIXA2 = (872, 224)  # no planalto, 2 blocos antes do muro
-# Guardas de caixa (scripts/objetos/guarda_caixas.gd). A caixa arremessada no pulo duplo voa ~13 px
-# acima do que o pato sobe de cima dela, entao todo degrau que se sobe com caixa + pulo duplo
-# tambem deixa a caixa parar la em cima (ou do outro lado), onde o pato nao chega. A guarda
-# devolve a caixa ao inicio quando ela fica parada fora de 'alcance' e o pato esta em 'lado'.
-# (no, caixas, alcance (x, y, w, h), lado (x, y, w, h))
-GUARDA = "res://scripts/objetos/guarda_caixas.gd"
+# guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado)
 F1_GUARDAS = [
     # paredao do comeco (coluna 40, planalto em y=224): a Caixa1 serve no chao baixo (x < 633)
     ("GuardaCaixa1", ["Caixa1"], (0, 240, 633, 200), (0, 200, 640, 200)),
@@ -78,6 +73,9 @@ F1_ARVORE2 = (984, 272)  # a arvore do planalto saiu de tras do muro
 F1_VACA = ["MUUU... DAQUI PARA A FRENTE|O CHÃO VIRA BREJO", "CUIDE-SE NA LAMA,|PATO. MUUU!"]
 
 # ---------------------------------------------------------------- fase 3 (fase2.tscn)
+# A Caixa1 boiando encostada na ilha alta (coluna 51, topo 240) e o unico jeito de subir nela. Serve
+# na ilha baixa e no lago antes da alta (x 448..808); no lago de tras a margem nao deixa voltar.
+F2_GUARDAS = [("GuardaCaixa1", ["Caixa1"], (448, 250, 361, 166), (0, 0, 816, 416))]
 F2_COLUNA = [(x, y) for x in (68, 69) for y in range(0, 22)]
 F2_DECOR = [
     ("ArvoreMorta1", ARVORE_MORTA, 40, {}),

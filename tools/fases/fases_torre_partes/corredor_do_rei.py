@@ -8,7 +8,7 @@ from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, ESCUDO, ESTANT
 from gerar_partes.fase import Fase
 from gerar_partes.tiles import meio, px
 from gerar_partes.tochas import tochas_auto
-from gerar_partes.valores_godot import NPA, V2
+from gerar_partes.valores_godot import NPA, R2, V2
 
 # ------------------------------------------------------------------- Fase 5
 # Comeco da fase4 ao ar livre: o fim do brejo (fase3) chega na base da torre. O pato entra
@@ -108,8 +108,13 @@ def _objetos(f, Y):
     f.add("gaviaozinho", meio(col_corredor(52)), 152)
     f.add("flor", meio(col_corredor(57)), Y)
     # caixa na placa segura a porta aberta
-    f.add("caixa", meio(col_corredor(64)), Y)
+    caixa = f.add("caixa", meio(col_corredor(64)), Y)
     porta = f.add("porta", px(col_corredor(76)), Y, nome="PortaPlaca")
+    # passou da porta (empurrada ou arremessada) e o pato voltou ao checkpoint: a porta fecha com a
+    # caixa do outro lado; a guarda a devolve. No vao (ate 24 px depois) ela ainda segura a porta.
+    x_porta = px(col_corredor(76))
+    f.add("guarda_caixas", 0, 0, nome="GuardaCaixa1", caixas=NPA(["../../" + caixa]),
+          alcance=R2((0, 0, x_porta + 24, Y + 48)), lado=R2((0, 0, x_porta, Y + 48)))
     f.add("placa", px(col_corredor(70)), Y, alvos=NPA(["../../" + porta]))
     # salao de cima
     f.add("vida", meio(col_corredor(88)), px(F - 5))

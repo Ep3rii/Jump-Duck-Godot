@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://scenes/aguia.tscn" id="29_aguia"]
 [ext_resource type="Script" path="res://scripts/inimigos/aguia.gd" id="30_aguia"]
 [ext_resource type="PackedScene" path="res://scenes/animal.tscn" id="90_animal"]
+[ext_resource type="Script" path="res://scripts/objetos/guarda_caixas.gd" id="brejo_guarda"]
 [ext_resource type="PackedScene" path="res://scenes/parede_falsa.tscn" id="pena_parede_falsa_cena"]
 [ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="pena_dourada"]
 
@@ -232,6 +233,24 @@ tipo = 8
 
 [node name="Mecanicas" type="Node2D" parent="." unique_id=170990692]
 z_index = -750
+
+[node name="GuardaCaixa1" type="Node2D" parent="Mecanicas"]
+script = ExtResource("brejo_guarda")
+caixas = Array[NodePath]([NodePath("../../Itens/Feno1")])
+alcance = Rect2(0, 0, 969, 352)
+lado = Rect2(0, 0, 976, 352)
+
+[node name="GuardaCaixa2" type="Node2D" parent="Mecanicas"]
+script = ExtResource("brejo_guarda")
+caixas = Array[NodePath]([NodePath("../../Itens/Caixa2")])
+alcance = Rect2(2288, 0, 393, 352)
+lado = Rect2(976, 0, 1712, 352)
+
+[node name="GuardaCaixa3" type="Node2D" parent="Mecanicas"]
+script = ExtResource("brejo_guarda")
+caixas = Array[NodePath]([NodePath("../../Itens/Caixa3"), NodePath("../../Itens/Caixa4"), NodePath("../../Itens/Caixa5")])
+alcance = Rect2(2880, 230, 729, 122)
+lado = Rect2(2688, 0, 928, 352)
 
 [node name="ParedeFalsa" parent="Mecanicas" instance=ExtResource("pena_parede_falsa_cena")]
 celulas = Rect2i(258, 15, 1, 2)

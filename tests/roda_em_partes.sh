@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.." || exit 2
 GODOT="${GODOT:-/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe}"
 PASTA="$(mktemp -d)"
 PARTES=("--so=base" "--so=tutorial --ate=fase1" "--so=fase2 --ate=fase3" "--so=fase4 --ate=fase5"
-  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som" "--so=hud")
+  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som" "--so=hud" "--so=softlocks")
 
 roda_parte() {
   local i="$1" args="$2"
@@ -18,7 +18,18 @@ roda_parte() {
     res://tests/test_runner.tscn -- $args > "$PASTA/saida$i.txt" 2>&1
 }
 
+# Cada fase aberta direto, como com F6 no editor: o pato nasce antes do _ready dos autoloads.
+CENAS_DIRETAS=(tutorial fase1 fase2 fase3 fase4 fase5 fase6 fase7 fase8 fase_final)
+abre_direto() {
+  local cena="$1"
+  mkdir -p "$PASTA/direto_$cena"
+  APPDATA="$(cygpath -w "$PASTA/direto_$cena")" timeout 120 "$GODOT" --headless --fixed-fps 60 --quit-after 300 \
+    --path . "res://scenes/$cena.tscn" > "$PASTA/direto_$cena.txt" 2>&1
+}
+
 for i in "${!PARTES[@]}"; do roda_parte "$i" "${PARTES[$i]}" & done
+wait
+for cena in "${CENAS_DIRETAS[@]}"; do abre_direto "$cena" & done
 wait
 
 checks=0
@@ -32,6 +43,12 @@ for i in "${!PARTES[@]}"; do
   ruim="$(echo "$resumo" | grep -oE '[0-9]+ falha' | tr -dc 0-9)"
   checks=$((checks + ${ok:-0} + ${ruim:-0}))
   falhas=$((falhas + ${ruim:-1} + $(grep -acE 'SCRIPT ERROR|TEMPO ESGOTADO' "$saida")))
+done
+for cena in "${CENAS_DIRETAS[@]}"; do
+  erros="$(grep -ac 'SCRIPT ERROR' "$PASTA/direto_$cena.txt")"
+  [ "$erros" -eq 0 ] && continue
+  echo "  FALHA $cena aberta direto (F6): $erros erro(s) de script"
+  falhas=$((falhas + 1))
 done
 esperados="$(grep -oE 'ESPERADOS := [0-9]+' tests/test_runner.gd | tr -dc 0-9)"
 if [ "$checks" -lt "$esperados" ]; then

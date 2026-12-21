@@ -103,6 +103,14 @@ CAIXAS = [
     ("Caixa5", 3608, 272, {}),   # encostada no paredao de 6
     ("Caixa6", 3896, 272, {}),   # contra a aguia
 ]
+# guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado), uma por paredao que so se sobe
+# com caixa: coluna 61 (x 976), coluna 168 (x 2688) e coluna 226 (x 3616, duas empilhadas)
+GUARDAS = [
+    ("GuardaCaixa1", ["Feno1"], (0, 0, 969, 352), (0, 0, 976, 352)),
+    ("GuardaCaixa2", ["Caixa2"], (2288, 0, 393, 352), (976, 0, 1712, 352)),
+    # (y a partir de 230: em cima da laje da flor, topo 208, a caixa tambem esta perdida)
+    ("GuardaCaixa3", ["Caixa3", "Caixa4", "Caixa5"], (2880, 230, 729, 122), (2688, 0, 928, 352)),
+]
 CHECKPOINTS = [("Checkpoint1", 1032, 240), ("Checkpoint2", 3320, 272)]
 VIDAS = [("Vida1", 4440, 272)]
 SAIDA = (COLS * T - 120, 272)

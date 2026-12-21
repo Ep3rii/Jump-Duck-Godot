@@ -25,6 +25,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	_arquivos_gravados()
+	_fase_direto_pelo_editor()
 	_camadas_da_luta()
 	_abafador()
 	await _sons_do_menu()
@@ -50,6 +51,14 @@ func _arquivos_gravados() -> void:
 	verifica.check(trilhas == ["torre_calma", "torre", "torre_tensa", "torre_tensa"]
 		and trilhas.all(func(t): return ResourceLoader.exists(AudioJogo.caminho_da_musica(t))),
 		"torre: calma no corredor, tensa na escadaria e no vento (%s)" % [trilhas])
+
+
+## F6 no editor: o pato nasce antes do _ready dos autoloads e ja pede estes modulos.
+func _fase_direto_pelo_editor() -> void:
+	var audio := AudioJogo.new()
+	verifica.check(audio.passos != null and audio.agua != null and audio.luta != null,
+		"o som dos passos existe antes do _ready (rodar a fase com F6)")
+	audio.free()
 
 
 func _camadas_da_luta() -> void:

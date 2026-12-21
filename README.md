@@ -71,6 +71,8 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
   para fora do mapa volta ao lugar inicial.
 - **Placa de pressão:** fica apertada com o pato ou uma caixa em cima e liga seus `alvos`
   (portas e plataformas móveis).
+- **Caixa nunca se perde:** onde só se passa com caixa há uma guarda (`guarda_caixas.gd`, tabelas nos
+  geradores): se ela para onde o pato não alcança, volta para o lugar de origem em 1 s.
 - **HUD discreto:** os corações ficam sempre (e tremem 1 px ao perder vida, se o TREMOR estiver
   ligado); o contador de flores some depois de 4 s e volta ao pegar uma flor, com o pato parado ou
   na pausa. A pena dourada mostra uma faixa com as penas de todas as fases (`faixa_pena_ui.gd`).

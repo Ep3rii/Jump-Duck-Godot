@@ -13,14 +13,15 @@
 [ext_resource type="PackedScene" path="res://scenes/dica.tscn" id="11_dica"]
 [ext_resource type="PackedScene" path="res://scenes/flor.tscn" id="12_flor"]
 [ext_resource type="PackedScene" path="res://scenes/gaviaozinho.tscn" id="13_gaviaozinho"]
-[ext_resource type="PackedScene" path="res://scenes/parede_falsa.tscn" id="14_parede_falsa"]
-[ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="15_pena_dourada"]
-[ext_resource type="PackedScene" path="res://scenes/placa.tscn" id="16_placa"]
-[ext_resource type="PackedScene" path="res://scenes/plataforma.tscn" id="17_plataforma"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="18_player"]
-[ext_resource type="PackedScene" path="res://scenes/porta.tscn" id="19_porta"]
-[ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="20_saida"]
-[ext_resource type="PackedScene" path="res://scenes/vida.tscn" id="21_vida"]
+[ext_resource type="PackedScene" path="res://scenes/guarda_caixas.tscn" id="14_guarda_caixas"]
+[ext_resource type="PackedScene" path="res://scenes/parede_falsa.tscn" id="15_parede_falsa"]
+[ext_resource type="PackedScene" path="res://scenes/pena_dourada.tscn" id="16_pena_dourada"]
+[ext_resource type="PackedScene" path="res://scenes/placa.tscn" id="17_placa"]
+[ext_resource type="PackedScene" path="res://scenes/plataforma.tscn" id="18_plataforma"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="19_player"]
+[ext_resource type="PackedScene" path="res://scenes/porta.tscn" id="20_porta"]
+[ext_resource type="PackedScene" path="res://scenes/saida.tscn" id="21_saida"]
+[ext_resource type="PackedScene" path="res://scenes/vida.tscn" id="22_vida"]
 
 [node name="Level" type="Node2D"]
 script = ExtResource("1_level")
@@ -361,23 +362,28 @@ espelhado = true
 [node name="Mecanicas" type="Node2D" parent="."]
 z_index = -750
 
-[node name="Porta1" type="Node2D" parent="Mecanicas" instance=ExtResource("19_porta")]
+[node name="Porta1" type="Node2D" parent="Mecanicas" instance=ExtResource("20_porta")]
 position = Vector2(1072, 240)
 trancada = true
 
-[node name="PortaPlaca" type="Node2D" parent="Mecanicas" instance=ExtResource("19_porta")]
+[node name="PortaPlaca" type="Node2D" parent="Mecanicas" instance=ExtResource("20_porta")]
 position = Vector2(1568, 240)
 
-[node name="Placa1" type="Node2D" parent="Mecanicas" instance=ExtResource("16_placa")]
+[node name="GuardaCaixa1" type="Node2D" parent="Mecanicas" instance=ExtResource("14_guarda_caixas")]
+caixas = Array[NodePath]([NodePath("../../Itens/Caixa1")])
+alcance = Rect2(0, 0, 1592, 288)
+lado = Rect2(0, 0, 1568, 288)
+
+[node name="Placa1" type="Node2D" parent="Mecanicas" instance=ExtResource("17_placa")]
 position = Vector2(1472, 240)
 alvos = Array[NodePath]([NodePath("../../Mecanicas/PortaPlaca")])
 
-[node name="Plataforma1" type="Node2D" parent="Mecanicas" instance=ExtResource("17_plataforma")]
+[node name="Plataforma1" type="Node2D" parent="Mecanicas" instance=ExtResource("18_plataforma")]
 position = Vector2(2112, 240)
 tiles_w = 3
 deslocamento = Vector2(80, 0)
 
-[node name="ParedeFalsa" type="Node2D" parent="Mecanicas" instance=ExtResource("14_parede_falsa")]
+[node name="ParedeFalsa" type="Node2D" parent="Mecanicas" instance=ExtResource("15_parede_falsa")]
 celulas = Rect2i(108, 10, 1, 1)
 
 [node name="Itens" type="Node2D" parent="."]
@@ -395,7 +401,7 @@ position = Vector2(1272, 240)
 [node name="Caixa1" type="Node2D" parent="Itens" instance=ExtResource("7_caixa")]
 position = Vector2(1384, 240)
 
-[node name="Vida1" type="Node2D" parent="Itens" instance=ExtResource("21_vida")]
+[node name="Vida1" type="Node2D" parent="Itens" instance=ExtResource("22_vida")]
 position = Vector2(1768, 160)
 
 [node name="Flor2" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
@@ -407,10 +413,10 @@ position = Vector2(2056, 240)
 [node name="Flor3" type="Node2D" parent="Itens" instance=ExtResource("12_flor")]
 position = Vector2(2408, 208)
 
-[node name="Saida" type="Node2D" parent="Itens" instance=ExtResource("20_saida")]
+[node name="Saida" type="Node2D" parent="Itens" instance=ExtResource("21_saida")]
 position = Vector2(2952, 240)
 
-[node name="PenaDourada" type="Node2D" parent="Itens" instance=ExtResource("15_pena_dourada")]
+[node name="PenaDourada" type="Node2D" parent="Itens" instance=ExtResource("16_pena_dourada")]
 position = Vector2(1736, 176)
 
 [node name="Entidades" type="Node2D" parent="."]
@@ -438,7 +444,7 @@ texto = "O CORREDOR DO REI LEVA À SALA DO TRONO.|A PATA ESTÁ PRESA LÁ NO ALTO
 [node name="Jogador" type="Node2D" parent="."]
 z_index = -500
 
-[node name="Player1" type="Node2D" parent="Jogador" instance=ExtResource("18_player")]
+[node name="Player1" type="Node2D" parent="Jogador" instance=ExtResource("19_player")]
 position = Vector2(72, 240)
 
 [node name="Camera" type="Camera2D" parent="."]

@@ -138,14 +138,15 @@ func apagar() -> void:
 func carregar() -> void:
 	zerar()
 	var total_fases := _fases.lista.size()
-	# a Sala do Trono (fase5): usada so na migracao de saves sem versao
 	var indice_trono := _fases.indice("fase5")
 	var cfg := ConfigFile.new()
 	if ArquivoCfg.carregar(cfg, save_path) != OK:
 		return
 	unlocked_count = clampi(int(cfg.get_value(SECAO, "unlocked", 1)), 1, total_fases)
 	zerado = bool(cfg.get_value(SECAO, "zerado", false))
-	chave_rei = bool(cfg.get_value(SECAO, "chave_rei", false))
+	# quem ja passou da Sala do Trono sempre tem a chave: sem ela a porta do topo travaria a fase 9
+	chave_rei = bool(cfg.get_value(SECAO, "chave_rei", false)) \
+		or (indice_trono >= 0 and unlocked_count > indice_trono + 1)
 	final_concluido = bool(cfg.get_value(SECAO, "final_concluido", false))
 	var penas_salvas: Variant = cfg.get_value(SECAO, "penas", {})
 	if penas_salvas is Dictionary:
@@ -161,7 +162,7 @@ func carregar() -> void:
 	chapeu = String(cfg.get_value(SECAO, "chapeu", chapeu_padrao))
 	var versao := int(cfg.get_value(SECAO, "versao", 1))
 	if versao < SAVE_VERSAO:
-		_migrar(versao, indice_trono)
+		_migrar(versao)
 
 
 func salvar() -> void:
@@ -214,11 +215,8 @@ func registrar_resultado(resultado: Dictionary) -> bool:
 
 
 ## Save de uma versao antiga: os recordes/flores das fases que mudaram depois dela
-## (FASES_REFEITAS) sao descartados. Save de antes da reforma da torre (sem "versao"): quem ja
-## passou da Sala do Trono fica com a chave dourada.
-func _migrar(versao: int, indice_trono: int) -> void:
-	if versao < 2 and indice_trono >= 0 and unlocked_count > indice_trono + 1:
-		chave_rei = true
+## (FASES_REFEITAS) sao descartados.
+func _migrar(versao: int) -> void:
 	for v: int in FASES_REFEITAS:
 		if versao < v:
 			_apagar_recordes(FASES_REFEITAS[v])

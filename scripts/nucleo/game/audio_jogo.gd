@@ -35,7 +35,7 @@ var musica_atual := ""
 var ambiente_atual := ""
 var luta := CamadasLuta.new()
 var agua := AbafadorAgua.new()
-var passos: SomPassos
+var passos := SomPassos.new()
 
 var _music: AudioStreamPlayer
 var _music_tensa: AudioStreamPlayer
@@ -61,7 +61,7 @@ func _ready() -> void:
 	_ambiente = _novo_tocador("SFX")
 	_ambiente.volume_db = linear_to_db(AMBIENTE_VOLUME)
 	_menu = _novo_tocador("Menu")
-	passos = SomPassos.new(_novo_tocador("SFX"))
+	passos.ligar(_novo_tocador("SFX"))
 	agua.preparar()
 
 

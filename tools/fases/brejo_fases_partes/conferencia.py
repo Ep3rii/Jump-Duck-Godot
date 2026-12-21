@@ -69,7 +69,7 @@ def _solido(cells, x, y):
 def _confere_objetos(s, cells, erros):
     # objetos no chao (ou na agua / num tronco)
     for m, x, y in objetos(s):
-        if m in ("J", "G"):
+        if m in ("J", "G", "p"):  # (a pena fica dentro da ParedeFalsa)
             continue
         no_chao = _solido(cells, x, y) and not _solido(cells, x, y - 1)
         if not no_chao and superficie(s, x) is None and m not in ("*", "V"):
