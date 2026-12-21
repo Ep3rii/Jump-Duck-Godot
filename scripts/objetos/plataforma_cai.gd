@@ -27,6 +27,7 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 
 const Particulas := preload("res://scripts/cenario/particulas.gd")
 const FALL_SHOW_PX := 120.0  # depois de cair isso, some (ate voltar)
+const TREMOR_DA_BADALADA := 12  # quadros: o balanco do sino ja foi o aviso
 const MARGEM_TELA := 32.0  # folga (px) em volta da tela para ainda redesenhar
 
 const COL_LIGHT := Color("#ead4aa")  # poeira (Endesga 32)
@@ -65,6 +66,14 @@ func _arte() -> String:
 
 func get_rect() -> Rect2:
 	return Rect2(global_position.x, global_position.y - 16.0, 16.0 * tiles_w, 16.0)
+
+
+## A badalada do sino (sino.gd) derruba a pedra mesmo sem ninguem em cima.
+func desabar() -> void:
+	if state != "parada":
+		return
+	state = "tremendo"
+	_timer = TREMOR_DA_BADALADA
 
 
 ## Algo com peso (pato, caixa) em pe em cima: o pe na altura do topo, encostando.

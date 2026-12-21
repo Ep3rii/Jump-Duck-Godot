@@ -1,10 +1,7 @@
 """Desenho das fases da torre feitas por codigo (gerar.py monta as cenas).
   (fase4 = Fase 5 O CORREDOR DO REI tem gerador proprio desde 2026-12-21: corredor_longo.py)
   (fase5 = Fase 6 A SALA DO TRONO tambem tem gerador proprio desde 2026-12-21: trono_longo.py)
-  fase6      -> Fase 7  A ESCADARIA: torre vertical (~6 telas) subida por duas torres de escada
-                VAI-E-VOLTA lado a lado, ligadas por passarelas com pedras que caem. Cheia de
-                enfeites da torre (enfeites_torre.py: estantes, armaduras, barris, quadros,
-                tapecarias, escudos, janelas, correntes, teias).
+  (fase6 = Fase 7 A ESCADARIA: gerador proprio desde 2026-12-21, escadaria_longa.py)
   fase7      -> Fase 8  VENTO FORTE: torre vertical (~7 telas), duas torres vai-e-volta com
                 rajadas de vento (forca 0,5) nos lances e correntes de ar na chamine entre elas;
                 enfeites nos pisos e paredes fora do vento.
@@ -34,10 +31,8 @@ As torres tem passagens nos pilares (pilar) nas linhas das passarelas/correntes.
 
 O desenho de cada fase fica em tools/fases/fases_torre_partes/ (um modulo por fase, mais as
 escadas e as pecas comuns); aqui so o catalogo que o gerar.py usa."""
-from fases_torre_partes.escadaria import escadaria
 from fases_torre_partes.poco_alto import poco_alto
 from fases_torre_partes.topo_da_torre import topo_da_torre
 from fases_torre_partes.vento_forte import vento_forte
 
-FASES = {"fase6": escadaria,
-         "fase7": vento_forte, "fase8": poco_alto, "fase_final": topo_da_torre}
+FASES = {"fase7": vento_forte, "fase8": poco_alto, "fase_final": topo_da_torre}

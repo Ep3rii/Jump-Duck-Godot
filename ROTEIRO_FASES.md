@@ -31,7 +31,7 @@ mudou na reforma (ver "Reforma da torre").
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (6400 px desde 21/12/2026) | rastros, aqueduto em ruínas, travessia com emboscada, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria, biblioteca, salão dos lustres e antecâmara (6400 px desde 21/12/2026) | **escadas**, duas chaves, caixas empilhadas, **lustres que balançam**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete, adega, claustro a céu aberto e antessala (6400 px desde 21/12/2026) | lajes soltas, **barris que rolam**, **parede frágil**, mergulho na fonte; duelo breve com o Rei Gavião; **chave dourada**; saída que exige a chave | poucos + **Rei Gavião (duelo)** |
-| 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, ~6 telas) | **escadas vai-e-volta** (degraus finos numa camada só, BAIXO + PULO desce), **pedras que caem** (novas) nas passarelas e patamares | gaviõezinhos + águia |
+| 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, 640 x 3792 px desde 21/12/2026): pé da torre, contrapesos, relógio e campanário | **escadas vai-e-volta** (BAIXO + PULO desce), pedras que caem, **contrapesos**, **rodas do relógio**, **sino** | gaviõezinhos + corvos |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, ~7 telas) | escadas vai-e-volta com **vento** (novo) soprando nos lances, correntes de ar entre as torres, pedras que caem | gaviõezinhos + 2 águias |
 | 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | redesenhada (13/12/2026): quatro andares ligados por correntes de ar, pedras de 3 blocos, rajada, pilar do pulo duplo, chaves; o Rei passa e provoca; **portão do topo** que só abre com a chave | gaviõezinhos + águias |
 | 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Do portão do topo, pelo corredor até a porta grande e a arena | porta grande que só abre com a chave dourada; luta contra o gavião em 2 etapas | gaviões, águia + **gavião (chefe)** |
@@ -67,8 +67,8 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   dir., 47 meio sem enfeite).
 - **Fases 5, 6, 7, 8 e 10 geradas** por `tools/fases/gerar.py` + `fases_torre.py`: O Corredor do
   Rei (`fase4`), A Sala do Trono (`fase5`), A Escadaria (`fase6`), Vento Forte (`fase7`) e O Topo
-  da Torre (`fase_final`); desde 21/12/2026 o Corredor sai do `corredor_longo.py`, com as mesmas
-  peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
+  da Torre (`fase_final`); desde 21/12/2026 as três primeiras saem do `corredor_longo.py`,
+  `trono_longo.py` e `escadaria_longa.py`, com as mesmas peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
   de parede 8x16 (uma a cada ~10 colunas, 2-3 blocos acima do piso), placa de saída a ~120 px da
   borda direita, entrada andando pela abertura da parede esquerda e tapete até a borda no fim.
 - **Escadas vai-e-volta (A Escadaria e Vento Forte, 3º pedido de 28/11):** os lances não se
@@ -128,6 +128,12 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   mudou, só andou 292 colunas. Decidido pelo dono: a bocada da travessia (`emboscada_jacare.gd`) tira
   **1 coração**, sempre com 1 s de aviso (bolhas e tronco tremendo), e nunca ataca as ilhas; **chuva mais
   forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
+- **Duração (decisão do dono, 21/12/2026):** todas as fases devem durar 5 minutos. As já refeitas que
+  ficaram curtas (5 e 6, sobretudo) serão alongadas, uma por vez.
+- **Fase 7, A Escadaria refeita em 21/12/2026** (`tools/fases/escadaria_longa.py`): a escadaria antiga
+  virou a base e a torre ganhou 18 andares de 9 linhas, em sentidos alternados. Decidido pelo dono: a
+  **badalada** derruba as pedras **e empurra o pato**. Nunca há fosso sobre fosso: quem cai volta um
+  andar. Sem águia, e a coruja só avisa das aves (não ensina comando).
 - **Fase 6, A Sala do Trono refeita em 21/12/2026** (`tools/fases/trono_longo.py`, sai do
   `fases_torre.py`): banquete, adega, claustro e antessala antes do duelo, que não mudou (só andou
   286 colunas e 6 linhas). Decidido pelo dono: o **barril** (`barril_rolando.gd`) tira **1 coração**,

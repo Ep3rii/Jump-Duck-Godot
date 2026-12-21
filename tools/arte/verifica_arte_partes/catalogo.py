@@ -150,6 +150,10 @@ CATALOGO.update({
     "barril_rolando": (16, 16, B, "anim", 16), "parede_fragil": (16, 16, None, "anim", 16),
     "mesa_banquete": (16, 16, None, "estatico"), "cenario/cadeira": (16, 32, B, "estatico"),
     "cenario/fonte": (48, 48, P, "anim", 16),
+    # escadaria (revisao_51_escadaria.py)
+    "contrapeso_prato": (48, 8, B, "estatico"), "contrapeso_roldana": (16, 16, B, "anim", 16),
+    "relogio_estrado": (32, 8, B, "estatico"), "relogio_roda": (136, 136, B, "anim", 16),
+    "relogio_roda_pequena": (72, 72, B, "anim", 16), "sino": (40, 32, B, "anim", 16),
     "cenario/mangue_tronco": (48, 16, None, "estatico"), "cenario/mangue_base": (48, 32, None, "anim", 16),
     "cenario/mangue_raizes": (48, 16, None, "estatico"), "cenario/mangue_pontas": (48, 16, None, "anim", 16),
     "cenario/mangue_copa": (80, 44, (F, B), "anim", 16),

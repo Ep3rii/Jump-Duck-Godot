@@ -410,7 +410,7 @@ func _run() -> void:
 	p = get_tree().get_first_node_in_group("player") as Player
 	await quadros_fisica(80)
 	await shot("22l0_fase4_brejo_entrada_torre")  # o comeco: a lama do brejo virando a torre
-	p.position = Vector2(260, 240)
+	p.position = Vector2(260, 336)
 	await quadros_fisica(40)
 	await shot("22l1_fase4_porta_da_torre")
 	# gaviaozinho novo: patrulha baixa e o "!" crescendo enquanto ele olha o pato
@@ -420,7 +420,7 @@ func _run() -> void:
 	gv.corpo.cooldown = 0
 	gv.corpo.state = "voo"
 	Game.partida.debug_invincible = true
-	p.position = Vector2(gv.corpo.start_x + 44.0, 192)
+	p.position = Vector2(gv.corpo.start_x + 44.0, 288)
 	gv.corpo.avistar = 24.0
 	await quadros_fisica(2)
 	await shot("22l2_fase4_gaviaozinho_avistando")
@@ -440,9 +440,9 @@ func _run() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.set_physics_process(false)
 		e.position = Vector2(-500, -500)
-	for pt in [[Vector2(582, 224), "22m_fase4_escada"], [Vector2(992, 240), "22n_fase4_chave_porta"],
-			[Vector2(1128, 240), "22n1_fase4_checkpoint_invisivel"],
-			[Vector2(1452, 240), "22o_fase4_caixa_placa"], [Vector2(2172, 240), "22p_fase4_plataforma"]]:
+	for pt in [[Vector2(582, 320), "22m_fase4_escada"], [Vector2(992, 336), "22n_fase4_chave_porta"],
+			[Vector2(1128, 336), "22n1_fase4_checkpoint_invisivel"],
+			[Vector2(5800, 336), "22o_fase4_caixa_placa"], [Vector2(3300, 336), "22p_fase4_plataforma"]]:
 		p.position = pt[0]
 		p.corpo.player_state = "alive"
 		await frames(70)
@@ -460,7 +460,7 @@ func _run() -> void:
 	await shot("22r_fase5_inicio")
 	p = get_tree().get_first_node_in_group("player") as Player
 	var rei := get_tree().current_scene.get_node("Entidades/Gaviao")
-	p.position = Vector2(1260, 240)
+	p.position = Vector2(1260 + SecaoFase5.X0, 240 + SecaoFase5.Y0)
 	await _wait_state(rei, "fala")
 	await quadros_fisica(60)
 	await shot("22s_fase5_rei_fala")
@@ -470,7 +470,7 @@ func _run() -> void:
 	await shot("22t_fase5_rei_tonto")
 	rei.hp = 1
 	rei._hurt_until = -1
-	p.position = Vector2(rei.position.x, 198)
+	p.position = Vector2(rei.position.x, 198 + SecaoFase5.Y0)
 	p.corpo.spdv = 2.0
 	await quadros_fisica(40)
 	await shot("22u_fase5_rei_desafia")
@@ -484,10 +484,10 @@ func _run() -> void:
 			break
 	await frames(40)
 	await shot("22v_fase5_chave_dourada")
-	p.position = Vector2(1620, 224)
+	p.position = Vector2(1620 + SecaoFase5.X0, 224 + SecaoFase5.Y0)
 	await frames(60)
 	await shot("22w_fase5_subida_saida")  # depois do Rei, a escadinha ate a placa
-	p.position = Vector2(1740, 192)
+	p.position = Vector2(1690 + SecaoFase5.X0, 192 + SecaoFase5.Y0)
 	await frames(60)
 	await shot("22w1_fase5_placa_no_alto")
 
@@ -500,30 +500,30 @@ func _run() -> void:
 	p = get_tree().get_first_node_in_group("player") as Player
 	await quadros_fisica(80)
 	await shot("22x1_fase6_salao_decorado")  # velas, caixotes, barril e estante no salao
-	p.position = Vector2(300, 896)
+	p.position = Vector2(300, 896 + SecaoFase6.Y0)
 	await quadros_fisica(40)
 	await shot("22x2_fase6_decoracao_meio")
-	p.position = Vector2(440, 256)
+	p.position = Vector2(440, 256 + SecaoFase6.Y0)
 	await quadros_fisica(40)
 	await shot("22x3_fase6_decoracao_topo")
 	for b in get_tree().get_nodes_in_group("ave"):
 		b.set_physics_process(false)
 		b.position = Vector2(-500, -500)
 	# escadas vai-e-volta numa camada so: subindo o 1o lance e virando no patamar
-	p.position = Vector2(520, 1216)
+	p.position = Vector2(520, 1216 + SecaoFase6.Y0)
 	Input.action_press("right")
 	await quadros_fisica(20)
 	Input.action_release("right")
 	await shot("22y_fase6_lance")
-	p.position = Vector2(600, 1136)
+	p.position = Vector2(600, 1136 + SecaoFase6.Y0)
 	Input.action_press("left")
 	await quadros_fisica(30)
 	Input.action_release("left")
 	await shot("22z_fase6_virada_patamar")
-	p.position = Vector2(592, 976)  # em cima da pedra 1
+	p.position = Vector2(592, 976 + SecaoFase6.Y0)  # em cima da pedra 1
 	await quadros_fisica(15)
 	await shot("23a_fase6_pedra_tremendo")
-	p.position = Vector2(520, 256)
+	p.position = Vector2(520, 256 + SecaoFase6.Y0)
 	await quadros_fisica(40)
 	await shot("23a1_fase6_topo_tapete")
 

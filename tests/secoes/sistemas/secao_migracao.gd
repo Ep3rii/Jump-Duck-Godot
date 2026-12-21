@@ -16,16 +16,17 @@ func rodar() -> void:
 func _recordes_das_fases_refeitas() -> void:
 	print("-- save antigo: recordes das fases refeitas")
 	var rec := {"score": 80, "stars": 2, "time": 50.0}
-	# versao 12 refez a sala do trono (fase5); a 11 o corredor do rei (fase4); a 10 o caminho ate o jacare (fase3); a 9 refez o brejo (fase2); a 8 refez o
+	# versao 13 refez a escadaria (fase6); a 12 refez a sala do trono (fase5); a 11 o corredor do rei (fase4); a 10 o caminho ate o jacare (fase3); a 9 refez o brejo (fase2); a 8 refez o
 	# caminho (fase1); a 7 encurtou a fazenda (tutorial); a 6 refez o jacare (fase3), o poco (fase8) e o topo; a 5 refez
 	# tudo menos o brejo (fase2); a 4 ja tinha refeito o brejo
-	for caso in [[11, ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase_final"], ["fase5"]],
+	for caso in [[12, ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase5", "fase_final"], ["fase6"]],
+			[11, ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase_final"], ["fase5"]],
 			[10, ["tutorial", "fase1", "fase2", "fase3", "fase_final"], ["fase4", "fase5"]],
 			[9, ["tutorial", "fase1", "fase2", "fase_final"], ["fase3", "fase4", "fase5"]],
 			[8, ["tutorial", "fase1", "fase_final"], ["fase2", "fase4", "fase5"]],
 			[7, ["tutorial", "fase_final"], ["fase1", "fase2", "fase4", "fase5"]],
 			[6, ["fase_final"], ["tutorial", "fase1", "fase2", "fase4", "fase5"]],
-			[5, ["fase6", "fase7"], ["fase1", "fase2", "fase4", "fase5", "fase_final"]],
+			[5, ["fase7"], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase_final"]],
 			[4, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[3, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[1, [], ["fase1", "fase2", "fase4", "fase5", "fase_final", "fase6", "fase7"]]]:

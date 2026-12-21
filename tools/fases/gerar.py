@@ -1,12 +1,12 @@
 """Gerador de cenas de fase (.tscn) a partir de um mapa montado em codigo.
 
-As fases da torre feitas por codigo (Fase 7 = fase6, Fase 8 = fase7, Fase 9 = fase8 e Fase 10 =
-fase_final) saem daqui; as Fases 5 e 6 (fase4 e fase5) tem gerador proprio, corredor_longo.py e
-trono_longo.py, que usam estas mesmas pecas. O mapa de tiles e montado com funcoes (chao,
+As fases da torre feitas por codigo (Fase 8 = fase7, Fase 9 = fase8 e Fase 10 = fase_final) saem
+daqui; as Fases 5, 6 e 7 (fase4 a fase6) tem gerador proprio, corredor_longo.py, trono_longo.py e
+escadaria_longa.py, que usam estas mesmas pecas. O mapa de tiles e montado com funcoes (chao,
 degraus, escadas, lances finos, tapete) e os objetos sao listados com posicao em px do mundo. Assim da
 para mexer no desenho da fase e gerar de novo, sem editar o tile_map_data (base64) na mao.
 
-Uso: python tools/fases/gerar.py <fase6|fase7|fase8|fase_final|todas>
+Uso: python tools/fases/gerar.py <fase7|fase8|fase_final|todas>
 Sem argumento so mostra o uso e a previa ascii (nao grava nada).
 Grava scenes/<fase>.tscn (o Godot reimporta ao abrir; rode o --import nos testes).
 
