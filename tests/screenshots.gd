@@ -191,19 +191,18 @@ func _run() -> void:
 		e.set_physics_process(false)
 	for spot in [[Vector2(360, 304), "08_tutorial_pulo_duplo"], [Vector2(740, 176), "09_tutorial_penhasco_degraus"],
 			[Vector2(880, 304), "10_tutorial_feno"], [Vector2(1400, 278), "10b_tutorial_laguinho"],
-			[Vector2(1700, 272), "11_tutorial_raposa"], [Vector2(2030, 220), "11b_tutorial_degraus_sobe"],
-			[Vector2(2470, 272), "11c_tutorial_caixa_murinho"], [Vector2(2680, 256), "11d_tutorial_caixa_paredao"],
-			[Vector2(2964, 272), "11e_tutorial_cercado_raposa"], [Vector2(3376, 256), "11f_tutorial_flor_alta"],
-			[Vector2(3560, 272), "11g_tutorial_duas_caixas"], [Vector2(3960, 272), "11h_tutorial_aguia"],
-			[Vector2(4900, 272), "12_tutorial_saida"]]:
+			[Vector2(1700, 272), "11_tutorial_raposa"],
+			[Vector2(1958, 272), "11c_tutorial_caixa_murinho"], [Vector2(2168, 256), "11d_tutorial_caixa_paredao"],
+			[Vector2(2452, 272), "11e_tutorial_cercado_raposa"], [Vector2(2840, 272), "11h_tutorial_aguia"],
+			[Vector2(3172, 272), "12_tutorial_saida"]]:
 		p.position = spot[0]
 		await frames(45)
 		await shot(spot[1])
 	# pato carregando a caixa por cima do murinho
 	var cx := get_tree().current_scene.get_node("Itens/Caixa2")
-	p.position = Vector2(2500, 272)
+	p.position = Vector2(1988, 272)
 	p.corpo.xscale = 1
-	cx.position = Vector2(2514, 272)
+	cx.position = Vector2(2002, 272)
 	await quadros_fisica(2)
 	cx.pick_up(p)
 	p.corpo.carrying = cx

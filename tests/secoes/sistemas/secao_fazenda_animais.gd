@@ -32,8 +32,8 @@ func _vaca_conversa() -> void:
 		e.set_physics_process(false)
 		e.position = Vector2(-500, -500)
 	var bichos := arvore.get_nodes_in_group("falante")
-	verifica.check(bichos.size() == 6 and bichos.all(func(b): return b.falas.size() >= 2),
-		"tutorial com 6 animais, cada um com falas (%d)" % bichos.size())
+	verifica.check(bichos.size() == 5 and bichos.all(func(b): return b.falas.size() >= 2),
+		"tutorial com 5 animais, cada um com falas (%d)" % bichos.size())
 	var plantas := arvore.get_nodes_in_group("sombra_cenario").size()
 	verifica.check(mundo.node("Decoracao/Repolho1") != null and mundo.node("Decoracao/Espantalho1") != null, "plantacoes e espantalho na fazenda")
 	_vaca = mundo.node("Animais/Vaca")

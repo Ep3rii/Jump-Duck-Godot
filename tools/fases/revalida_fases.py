@@ -59,22 +59,13 @@ def tutorial(erros):
         ("paredao do feno (4 bl) sem o feno", (950, 304), (976, 240, 1200), [], False),
         ("paredao do feno de cima do feno (x 968)", (968, 288), (976, 240, 1200), [caixa(968, 304)], True),
         # caixa 2 levada por cima do murinho (2 blocos): o duplo sobe 2 blocos com a caixa no colo
-        ("murinho de 2 (colunas 158-159) com a caixa no colo", (2470, 272), (2528, 240, 2558), [], True),
-        # paredao de 4 (coluna 168, topo 208)
-        ("paredao de 4 (coluna 168) sem caixa", (2660, 272), (2688, 208, 2800), [], False),
-        ("paredao de 4 de cima da caixa 2 (x 2680)", (2680, 256), (2688, 208, 2800), [caixa(2680, 272)], True),
-        # laje da flor alta (colunas 212-213, topo 208): de cima da caixa 4
-        ("laje da flor alta do chao", (3376, 272), (3392, 208, 3424), [], False),
-        ("laje da flor alta de cima da caixa (x 3376)", (3376, 256), (3392, 208, 3424), [caixa(3376, 272)], True),
-        # paredao de 5 (coluna 226, topo 192): duas caixas empilhadas
-        ("paredao de 5 (coluna 226) com uma caixa", (3606, 256), (3616, 192, 3720), [caixa(3606, 272)], False),
-        ("paredao de 5 de cima de duas caixas", (3606, 240), (3616, 192, 3720),
-         [caixa(3606, 272), caixa(3606, 256)], True),
+        ("murinho de 2 (colunas 126-127) com a caixa no colo", (1958, 272), (2016, 240, 2046), [], True),
+        # paredao de 4 (coluna 136, topo 208)
+        ("paredao de 4 (coluna 136) sem caixa", (2148, 272), (2176, 208, 2288), [], False),
+        ("paredao de 4 de cima da caixa 2 (x 2168)", (2168, 256), (2176, 208, 2288), [caixa(2168, 272)], True),
         # cercado da raposa 2 (2 abaixo): volta com o duplo
-        ("sair do cercado da raposa 2 (sobe 2)", (3180, 304), (3200, 272, 3300), [], True),
-        # lombadas
-        ("lombada de 2 (coluna 258)", (4110, 272), (4128, 240, 4190), [], True),
-        ("lombada de 3 com flor (coluna 280)", (4460, 272), (4480, 224, 4535), [], True),
+        ("sair do cercado da raposa 2 (sobe 2)", (2668, 304), (2688, 272, 2788), [], True),
+        ("lombada de 3 com flor (coluna 186)", (2956, 272), (2976, 224, 3031), [], True),
     ]
     deu = confere_passagens(m, passagens, erros)
     for (p, x, y, rot) in deu:

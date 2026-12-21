@@ -78,7 +78,7 @@ def _confere_falas(erros):
 
 def _confere_degraus(cells, erros):
     # degraus: subir mais de 3 blocos (o pulo duplo sobe 60 px) so com caixa
-    subida_ajuda = {168: "caixa", 226: "duas caixas", 92: "sai do lago"}
+    subida_ajuda = {136: "caixa", 92: "sai do lago"}
     # descidas: o player.gd marca o inicio da queda no APICE do pulo, entao quem pula
     # da borda cai a altura do degrau + PULO_APICE; precisa ficar abaixo de QUEDA_DANO
     queda_ajuda = {84: "lago"}

@@ -42,10 +42,10 @@ func _carrega_a_fazenda() -> void:
 	Game.play_level(0)
 	await mundo.wait_level()
 	verifica.check(Game.estado.current_level_name == "tutorial", "JOGAR comeca pelo tutorial")
-	verifica.check(Game.partida.total_collectibles == 7, "fazenda longa com 7 flores (veio %d)" % Game.partida.total_collectibles)
-	verifica.check(Game.sala.room_width >= 5000, "fazenda bem mais longa (%d px)" % Game.sala.room_width)
+	verifica.check(Game.partida.total_collectibles == 6, "fazenda com 6 flores (veio %d)" % Game.partida.total_collectibles)
+	verifica.check(Game.sala.room_width == 3392, "fazenda um terco mais curta que os 5120 de antes (%d px)" % Game.sala.room_width)
 	var placas := arvore.get_nodes_in_group("dica")
-	verifica.check(placas.size() == 10, "poucas placas: 2 de historia e 1 por mecanica nova (%d)" % placas.size())
+	verifica.check(placas.size() == 2, "so as 2 placas de historia, nenhuma de instrucao (%d)" % placas.size())
 	var de_historia := placas.filter(func(d): return "REI GAVIÃO" in d.texto or "FAZENDA" in d.texto)
 	verifica.check(de_historia.size() >= 2, "algumas placas contam a historia (%d)" % de_historia.size())
 	verifica.check(placas.all(func(d): return not ("CHAVE" in d.texto or "PORTA" in d.texto)),
@@ -57,6 +57,21 @@ func _carrega_a_fazenda() -> void:
 		if sp.ends_with("placa.tscn") or sp.ends_with("porta.tscn") or sp.ends_with("chave.tscn"):
 			sem_torre = false
 	verifica.check(sem_torre, "fazenda sem placa de pressao, porta ou chave")
+	var placas_do_jogo := {}
+	for fase: Dictionary in Game.fases.lista.slice(1):
+		placas_do_jogo[fase["id"]] = _placas_da_cena(fase["id"])
+	verifica.check(placas_do_jogo.values().reduce(func(a, b): return a + b) <= 3,
+		"no maximo 3 placas nas outras nove fases (%s)" % [placas_do_jogo])
+
+
+func _placas_da_cena(id: String) -> int:
+	var estado: SceneState = load("res://scenes/%s.tscn" % id).get_state()
+	var placas := 0
+	for i in estado.get_node_count():
+		var cena := estado.get_node_instance(i)
+		if cena != null and cena.resource_path.ends_with("dica.tscn"):
+			placas += 1
+	return placas
 
 
 func _pecas_na_escala_do_pato() -> void:

@@ -12,17 +12,15 @@ const SAVE_DE_TESTE := "user://teste_softlocks.cfg"
 const CAIXAS_PERDIDAS := {
 	"tutorial": [["Feno1", Vector2(1000, 240), Vector2(930, 304)],
 		["Feno1", Vector2(970, 240), Vector2(930, 304)],
-		["Caixa2", Vector2(2720, 208), Vector2(2640, 272)],
-		["Caixa4", Vector2(3640, 192), Vector2(3560, 272)],
-		["Caixa5", Vector2(3408, 208), Vector2(3560, 272)]],
+		["Caixa2", Vector2(2208, 208), Vector2(2128, 272)],
+		["Caixa2", Vector2(1400, 308), Vector2(2128, 272)]],
 	"fase2": [["Caixa1", Vector2(385, 308), Vector2(480, 304)],
 		["Caixa1", Vector2(840, 240), Vector2(480, 304)]],
 	"fase4": [["Caixa1", Vector2(1640, 240), Vector2(1128, 240)]],
 }
 ## fase -> lugares em que a caixa ainda serve: a guarda nao pode mexer nela.
 const CAIXAS_EM_USO := {
-	"tutorial": [["Feno1", Vector2(968, 304), Vector2(930, 304)], ["Caixa2", Vector2(2680, 272), Vector2(2640, 272)],
-		["Caixa4", Vector2(3592, 272), Vector2(3560, 272)]],
+	"tutorial": [["Feno1", Vector2(968, 304), Vector2(930, 304)], ["Caixa2", Vector2(2168, 272), Vector2(2128, 272)]],
 	"fase2": [["Caixa1", Vector2(520, 304), Vector2(480, 304)]],
 	"fase4": [["Caixa1", Vector2(1480, 240), Vector2(1400, 240)]],
 }

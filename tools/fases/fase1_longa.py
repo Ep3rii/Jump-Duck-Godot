@@ -1,15 +1,13 @@
 """Fase 1 longa (A FAZENDA, scenes/tutorial.tscn): monta a fase inteira a partir deste script.
 
-A fase ensina, em secoes curtas com um mini desafio cada (placa so na PRIMEIRA vez de cada
-mecanica nova; pedido 2026-11-28d):
-  movimento do pato  andar e pular o murinho, pulo duplo, olhar (CIMA/BAIXO), queda alta x
-                     descer pelos degraus, laguinho raso (nadar e mergulhar), pisar na raposa,
-                     subir os degraus de pulo duplo (sem escalada: pedido 2026-12-13);
-  caixas             empurrar o feno ate o paredao, carregar a caixa por cima do murinho e
-                     pousar, arremessar a caixa na raposa (no cercado), caixa para alcancar a
-                     flor alta, empilhar duas caixas (arremessando uma em cima da outra);
-  inimigos leves     raposas e uma aguia (com caixa por perto), depois do aprendizado.
-Sem placa de pressao, porta nem chave (isso fica so na torre).
+A fase ensina pelo relevo, uma licao por trecho e sem placa de instrucao (pedido 2026-12-21; so as 2
+placas de historia e os bichos, que falam com quem quiser):
+  movimento do pato  andar e pular o murinho, pulo duplo, descer o penhasco pelos degraus, laguinho
+                     raso, pisar na raposa;
+  caixas             empurrar o feno ate o paredao, carregar a caixa por cima do murinho ate o outro
+                     paredao, arremessar na raposa do cercado;
+  fim                uma aguia (com caixa por perto) e a lombada da ultima flor.
+Empilhar caixas ficou para uma fase seguinte. Sem placa de pressao, porta nem chave (so na torre).
 
 O comeco (colunas 0..75: moinho, murinho, pulo duplo, escada, penhasco com degraus, feno e
 paredao) e copiado do Terreno que ja esta na cena, menos as celulas de TIRA_COPIA (murinho e

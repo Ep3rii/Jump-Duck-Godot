@@ -40,7 +40,6 @@ def _terreno_e_tapetes(f, m, Y):
 
 def _objetos(f, Y):
     f.add("player", 72, Y)
-    f.add("dica", meio(8), Y, texto="A SALA DO TRONO DO REI GAVIÃO.|SILÊNCIO... ELE ESTÁ POR PERTO!")
     f.add("gaviaozinho", meio(23), 128)
     f.add("flor", meio(25), px(F - 2))
     # pedra que cai 1 bloco acima do chao (a 32 px pediria o pulo duplo com o pulo novo)

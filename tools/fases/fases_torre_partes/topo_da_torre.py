@@ -75,7 +75,6 @@ def _ameias(f):
 def _objetos_do_corredor(f, Y):
     f.add("porta", px(CASINHA_ATE), Y, nome="PortaCasinha", abre_com_sinal=False)
     f.add("player", meio(CASINHA_ATE), Y)
-    f.add("dica", meio(10), Y, texto="O TOPO DA TORRE!|O REI GAVIÃO ESPERA NA ARENA!")
     f.add("gaviaozinho", meio(21), 88)
     f.add("gaviaozinho", meio(33), 104)
     f.add("checkpoint", meio(38), Y)
