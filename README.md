@@ -71,6 +71,9 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
   para fora do mapa volta ao lugar inicial.
 - **Placa de pressão:** fica apertada com o pato ou uma caixa em cima e liga seus `alvos`
   (portas e plataformas móveis).
+- **HUD discreto:** os corações ficam sempre (e tremem 1 px ao perder vida, se o TREMOR estiver
+  ligado); o contador de flores some depois de 4 s e volta ao pegar uma flor, com o pato parado ou
+  na pausa. A pena dourada mostra uma faixa com as penas de todas as fases (`faixa_pena_ui.gd`).
 - **Chave e porta trancada:** a chave vai para o bolso (aparece no HUD, embaixo dos corações);
   encostar numa porta com fechadura gasta 1 chave e abre a porta para sempre.
 - **Chave dourada do Rei:** cai na Sala do Trono depois do duelo, fica no save e é a única que

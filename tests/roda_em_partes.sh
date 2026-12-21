@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.." || exit 2
 GODOT="${GODOT:-/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe}"
 PASTA="$(mktemp -d)"
 PARTES=("--so=base" "--so=tutorial --ate=fase1" "--so=fase2 --ate=fase3" "--so=fase4 --ate=fase5"
-  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som")
+  "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som" "--so=hud")
 
 roda_parte() {
   local i="$1" args="$2"

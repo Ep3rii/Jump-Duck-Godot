@@ -21,6 +21,7 @@ const ESCURO_LEVE := 0.25
 var relogio_ms: Callable = Callable(Time, "get_ticks_msec")
 var pincel: PincelUi
 var hud: HudUi
+var faixa_pena: FaixaPenaUi
 var legenda: LegendaUi
 var menus: MenusUi
 
@@ -35,7 +36,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_criar_escurecer()
 	pincel = PincelUi.new(self)
-	hud = HudUi.new(self, pincel, Game.partida, Game.progresso, Game.estado)
+	hud = HudUi.new(self, pincel, Game.partida, Game.progresso, Game.estado, _pato_parado,
+		func() -> bool: return Game.config.tremor_camera)
+	faixa_pena = FaixaPenaUi.new(self, pincel, Game.progresso, Game.fases)
 	legenda = LegendaUi.new(self, Game.legendas, _tema_da_caixa)
 	menus = MenusUi.new(self, pincel, Game.estado, Game.layout_menus)
 	menus.ligar_telas(self, Game.partida, Game.progresso, Game.fases, Game.config,
@@ -63,6 +66,12 @@ func _desenhar_escurecer() -> void:
 		_escurecer.draw_rect(Rect2(Vector2.ZERO, Vector2(TelaJanela.TELA)), Color(CoresUi.COL_ESCURO, _escuro))
 
 
+## O contador de flores volta quando o pato para (HudFloresUi).
+func _pato_parado() -> bool:
+	var pato := get_tree().get_first_node_in_group("player") as Player
+	return pato != null and pato.corpo.move == 0 and pato.corpo.spdv == 0.0
+
+
 func _tema_da_caixa() -> int:
 	return MolduraCaixa.tema_da_cena(get_tree())
 
@@ -74,10 +83,12 @@ func _draw() -> void:
 	if state != _estado_antes:
 		_estado_antes = state
 		_estado_ms = now
+	faixa_pena.atualiza(now, state == "playing")
 	if _mostra_hud(state):
 		hud.desenha(int(tela.x), int(tela.y), now)
 	if Game.estado.in_level and state == "playing":
 		legenda.desenha(tela, now)
+		faixa_pena.desenha(int(tela.x))
 	_ajusta_escuro(state)
 	if state == "playing" or state == "cutscene":
 		return
