@@ -26,7 +26,7 @@ mudou na reforma (ver "Reforma da torre").
 |---|---|---|---|---|
 | — | Cutscene inicial (`scenes/cutscene_inicial.tscn`) | Fazenda, de manhã | o pato dá uma flor à Pata; o Rei Gavião a leva para a torre (~38 s, pode pular) | — |
 | 1 | **A FAZENDA** (`scenes/tutorial.tscn`) | Fazenda (3264 px desde 21/12/2026) | movimento (andar, pulo, pulo duplo, descer por degraus, nadar) e caixas (empurrar o feno, carregar por cima do murinho, caixa + pulo duplo, arremessar); 6 flores; só 2 placas, de história | raposas |
-| 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (7040 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, plataformas móveis (na horizontal e na vertical), uma caixa e depois duas empilhadas | raposas e cobras |
+| 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (9696 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, **carroça** que vira degrau, **toca das raposas** e árvore oca, plataformas móveis, **tábuas que balançam**, uma caixa e depois duas empilhadas, **lama funda** | 10 raposas e 3 cobras |
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (9088 px desde 21/12/2026) | nado e fôlego, troncos, raízes de mangue, **bolhas de ar**, palafitas e tábuas podres, **canoa a remo**, portão com chave, caixa boiando, canal em penumbra | 9 jacarés, 2 cobras |
 | 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (9280 px desde 21/12/2026) | rastros, **caçada nos juncos**, aqueduto em dois níveis, travessia com emboscada e **estacada**, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras, 3 jacarés dormindo + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria com porão, biblioteca em andares, salão dos lustres e antecâmara (6400 x 720 px) | duas chaves, **estantes que deslizam**, caixas empilhadas, **lustres que balançam**, **alavanca**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
@@ -129,7 +129,10 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   **1 coração**, sempre com 1 s de aviso (bolhas e tronco tremendo), e nunca ataca as ilhas; **chuva mais
   forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
 - **Duração (decisão do dono, 21/12/2026):** todas as fases devem durar 5 minutos, menos a Fase 1, que
-  continua curta. Uma por vez: 3 a 7 prontas; faltam 2, 8, 9 e 10.
+  continua curta. Uma por vez: 2 a 7 prontas; faltam 8, 9 e 10.
+- **Fase 2 alongada em 21/12/2026** (mesmo gerador, `caminho_longo.py`): a carroça da ladeira, a toca das
+  raposas com a árvore oca, as tábuas que balançam e a lama funda. Decidido pelo dono: a lama **só
+  atrasa** e a toca é **clara**. O robô leva 2min44 (antes, 1min48).
 - **Fase 3 alongada em 21/12/2026** (mesmo gerador, `brejo_longo.py`): o túnel das bolhas, a canoa e o
   portão da aldeia e o braço fundo do canal. Decidido pelo dono: a canoa vai **a remo** e fica onde o
   pato a deixar. O robô leva 3min05 (antes, 2min05).

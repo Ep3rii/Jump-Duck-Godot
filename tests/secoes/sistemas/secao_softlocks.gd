@@ -14,10 +14,10 @@ const CAIXAS_PERDIDAS := {
 		["Feno1", Vector2(970, 240), Vector2(930, 304)],
 		["Caixa2", Vector2(2208, 208), Vector2(2128, 272)],
 		["Caixa2", Vector2(1400, 308), Vector2(2128, 272)]],
-	"fase1": [["Caixa1", Vector2(3384, 272), Vector2(3300, 336)],
-		["Caixa1", Vector2(2900, 400), Vector2(3000, 400)],
-		["Caixa2", Vector2(5960, 416), Vector2(5700, 496)],
-		["Caixa3", Vector2(5300, 448), Vector2(5700, 496)]],
+	"fase1": [["Caixa1", Vector2(5016, 272), Vector2(4932, 336)],
+		["Caixa1", Vector2(4744, 512), Vector2(4932, 336)],
+		["Caixa2", Vector2(8040, 416), Vector2(7780, 496)],
+		["Caixa3", Vector2(7380, 448), Vector2(7780, 496)]],
 	"fase2": [["Caixa1", Vector2(5212, 436), Vector2(5704, 416)],
 		["Caixa1", Vector2(5872, 368), Vector2(5704, 416)]],
 	"fase3": [["Caixa1", Vector2(4208, 48), Vector2(4000, 112)],
@@ -31,7 +31,7 @@ const CAIXAS_PERDIDAS := {
 ## fase -> lugares em que a caixa ainda serve: a guarda nao pode mexer nela.
 const CAIXAS_EM_USO := {
 	"tutorial": [["Feno1", Vector2(968, 304), Vector2(930, 304)], ["Caixa2", Vector2(2168, 272), Vector2(2128, 272)]],
-	"fase1": [["Caixa1", Vector2(3352, 336), Vector2(3300, 336)], ["Caixa3", Vector2(5912, 496), Vector2(5700, 496)]],
+	"fase1": [["Caixa1", Vector2(4984, 336), Vector2(4932, 336)], ["Caixa3", Vector2(7992, 496), Vector2(7780, 496)]],
 	"fase2": [["Caixa1", Vector2(5840, 436), Vector2(5704, 416)]],
 	"fase3": [["Caixa1", Vector2(4100, 112), Vector2(4000, 112)], ["Caixa1", Vector2(3980, 240), Vector2(4000, 112)]],
 	"fase4": [["Caixa1", Vector2(6088, 544), Vector2(6040, 544)], ["CaixaGrade", Vector2(4832, 544), Vector2(5700, 544)]],

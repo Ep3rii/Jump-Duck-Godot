@@ -5,8 +5,10 @@ extends Node2D
 ## de ferro e uma plataforma solida que balanca como pendulo e leva quem esta em cima. Decisao do
 ## dono: so plataforma, nunca machuca (quem erra o pulo cai no fosso, que ja custa 1 coracao).
 ## Origem = ponto de pendura no teto; o aro fica 'comprimento' px abaixo, sempre na horizontal.
+## Na ponte quebrada (fase 2, 2026-12-21) a mesma peca e uma tabua pendurada por cordas (aparencia).
 ## Arte: lustre.png (16 quadros de 48x24, topo do aro na linha TOPO_ARO) e lustre_elo.png (elos
-## de 4x4), de tools/arte/revisao_49_corredor.py.
+## de 4x4), de tools/arte/revisao_49_corredor.py;
+## balanco_ponte.png e corda_elo.png, nas mesmas medidas, de revisao_56_caminho.py.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
@@ -19,6 +21,14 @@ const ELO := 4.0
 const ELO_PASSO := 3.0  # px entre os elos ao longo da corrente
 const PONTA_DA_CORRENTE := 22.0  # px do meio do aro ate onde cada corrente prende
 
+## Aparencia -> [arte da peca, arte do elo, som do passo].
+const PECAS := {"lustre": ["lustre", "lustre_elo", "pedra"], "ponte": ["balanco_ponte", "corda_elo", "madeira"]}
+
+## So muda o desenho e o som: aro de ferro ou tabua da ponte.
+@export_enum("lustre", "ponte") var aparencia := "lustre":
+	set(v):
+		aparencia = v
+		queue_redraw()
 ## Do ponto de pendura ate o topo do aro (px).
 @export var comprimento := 128.0:
 	set(v):
@@ -58,7 +68,7 @@ func get_rect() -> Rect2:
 
 ## Som do passo do pato em cima (contrato de PassosPato).
 func som_do_chao() -> String:
-	return "pedra"
+	return PECAS[aparencia][2]
 
 
 func _physics_process(_delta: float) -> void:
@@ -81,8 +91,9 @@ func _draw() -> void:
 		_aro = deslocamento_do_aro(0)
 	for lado in [-1.0, 1.0]:
 		_desenha_corrente(_aro + Vector2(lado * PONTA_DA_CORRENTE, 0.0))
-	if Sprites.has_art("lustre"):
-		Sprites.draw_art(self, "lustre", _aro.x - LARGURA * 0.5, _aro.y - TOPO_ARO, int(_quadro_arte), QUADROS)
+	var arte: String = PECAS[aparencia][0]
+	if Sprites.has_art(arte):
+		Sprites.draw_art(self, arte, _aro.x - LARGURA * 0.5, _aro.y - TOPO_ARO, int(_quadro_arte), QUADROS)
 	else:
 		draw_rect(Rect2(_aro.x - LARGURA * 0.5, _aro.y, LARGURA, ALTURA_ARO), Color(0.35, 0.41, 0.53))
 
@@ -90,10 +101,11 @@ func _draw() -> void:
 ## Elos de 4x4 da origem ate 'ponta', em pixel inteiro (sem girar a arte), alternando de frente e
 ## de lado como uma corrente.
 func _desenha_corrente(ponta: Vector2) -> void:
-	if not Sprites.has_art("lustre_elo"):
+	var arte: String = PECAS[aparencia][1]
+	if not Sprites.has_art(arte):
 		draw_line(Vector2.ZERO, ponta, Color(0.1, 0.1, 0.15))
 		return
 	var elos := int(ponta.length() / ELO_PASSO)
 	for i in elos:
 		var centro := (ponta * (float(i) / maxf(elos, 1))).round()
-		Sprites.draw_art(self, "lustre_elo", centro.x - ELO * 0.5, centro.y - ELO * 0.5, i % 2, 2)
+		Sprites.draw_art(self, arte, centro.x - ELO * 0.5, centro.y - ELO * 0.5, i % 2, 2)

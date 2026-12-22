@@ -29,8 +29,8 @@ def _marcas():
     for letra, lista in (("b", CAIXAS), ("C", CHECKPOINTS)):
         for _, coluna in lista:
             _marca(marcas, letra, coluna)
-    for _, cena, coluna in INIMIGOS:
-        _marca(marcas, cena[0].upper(), coluna)
+    for _, cena, coluna, altura in INIMIGOS:
+        _marca(marcas, cena[0].upper(), coluna, altura)
     for animal in ANIMAIS:
         _marca(marcas, "a", animal[2])
     return marcas

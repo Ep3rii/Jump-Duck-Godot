@@ -1,17 +1,21 @@
 """O texto inteiro de scenes/fase1.tscn a partir das tabelas (o chao umido, a lama e a estrada do
 comeco entram depois, por mescla_fim)."""
 import cena_util as cu
+from caminho_longo_partes.novidades import CENAS_NOVAS, poe_novidades
 from caminho_longo_partes.objetos import (ANIMAIS, CAIXAS, CHECKPOINTS, DECORACAO, FLORES, INIMIGOS,
                                           PLAYER, SAIDA, VIDAS)
 from caminho_longo_partes.relevo import (COLS, LAGOS, PLATAFORMAS, ROWS, T, altura_em, linha, pe)
+from caminho_longo_partes.terreno import monta_fundo_da_toca
 from fase1_longa_partes.texto_cena import Cena, fmt, pos, uids_atuais
 
 CENAS = ("block", "decoracao", "agua", "plataforma", "flor", "vida", "caixa", "checkpoint", "saida",
-         "raposa", "cobra", "animal", "player")
+         "raposa", "cobra", "animal", "player") + CENAS_NOVAS
 SCRIPTS = {"level": "nucleo/level", "fundo": "cenario/fundo/fundo_fase", "camera": "nucleo/camera"}
 GRAMA = "res://assets/tilesets/grama_solida.tres"
 FUNDO_DO_LAGO = 3  # blocos de agua
-VIRA_BREJO = (5600, 6500)  # px: entre estes x o fundo passa do campo para o brejo
+VIRA_BREJO = (7680, 8580)  # px: entre estes x o fundo passa do campo para o brejo
+Z_FUNDO_DA_TOCA = -985
+TOM_DA_TOCA = "Color(0.66, 0.6, 0.62, 1)"  # so um pouco mais escura: a toca e clara (decisao do dono)
 FUNDO_SOBE = 4  # blocos: os montes ficam entre a estrada (altura 0) e a ponte (altura 8 a 12)
 
 
@@ -47,6 +51,10 @@ def _level_e_moldura(c, head, celulas):
     _poe(c, "Moldura", "block", "ParedeEsq", -16, ROWS * T, [("tiles_h", ROWS + 8)])
     _poe(c, "Moldura", "block", "ParedeDir", COLS * T, ROWS * T, [("tiles_h", ROWS + 8)])
     _poe(c, "Moldura", "block", "Teto", 0, 0, [("tiles_w", COLS)])
+    c.no("FundoDaToca", "TileMapLayer", ".", props=[
+        ("modulate", TOM_DA_TOCA), ("z_index", Z_FUNDO_DA_TOCA),
+        ("tile_map_data", 'PackedByteArray("%s")' % cu.empacota(head, dict(sorted(monta_fundo_da_toca().items())))),
+        ("tile_set", _res("grama"))])
     ordenadas = dict(sorted(celulas.items()))
     c.no("Terreno", "TileMapLayer", ".", extra_cab=' groups=["solid_tiles"]',
          props=[("z_index", -800), ("tile_map_data", 'PackedByteArray("%s")' % cu.empacota(head, ordenadas)),
@@ -95,8 +103,8 @@ def _itens(c):
 
 def _personagens(c):
     _grupo(c, "Entidades", -600)
-    for nome, cena, coluna in INIMIGOS:
-        _poe(c, "Entidades", cena, nome, meio(coluna), _pe_na_coluna(coluna, None))
+    for nome, cena, coluna, altura in INIMIGOS:
+        _poe(c, "Entidades", cena, nome, meio(coluna), _pe_na_coluna(coluna, altura))
     _grupo(c, "Animais", -450)
     for nome, bicho, coluna, esquerda, falas in ANIMAIS:
         lista = ", ".join('"%s"' % f for f in falas)
@@ -116,6 +124,7 @@ def monta_cena(antiga, celulas):
     _level_e_moldura(c, head, celulas)
     _agua_e_decoracao(c)
     _mecanicas(c)
+    poe_novidades(c)
     _itens(c)
     _personagens(c)
     return "\n".join(c.linhas) + "\n"

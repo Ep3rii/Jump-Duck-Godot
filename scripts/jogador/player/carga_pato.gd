@@ -27,7 +27,7 @@ func _init(corpo: CorpoPato, colisao: ColisaoPato, arte: ArtePato, entrada: Entr
 	_levantar = levantar
 
 
-## Andando contra uma caixa parada: anda mais devagar e a empurra.
+## Andando contra uma caixa parada (ou a carroca da fase 2): anda mais devagar e a empurra.
 func empurrar_caixas() -> void:
 	var pos := _corpo.posicao
 	var sonda := _colisao.mascara(pos.x + _corpo.spdh, pos.y)
@@ -35,6 +35,11 @@ func empurrar_caixas() -> void:
 		if caixa.corpo.state == "idle" and sonda.intersects(caixa.get_rect()):
 			_corpo.spdh = signf(_corpo.spdh) * PUSH_SPEED
 			caixa.push(_corpo.spdh)
+			_arte.empurrando = true
+	for carroca: Carroca in _listar_grupo.call(&"carroca"):
+		var passo := signf(_corpo.spdh) * PUSH_SPEED
+		if sonda.intersects(carroca.get_rect()) and carroca.empurrar(passo):
+			_corpo.spdh = passo
 			_arte.empurrando = true
 
 

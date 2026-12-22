@@ -13,9 +13,9 @@ TERRA = [(1, 3), (1, 5), (2, 5), (1, 3), (0, 5), (1, 3), (3, 5)]  # blocos de te
 # (o fundo de cada fase e o no Fundo da propria cena; aqui so o chao)
 FASES = {
     "tutorial": (False, ("terra", 186, 194), []),
-    # brejo inteiro a partir da coluna 390 (a lagoa), bem antes da ultima tela, que e igual
+    # brejo inteiro a partir da coluna 520 (a lagoa), bem antes da ultima tela, que e igual
     # ao comeco da fase2. Mescla curta: em 80 colunas sobravam blocos de lama enterrados na terra
-    "fase1": (True, ("brejo", 376, 390), []),
+    "fase1": (True, ("brejo", 506, 520), []),
     "fase2": (True, ("nenhum", 0, 0), []),
     # lajes: pedido 2026-12-13 (transicao da entrada da torre): sem lajes de pedra salpicadas na
     # lama; o fim do brejo e so lama (a mescla comeca depois da ultima coluna: fracao 0) e a fase4
@@ -29,7 +29,7 @@ FASES = {
 LAJES_SEGUINTE = {"fase3": ("fase4", 0.0)}
 # tipo "brejo": estrada do comeco (inteira antes de e0, some ate e1) e grama umida (comeca em
 # u0, inteira de u1 em diante); o brejo usa as colunas de FASES (b0, b1)
-MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (200, 330)}}
+MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (300, 460)}}
 UMIDA_TRES = "res://assets/tilesets/grama_umida_solida.tres"
 UMIDA_ID = "mescla_umida"
 BREJO_TRES = "res://assets/tilesets/brejo_solida.tres"

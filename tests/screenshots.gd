@@ -240,10 +240,10 @@ func _run() -> void:
 	await quadros_fisica(80)
 	await shot("15b_fase1_inicio")
 	p = get_tree().get_first_node_in_group("player") as Player
-	for spot in [[Vector2(300, 304), "16_fase1_raposa_buracos"], [Vector2(560, 288), "17_fase1_caixa_paredao"],
-			[Vector2(880, 224), "18_fase1_muro_caixa"], [Vector2(980, 208), "18b_fase1_descida_muro"],
-			[Vector2(1060, 272), "19_fase1_arremesso"], [Vector2(1440, 208), "20_fase1_meio_grama_umida"],
-			[Vector2(1900, 256), "20b_fase1_lama_brejo"], [Vector2(2300, 256), "21_fase1_fim_brejo"]]:
+	for spot in [[Vector2(440, 528), "16_fase1_raposa_buracos"], [Vector2(1650, 464), "17_fase1_carroca"],
+			[Vector2(4250, 448), "18_fase1_toca"], [Vector2(4750, 512), "18b_fase1_arvore_oca"],
+			[Vector2(6700, 384), "19_fase1_ponte_de_cordas"], [Vector2(7250, 384), "20_fase1_meio_grama_umida"],
+			[Vector2(8600, 528), "20b_fase1_lama_funda"], [Vector2(9450, 512), "21_fase1_fim_brejo"]]:
 		p.position = spot[0]
 		await frames(45)
 		await shot(spot[1])

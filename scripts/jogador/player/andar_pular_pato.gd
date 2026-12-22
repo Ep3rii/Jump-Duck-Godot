@@ -15,6 +15,10 @@ const JUMP_BUFFER_QUADROS := 6
 ## poeira dobra.
 const QUEDA_POUSO := 10.0
 const QUEDA_POUSO_FORTE := 40.0
+## Na lama funda (fase 2, decisao do dono: so atrasa) o pato anda na metade da velocidade e o pulo sai
+## mais fraco: sobe 19 px, o bastante para sair da poca de 1 bloco.
+const LAMA_ANDAR := 0.5
+const LAMA_PULO := 0.8
 ## Quadros entre os tufos de poeira correndo.
 const POEIRA_CORRENDO_QUADROS := 12
 
@@ -26,6 +30,7 @@ var _arte: ArtePato
 var _nado: NadoPato
 var _carga: CargaPato
 var _vento_em: Callable  # (mascara: Rect2) -> Vector2: soma das correntes de ar
+var _na_lama: Callable  # (mascara: Rect2) -> bool: o pe esta em lama funda?
 var _tocar_som: Callable  # (nome: String) -> void
 var _emitir_particulas: Callable  # (tipo: String, onde: Vector2, quantidade: int) -> void
 var _tomar_dano: Callable  # () -> void
@@ -41,11 +46,12 @@ func _init(corpo: CorpoPato, colisao: ColisaoPato, movimento: MovimentoPato,
 	_arte = arte
 
 
-func ligar(nado: NadoPato, carga: CargaPato, vento_em: Callable,
+func ligar(nado: NadoPato, carga: CargaPato, vento_em: Callable, na_lama: Callable,
 		tocar_som: Callable, emitir_particulas: Callable, tomar_dano: Callable) -> void:
 	_nado = nado
 	_carga = carga
 	_vento_em = vento_em
+	_na_lama = na_lama
 	_tocar_som = tocar_som
 	_emitir_particulas = emitir_particulas
 	_tomar_dano = tomar_dano
@@ -78,6 +84,8 @@ func passo() -> void:
 
 func _andar(vento_x: float) -> void:
 	var velocidade := CorpoPato.SPD_ANDANDO * (CorpoPato.PICO_ANDAR if _corpo.pico_restante > 0 else 1.0)
+	if _na_lama.call(_colisao.mascara_atual()):
+		velocidade *= LAMA_ANDAR
 	_corpo.spdh = _corpo.move * velocidade + vento_x
 	if _corpo.carrying == null and _corpo.move != 0 and _corpo.spdh != 0.0:
 		_carga.empurrar_caixas()
@@ -136,7 +144,7 @@ func _tratar_pulo() -> void:
 
 
 func _pular() -> void:
-	_corpo.spdv = CorpoPato.SPD_PULO
+	_corpo.spdv = CorpoPato.SPD_PULO * (LAMA_PULO if _na_lama.call(_colisao.mascara_atual()) else 1.0)
 	_corpo.pulos -= 1
 	_corpo.jump_buffer = 0
 	_tocar_som.call("jump")

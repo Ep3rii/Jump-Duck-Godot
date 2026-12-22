@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario/cabo_da_ponte.gd" id="1"]
+
+[node name="CaboDaPonte" type="Node2D"]
+script = ExtResource("1")

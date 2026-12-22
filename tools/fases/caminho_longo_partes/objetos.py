@@ -14,49 +14,60 @@ DECORACAO = [
     (ARVORE, 3, {}), (CERCA, 7, {"tiles_w": 4}), (MILHO, 16, {"tiles_w": 2}), (ARBUSTO, 26, {}),
     (CERCA, 40, {"tiles_w": 3}), (ARVORE, 57, {}), (ARBUSTO, 67, {}), (ESPANTALHO, 75, {"tiles_w": 1}),
     (ARVORE_JOVEM, 85, {}), (ARVORE, 94, {}),
+    # ladeira da carroca
+    (MILHO, 100, {"tiles_w": 2}), (CERCA, 107, {"tiles_w": 3}), (ARBUSTO, 121, {}), (TOCO, 130, {}), (ARVORE, 145, {}),
     # bosque: arvores juntas, cogumelos e tocos
-    (ARVORE, 99, {}), (COGUMELOS, 103, {}), (ARVORE, 106, {}), (ARBUSTO, 112, {}), (ARVORE, 118, {}),
-    (TOCO, 124, {}), (ARVORE, 127, {}), (COGUMELOS, 131, {}), (ARVORE_JOVEM, 134, {}),
-    (ARVORE, 156, {}), (ARBUSTO, 160, {}), (COGUMELOS, 168, {}), (ARVORE, 171, {}),
-    (ARVORE, 184, {}), (TOCO, 188, {}), (ARVORE_JOVEM, 193, {}), (ARBUSTO, 206, {}),
-    (ARVORE_JOVEM, 212, {}), (CERCA, 226, {"tiles_w": 5}),
+    (ARVORE, 154, {}), (COGUMELOS, 158, {}), (ARVORE, 161, {}), (ARBUSTO, 167, {}), (ARVORE, 173, {}),
+    (TOCO, 179, {}), (ARVORE, 182, {}), (COGUMELOS, 186, {}), (ARVORE_JOVEM, 189, {}),
+    (ARVORE, 211, {}), (ARBUSTO, 215, {}), (COGUMELOS, 223, {}), (ARVORE, 226, {}),
+    (ARVORE, 239, {}), (TOCO, 243, {}), (ARVORE_JOVEM, 248, {}),
+    (COGUMELOS, 260, {}), (COGUMELOS, 274, {}), (COGUMELOS, 288, {}), (TOCO, 294, {}), (ARBUSTO, 308, {}),
+    (ARVORE_JOVEM, 314, {}), (CERCA, 328, {"tiles_w": 5}),
     # ponte: o corrimao que ficou de pe
-    (CERCA, 249, {"tiles_w": 2}), (ARVORE_JOVEM, 262, {}), (JUNCO, 289, {}), (CERCA, 312, {"tiles_w": 4}),
+    (CERCA, 351, {"tiles_w": 2}), (ARVORE_JOVEM, 364, {}), (JUNCO, 391, {}), (CERCA, 414, {"tiles_w": 4}),
     # beira do brejo
-    (ARVORE_JOVEM, 319, {}), (JUNCO, 325, {}), (JUNCO, 330, {}), (TOCO, 334, {}), (TABOA, 341, {}),
-    (COGUMELOS, 345, {}), (ARVORE_MORTA, 351, {}), (TABOA, 359, {}), (ARVORE_MORTA, 374, {}),
-    (TOCO, 380, {}), (JUNCO, 387, {}), (TABOA, 389, {}), (TABOA, 399, {}), (ARVORE_MORTA, 403, {}),
-    (COGUMELOS, 411, {}), (JUNCO, 423, {}), (ARVORE_MORTA, 427, {}), (TABOA, 430, {}),
-    (MANGUE, 436, {"tiles_h": 3}),
+    (ARVORE_JOVEM, 449, {}), (JUNCO, 455, {}), (JUNCO, 460, {}), (TOCO, 464, {}), (TABOA, 471, {}),
+    (COGUMELOS, 475, {}), (ARVORE_MORTA, 481, {}), (TABOA, 489, {}), (ARVORE_MORTA, 504, {}),
+    (TOCO, 510, {}), (JUNCO, 517, {}), (TABOA, 519, {}), (TABOA, 529, {}), (ARVORE_MORTA, 533, {}),
+    (TABOA, 542, {}), (TOCO, 547, {}), (JUNCO, 559, {}), (TABOA, 561, {}), (JUNCO, 571, {}),
+    (COGUMELOS, 577, {}), (JUNCO, 589, {}), (ARVORE_MORTA, 593, {}), (TABOA, 596, {}),
+    (MANGUE, 602, {"tiles_h": 3}),
 ]
 # (no, coluna, altura ou None = chao)
 FLORES = [
     ("Flor1", 42, None),   # depois do segundo buraco
     ("Flor2", 68, 5),      # no atalho das lajes
-    ("Flor3", 131, 5),     # no caminho alto do vale
-    ("Flor4", 183, None),  # na clareira
-    ("Flor5", 188, 12),    # nas copas da clareira
-    ("Flor6", 263, None),  # no pilar mais alto da ponte
-    ("Flor7", 374, None),  # em cima do muro das duas caixas
-    ("Flor8", 408, None),  # atras da cobra 2
+    ("FlorCarroca", 125, 6),   # na laje da ladeira: pulando de cima da carroca
+    ("Flor3", 186, 5),     # no caminho alto do vale
+    ("Flor4", 238, None),  # na clareira
+    ("Flor5", 243, 12),    # nas copas da clareira
+    ("FlorToca", 254, 1),      # no nicho do andar de baixo da toca, para tras
+    ("Flor6", 365, None),  # no pilar mais alto da ponte
+    ("Flor7", 504, None),  # em cima do muro das duas caixas
+    ("Flor8", 574, None),  # atras da cobra 2
 ]
-VIDAS = [("Vida1", 161, None), ("Vida2", 384, None)]
-CHECKPOINTS = [("Checkpoint1", 91), ("Checkpoint2", 153), ("Checkpoint3", 221), ("Checkpoint4", 287),
-               ("Checkpoint5", 316), ("Checkpoint6", 401)]
-CAIXAS = [("Caixa1", 203), ("Caixa2", 357), ("Caixa3", 368)]
-# (no, cena, coluna)
+VIDAS = [("Vida1", 216, None), ("Vida2", 514, None)]
+CHECKPOINTS = [("Checkpoint1", 91), ("Checkpoint2", 208), ("CheckpointToca", 252), ("Checkpoint3", 323), ("Checkpoint4", 389),
+               ("Checkpoint5", 418), ("CheckpointPonte", 448), ("Checkpoint6", 531)]
+CAIXAS = [("Caixa1", 305), ("Caixa2", 487), ("Caixa3", 498)]
+# (no, cena, coluna, altura ou None = chao)
 INIMIGOS = [
-    ("Raposa1", "raposa", 29), ("Raposa2", "raposa", 54), ("Raposa3", "raposa", 74),
-    ("Raposa4", "raposa", 129), ("Raposa5", "raposa", 169), ("Raposa6", "raposa", 187),
-    ("Raposa7", "raposa", 251), ("Cobra1", "cobra", 349), ("Cobra2", "cobra", 406),
+    ("Raposa1", "raposa", 29, None), ("Raposa2", "raposa", 54, None), ("Raposa3", "raposa", 74, None),
+    ("Raposa4", "raposa", 184, None), ("Raposa5", "raposa", 224, None),
+    ("Raposa6", "raposa", 126, None),  # na ladeira: a carroca a derruba
+    ("Raposa7", "raposa", 353, None),
+    # uma em cada andar da toca
+    ("RaposaToca1", "raposa", 277, 9), ("RaposaToca2", "raposa", 280, 5), ("RaposaToca3", "raposa", 275, None),
+    ("Cobra1", "cobra", 479, None), ("Cobra2", "cobra", 572, None),
+    ("Cobra3", "cobra", 545, None),  # na ilha entre as lamas
 ]
 # (no, bicho, coluna, olha_esquerda, falas): so historia, nunca a solucao
 ANIMAIS = [
     ("Porco", "porco", 13, True,
      ["OINC! VAI MESMO ATRÁS|DO REI GAVIÃO?", "QUE CORAGEM! BOA SORTE,|PATO! OINC OINC!"]),
-    ("Ovelha", "ovelha", 225, True,
+    ("Ovelha", "ovelha", 327, True,
      ["BÉÉÉ... A PONTE CAIU|QUANDO ELE PASSOU.", "SÓ SOBROU O QUE O VENTO|AINDA BALANÇA..."]),
-    ("Vaca", "vaca", 322, True,
+    ("Vaca", "vaca", 452, True,
      ["MUUU... DAQUI PARA A FRENTE|O CHÃO VIRA BREJO", "CUIDE-SE NA LAMA,|PATO. MUUU!"]),
 ]
 PLAYER = (2 * T + 8, pe(0))
@@ -64,9 +75,9 @@ SAIDA = (COLS * T - 120, pe(1))
 
 # guardas de caixa (guardas_caixa.py): (no, caixas, alcance, lado). O alcance acaba onde a caixa
 # encosta no muro (muro - 8 + 1); em cima dele ela ja nao serve para quem ficou embaixo.
-_MURO_4, _MURO_5 = 210 * T, 370 * T
+_MURO_4, _MURO_5 = 312 * T, 500 * T
 GUARDAS = [
-    ("GuardaCaixa1", ["Caixa1"], (198 * T, 0, _MURO_4 - 7 - 198 * T, 576), (164 * T, 0, _MURO_4 - 164 * T, 576)),
-    ("GuardaCaixa2", ["Caixa2", "Caixa3"], (340 * T, 0, _MURO_5 - 7 - 340 * T, 576),
-     (312 * T, 0, _MURO_5 - 312 * T, 576)),
+    ("GuardaCaixa1", ["Caixa1"], (300 * T, 0, _MURO_4 - 7 - 300 * T, 576), (290 * T, 0, _MURO_4 - 290 * T, 576)),
+    ("GuardaCaixa2", ["Caixa2", "Caixa3"], (470 * T, 0, _MURO_5 - 7 - 470 * T, 576),
+     (447 * T, 0, _MURO_5 - 447 * T, 576)),
 ]

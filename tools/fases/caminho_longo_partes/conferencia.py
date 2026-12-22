@@ -3,13 +3,14 @@ quedas que nao machucam."""
 from alcance_pulo_partes.medidas import altura_simples
 from caminho_longo_partes.objetos import (ANIMAIS, CAIXAS, CHECKPOINTS, DECORACAO, FLORES, GUARDAS,
                                           INIMIGOS, VIDAS)
-from caminho_longo_partes.relevo import COLS, LAGOS, T, altura_em, linha
+from caminho_longo_partes.relevo import COLS, LAGOS, LAJES, T, altura_em, linha
 
 QUEDA_DANO = 96   # player/andar_pular_pato.gd FALL_DAMAGE_HEIGHT
 SOBE_DUPLO = 3
 MAX_DESCIDA = int((QUEDA_DANO - altura_simples() - 1) // T)
 # coluna do muro -> o que ajuda a subir mais de 3 blocos
-SUBIDA_COM_AJUDA = {150: "lajes sobre o laguinho", 210: "caixa", 370: "duas caixas"}
+SUBIDA_COM_AJUDA = {142: "carroca", 205: "lajes sobre o laguinho", 300: "prateleiras da arvore oca", 312: "caixa",
+                    500: "duas caixas"}
 
 
 def _em_pe():
@@ -18,7 +19,7 @@ def _em_pe():
         yield from lista
     for lista in (CAIXAS, CHECKPOINTS):
         yield from ((nome, coluna, None) for nome, coluna in lista)
-    yield from ((nome, coluna, None) for nome, _, coluna in INIMIGOS)
+    yield from ((nome, coluna, altura) for nome, _, coluna, altura in INIMIGOS)
     yield from ((a[0], a[2], None) for a in ANIMAIS)
     yield from (("decoracao tipo %d" % tipo, coluna, None) for tipo, coluna, _ in DECORACAO)
 
@@ -34,6 +35,11 @@ def _confere_apoio(celulas, erros):
             erros.append("%s fora do chao (coluna %d, linha %d)" % (nome, coluna, topo))
 
 
+def _laje_recebe(coluna, altura):
+    """Quem passa para esta coluna pisa numa laje quase da mesma altura (a boca da toca)?"""
+    return any(c0 <= coluna <= c1 and 0 <= altura - topo <= MAX_DESCIDA for c0, c1, topo in LAJES)
+
+
 def _confere_degraus(erros):
     lagos = {c for _, c0, c1, _, _ in LAGOS for c in range(c0 - 1, c1 + 2)}
     for coluna in range(COLS - 1):
@@ -42,7 +48,7 @@ def _confere_degraus(erros):
             continue
         if b - a > SOBE_DUPLO and coluna + 1 not in SUBIDA_COM_AJUDA:
             erros.append("degrau de %d blocos na coluna %d sem ajuda" % (b - a, coluna + 1))
-        if a - b > MAX_DESCIDA and coluna not in lagos:
+        if a - b > MAX_DESCIDA and coluna not in lagos and not _laje_recebe(coluna + 1, a):
             erros.append("queda de %d blocos na coluna %d" % (a - b, coluna + 1))
 
 

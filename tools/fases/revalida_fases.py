@@ -15,7 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from caminho_longo_partes.relevo import PLATAFORMAS, pe  # noqa: E402
+from caminho_longo_partes.relevo import ARVORE_OCA, BALANCOS, PLATAFORMAS, PRATELEIRAS, pe  # noqa: E402
 from jacare_longo_partes.relevo import ARENA_ANDOU  # noqa: E402
 from revalida_pulos_partes.alcanca import alcanca  # noqa: E402
 from revalida_pulos_partes.mundo import Mundo  # noqa: E402
@@ -87,21 +87,53 @@ def fase1(erros):
         x0, y0 = coluna * T + 24, pe(altura)
         x1, y1 = x0 + dx * T, y0 - sobe * T
         lig += [_lig((x0, y0), (x1, y1), nome), _lig((x1, y1), (x0, y0), nome + " volta")]
-    muro4, muro5 = 210 * T, 370 * T
+    muro4, muro5 = 312 * T, 500 * T
     chao4, chao5 = pe(12), pe(2)
     passagens = [
-        ("muro de 4 (coluna 210) sem caixa", (muro4 - 20, chao4), (muro4, pe(16), muro4 + 60), [], False),
+        ("muro de 4 (coluna 312) sem caixa", (muro4 - 20, chao4), (muro4, pe(16), muro4 + 60), [], False),
         ("muro de 4 de cima da caixa", (muro4 - 8, chao4 - 16), (muro4, pe(16), muro4 + 60),
          [caixa(muro4 - 8, chao4)], True),
-        ("muro de 5 (coluna 370) com uma caixa", (muro5 - 8, chao5 - 16), (muro5, pe(7), muro5 + 120),
+        ("muro de 5 (coluna 500) com uma caixa", (muro5 - 8, chao5 - 16), (muro5, pe(7), muro5 + 120),
          [caixa(muro5 - 8, chao5)], False),
         ("muro de 5 de cima de duas caixas", (muro5 - 8, chao5 - 32), (muro5, pe(7), muro5 + 120),
          [caixa(muro5 - 8, chao5), caixa(muro5 - 8, chao5 - 16)], True),
-        ("penhasco (coluna 150) direto do vale", (136 * T, pe(1)), (150 * T, pe(12), 163 * T), [], False),
+        ("penhasco (coluna 205) direto do vale", (191 * T, pe(1)), (205 * T, pe(12), 218 * T), [], False),
     ]
     for (p, x, y, rot) in confere_passagens(m, passagens, erros):
         lig.append(_lig(p, (x, y), rot))
-    return m, lig
+    return m, lig + _ladeira_da_carroca(m, erros) + _arvore_oca(m, erros) + _tabuas_que_balancam()
+
+
+def _ladeira_da_carroca(m, erros):
+    """A vala (colunas 132 a 141) so se passa de cima da carroca encostada; a flor, so com ela andando."""
+    fim_da_vala, fundo = 142 * T, pe(-2)
+    carroca = (fim_da_vala - 48.0, fundo - 32.0, 48.0, 32.0)
+    confere_passagens(m, [
+        ("vala (coluna 132) de margem a margem", (131 * T, pe(1)), (fim_da_vala, pe(3), 147 * T), [], False),
+        ("barranco da vala (coluna 142) sem a carroca", (fim_da_vala - 10, fundo), (fim_da_vala, pe(3), 147 * T), [], False),
+        ("barranco da vala de cima da carroca", (fim_da_vala - 20, fundo - 32), (fim_da_vala, pe(3), 147 * T), [carroca], True),
+        ("flor da ladeira a pe, do alto", (110 * T, pe(4)), (123 * T, pe(6), 127 * T), [], False),
+        ("flor da ladeira a pe, do degrau", (114 * T + 8, pe(3)), (123 * T, pe(6), 127 * T), [], False),
+        ("flor da ladeira do barranco", (142 * T + 8, pe(3)), (123 * T, pe(6), 127 * T), [carroca], False),
+    ], erros)
+    return [_lig((137 * T, fundo), (145 * T, pe(3)), "carroca")]
+
+
+def _arvore_oca(m, erros):
+    """Sobe de prateleira em prateleira (passarela.gd: 8 px de tabua) ate a saida no alto."""
+    c0, c1, chao = ARVORE_OCA
+    prateleiras = [(coluna * T, pe(altura), largura * T, 8.0) for _, coluna, largura, altura in PRATELEIRAS]
+    pontos = [((c0 + c1 + 1) * T / 2, pe(chao))] + [(x + w / 2, y) for x, y, w, _ in prateleiras]
+    alvos = [(x, y, x + w) for x, y, w, _ in prateleiras] + [((c1 + 1) * T, pe(12), (c1 + 4) * T)]
+    confere_passagens(m, [("arvore oca, lance %d" % (i + 1), ponto, alvo, prateleiras, True)
+                          for i, (ponto, alvo) in enumerate(zip(pontos, alvos))], erros)
+    return [_lig(pontos[0], ((c1 + 3) * T, pe(12)), "arvore oca")]
+
+
+def _tabuas_que_balancam():
+    """O balanco muda o vao a cada quadro: os pulos se conferem no jogo (secao_fase1_novidades.gd)."""
+    apoios = [(418 * T, pe(9))] + [(x, pe(9)) for _, x, _ in BALANCOS] + [(449 * T, pe(9))]
+    return [_lig(a, b, "tabua que balanca") for a, b in zip(apoios, apoios[1:])]
 
 
 # ------------------------------------------------------------------ fase3 (arena do jacare)

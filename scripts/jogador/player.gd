@@ -44,7 +44,7 @@ func _init() -> void:
 	dano.ligar(Game.estado, Game.partida, Game.sala, tocar_som, nado.boiar_machucado, set_visible)
 	nado.ligar(_listar_grupo, tocar_som, _emitir_particulas, dano.reaparecer, dano.tomar_dano)
 	andar_pular = AndarPularPato.new(corpo, colisao, movimento, entrada, arte)
-	andar_pular.ligar(nado, carga, _vento_em, tocar_som, _emitir_particulas, dano.tomar_dano)
+	andar_pular.ligar(nado, carga, _vento_em, _na_lama, tocar_som, _emitir_particulas, dano.tomar_dano)
 	caminhada = CaminhadaPato.new(corpo, colisao, movimento, arte, carga)
 	caminhada.ligar(Game.partida, Game.sala, CameraJogo.view_size().x, Game.finish_level)
 	olhar = OlharPato.new(entrada, Game.sala, _listar_grupo)
@@ -154,6 +154,10 @@ func _emitir_particulas(tipo: String, onde: Vector2, quantidade: int) -> void:
 
 func _vento_em(mascara: Rect2) -> Vector2:
 	return AreaVento.total(get_tree(), mascara)
+
+
+func _na_lama(mascara: Rect2) -> bool:
+	return LamaFunda.em(get_tree(), mascara)
 
 
 func _coletar(item: Node) -> void:
