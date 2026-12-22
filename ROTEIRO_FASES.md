@@ -95,8 +95,7 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   **chave dourada** (`chave_rei.tscn`) e voa para o topo. A saída da sala tem
   `exige_chave_rei`.
 - **Chave dourada (`chave_rei`):** pegar grava `chave_rei` no save e libera a saída da Sala do Trono.
-- **Porta grande (`porta_trono.tscn`):** saiu do fim da Fase 9 em 22/12/2026, a pedido do dono; nenhuma fase
-  a usa. No lugar dela há o **portão de ferro** (`portao_de_ferro.tscn`, arte `revisao_60_portao.py`), visto
+- **Porta grande de madeira:** saiu do fim da Fase 9 e foi apagada do projeto em 22/12/2026, a pedido do dono. No lugar dela há o **portão de ferro** (`portao_de_ferro.tscn`, arte `revisao_60_portao.py`), visto
   de perfil porque o pato anda de lado: abre com
   uma chave comum, que fica em duas prateleiras na outra ponta da mesma sala, já que a água só sobe.
 - **Cutscene inicial (`cutscene_inicial.tscn`):** abre o jogo novo (JOGAR / NOVO JOGO) e termina
@@ -545,7 +544,6 @@ próximo"). Salvou, o Godot reimporta sozinho e o jogo já mostra a mudança.
    | `cenario/portal_*.png` | 64x64 | 16 | uma (fora de uso: o fim de fase é a placa `seta.png`) |
    | `seta.png` | 20x24 | 16 | placa de saída balançando, 13 silhuetas diferentes (`revisao_16_placa.py`) |
    | `cenario/estrada.png` | 16x16 | 4 blocos parados | topo de terra batida do fim das fases ao ar livre (`revisao_16_estrada.py`) |
-   | `porta_trono_grande.png` | 64x96 | 16 | fechada, fechadura soltando, abrindo |
 
    Os tilesets (`tileset_grama.png` 64x160 = 4x10, `tileset_pedra.png` 64x192 = 4x12) têm blocos de 16 em
    posições fixas (o jogo escolhe cada bloco pela posição no arquivo); a linha 9 tem as escadas

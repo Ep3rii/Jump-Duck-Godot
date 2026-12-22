@@ -4,9 +4,6 @@ contorno escuro de 1 px e luz vindo de cima/esquerda (mesmo jeito do fazenda.py)
 Cada forma e uma MASCARA (conjunto de pixels) pintada com a rampa do material (claro, medio,
 escuro): o tom claro sai sozinho na borda de cima/esquerda e o escuro na de baixo/direita; o
 contorno de 1 px sai sozinho em volta da silhueta.
-  porta_trono_grande 16 quadros 64x96: porta dupla de madeira escura com ferragens douradas,
-                     emblema do gaviao e fechadura dourada. 0 = trancada; 1-3 = a fechadura
-                     brilha, gira e solta; 4-15 = as folhas abrem para dentro; 15 = toda aberta
   chave_dourada      16 quadros 16x16: a chave especial (cabeca com rubi) girando e brilhando
   torre_muito_longe  1 quadro 12x45: a torre do fundo ainda mais longe (fundo)
   trono              16 quadros 48x48: trono de pedra e ouro, almofada vermelha, asas no
@@ -18,7 +15,7 @@ contorno de 1 px sai sozinho em volta da silhueta.
 Origem: centro de baixo (menos o estandarte).
 Uso: python tools/arte/torre_rei.py [--salvar]
   previa: tools/arte/saida/torre_rei.png (folha ampliada) e tools/arte/saida/torre_rei_<nome>.gif
-  --salvar: grava as tiras 1:1 (PIL direto): porta_trono_grande e chave_dourada em
+  --salvar: grava as tiras 1:1 (PIL direto): chave_dourada em
   assets/sprites/arte/, trono/estandarte/tapete em assets/sprites/arte/cenario/ e
   torre_muito_longe em assets/sprites/arte/fundo/
 As pecas ficam em tools/arte/torre_rei_partes/ (uma por responsabilidade); aqui so a entrada."""
@@ -39,7 +36,7 @@ FUNDO = os.path.join(ARTE, "fundo")
 OUT = os.path.join(HERE, "saida")
 
 DESTINO = {
-    "porta_trono_grande": ARTE, "chave_dourada": ARTE, "torre_muito_longe": FUNDO,
+    "chave_dourada": ARTE, "torre_muito_longe": FUNDO,
     "trono": CENARIO, "estandarte": CENARIO, "tapete": CENARIO,
 }
 # Pecas que hoje sao gravadas por um revisao_*.py: o --salvar daqui pula essas (senao regravaria a
@@ -57,7 +54,7 @@ def main():
         w, h = len(qs[0][0]), len(qs[0])
         esc = 12 if w <= 16 and h <= 16 else (8 if h <= 48 else 5)
         save_gif(os.path.join(OUT, "torre_rei_%s.gif" % nome), [canvas(q) for q in qs],
-                 delay_cs=8 if nome != "porta_trono_grande" else 10, scale=esc,
+                 delay_cs=8, scale=esc,
                  bg=FUNDO_PREVIA.get(nome, PAREDE))
         print("%-18s %2d quadros %dx%d" % (nome, len(qs), w, h))
     folha(p, OUT)

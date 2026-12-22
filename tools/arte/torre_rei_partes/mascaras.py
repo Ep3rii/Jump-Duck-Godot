@@ -2,7 +2,7 @@
 material: luz na borda de cima/esquerda, sombra na de baixo/direita, contorno de 1 px por fora."""
 from itertools import product
 
-from torre_rei_partes.cores import BRANCO, ESC, OURO
+from torre_rei_partes.cores import ESC
 
 N = 16  # quadros por animacao (a exigencia e 15 ou mais)
 V4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -61,16 +61,3 @@ def mapa(linhas, x0, y0, letra=None):
     return {(x0 + lx, y0 + ly): ch
             for ly, row in enumerate(linhas) for lx, ch in enumerate(row)
             if ch != "." and (letra is None or ch in letra)}
-
-
-def espelha_meio(meias):
-    """Linhas simetricas de largura par a partir da metade esquerda."""
-    return [m + m[::-1] for m in meias]
-
-
-def brilho_estrela(qd, x, y, grande=False):
-    """Estrelinha de brilho (cruz de 5 px; a grande tem bracos de 2 e miolo amarelo)."""
-    pts = [(x, y), (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
-    pinta(qd, pts, BRANCO)
-    if grande:
-        pinta(qd, [(x - 2, y), (x + 2, y), (x, y - 2), (x, y + 2)], OURO[0])

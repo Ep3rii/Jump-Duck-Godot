@@ -12,7 +12,7 @@ CENAS = {
     "caixa": "caixa", "chave": "chave", "flor": "flor", "vida": "vida", "checkpoint": "checkpoint",
     "saida": "saida", "gaviaozinho": "gaviaozinho", "dica": "dica",
     "player": "player", "decoracao": "decoracao", "arena_chefe": "arena_chefe",
-    "gaviao_chefe": "gaviao_chefe", "porta_trono": "porta_trono", "perigo": "perigo",
+    "gaviao_chefe": "gaviao_chefe", "perigo": "perigo",
     "rei_passagem": "rei_passagem", "animal": "animal",
     "corvo": "corvo", "cobra": "cobra", "pena_dourada": "pena_dourada",
     "parede_falsa": "parede_falsa", "guarda_caixas": "guarda_caixas", "lustre": "lustre",
@@ -31,7 +31,7 @@ CENAS = {
 GRUPO = {
     "decoracao": "Decoracao", "block": "Mecanicas", "porta": "Mecanicas", "placa": "Mecanicas",
     "plataforma": "Mecanicas", "plataforma_cai": "Mecanicas",
-    "vento": "Mecanicas", "arena_chefe": "Mecanicas", "porta_trono": "Mecanicas",
+    "vento": "Mecanicas", "arena_chefe": "Mecanicas",
     "perigo": "Mecanicas", "caixa": "Itens", "chave": "Itens",
     "flor": "Itens", "vida": "Itens",
     "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades",
@@ -54,7 +54,7 @@ Z = {"Agua": -480, "Decoracao": -850, "Mecanicas": -750, "Itens": -700, "Entidad
 # objetos que ficam em pe no chao (conferir_apoio) e meia largura que a tocha evita na frente
 EM_PE = ("flor", "vida", "checkpoint", "saida", "player", "chave", "caixa", "dica", "animal", "pena_dourada")
 AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 16, "caixa": 20,
-                "dica": 24, "animal": 20, "placa": 24, "porta": 24, "porta_trono": 48,
+                "dica": 24, "animal": 20, "placa": 24, "porta": 24,
                 "decoracao": 20, "player": 16}
 # caixa aproximada (x0, x1, y0, y1) dos objetos que a decoracao nao pode cobrir
 CAIXA_OBJ = {"flor": (-8, 8, -16, 0), "vida": (-8, 8, -16, 0), "chave": (-8, 8, -16, 0),

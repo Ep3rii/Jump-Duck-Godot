@@ -67,7 +67,7 @@ CATALOGO = {
     "cenario/plantacao_milho": (32, 32, F, "anim"), "cenario/plantacao_repolho": (32, 16, (F, B), "anim"),
     "cenario/plantacao_cenoura": (32, 16, (F, B), "anim"),  # leira de terra (3e2731) na beirada
     "cenario/estandarte": (16, 48, (B, P), "anim"), "cenario/tapete": (16, 8, B, "anim"),
-    "cenario/trono": (48, 48, P, "anim"), "porta_trono_grande": (64, 96, (P, B), "anim"),
+    "cenario/trono": (48, 48, P, "anim"),
     # --- fundos (sem regra de contorno)
     "fundo/sol": (48, 48, None, "anim"), "fundo/tocha": (16, 32, None, "anim"), "cenario/tocha_parede": (8, 16, B, "anim", 16),  # revisao_15_tochas.py
     "cenario/estrada": (16, 16, None, "estatico"),  # revisao_16_estrada.py (topo de terra batida)

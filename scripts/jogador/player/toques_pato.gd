@@ -81,9 +81,9 @@ func _saidas(m: Rect2) -> void:
 			continue
 		if saida.has_method("liberada") and not saida.liberada():
 			continue
-		# Machucado, morrendo ou andando sozinho (entrada da fase, porta grande) nao conclui a
+		# Machucado, morrendo ou andando sozinho (entrada da fase, cena do Rei) nao conclui a
 		# fase: ao voltar a "alive" ainda alem da placa, o pato a retoma. Nenhuma cena leva o
-		# pato em "auto" ate uma saida (conferido em porta_trono.gd), entao "auto" tambem espera.
+		# pato em "auto" ate uma saida, entao "auto" tambem espera.
 		var st := _corpo.player_state
 		if st == "hurt" or st == "dead" or st == "auto":
 			continue

@@ -57,8 +57,6 @@ func _comeca_na_casinha_da_escada() -> void:
 	var porta_casinha: Node2D = mundo.node("Mecanicas/PortaCasinha")
 	verifica.check(porta_casinha.is_open and mundo.player().get_tree().current_scene.get_node_or_null("Mecanicas/PortaoTopo") == null,
 		"a fase 10 comeca na porta aberta da casinha da escada (sem o portao antigo)")
-	# pedido 2026-12-13: sem a porta grande (a chave dourada abre o fim da fase 9)
-	verifica.check(arvore.get_nodes_in_group("porta_trono").is_empty(), "sem porta grande antes da arena")
 	verifica.check(mundo.player().position.x < porta_casinha.position.x and mundo.player().position.y == 416.0,
 		"o pato entra pelo tapete da casinha, como saiu da fase 9 (%s)" % mundo.player().position)
 	verifica.check(arvore.get_nodes_in_group("ave").size() == 9,

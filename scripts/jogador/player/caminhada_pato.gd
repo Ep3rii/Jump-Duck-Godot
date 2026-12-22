@@ -2,7 +2,7 @@ class_name CaminhadaPato
 extends RefCounted
 ## O pato andando sozinho, sem controle do jogador:
 ## - "chegando": comeco da fase (level.gd), entra pela borda da tela ate o ponto inicial;
-## - "auto": cenas (porta grande, portao, Rei passando) o levam a pe ate um x;
+## - "auto": cenas (entrada da fase, Rei passando) o levam a pe ate um x;
 ## - "saindo": fim da fase (saida.gd, placa com seta), anda ate sair da tela e a fase termina.
 
 const SAIDA_VEL := 1.25
@@ -106,7 +106,7 @@ func passo_chegando() -> void:
 	_arte.set_anim(_arte.anim_andando())
 
 
-## Tira o controle e leva o pato a pe ate x (a porta grande do topo, a entrada da fase).
+## Tira o controle e leva o pato a pe ate x (a entrada da fase, o Rei passando).
 ## Chegando, volta a obedecer. Chamar de novo troca o destino.
 func conduzir(x: float, espera: int = 0) -> void:
 	if _corpo.player_state != "alive" and _corpo.player_state != "auto":

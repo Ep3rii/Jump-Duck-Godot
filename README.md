@@ -339,8 +339,7 @@ godot --path . res://tests/screenshots.tscn
    espantalho, trono, estandarte, tapete), `agua` (água nadável, desenhada translúcida na frente
    do pato; caixas boiam nela), `chave`, `porta` com `trancada` (abre com a chave),
    `portao_de_ferro` (o portão do fim da fase 9: de perfil, 3 por 10 blocos com a torre; gasta uma chave comum e fica aberto),
-   `porta_trono` (porta grande do topo, sem uso desde 22/12/2026: só abre com a chave dourada, `entrar_ate`,
-   `esconde_o_outro_lado`), `chave_rei` (a chave dourada; normalmente quem a solta é o
+   `chave_rei` (a chave dourada; normalmente quem a solta é o
    `gaviao_chefe` com `duelo`), `gaviaozinho` (`alcance` da patrulha), `vento` (direção Direita/Esquerda/Cima, `forca`, `rajada` com
    tempos e `atraso`), `plataforma_cai` (pedra rachada; `tempo_tremendo`, `tempo_volta`),
    `gaviao_chefe` (limites da arena, `porta_entrada` que fecha na luta; `duelo`, `falas_inicio`,

@@ -51,7 +51,7 @@ var unlocked_count: int = 1  # quantas fases (na ordem de Game.fases.lista) esta
 var best: Dictionary = {}  # id da fase -> {score, stars, time, flores, flores_total}
 ## Ja terminou a aventura (viu a cutscene final): libera FASES no menu principal.
 var zerado: bool = false
-## Chave dourada do Rei (cai na Sala do Trono depois do duelo; abre a porta grande do topo).
+## Chave dourada do Rei (cai na Sala do Trono depois do duelo; libera a saida dela).
 ## Fica no save: jogando o topo pelo menu FASES ela ja esta com o pato.
 var chave_rei: bool = false
 ## Penas douradas secretas pegas (id da fase -> true); com todas, o pato ganha um chapeu.

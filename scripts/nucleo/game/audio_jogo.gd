@@ -27,7 +27,7 @@ const PITCH_VOZ_GRAVE := 0.75
 const BARRAMENTOS: Array[String] = ["Music", "SFX", "Menu"]
 
 ## Musica tensa (scripts/nucleo/musica_tensa.gd, sintetizada): toca no lugar da normal no climax
-## do fim da fase 9 (rei_passagem.gd liga; a porta grande do topo, morrer e comecar uma fase desligam).
+## do fim da fase 9 (rei_passagem.gd liga; chegar ao tapete da saida, morrer e comecar uma fase desligam).
 var musica_tensa_ligada := false
 ## Trilha pedida por ultimo (tocar_musica); "" antes da primeira.
 var musica_atual := ""

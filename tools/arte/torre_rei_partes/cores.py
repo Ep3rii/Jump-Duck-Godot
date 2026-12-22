@@ -15,8 +15,7 @@ assert len(PAL) == 32
 
 ESC = c("181425")                                   # contorno da pedra e da madeira / o escuro
 PEDRA = (c("8b9bb4"), c("5a6988"), c("3a4466"))     # luz, meio, sombra (como a coluna/tileset)
-REJ = c("262b44")                                   # rejunte entre blocos
-MADEIRA = (c("b86f50"), c("733e39"), c("3e2731"))   # madeira escura da porta
+MADEIRA = (c("b86f50"), c("733e39"), c("3e2731"))   # madeira escura do suporte
 OURO = (c("fee761"), c("feae34"), c("f77622"))
 OURO_C = c("733e39")                                # contorno do ouro
 BRANCO = c("ffffff")
