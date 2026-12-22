@@ -287,9 +287,9 @@ func _run() -> void:
 	await frames(3)
 	await shot("22c_fase2_mergulhado")
 	p.corpo.swim = "none"
-	for spot in [[Vector2(664, 420), "22c1_fase2_tronco_boiando"], [Vector2(4000, 416), "22d_fase2_ilha_caixa"],
+	for spot in [[Vector2(664, 420), "22c1_fase2_tronco_boiando"], [Vector2(5712, 416), "22d_fase2_ilha_caixa"],
 			[Vector2(1100, 438), "22e_fase2_jacare"], [Vector2(1992, 432), "22f_fase2_raizes_mangue"],
-			[Vector2(3190, 384), "22f1_fase2_aldeia"], [Vector2(5888, 416), "22f2_fase2_canal"]]:
+			[Vector2(3894, 384), "22f1_fase2_aldeia"], [Vector2(7600, 416), "22f2_fase2_canal"]]:
 		p.position = spot[0]
 		await frames(30)
 		await shot(spot[1])

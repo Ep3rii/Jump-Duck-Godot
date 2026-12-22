@@ -1,7 +1,8 @@
 """Celulas solidas do Brejo a partir da tabela de relevo."""
 from itertools import product
 
-from brejo_longo_partes.relevo import (BASE, CAVERNA, CHAO, LAJES, PAREDOES, ROWS, VAO_DA_CAVERNA, linha)
+from brejo_longo_partes.relevo import (ARCO_DO_PORTAO, BASE, CAVERNA, CHAO, LAJES, MORROS, PAREDOES, ROWS,
+                                       VAO_DA_CAVERNA, linha)
 
 BLOCO = (0, 1, 3, 0)  # bloco cheio (o auto-tile de level.gd escolhe o desenho)
 
@@ -24,7 +25,14 @@ def monta_terreno():
     return _celulas(_retangulos())
 
 
+def monta_fundo_do_arco():
+    """A lama atras do vao do portao: sem ela o arco pareceria flutuar."""
+    c0, c1, de_cima, de_baixo = ARCO_DO_PORTAO
+    return _celulas([(c0, c1, linha(de_cima), linha(de_baixo))])
+
+
 def monta_paredoes():
     """Paredes da caverna, do alto da sala ate dentro d'agua: camada propria, na frente da agua. (Se
     comecassem no teto da caverna, o ambiente plantaria tufos no topo delas, no meio da lama.)"""
-    return _celulas((c0, c1, 0, BASE + afundados) for c0, c1, afundados in PAREDOES)
+    celulas = _celulas((c0, c1, 0, BASE + afundados) for c0, c1, afundados in PAREDOES)
+    return celulas | _celulas((c0, c1, linha(topo), BASE + afundados) for c0, c1, topo, afundados in MORROS)

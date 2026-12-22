@@ -40,19 +40,37 @@ def _confere_beiras(relevo, erros):
             erros.append("%s: beira de %d blocos na coluna %d" % (nome, relevo.altura_em(beira), beira))
 
 
-def quadros_do_mergulho(afundados, colunas):
-    """Quadros sem respirar: descer ate o vao, atravessar e subir."""
+def quadros_do_mergulho(afundados, colunas, verticais=2):
+    """Quadros sem respirar: descer ate o vao, atravessar e subir (verticais: quantas das duas)."""
     descida = (afundados * T + PATO - BOIA) / VEL_MERGULHO
-    return 2 * descida + (colunas * T + PATO) / VEL_MERGULHO
+    return verticais * descida + (colunas * T + PATO) / VEL_MERGULHO
+
+
+def _entre_bolhas(passagem, relevo):
+    """As colunas de bolhas (relevo.BOLHAS) devolvem o folego: a passagem conta por partes, e so a primeira
+    desce e so a ultima sobe. Devolve (nome, coluna, afundados, largura, verticais)."""
+    nome, coluna, afundados, largura = passagem
+    fim = coluna + largura
+    paradas = sorted(c for _, c, _, _ in getattr(relevo, "BOLHAS", ()) if coluna <= c < fim)
+    if not paradas:
+        return [passagem + (2,)]
+    pontos = [coluna] + paradas + [fim]
+    return [("%s-%d" % (nome, i + 1), a, afundados, b - a, int(a == coluna) + int(b == fim))
+            for i, (a, b) in enumerate(zip(pontos, pontos[1:]))]
+
+
+def _passagens(relevo):
+    passagens = [(nome, coluna, afundados, 2) for nome, coluna, afundados, _ in relevo.MANGUES]
+    passagens += [("paredao %d" % c0, c0, afundados, c1 - c0 + 1) for c0, c1, afundados in relevo.PAREDOES]
+    passagens += [("morro %d" % c0, c0, afundados, c1 - c0 + 1) for c0, c1, _, afundados in getattr(relevo, "MORROS", ())]
+    return [trecho for passagem in passagens for trecho in _entre_bolhas(passagem, relevo)]
 
 
 def mergulhos(relevo):
     """(nome, fracao do folego, fracao com a sobra de quem joga) de cada passagem por baixo, na ordem."""
-    passagens = [(nome, coluna, afundados, 2) for nome, coluna, afundados, _ in relevo.MANGUES]
-    passagens += [("paredao %d" % c0, c0, afundados, c1 - c0 + 1) for c0, c1, afundados in relevo.PAREDOES]
-    return [(nome, quadros_do_mergulho(afundados, colunas) / FOLEGO,
-             quadros_do_mergulho(afundados + SOBRA_NA_DESCIDA, colunas + SOBRA_NA_TRAVESSIA) / FOLEGO)
-            for nome, _, afundados, colunas in sorted(passagens, key=lambda p: p[1])]
+    return [(nome, quadros_do_mergulho(afundados, colunas, verticais) / FOLEGO,
+             quadros_do_mergulho(afundados + SOBRA_NA_DESCIDA, colunas + SOBRA_NA_TRAVESSIA, verticais) / FOLEGO)
+            for nome, _, afundados, colunas, verticais in sorted(_passagens(relevo), key=lambda p: p[1])]
 
 
 def _confere_folego(relevo, erros):

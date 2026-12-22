@@ -18,7 +18,7 @@ from pena_secreta_partes.cena import poe_esconderijo  # noqa: E402
 FAIXAS = {
     "tutorial": (range(182, 192), range(21, 5, -1)),  # atras da ultima lombada: so quem olha para tras
     "fase1": (range(420, 426), range(35, 5, -1)),  # atras da lombada do fim
-    "fase2": (range(266, 269), range(26, 20, -1)),  # debaixo da passarela do barranco
+    "fase2": (range(373, 376), range(26, 20, -1)),  # debaixo da passarela do barranco
     "fase3": (range(265, 268), range(12, 2, -1)),  # nicho nas costas da torre partida do aqueduto
 }
 

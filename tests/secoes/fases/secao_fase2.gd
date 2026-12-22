@@ -1,12 +1,13 @@
 class_name SecaoFase2
 extends RefCounted
 ## Fase 3 do jogo (id fase2): o brejo (nado, folego, caixa boiando, raizes, palafitas,
-## canal em penumbra e jacares).
+## canal em penumbra e jacares). As bolhas, a canoa e o portao (2026-12-21) ficam em SecaoFase2Novidades.
 
 ## Linha d'agua de todos os lagos da fase (brejo_longo_partes/relevo.py: BASE * 16).
 const AGUA_Y := 432.0
 const BOIANDO_Y := 438.0  # o pe do pato fica 6 px abaixo dela
 const BARRANCO_Y := 368.0
+const CAIXA_ANDOU := 107 * 16.0  # quanto o trecho da caixa foi para a direita quando a fase cresceu
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -14,6 +15,7 @@ var comandos: ComandosTeste
 var mundo: MundoTeste
 var _jacare1: Node2D
 var _jacare2: Node2D
+var _novidades: SecaoFase2Novidades
 
 
 func _init(contexto: ContextoTeste) -> void:
@@ -21,6 +23,7 @@ func _init(contexto: ContextoTeste) -> void:
 	verifica = contexto.verifica
 	comandos = contexto.comandos
 	mundo = contexto.mundo
+	_novidades = SecaoFase2Novidades.new(contexto)
 
 
 func rodar() -> void:
@@ -31,6 +34,7 @@ func rodar() -> void:
 	await _raizes_de_mangue()
 	await _ar_nos_bolsoes()
 	await _tabua_podre()
+	await _novidades.rodar()
 	await _penumbra_sem_chuva()
 	await _jacare()
 	await _saida()
@@ -38,8 +42,8 @@ func rodar() -> void:
 
 func _brejo_carregado() -> void:
 	print("-- fase 3 (o brejo)")
-	verifica.check(Game.estado.current_level_name == "fase2" and Game.partida.total_collectibles == 8, "fase 3 carregada com 8 flores")
-	verifica.check(Game.sala.room_width == 6720, "brejo longo (%d px)" % Game.sala.room_width)
+	verifica.check(Game.estado.current_level_name == "fase2" and Game.partida.total_collectibles == 9, "fase 3 carregada com 9 flores")
+	verifica.check(Game.sala.room_width == 9088, "brejo longo (%d px)" % Game.sala.room_width)
 	var sapo := mundo.node("Dicas/Sapo")
 	verifica.check(sapo != null and sapo.bicho == "sapo" and arvore.get_nodes_in_group("dica").is_empty(),
 		"um sapo conta a historia da aldeia, sem placa")
@@ -54,9 +58,9 @@ func _brejo_carregado() -> void:
 	verifica.check(arvore.get_nodes_in_group("agua").all(func(a: AguaFase) -> bool: return a.estilo == "brejo"), "agua turva do brejo")
 	verifica.check((mundo.node("Terreno") as TileMapLayer).tile_set.resource_path.ends_with("brejo_solida.tres"), "chao de lama do brejo")
 	var inimigos := arvore.get_nodes_in_group("enemy")
-	verifica.check(inimigos.size() == 9 and not inimigos.any(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn")),
-		"7 jacares e 2 cobras, sem aguia (%d)" % inimigos.size())
-	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 6, "seis checkpoints")
+	verifica.check(inimigos.size() == 11 and not inimigos.any(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn")),
+		"9 jacares e 2 cobras, sem aguia (%d)" % inimigos.size())
+	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 9, "nove checkpoints")
 	_jacare1 = mundo.node("Entidades/Jacare1")
 	_jacare2 = mundo.node("Entidades/Jacare2")
 	for inimigo: Node2D in inimigos:  # fora do caminho enquanto testa o nado
@@ -105,14 +109,14 @@ func _margem_e_caixa_boiando() -> void:
 
 	# a caixa boia e vira degrau para o barranco das palafitas
 	var caixa: Caixa = mundo.node("Itens/Caixa1")
-	mundo.reset_player(Vector2(4030, BOIANDO_Y))
-	caixa.position = Vector2(4060, AGUA_Y + 4.0)
+	mundo.reset_player(Vector2(4030 + CAIXA_ANDOU, BOIANDO_Y))
+	caixa.position = Vector2(4060 + CAIXA_ANDOU, AGUA_Y + 4.0)
 	await comandos.play(200, [KEY_RIGHT])
-	verifica.check(absf(caixa.position.y - AGUA_Y - 4.0) < 0.6 and caixa.position.x > 4130.0,
+	verifica.check(absf(caixa.position.y - AGUA_Y - 4.0) < 0.6 and caixa.position.x > 4130.0 + CAIXA_ANDOU,
 		"nadando empurra a caixa boiando ate o barranco (%s)" % caixa.position)
 	var encostada := caixa.position
 	caixa.position = Vector2(-300, AGUA_Y)  # tira a caixa para testar sem ela
-	mundo.reset_player(Vector2(4124, BOIANDO_Y))
+	mundo.reset_player(Vector2(4124 + CAIXA_ANDOU, BOIANDO_Y))
 	await comandos.frames(2)
 	await comandos.double_jump_right(70)
 	verifica.check(mundo.player().position.y > BARRANCO_Y, "da agua, sem caixa, nao alcanca o barranco (y=%.0f)" % mundo.player().position.y)
@@ -163,7 +167,7 @@ func _penumbra_sem_chuva() -> void:
 	var fundo: FundoFase = mundo.node("Fundo")
 	var luz: PeliculaLuz = mundo.node("Luz")
 	verifica.check(not fundo.usa_luzes() and luz.ambiente().r > 0.8, "fora do canal continua claro")
-	mundo.reset_player(mundo.node("Itens/Checkpoint6").position)
+	mundo.reset_player(mundo.node("Itens/Checkpoint8").position)
 	await comandos.frames(90)
 	verifica.check(luz.ambiente().is_equal_approx(FundoFase.LUZ_PENUMBRA) and luz.ambiente().g > 0.5, "no canal: penumbra (%s)" % luz.ambiente())
 	verifica.check(luz.coletar().any(func(l: Array) -> bool: return l[1] >= 60.0), "o lampiao da ilha acende")

@@ -22,37 +22,45 @@ DECORACAO = [
     (VAGALUMES, 161, 1, {}), (JUNCO, 163, 7, {}), (VITORIA, 177, 0, NA_AGUA), (TOCO, 182, None, {}),
     (TABOA, 185, None, {}),
     # aldeia
-    (CASA, 199, 3, CASA_INTEIRA), (LAMPIAO, 195, 3, {}), (CASA, 218, 3, CASA_INTEIRA), (LAMPIAO, 214, 3, {}),
-    (LAMPIAO, 235, 7, {}), (ARVORE_MORTA, 242, None, {}), (TABOA, 245, None, {}), (JUNCO, 250, None, {}),
-    (VITORIA, 253, 0, NA_AGUA), (CASA, 261, None, CASA_SEM_TELHADO), (CASA, 286, 5, CASA_INTEIRA),
-    (LAMPIAO, 282, 5, {}), (LAMPIAO, 274, 6, {}), (VITORIA, 292, 0, NA_AGUA), (TOCO, 302, None, {}),
-    (ARVORE_MORTA, 306, None, {}),
+    (CASA, 243, 3, CASA_INTEIRA), (LAMPIAO, 239, 3, {}), (CASA, 262, 3, CASA_INTEIRA), (LAMPIAO, 258, 3, {}),
+    (LAMPIAO, 279, 7, {}), (ARVORE_MORTA, 286, None, {}), (TABOA, 352, None, {}), (JUNCO, 357, None, {}),
+    (VITORIA, 360, 0, NA_AGUA), (CASA, 368, None, CASA_SEM_TELHADO), (CASA, 393, 5, CASA_INTEIRA),
+    (LAMPIAO, 389, 5, {}), (LAMPIAO, 381, 6, {}), (VITORIA, 399, 0, NA_AGUA), (TOCO, 409, None, {}),
+    (ARVORE_MORTA, 413, None, {}),
+    # tuneis, lago da canoa e braco fundo
+    (VAGALUMES, 193, 1, {}), (VAGALUMES, 224, 1, {}), (MANGUE, 232, None, {"tiles_h": 3}), (LAMPIAO, 291, None, {}),
+    (VITORIA, 300, 0, NA_AGUA), (CASA, 316, 3, CASA_SEM_TELHADO), (LAMPIAO, 319, 3, {}), (VITORIA, 327, 0, NA_AGUA),
+    (LAMPIAO, 345, None, {}), (VAGALUMES, 522, 1, {}), (VAGALUMES, 549, 1, {}), (LAMPIAO, 518, None, {}),
     # canal: um lampiao em cada terra firme e vaga-lumes onde ha ar
-    (LAMPIAO, 313, None, {}), (VAGALUMES, 322, 1, {}), (VAGALUMES, 330, 1, {}), (VAGALUMES, 341, 1, {}),
-    (VAGALUMES, 353, 1, {}), (VAGALUMES, 361, 1, {}), (LAMPIAO, 367, None, {}), (COGUMELOS, 370, None, {}),
-    (VAGALUMES, 376, 1, {}), (VAGALUMES, 384, 1, {}), (VAGALUMES, 395, 1, {}), (VAGALUMES, 402, 1, {}),
-    (LAMPIAO, 406, None, {}), (COGUMELOS, 409, None, {}), (TABOA, 414, None, {}), (JUNCO, 417, None, {}),
+    (LAMPIAO, 420, None, {}), (VAGALUMES, 429, 1, {}), (VAGALUMES, 437, 1, {}), (VAGALUMES, 448, 1, {}),
+    (VAGALUMES, 460, 1, {}), (VAGALUMES, 468, 1, {}), (LAMPIAO, 474, None, {}), (COGUMELOS, 477, None, {}),
+    (VAGALUMES, 483, 1, {}), (VAGALUMES, 491, 1, {}), (VAGALUMES, 502, 1, {}), (VAGALUMES, 509, 1, {}),
+    (LAMPIAO, 554, None, {}), (COGUMELOS, 557, None, {}), (TABOA, 562, None, {}), (JUNCO, 565, None, {}),
 ]
 FLORES = [
-    ("Flor1", 21, 2), ("Flor2", 59, None), ("Flor3", 124, 0), ("Flor4", 160, 0), ("Flor5", 222, 3),
-    ("Flor6", 261, 7), ("Flor7", 289, 5), ("Flor8", 340, 0),
+    ("Flor1", 21, 2), ("Flor2", 59, None), ("Flor3", 124, 0), ("Flor4", 160, 0), ("Flor5", 266, 3),
+    ("Flor6", 368, 7), ("Flor7", 396, 5), ("Flor8", 447, 0),
+    ("Flor9", 70, 7),
 ]
-VIDAS = [("Vida1", 137, None), ("Vida2", 238, None)]
-CHECKPOINTS = [("Checkpoint1", 58), ("Checkpoint2", 109), ("Checkpoint3", 183), ("Checkpoint4", 264),
-               ("Checkpoint5", 310), ("Checkpoint6", 368)]
-CAIXAS = [("Caixa1", 247)]
+VIDAS = [("Vida1", 137, None), ("Vida2", 282, None), ("Vida3", 516, None)]
+CHECKPOINTS = [("Checkpoint1", 58), ("Checkpoint2", 109), ("Checkpoint3", 183), ("Checkpoint4", 230),
+               ("Checkpoint5", 290), ("Checkpoint6", 371), ("Checkpoint7", 417), ("Checkpoint8", 475),
+               ("Checkpoint9", 514)]
+CAIXAS = [("Caixa1", 354)]
 # (no, cena, coluna, altura): jacares na agua (altura 0)
 INIMIGOS = [
-    ("Jacare1", "jacare", 75, 0), ("Jacare2", "jacare", 177, 0), ("Jacare3", "jacare", 205, 0),
-    ("Jacare4", "jacare", 226, 0), ("Jacare5", "jacare", 284, 0), ("Jacare6", "jacare", 361, 0),
-    ("Jacare7", "jacare", 399, 0), ("Cobra1", "cobra", 220, 3), ("Cobra2", "cobra", 286, 5),
+    ("Jacare1", "jacare", 75, 0), ("Jacare2", "jacare", 177, 0), ("Jacare3", "jacare", 249, 0),
+    ("Jacare4", "jacare", 270, 0), ("Jacare5", "jacare", 391, 0), ("Jacare6", "jacare", 468, 0),
+    ("Jacare7", "jacare", 506, 0), ("Jacare8", "jacare", 306, 0), ("Jacare9", "jacare", 332, 0),
+    ("Cobra1", "cobra", 264, 3), ("Cobra2", "cobra", 393, 5),
 ]
-MERGULHADOS = ("Jacare3", "Jacare5", "Jacare7")  # defasados dos outros
+MERGULHADOS = ("Jacare3", "Jacare5", "Jacare7", "Jacare9")
+CHAVE = (316, 6)  # defasados dos outros
 # so historia: nada do que ele diz conta como passar pelos jacares (decisao de 2026-12-21)
 SAPO = ("Sapo", 7, ["CROAC! ESTE BREJO ERA|UMA ALDEIA...", "ATÉ O REI GAVIÃO PASSAR.|AGORA SÓ SOBROU A CHUVA."])
 PLAYER = (2 * T + 8, pe(0))
 SAIDA = (COLS * T - 120, pe(0))
 
 # guardas_caixa.py: a caixa serve do cais ate encostar no barranco (muro - 8 + 1); sem ela nao se sobe
-_BARRANCO = 259 * T
-GUARDAS = [("GuardaCaixa1", ["Caixa1"], (244 * T, 0, _BARRANCO - 7 - 244 * T, 576), (0, 0, _BARRANCO, 576))]
+_BARRANCO = 366 * T
+GUARDAS = [("GuardaCaixa1", ["Caixa1"], (351 * T, 0, _BARRANCO - 7 - 351 * T, 576), (0, 0, _BARRANCO, 576))]
