@@ -12,6 +12,7 @@ const QUADROS := PecaDecoracao.QUADROS
 ## cenario/tocha_parede.png: 16 quadros de 8x16. A origem e o pixel (4, 13) do quadro; ferro e
 ## cabo ficam parados, so a chama muda.
 const TOCHA_ARTE := "cenario/tocha_parede"
+const TOCHA_APAGADA := "cenario/tocha_apagada"  # tools/arte/revisao_58_poco.py
 const TOCHA_FIXACAO := Vector2(4.0, 13.0)
 const FPS_TOCHA := 12.0  # chama da tocha
 ## Chama em relacao a origem (onde a luz nasce) e a luz dela, iguais as da tocha antiga.
@@ -43,6 +44,9 @@ func desenhadores() -> Dictionary:
 
 func tocha(canvas: CanvasItem, peca: PecaDecoracao) -> void:
 	if not Sprites.has_art(TOCHA_ARTE):
+		return
+	if peca.apagada:
+		Sprites.draw_art(canvas, TOCHA_APAGADA, -TOCHA_FIXACAO.x, -TOCHA_FIXACAO.y)
 		return
 	Sprites.draw_art(canvas, TOCHA_ARTE, -TOCHA_FIXACAO.x, -TOCHA_FIXACAO.y,
 		peca.quadro_chama(FPS_TOCHA), QUADROS)

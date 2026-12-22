@@ -54,6 +54,7 @@ static var _desenhadores: Dictionary = {}
 static var _familias: Array[RefCounted] = []
 
 var _time := 0.0
+var _apagada := false
 var _peca := PecaDecoracao.new()
 
 
@@ -89,6 +90,13 @@ func luzes() -> Array:
 	return TochaDecoracao.luzes(tipo, global_position, _time)
 
 
+## A agua cobriu a chama (agua_poco.gd): nao acende mais.
+func apagar() -> void:
+	_apagada = true
+	remove_from_group("luz")
+	queue_redraw()
+
+
 ## Retangulo no mundo que a peca da torre (ou a tocha) ocupa na parede; vazio nas outras.
 ## o fundo (LugaresTorre) nao poe janela nem estandarte do fundo atras dele (nada sobreposto).
 func caixa_enfeite() -> Rect2:
@@ -117,6 +125,7 @@ func _peca_atual() -> PecaDecoracao:
 	_peca.espelhado = espelhado
 	_peca.posicao = position
 	_peca.tempo = _time
+	_peca.apagada = _apagada
 	return _peca
 
 

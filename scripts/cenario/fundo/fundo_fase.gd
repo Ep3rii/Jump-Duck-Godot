@@ -15,6 +15,9 @@ const LUZ_JANELA_RAIO := 44.0
 const LUZ_JANELA_FORCA := 0.75
 ## Penumbra do trecho escuro: o cenario continua legivel (decisao do dono, 2026-12-21).
 const LUZ_PENUMBRA := Color(0.5, 0.56, 0.68)
+## Fundo do poco (fase 9): mais fechado que a noite da torre; o pato e as tochas abrem o claro.
+const LUZ_FUNDO_DO_POCO := Color(0.42, 0.46, 0.64)
+const PASSAGEM_PARA_O_ESCURO := 160.0  # px
 const SEM_CELEIRO := Vector2i(-1, -1)
 ## Passagem entre dois temas: quadriculado parado no mundo, cada vez mais cheio de 'de' a 'ate' (px).
 const SHADER_PASSAGEM := """
@@ -58,6 +61,8 @@ void fragment() {
 ## Andares do lado de fora numa fase por dentro da torre (muralha da fase 8), em y do mundo (px): de cima
 ## a baixo dali o fundo e o ceu de 'tema_do_ceu', na largura toda. (ZERO = nao ha.)
 @export var andares_abertos := Vector2.ZERO
+## Fase vertical: deste y do mundo (px) para baixo e penumbra (0 = nao ha).
+@export var escuro_abaixo_de := 0.0
 
 var _janelas: Array[Vector2] = []
 
@@ -97,6 +102,9 @@ func eh_brejo() -> bool:
 func luz_ambiente() -> Color:
 	var luz: Color = TemasFundo.do_tema(tema)["luz"]
 	var meio := _meio_da_vista()
+	if escuro_abaixo_de > 0.0:
+		var y := Game.sala.cam_pos.y + Game.sala.view_size.y * 0.5
+		return luz.lerp(LUZ_FUNDO_DO_POCO, clampf((y - escuro_abaixo_de) / PASSAGEM_PARA_O_ESCURO, 0.0, 1.0))
 	if trecho_escuro != Vector4.ZERO:
 		return luz.lerp(LUZ_PENUMBRA, escuridao_em(meio))
 	if muda_entre == Vector2.ZERO:

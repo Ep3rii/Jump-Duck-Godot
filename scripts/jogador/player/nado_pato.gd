@@ -10,6 +10,9 @@ const FLOAT_DEPTH := 6.0  # o pe fica 6 px abaixo da linha d'agua (meio pato sub
 const SUBIDA_LENTA := -0.6
 ## Folego recuperado por quadro na superficie ou fora d'agua.
 const FOLEGO_POR_QUADRO := 4
+## Coberto por mais que isto com uma laje em cima, o pato boiando passa a mergulhado (a agua do poco sobe
+## e o prende sob um andar): o folego conta e ele nada para sair.
+const COBERTO_SOB_LAJE := 8.0
 
 var _corpo: CorpoPato
 var _colisao: ColisaoPato
@@ -112,6 +115,8 @@ func _boiar(linha: float) -> bool:
 		return false
 	_corpo.spdv = clampf(linha - _corpo.posicao.y, -1.5, 1.5)
 	_movimento.move_y()
+	if _corpo.posicao.y - linha > COBERTO_SOB_LAJE and _colisao.place_meeting(_corpo.posicao.x, _corpo.posicao.y - 1.0):
+		_corpo.swim = "dive"
 	return false
 
 

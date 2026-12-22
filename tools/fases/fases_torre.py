@@ -3,6 +3,7 @@
   (fase5 = Fase 6 A SALA DO TRONO tambem tem gerador proprio desde 2026-12-21: trono_longo.py)
   (fase6 = Fase 7 A ESCADARIA: gerador proprio desde 2026-12-21, escadaria_longa.py)
   (fase7 = Fase 8 VENTO FORTE: gerador proprio desde 2026-12-21, vento_longo.py)
+  (fase8 = Fase 9 O POCO ALTO: gerador proprio desde 2026-12-22, poco_longo.py)
   fase_final -> Fase 10 O TOPO DA TORRE, o TERRACO a ceu aberto numa tarde sombria (2026-12-13:
                 sem teto, ameias ao longo do caminho e da arena): o pato comeca na porta da
                 casinha da escada (a porta grande do fim da fase 9 abriu com a chave dourada);
@@ -29,7 +30,6 @@ As torres tem passagens nos pilares (pilar) nas linhas das passarelas/correntes.
 
 O desenho de cada fase fica em tools/fases/fases_torre_partes/ (um modulo por fase, mais as
 escadas e as pecas comuns); aqui so o catalogo que o gerar.py usa."""
-from fases_torre_partes.poco_alto import poco_alto
 from fases_torre_partes.topo_da_torre import topo_da_torre
 
-FASES = {"fase8": poco_alto, "fase_final": topo_da_torre}
+FASES = {"fase_final": topo_da_torre}

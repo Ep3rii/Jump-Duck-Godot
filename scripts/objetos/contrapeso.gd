@@ -35,7 +35,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	for i in 2:
-		var prato := PlataformaConduzida.new(LARGURA, "contrapeso_prato", _lugar_do_prato(i, 0.0))
+		var prato := PlataformaConduzida.new(_largura(), _arte_do_prato(), _lugar_do_prato(i, 0.0), _quadros_do_prato())
 		_pratos.append(prato)
 		add_child(prato)
 
@@ -48,6 +48,18 @@ func prato(qual: int) -> PlataformaConduzida:
 ## O primeiro prato chegou embaixo e o segundo esta no alto.
 func erguido() -> bool:
 	return _descido >= curso
+
+
+func _largura() -> float:
+	return LARGURA
+
+
+func _arte_do_prato() -> String:
+	return "contrapeso_prato"
+
+
+func _quadros_do_prato() -> int:
+	return 1
 
 
 func _lugar_do_prato(qual: int, descido: float) -> Vector2:
@@ -96,7 +108,7 @@ func _draw() -> void:
 		for y in range(int(-altura_roldanas), int(lugar.y), ELO_PASSO):
 			_desenha_elo(Vector2(lugar.x, y))
 		if Engine.is_editor_hint():
-			Sprites.draw_art(self, "contrapeso_prato", lugar.x - LARGURA * 0.5, lugar.y)
+			Sprites.draw_art(self, _arte_do_prato(), lugar.x - _largura() * 0.5, lugar.y, 0, _quadros_do_prato())
 	for x in range(int(minf(0.0, distancia)), int(maxf(0.0, distancia)), ELO_PASSO):
 		_desenha_elo(Vector2(x, -altura_roldanas - 6.0))
 	for x: float in [0.0, distancia]:

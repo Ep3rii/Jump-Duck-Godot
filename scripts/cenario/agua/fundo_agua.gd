@@ -87,9 +87,10 @@ func atualizar(tempo: float, origem: Vector2, tamanho: Vector2) -> void:
 
 
 ## Desenha no 'canvas' (o no "Fundo", com o shader dos raios por cima) o fundo de tiles_w x
-## tiles_h blocos com a origem no canto inferior esquerdo.
+## tiles_h blocos com a origem no canto inferior esquerdo. 'linhas' = da primeira ate antes da ultima que
+## a tela mostra, contadas da superficie (ZERO = todas).
 static func desenhar(canvas: CanvasItem, estilo: EstiloAgua, arte_nova: bool, tiles: Vector2i,
-		tempo: float) -> void:
+		tempo: float, linhas := Vector2i.ZERO) -> void:
 	var w := BLOCO * tiles.x
 	var h := BLOCO * tiles.y
 	if not arte_nova:
@@ -99,7 +100,8 @@ static func desenhar(canvas: CanvasItem, estilo: EstiloAgua, arte_nova: bool, ti
 	# por baixo da espuma (as linhas 0-2 do tile da superficie podem ser vazias: ceu nos vaos)
 	canvas.draw_rect(Rect2(0, -h + 4, w, 12.0), estilo.col_deep)
 	var frame := int(tempo * CORPO_FPS)
-	for j in range(1, tiles.y):
+	var faixa := Vector2i(1, tiles.y) if linhas == Vector2i.ZERO else linhas
+	for j in range(faixa.x, faixa.y):
 		for i in tiles.x:
 			var quadro := posmod(frame + i * 5 + j * 3, 16)
 			Sprites.draw_frame(canvas, estilo.arte_corpo, Rect2(i * BLOCO, -h + j * BLOCO, BLOCO, BLOCO), quadro)

@@ -10,7 +10,6 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
 const BLOCO := 16.0
 const Z := -470  # na frente da agua e do pato
-const AR_POR_QUADRO := 6  # do vazio ao cheio em menos de 1 s
 const FOLGA := 6.0  # px de cada lado: basta encostar nelas
 const QUADROS := 16
 const FPS := 12.0
@@ -36,9 +35,7 @@ func get_rect() -> Rect2:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
-	var pato := get_tree().get_first_node_in_group("player") as Player
-	if pato != null and pato.corpo.swim == "dive" and get_rect().intersects(pato.get_mask()):
-		pato.corpo.air = mini(CorpoPato.AIR_MAX, pato.corpo.air + AR_POR_QUADRO)
+	ArDebaixoDagua.encher(get_tree().get_first_node_in_group("player") as Player, get_rect())
 
 
 func _process(delta: float) -> void:

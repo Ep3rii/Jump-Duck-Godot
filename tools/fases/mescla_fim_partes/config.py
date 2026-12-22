@@ -22,7 +22,7 @@ FASES = {
     # continua na lama ate a soleira de pedra da fachada
     "fase3": (True, ("lajes", FIM_DO_JACARE, FIM_DO_JACARE + 1), []),
 }
-# (a fase8 saiu daqui: desde 2026-12-13 ela e gerada por gerar.py + fases_torre_partes.poco_alto,
+# (a fase8 saiu daqui: ela e gerada por poco_longo.py,
 # que ja faz o tapete do comeco e do fim)
 # tipo "lajes": fase seguinte (que comeca ao ar livre) e a fracao de pedra da
 # coluna 0 dela (corredor_longo_partes.medidas.pedra_na_lama(0)), para conferir a emenda

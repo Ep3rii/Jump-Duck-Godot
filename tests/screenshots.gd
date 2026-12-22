@@ -550,15 +550,25 @@ func _run() -> void:
 	await frames(30)
 	await shot("23d_fase8_inicio")
 	p = get_tree().get_first_node_in_group("player") as Player
-	p.position = Vector2(440, 576)
-	await frames(40)
-	await shot("23e_fase8_porta_pedras")
 	for b in get_tree().get_nodes_in_group("ave"):
 		b.set_physics_process(false)
 		b.position = Vector2(-500, -500)
+	for lugar: Array in [[Vector2(640, 1904), "23e_fase8_baldes"], [Vector2(440, 1504), "23e1_fase8_roda"],
+			[Vector2(480, 896), "23e2_fase8_poco"]]:
+		p.position = lugar[0]
+		await quadros_fisica(40)
+		await shot(lugar[1])
+	var poco := get_tree().current_scene.get_node("Agua/AguaDoPoco") as AguaPoco
+	p.position = Vector2(480, 2430)
+	poco.set_active(true)
+	while not poco.parado():
+		await quadros_fisica(1)
+	p.position = Vector2(480, 2440)
+	await quadros_fisica(60)
+	await shot("23e3_fase8_galerias_alagadas")
 	# o alto: o Rei desce pela claraboia, provoca e some; musica tensa e camera no portao
 	p.corpo.player_state = "alive"
-	p.position = Vector2(200, 192)
+	p.position = Vector2(264, 192)
 	p.corpo.spdv = 0.0
 	await quadros_fisica(10)
 	var rei_p := get_tree().current_scene.get_node("Entidades/ReiPassagem")
@@ -575,7 +585,7 @@ func _run() -> void:
 			break
 		await quadros_fisica(1)
 	await quadros_fisica(40)
-	p.position = Vector2(200, 192)
+	p.position = Vector2(264, 192)
 	await frames(40)
 	await shot("23f_fase8_vao_final")
 	var porta9 := get_tree().current_scene.get_node("Mecanicas/PortaTopo")

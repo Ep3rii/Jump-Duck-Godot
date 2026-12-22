@@ -3,7 +3,7 @@
   fazenda  brisa e passarinhos (tutorial, fase1)
   brejo    sapos, grilos, gotas e um vento baixo (fase2, fase3)
   torre    vento oco nos corredores e goteiras com eco (fase4 a fase6)
-  vento    vento forte do alto da torre (fase7, fase8, fase_final)
+  vento    vento forte do alto da torre (fase7, fase_final)
 Grava assets/audio/ambiente/<nome>.wav (22050 Hz, mono, 16 bits).
 
 Uso: python tools/audio/ambiente.py [nome ...] [--salvar]"""

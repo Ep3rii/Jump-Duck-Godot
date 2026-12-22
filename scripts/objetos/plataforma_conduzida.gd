@@ -9,11 +9,14 @@ const ALTURA := 8.0
 
 var _largura := 48.0
 var _arte := ""
+var _quadros := 1
+var _quadro := 0
 
 
-func _init(largura: float, arte: String, meio_do_topo: Vector2) -> void:
+func _init(largura: float, arte: String, meio_do_topo: Vector2, quadros := 1) -> void:
 	_largura = largura
 	_arte = arte
+	_quadros = quadros
 	position = meio_do_topo.round()
 
 
@@ -58,6 +61,12 @@ func deixar_solida(solida: bool) -> void:
 		remove_from_group("solid")
 
 
+func mostrar_quadro(quadro: int) -> void:
+	if quadro != _quadro:
+		_quadro = quadro
+		queue_redraw()
+
+
 ## Som do passo do pato em cima (contrato de PassosPato).
 func som_do_chao() -> String:
 	return "madeira"
@@ -68,4 +77,4 @@ func _rect_em(meio_do_topo: Vector2) -> Rect2:
 
 
 func _draw() -> void:
-	Sprites.draw_art(self, _arte, -_largura * 0.5, 0.0)
+	Sprites.draw_art(self, _arte, -_largura * 0.5, 0.0, _quadro, _quadros)

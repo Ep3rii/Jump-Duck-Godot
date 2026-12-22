@@ -35,12 +35,27 @@ func passo() -> void:
 	_mover_y(snap)
 
 
-## Sobe 1 px por quadro ate a linha; descendo, vai na velocidade da queda (no minimo 1 px).
+## Sobe 1 px por quadro ate a linha, com o pato que estiver em cima, e para debaixo de uma laje;
+## descendo, vai na velocidade da queda (no minimo 1 px).
 func _boiar(agua: AguaFase) -> void:
 	var alvo := agua.surface_y() + BoiaCaixa.FUNDO_NA_AGUA
 	var y := _corpo.posicao.y
+	if y > alvo and not _abre_caminho_para_cima():
+		return
 	_corpo.posicao.y = move_toward(y, alvo, 1.0 if y > alvo else maxf(1.0, _corpo.vel.y))
 	_corpo.vel.y = 0.0
+
+
+func _abre_caminho_para_cima() -> bool:
+	var pato := _colisao.pato_em_cima()
+	var solidos := _colisao.solidos()
+	var acima := CorpoCaixa.retangulo_em(_corpo.posicao + Vector2.UP)
+	if pato == null:
+		return not _colisao.bloqueado(acima, solidos)
+	if _colisao.bate(solidos, acima):
+		return false
+	pato.carry_by(Vector2.UP, null)
+	return true
 
 
 ## Caindo, os degraus finos seguram (pe = fundo atual); subindo, atravessa.

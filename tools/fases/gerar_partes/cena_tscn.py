@@ -75,7 +75,7 @@ def _camada_tiles(nome, z, mapa, id_tileset):
 
 
 def _camadas(fase, ids):
-    out = _camada_tiles("Terreno", -800, fase.mapa, ids["tileset"])
+    out = _camada_tiles("Terreno", fase.z_camada.get("Terreno", -800), fase.mapa, ids["tileset"])
     for nome, m, ts in fase.extras:
         out += _camada_tiles(nome, fase.z_camada.get(nome, -800), m, ids["ts_" + ts])
     for nome, m, z in fase.camadas_finas():

@@ -1,7 +1,7 @@
 @tool
 class_name AreaVento
 extends Node2D
-## Vento (fase6, fase7 e fase8.tscn): area que empurra o pato (e as caixas paradas) numa direcao.
+## Vento (fase7.tscn): area que empurra o pato (e as caixas paradas) numa direcao.
 ## - Direita / Esquerda: soma na velocidade horizontal do pato, mas com SUAVIDADE: o empurrao
 ##   cresce aos poucos (aceleracao px/quadro a cada quadro) ate 'forca' e, quando a rajada para
 ##   ou o pato sai da area, diminui do mesmo jeito. Nada de tranco no meio do pulo. O total de

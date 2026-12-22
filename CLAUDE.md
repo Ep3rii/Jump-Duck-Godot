@@ -7,7 +7,7 @@ Jogo de plataforma 2D em pixel art, Godot 4.7.2 (GDScript). Responda sempre em p
 - Nunca edite nem faça commit de `project.godot`.
 - Commit local primeiro; antes de qualquer push, pergunte "Enviar agora?". Push só para `Ep3rii/Jump-Duck-Godot` (origin/main).
 - Arte: pixel art 1:1, paleta Endesga 32, contorno de 1 px por família, toda animação com 16 quadros distintos. Peças novas em scripts novos `tools/arte/revisao_NN_*.py`, conferidas com `python tools/arte/verifica_arte.py`.
-- Fases geradas não se editam à mão: `tools/fases/gerar.py` + `fases_torre.py` (fase8, fase_final), `corredor_longo.py` (fase4), `trono_longo.py` (fase5), `escadaria_longa.py` (fase6), `vento_longo.py` (fase7), `fase1_longa.py` (tutorial), `caminho_longo.py` (fase1), `brejo_longo.py` (fase2), `jacare_longo.py` (fase3); depois deles, `pena_secreta.py` (tutorial e fase1–3).
+- Fases geradas não se editam à mão: `tools/fases/gerar.py` + `fases_torre.py` (fase_final), `corredor_longo.py` (fase4), `trono_longo.py` (fase5), `escadaria_longa.py` (fase6), `vento_longo.py` (fase7), `poco_longo.py` (fase8), `fase1_longa.py` (tutorial), `caminho_longo.py` (fase1), `brejo_longo.py` (fase2), `jacare_longo.py` (fase3); depois deles, `pena_secreta.py` (tutorial e fase1–3).
 
 ## Comandos
 

@@ -11,7 +11,7 @@ EXTRA = {
     # fase6 e fase7 sairam daqui: sao geradas por gerar.py + fases_torre.py (os inimigos delas
     # ficam la; gravar de novo apagava estes nos) e os gavioezinhos novos voam baixo, entao as
     # posicoes antigas (no meio dos lances, na diagonal entre plataformas) nao servem mais. A
-    # fase8 tambem saiu (2026-12-13: gerada por fases_torre_partes.poco_alto).
+    # fase8 tambem saiu (gerada por poco_longo.py).
 }
 ESCADAS = {"tutorial": [(11, 18, (0, 9)), (16, 18, (1, 9))], "fase1": [(69, 16, (0, 9))]}
 

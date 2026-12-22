@@ -22,6 +22,7 @@ var tiles_w: int = 3
 var tiles_h: int = 4
 var variacao: int = -1
 var espelhado: bool = false
+var apagada: bool = false
 var posicao: Vector2 = Vector2.ZERO
 var tempo: float = 0.0
 

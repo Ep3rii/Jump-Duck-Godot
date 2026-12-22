@@ -53,6 +53,17 @@ func bloqueado(r: Rect2, snap: Array, pe := NAN) -> bool:
 	return p != null and r.intersects(p.get_mask())
 
 
+## O pato em pe em cima dela, ou null.
+func pato_em_cima() -> Player:
+	var pato: Player = _achar_pato.call()
+	if pato == null:
+		return null
+	var area := _corpo.retangulo()
+	var topo := Rect2(area.position.x, area.position.y - 1.0, area.size.x, 1.0)
+	var mascara := pato.get_mask()
+	return pato if topo.intersects(mascara) and not area.intersects(mascara) else null
+
+
 ## Voando: caindo, pousa tambem nos degraus finos (mao unica) e na cabeca do pato (antes ela o
 ## atravessava e virava solida com ele dentro: encostado numa parede ele nao andava mais); subindo,
 ## atravessa.

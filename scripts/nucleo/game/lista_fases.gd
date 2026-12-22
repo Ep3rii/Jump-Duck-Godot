@@ -19,7 +19,7 @@ const MUSICA_FORA_DA_LISTA := "fazenda"
 ## Som ambiente de cada fase (assets/audio/ambiente/<nome>.wav, tools/audio/ambiente.py). Fora
 ## da lista: nenhum.
 const AMBIENTES := {"tutorial": "fazenda", "fase1": "fazenda", "fase2": "brejo", "fase3": "brejo",
-	"fase4": "torre", "fase5": "torre", "fase6": "torre", "fase7": "vento", "fase8": "vento",
+	"fase4": "torre", "fase5": "torre", "fase6": "torre", "fase7": "vento", "fase8": "torre",
 	"fase_final": "vento"}
 
 ## "id" = caminho da cena a partir de res://scenes/ (sem .tscn); "name" = nome nas telas.
