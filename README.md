@@ -133,8 +133,8 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | 7 | A ESCADARIA (`scenes/fase6.tscn`, 640 x 3792 px) | gerada por `tools/fases/escadaria_longa.py`, de baixo para cima: **pé da torre** (escadas vai-e-volta de degraus finos, BAIXO + PULO desce, e passarelas com pedras que caem), **poço dos contrapesos** (`contrapeso.gd`: o prato pesado desce e ergue o outro; a caixa pesa mais que o pato), **casa do relógio** (`roda_relogio.gd`: rodas com estrados de mão única levam ao andar de cima ou cruzam os fossos) e **campanário** (`sino.gd`: depois de balançar em silêncio, a badalada derruba as pedras soltas e empurra o pato, sem tirar coração); gaviõezinhos e dois corvos, sem águia |
 | 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical em zigue-zague (960 x 3072), em quatro trechos: as **janelas com venezianas**, em que a alavanca escolhe por onde o vento sopra; a **muralha** a céu aberto, de noite, em que o vendaval empurra para trás e só as ameias abrigam; o vão dos **cestos** do cabo, que só andam na rajada; e a **chaminé** de tubos de vento que se alternam, com pedras soltas. Quem cai do lado de fora perde 1 coração num telhado e volta por uma escada curta; gaviões e corvos |
 | 9 | O POÇO ALTO (`scenes/fase8.tscn`) | gerada: poço vertical (960 x 2944) que enche, e a **água leva o pato para cima**. No **fundo seco** a chave fica nas galerias e abre a casa do registro; girado, a água sobe e as **galerias alagadas** se atravessam a nado, com bolsões de ar no teto e outro registro atrás de uma grade; depois a bica enche os **baldes** que erguem o pato e move a **roda d'água**; o último registro solta a **cheia**, que sobe atrás do pato (alcançado, ele boia; o perigo é o fôlego debaixo de uma laje). As caixas boiam, as tochas cobertas apagam e as aves vão embora; a água nunca desce. No alto o Rei provoca e a **porta grande** só abre com a chave dourada |
-| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: começa na porta da casinha da escada, no terraço a céu aberto; o caminho leva direto à arena aberta do Rei Gavião; depois da vitória, a placa leva ao final |
-| — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
+| 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada por `tools/fases/topo_longo.py` (8848 x 576 px), a céu aberto numa tarde sombria: o pato solta as aves que o Rei prendeu, e o **bando vira caminho**. **Terraço** (a caixa jogada quebra o cadeado da gaiola, `gaiola_presa.gd`; o bando, `bando.gd`, faz a ponte ou leva o pato), **telhados** (o Rei caça o pato, `rei_cacador.gd`: a sombra avisa 1 s antes, o mergulho tira 1 coração e fura as **telhas podres**, `telhado_fraco.gd`, que dão nos sótãos; debaixo de um beiral o pato está a salvo), **viveiro real** (três trancas em qualquer ordem abrem a grade e o teto), **revoada** (três travessias sobre dois bandos; o Rei espanta o que ele marcar) e a arena aberta do Rei Gavião, com a mesma luta; depois da vitória, a placa leva ao final |
+| — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata, os dois olham o pôr do sol e as aves soltas passam ao fundo; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
 
 O roteiro e o histórico das decisões das fases estão em [ROTEIRO_FASES.md](ROTEIRO_FASES.md).
 
@@ -230,13 +230,12 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
 
 ## Gerador de fases (`tools/fases/`)
 
-- `gerar.py` monta as cenas das fases da torre feitas por código. **Exige o nome da
-  fase** ou `todas`: `python tools/fases/gerar.py fase_final`
-  (ou `todas`); sem argumento só mostra o uso e a prévia em texto, sem gravar. Ele
-  **reescreve** `scenes/<fase>.tscn` inteiro: mudança feita à mão no editor nessas cinco cenas
-  se perde na próxima geração (mude o desenho no script). Antes de gravar ele confere os
-  caminhos de nó, se flores, itens, placas e o pato estão em cima de chão ou degrau (nunca
-  flutuando nem enterrados) e se as tochas não encostam em tile.
+- Cada fase longa tem o próprio gerador, com as peças comuns de `gerar_partes/` (convenções em
+  [LEIAME.md](tools/fases/gerar_partes/LEIAME.md)). `python tools/fases/<gerador>.py` **reescreve**
+  `scenes/<fase>.tscn` inteiro: mudança feita à mão no editor se perde na próxima geração (mude o
+  desenho no script). Antes de gravar ele confere os caminhos de nó, se flores, itens, placas e o
+  pato estão em cima de chão ou degrau (nunca flutuando nem enterrados) e se as tochas não encostam
+  em tile. Com `--previa` ele só mostra o mapa em texto.
 - O gerador emite: `Terreno` (chão, escadas sólidas, patamares finos, piso com tapete da linha
   11), as camadas `EscadasFundo`/`EscadasFrente` com os lances finos da linha 10
   (`Mapa.lance`, `Mapa.patamar`), tochas de parede (decoração `Tocha`, `Fase.tochas_auto`: uma
@@ -244,13 +243,10 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
   paredes para o pato entrar e sair andando, `entrada_andando`, a placa de saída a 120 px da
   borda direita e `tema` no `Fundo`; o chão do fim é o tapete
   até a borda (pedra com pedra).
-- `corredor_longo.py`, `trono_longo.py`, `escadaria_longa.py`, `vento_longo.py` e `poco_longo.py` (partes em
-  `<nome>_partes/`) montam `fase4` (O Corredor do Rei), `fase5` (A Sala do Trono), `fase6` (A Escadaria),
-  `fase7` (Vento Forte) e `fase8` (O Poço Alto) com as mesmas peças do `gerar.py`.
-- `fases_torre.py` é a **fonte** da cena `fase_final` (O Topo da Torre): mapa
-  de tiles, escadas, objetos, falas. `vai_e_volta` monta uma torre de escadas vai-e-volta
-  (camada `EscadasFundo` só): cada lance sobe de uma parede até um patamar junto da outra e o
-  seguinte volta, sem cruzar (`torre_x`, das escadas cruzadas antigas, continua no gerador).
+- `corredor_longo.py`, `trono_longo.py`, `escadaria_longa.py`, `vento_longo.py`, `poco_longo.py` e
+  `topo_longo.py` (partes em `<nome>_partes/`) montam `fase4` (O Corredor do Rei), `fase5` (A Sala do
+  Trono), `fase6` (A Escadaria), `fase7` (Vento Forte), `fase8` (O Poço Alto) e `fase_final` (O Topo da
+  Torre). As escadas vai-e-volta ficam em `fases_torre_partes/escadas.py`.
 - `estender.py` (fim estendido e portais das outras fases) e `inimigos_extra.py` (inimigos a
   mais nas fases 7–9 e escadas de grama) são **migrações já aplicadas** às cenas; só rodam de
   novo com `--refazer`.
@@ -258,7 +254,7 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
   `alcance_pulo.py` (alturas e vãos do pulo; também é módulo), `revalida_fases.py
   [tutorial|fase1|fase3|todas]` (passagens com caixa e plataforma e o caminho até a
   saída sem dano, com `revalida_pulos.py`), `revalida_torre.py` (fases da torre) e `confere_emendas.py` (paisagem, chão,
-  porta e tapete nas 9 emendas entre fases). `gerar.py` também recusa gravar uma fase com um
+  porta e tapete nas 9 emendas entre fases). Os geradores também recusam gravar uma fase com um
   gaviãozinho patrulhando por cima de degrau (`Fase.conferir_gavioezinhos`); a decoração
   automática da torre vem de `enfeites_torre.py`.
 

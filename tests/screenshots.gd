@@ -603,21 +603,21 @@ func _run() -> void:
 	await quadros_fisica(10)
 	await shot("23f2_fase8_porta_abrindo")
 
-	# Fase 10 (fase_final): casinha, corredor e chefe
+	# Fase 10 (fase_final): terraco, telhados, viveiro, revoada e chefe
 	Game.estado.game_state = "playing"
 	Game.room_goto("fase_final")
 	await wait_ready()
 	await quadros_fisica(30)
-	await shot("23g_1_final_na_casinha")  # o pato parado na porta da casinha da escada
+	await shot("23g_1_final_na_casinha")  # o pato sai da casinha da escada pelo tapete
 	p = get_tree().get_first_node_in_group("player") as Player
-	p.position = Vector2(1000, 192)
+	p.position = Vector2(570, 400)
 	await quadros_fisica(60)
-	await shot("23g_final_corredor")  # terraco a ceu aberto, tarde sombria
-	p.position = Vector2(1180, 192)
+	await shot("23g_final_gaiola")  # terraco a ceu aberto, tarde sombria
+	p.position = Vector2(4128, 416)
 	await quadros_fisica(30)
-	await shot("23g2_final_plataforma_e_arena")
+	await shot("23g2_final_viveiro")
 	var hawk := get_tree().current_scene.get_node("Entidades/Gaviao")
-	p.position = Vector2(300 + 1328, 192)
+	p.position = Vector2(300 + 7856, 320)
 	for i in 1200:  # as falas do Rei antes da luta (passam sozinhas: falas_automaticas) levam alguns segundos
 		if not is_instance_valid(hawk) or not hawk.corpo.state in ["espera", "fala"]:
 			break
@@ -628,10 +628,10 @@ func _run() -> void:
 	await _wait_state(hawk, "mergulho")
 	await quadros_fisica(8)
 	await shot("23i_final_mergulho")
-	hawk.position = Vector2(222 + 1328, 183)
+	hawk.position = Vector2(222 + 7856, 311)
 	hawk.corpo.dir = 1
 	hawk.ciclo.force_state("carga_aviso", 20)
-	p.position = Vector2(248 + 1328, 144)
+	p.position = Vector2(248 + 7856, 272)
 	await quadros_fisica(10)
 	await shot("23j_final_carga_aviso")
 	await _wait_state(hawk, "investida")
@@ -642,37 +642,37 @@ func _run() -> void:
 	await quadros_fisica(3)
 	await shot("23k1_final_pisao_na_investida")
 	hawk._hurt_until = -1
-	hawk.position = Vector2(470 + 1328, 184)
+	hawk.position = Vector2(470 + 7856, 312)
 	hawk.ciclo.force_state("atordoado", 999)
 	await _wait_state(hawk, "atordoado")
 	await quadros_fisica(10)
 	await shot("23l_final_atordoado")
 	# a caixa arremessada atordoa o Rei no voo: ele despenca (caindo) e fica tonto no chao
 	hawk._hurt_until = -1
-	p.position = Vector2(330 + 1328, 192)
+	p.position = Vector2(330 + 7856, 320)
 	p.corpo.spdv = 0.0
 	await quadros_fisica(30)
 	hawk._hurt_until = -1
-	hawk.position = Vector2(370 + 1328, 130)
+	hawk.position = Vector2(370 + 7856, 258)
 	hawk.ciclo.force_state("voo", 999)
 	var cx_f := get_tree().current_scene.get_node("Itens/Caixa1")
 	cx_f.position = hawk.position + Vector2(-10, 8)
 	cx_f.corpo.state = "thrown"
 	cx_f.acerto.acertado = null
 	cx_f.corpo.vel = Vector2(3.5, -1)
-	p.position = Vector2(330 + 1328, 192)
+	p.position = Vector2(330 + 7856, 320)
 	await quadros_fisica(6)
 	await shot("23l1_final_caixa_atordoa")
 	await _wait_state(hawk, "atordoado")
 	await quadros_fisica(10)
 	await shot("23l2_final_tonto_pela_caixa")
-	p.position = Vector2(256 + 1328, 144)  # em cima de um meio-bloco da arena
+	p.position = Vector2(256 + 7856, 272)  # em cima de um meio-bloco da arena
 	await quadros_fisica(30)
 	await shot("23l3_final_meio_bloco")
 	hawk.hp = 6
 	hawk._hurt_until = -1
 	hawk.ciclo.force_state("atordoado", 999)
-	p.position = Vector2(hawk.position.x, 150)
+	p.position = Vector2(hawk.position.x, 278)
 	p.corpo.spdv = 2.0
 	await quadros_fisica(30)
 	await shot("23m_final_etapa2")

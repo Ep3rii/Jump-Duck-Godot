@@ -110,8 +110,8 @@ func _mergulho_e_investida() -> void:
 		verifica.check(not _rei.mergulho.bico_bate(snap_g, Vector2(nx, y_toca + 1.0)) and not _rei.mergulho.bico_bate(snap_g, Vector2(nx, y_toca + 6.0)),
 			"o bico do mergulho atravessa o meio-bloco (degrau fino)")
 		var fino_ok := true
-		for cx in [15, 16, 17, 28, 29, 30, 41, 42, 43]:  # meio-blocos da arena (colunas a partir de OX), linha 9
-			var cel := Vector2i(cx + int(ArenaFinalTeste.OX / 16.0), 9)
+		for cx in [15, 16, 17, 28, 29, 30, 41, 42, 43]:  # meio-blocos da arena (colunas a partir de OX)
+			var cel := Vector2i(cx + int(ArenaFinalTeste.OX / 16.0), 7 + int(ArenaFinalTeste.OY / 16.0))
 			fino_ok = fino_ok and (mundo.node("Terreno") as TileMapLayer).get_cell_atlas_coords(cel).y == 10
 		verifica.check(fino_ok, "as plataformas da arena viraram meio-blocos (degraus finos, linha 10 do tileset)")
 	mundo.reset_player(ArenaFinalTeste.ponto(370, 160))

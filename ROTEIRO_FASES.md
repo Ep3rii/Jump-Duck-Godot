@@ -34,11 +34,11 @@ mudou na reforma (ver "Reforma da torre").
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, 640 x 3792 px desde 21/12/2026): pé da torre, contrapesos, relógio e campanário | **escadas vai-e-volta** (BAIXO + PULO desce), pedras que caem, **contrapesos**, **rodas do relógio**, **sino** | gaviõezinhos + corvos |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, por dentro e por fora) | o **vento vira o caminho**: venezianas com alavanca, muralha com vendaval e ameias, cestos do cabo que só andam na rajada e chaminé de tubos alternados | 6 gaviõezinhos + 3 corvos |
 | 9 | **O POÇO ALTO** (`scenes/fase8.tscn`, gerada) | Torre (poço vertical) | a **água vira o elevador**: registros que enchem o poço, galerias a nado com bolsões de ar, baldes da bica, roda d'água e a cheia que sobe atrás do pato; no alto o Rei provoca e a **porta grande** só abre com a chave dourada | 5 gaviõezinhos + 3 corvos |
-| 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Do portão do topo, pelo corredor até a porta grande e a arena | porta grande que só abre com a chave dourada; luta contra o gavião em 2 etapas | gaviões, águia + **gavião (chefe)** |
+| 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Alto da torre, a céu aberto (8848 px desde 22/12/2026): terraço, telhados, viveiro real, revoada e arena | o **bando de aves vira caminho**: gaiolas que a caixa abre, o Rei que caça o pato e fura as telhas podres, três trancas em qualquer ordem, dois bandos que levam o pato pelo céu; luta contra o gavião em 2 etapas | 6 gaviõezinhos + 3 corvos + **gavião (chefe)** |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | Topo da torre | o pato encontra a **Pata** e os dois olham o pôr do sol | — |
 
 Todas jogáveis e com a arte revisada (ver "Arte"). "Gerada" = a cena sai de
-`tools/fases/gerar.py` (desenho em `tools/fases/fases_torre.py`); não edite essas cinco cenas à
+um script de `tools/fases/` (um por fase); não edite essas cenas à
 mão no editor, porque a próxima geração reescreve o arquivo.
 
 ## Reforma da torre (28/11/2026)
@@ -65,14 +65,14 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   desce através. Lances que se cruzam ficam nas camadas `EscadasFrente` (na frente do pato) e
   `EscadasFundo` (atrás). Linha 11: piso com tapete embutido (44/45/46 ponta esq./meio/ponta
   dir., 47 meio sem enfeite).
-- **Fases 5, 6, 7, 8 e 10 geradas** por `tools/fases/gerar.py` + `fases_torre.py`: O Corredor do
+- **Fases da torre geradas**: O Corredor do
   Rei (`fase4`), A Sala do Trono (`fase5`), A Escadaria (`fase6`), Vento Forte (`fase7`) e O Topo
-  da Torre (`fase_final`); desde 21/12/2026 as quatro primeiras saem do `corredor_longo.py`,
-  `trono_longo.py`, `escadaria_longa.py` e `vento_longo.py`, com as mesmas peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
+  da Torre (`fase_final`); saem do `corredor_longo.py`,
+  `trono_longo.py`, `escadaria_longa.py`, `vento_longo.py` e `topo_longo.py`, com as mesmas peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
   de parede 8x16 (uma a cada ~10 colunas, 2-3 blocos acima do piso), placa de saída a ~120 px da
   borda direita, entrada andando pela abertura da parede esquerda e tapete até a borda no fim.
 - **Escadas vai-e-volta (A Escadaria e Vento Forte, 3º pedido de 28/11):** os lances não se
-  cruzam mais. Cada torre (`vai_e_volta` em `fases_torre.py`) tem lances de degraus finos numa
+  cruzam mais. Cada torre (`vai_e_volta` em `fases_torre_partes/escadas.py`) tem lances de degraus finos numa
   camada só (`EscadasFundo`, atrás do pato): um sobe da parede esquerda até um patamar junto da
   direita, o seguinte volta para a esquerda, e assim por diante; no patamar o pato vira e pega o
   lance de cima. BAIXO + PULO desce. As pedras dos patamares ficam no caminho e cair delas agora
@@ -83,6 +83,10 @@ mão no editor, porque a próxima geração reescreve o arquivo.
 - **Vento Forte refeita (21/12/2026):** as escadas com rajadas saíram; o vento agora é o caminho
   (`vento_longo.py`): janelas com venezianas e alavanca, muralha com vendaval, cestos do cabo e chaminé.
   Fossos medidos com o pulo duplo: 144 px só com vento a favor, 96 px só sem vento contra. Save versão 19.
+- **O Topo da Torre refeito (22/12/2026):** a fase deixou de ser só um corredor até a arena (`topo_longo.py`):
+  o pato solta as aves presas e o bando vira caminho. Decisões do dono: o mergulho do Rei tira 1 coração,
+  sempre com a sombra avisando 1 s antes, e as aves soltas passam ao fundo da cena final
+  (`aves_soltas_final.gd`). A luta não mudou. Sem águia.
 - **O Poço Alto refeito (22/12/2026):** as correntes de ar e a águia saíram; agora o poço enche (`poco_longo.py`):
   fundo seco, galerias alagadas, baldes e roda d'água, cheia e a sala do portão. Decisões do dono: alcançado
   pela cheia o pato boia, e a água só sobe. Save versão 20.

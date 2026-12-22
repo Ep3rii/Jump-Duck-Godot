@@ -32,10 +32,12 @@ func _cutscene_e_creditos() -> void:
 	var x0: float = scene.pato.x()
 	await comandos.frames(30)
 	verifica.check(scene.relogio.t > 0.3 and scene.pato.x() > x0, "o pato entra andando")
+	verifica.check(scene.aves.passagens_vistas() == 0, "no comeco o ceu esta vazio")
 	scene.relogio.t = 8.0
 	await comandos.frames(2)
 	verifica.check(scene.pata.x() == RoteiroFinal.PATA_STOP_X and scene.pato.x() == RoteiroFinal.DUCK_STOP_X,
 		"o pato e a Pata se encontram")
+	verifica.check(scene.aves.passagens_vistas() == 1, "as aves soltas passam ao fundo no encontro")
 	var fl := Game.progresso.flores_colhidas()
 	verifica.check(scene.buque.nivel == Pontuacao.buque_nivel(fl.x, fl.y), "buque pelas flores colhidas (%d de %d -> %d)" % [fl.x, fl.y, scene.buque.nivel])
 	verifica.check(Pontuacao.buque_nivel(0, 40) == 0 and Pontuacao.buque_nivel(5, 40) == 1 and Pontuacao.buque_nivel(20, 40) == 2

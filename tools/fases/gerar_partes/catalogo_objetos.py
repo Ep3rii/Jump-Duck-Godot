@@ -23,6 +23,9 @@ CENAS = {
     "veneziana": "veneziana", "ameia_abrigo": "ameia_abrigo", "cesto_vento": "cesto_vento",
     "arcada_muralha": "arcada_muralha", "telhado_torre": "telhado_torre", "cabo_da_ponte": "cabo_da_ponte",
     "agua_poco": "agua_poco", "bolsao_de_ar": "bolsao_de_ar", "baldes_bica": "baldes_bica", "roda_dagua": "roda_dagua",
+    "bando": "bando", "gaiola_presa": "gaiola_presa", "telhado_fraco": "telhado_fraco",
+    "trancas_viveiro": "trancas_viveiro", "viveiro_ferro": "viveiro_ferro", "parede_interna": "parede_interna",
+    "rei_cacador": "rei_cacador",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -40,6 +43,9 @@ GRUPO = {
     "veneziana": "Mecanicas", "ameia_abrigo": "Mecanicas", "cesto_vento": "Mecanicas",
     "arcada_muralha": "Decoracao", "telhado_torre": "Mecanicas", "cabo_da_ponte": "Mecanicas",
     "agua_poco": "Agua", "bolsao_de_ar": "Mecanicas", "baldes_bica": "Mecanicas", "roda_dagua": "Mecanicas",
+    "bando": "Entidades", "gaiola_presa": "Mecanicas", "telhado_fraco": "Mecanicas",
+    "trancas_viveiro": "Mecanicas", "viveiro_ferro": "Decoracao", "parede_interna": "Decoracao",
+    "rei_cacador": "Entidades",
     "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
     "player": "Jogador",
 }

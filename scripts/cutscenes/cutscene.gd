@@ -5,12 +5,13 @@ extends Node2D
 ## creditos).
 ##
 ## Este no e a borda com o autoload Game: monta os modulos de scripts/cutscenes/cutscene_final/
-## (o roteiro em RoteiroFinal; ceu, topo da torre, pato, Pata, buque, casal, coracoes e o FIM) e
+## (o roteiro em RoteiroFinal; ceu, aves soltas, topo da torre, pato, Pata, buque, casal, coracoes e o FIM) e
 ## os comuns de scripts/cutscenes/comum/ (relogio, legendas, sons), e os desenha em ordem.
 ## Quem esta de fora usa o modulo direto (cena.relogio.t, cena.pato.x(), cena.buque.nivel...).
 
 var relogio: RelogioCutscene
 var ceu: CeuPoenteCutscene
+var aves: AvesSoltasCutscene
 var pato: PatoCutsceneFinal
 var pata: PataCutsceneFinal
 var casal: CasalCutsceneFinal
@@ -71,6 +72,7 @@ func _draw() -> void:
 	var k := LuzPoente.luz_degrau(sol)  # tons do cenario em degraus; o sol desce liso
 	var d := LuzPoente.degrau(k)
 	ceu.desenhar(self, sol, k, d)
+	aves.desenhar(self)
 	TopoTorreCutscene.desenhar(self, d)
 	if casal.visivel():
 		buque.desenhar(self, d)  # o buque fica atras dela, segurado pela asa
@@ -90,6 +92,7 @@ func _desenhar_camada_de_cima() -> void:
 func _montar_modulos(nivel_buque: int) -> void:
 	relogio = RelogioCutscene.new()
 	ceu = CeuPoenteCutscene.new(relogio)
+	aves = AvesSoltasCutscene.new(relogio)
 	pato = PatoCutsceneFinal.new(relogio, nivel_buque)
 	pata = PataCutsceneFinal.new(relogio)
 	casal = CasalCutsceneFinal.new(relogio)

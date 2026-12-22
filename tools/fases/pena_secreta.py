@@ -1,4 +1,4 @@
-"""Pena dourada secreta nas fases feitas fora do gerar.py (ideias extras de 2026-12-13): tutorial,
+"""Pena dourada secreta nas fases que nao sao da torre (ideias extras de 2026-12-13): tutorial,
 fase1, fase2 e fase3. Em cada uma acha um trecho de chao livre na faixa de colunas da tabela e
 poe um pilar falso de 3x3 (ParedeFalsa: sem colisao, desbota com o pato dentro) com a pena no
 meio. As fases da torre ganham a sua pelo proprio gerador (fases_torre_partes.comum).

@@ -1,15 +1,9 @@
-"""Gerador de cenas de fase (.tscn) a partir de um mapa montado em codigo.
+# Pecas comuns dos geradores de fase
 
-A Fase 10 da torre (fase_final) sai daqui; as Fases 5 a 9 (fase4 a fase8) tem gerador proprio,
-corredor_longo.py, trono_longo.py, escadaria_longa.py, vento_longo.py e poco_longo.py, que usam
-estas mesmas pecas. O mapa de tiles e montado com funcoes (chao,
-degraus, escadas, lances finos, tapete) e os objetos sao listados com posicao em px do mundo. Assim da
-para mexer no desenho da fase e gerar de novo, sem editar o tile_map_data (base64) na mao.
+Cada fase tem o proprio gerador (`tools/fases/*_longo.py`, `*_longa.py`), que monta o mapa com estas pecas,
+confere e grava `scenes/<fase>.tscn`. Aqui ficam as convencoes que valem para todos.
 
-Uso: python tools/fases/gerar.py <fase_final|todas>
-Sem argumento so mostra o uso e a previa ascii (nao grava nada).
-Grava scenes/<fase>.tscn (o Godot reimporta ao abrir; rode o --import nos testes).
-
+```text
 Tiles (tileset de pedra 16x16, auto-tile em level.gd _retile_grass):
   bloco cheio = atlas (1, 3); escada solida que sobe para a direita = (0, 9), para a esquerda
   = (1, 9); laje fina (plataforma de pedra) = linha 8;
@@ -36,43 +30,11 @@ fase comeca com o pato entrando andando pela borda (entrada_andando); o Fundo re
 tema da fase (scripts/cenario/fundo/temas_fundo.gd); o chao do fim
 de pedra com pedra e o tapete da linha 11 ate a borda (Mapa.tapete com ponta_dir=False).
 
-As pecas ficam em tools/fases/gerar_partes/ (Fase, Mapa, tochas, decoracao, conferencias, .tscn,
-previa ascii, gravacao); o desenho de cada fase, em fases_torre.py. Aqui so a entrada."""
-
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fases_torre import FASES  # noqa: E402
-from gerar_partes.gravacao import erros_da_fase, gravar  # noqa: E402
-from gerar_partes.previa_ascii import ascii  # noqa: E402
-
-USO = "Uso: python tools/fases/gerar.py <%s|todas>" % "|".join(FASES)
-
-
-def previa_sem_gravar():
-    """Sem argumento: so a previa, nada e gravado (evita regravar as cenas sem querer)."""
-    for nome, fn in FASES.items():
-        print("== %s (previa, nao gravada)" % nome)
-        print(ascii(fn()))
-    print(USO)
-
-
-def main():
-    if len(sys.argv) < 2:
-        previa_sem_gravar()
-        sys.exit(0)
-    alvo = sys.argv[1]
-    if alvo != "todas" and alvo not in FASES:
-        sys.exit("fase desconhecida: %s\n%s" % (alvo, USO))
-    fases = [fn() for nome, fn in FASES.items() if alvo in (nome, "todas")]
-    erros = [e for f in fases for e in erros_da_fase(f)]
-    if erros:
-        sys.exit("ERRO, nada gravado:\n  " + "\n  ".join(erros))
-    for f in fases:
-        print(ascii(f))
-        gravar(f)
-
-
-if __name__ == "__main__":
-    main()
+ESCADAS VAI-E-VOLTA (vai_e_volta): escada de servico entre duas paredes (colunas lw e rw), uma
+camada so (EscadasFundo, degraus finos de mao unica). Um lance sobe para a direita ate o patamar
+junto a parede da direita; o seguinte comeca nesse patamar e sobe para a esquerda POR CIMA do
+anterior ate o patamar junto a parede da esquerda, e assim por diante. Os lances nunca se cruzam:
+a folga entre um lance e o de cima e de 52 px (o pulo simples nao alcanca, a cabeca nao bate).
+No patamar o pato anda ate a parede, vira e sobe; BAIXO + PULO desce para o lance de baixo.
+As torres tem passagens nos pilares (pilar) nas linhas das passarelas/correntes.
+```

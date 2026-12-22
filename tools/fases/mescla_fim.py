@@ -1,4 +1,4 @@
-"""Fim de fase nas cenas feitas a mao (as que o gerar.py nao grava): tutorial, fase1, fase2 e
+"""Fim de fase nas cenas feitas a mao (as que nao tem gerador proprio): tutorial, fase1, fase2 e
 fase3. Idempotente (pode rodar de novo).
 
 Para cada fase:

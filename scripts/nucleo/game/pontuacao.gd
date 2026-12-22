@@ -12,7 +12,7 @@ const TEMPO_PERDA_S := 270.0
 ## depois caem ate 0 em 3x o alvo (perde em 2x o alvo).
 const TEMPOS_ALVO := {"tutorial": 130.0, "fase1": 310.0, "fase2": 320.0, "fase3": 330.0,
 	"fase4": 330.0, "fase5": 320.0, "fase6": 270.0, "fase7": 330.0, "fase8": 330.0,
-	"fase_final": 150.0}
+	"fase_final": 390.0}
 const PONTOS_TEMPO := 50.0
 const PONTOS_FLORES := 50.0
 

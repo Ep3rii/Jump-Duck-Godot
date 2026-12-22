@@ -151,6 +151,11 @@ CATALOGO.update({
     "bica": (16, 16, P, "estatico"), "jorro": (8, 16, None, "anim", 16), "balde": (32, 24, B, "anim", 16),
     "roda_dagua": (128, 128, B, "anim", 16), "bolsao_ar": (16, 16, None, "anim", 16),
     "cenario/tocha_apagada": (8, 16, P, "estatico"),
+    # o topo da torre (revisao_59_topo.py)
+    "ave_branca": (16, 16, B, "anim", 16), "ave_azul": (16, 16, B, "anim", 16),
+    "gaiola_presa": (24, 32, P, "anim", 16), "gaiola_abrindo": (24, 32, P, "anim", 16),
+    "gaiola_larga": (48, 24, P, "anim", 16), "telhado_fraco": (16, 16, P, "anim", 16),
+    "viveiro_grade": (16, 16, None, "estatico"), "viveiro_teto": (16, 16, None, "estatico"),
     # o caminho alongado (revisao_56_caminho.py)
     "carroca": (50, 33, B, "anim", 16), "balanco_ponte": (48, 24, B, "anim", 16), "corda_elo": (4, 4, None, "estatico"),
     "cabo_ponte": (16, 16, None, "estatico"), "raizes_toca": (16, 24, B, "estatico"), "arvore_oca": (16, 16, None, "estatico"),

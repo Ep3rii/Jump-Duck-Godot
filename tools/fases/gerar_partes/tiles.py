@@ -1,5 +1,5 @@
 """Tiles do tileset de pedra 16x16 (atlas) e a altura em que algo pisa em cada um (ver a
-docstring do gerar.py)."""
+gerar_partes/LEIAME.md)."""
 
 T = 16
 

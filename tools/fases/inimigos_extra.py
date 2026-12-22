@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 EXTRA = {
     # fase: [(tipo, nome, x, y)]
-    # fase6 e fase7 sairam daqui: sao geradas por gerar.py + fases_torre.py (os inimigos delas
+    # fase6 e fase7 sairam daqui: tem gerador proprio (os inimigos delas
     # ficam la; gravar de novo apagava estes nos) e os gavioezinhos novos voam baixo, entao as
     # posicoes antigas (no meio dos lances, na diagonal entre plataformas) nao servem mais. A
     # fase8 tambem saiu (gerada por poco_longo.py).

@@ -61,7 +61,7 @@ const FPS_TORRE_VENTO := 6.0  # pluma, flamula, tapecaria, correntes e teia: ven
 const FPS_VELA := 12.0
 const FPS_ESTANDARTE := 8.0
 ## Caixa ocupada (x0, y0, x1, y1) de cada peca da torre em volta da origem (a mesma de
-## DECOR_TORRE em tools/fases/gerar.py). As correntes e a teia ficam de fora (finas, no teto).
+## tools/fases/gerar_partes/decor_torre.py). As correntes e a teia ficam de fora (finas, no teto).
 const CAIXA_TORRE := {
 	TipoDecoracao.ESTANTE: Rect2(-16, -48, 32, 48),
 	TipoDecoracao.BARRIL: Rect2(-8, -18, 16, 18),

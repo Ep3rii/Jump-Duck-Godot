@@ -1,4 +1,4 @@
-"""Onde esconder a pena numa cena feita fora do gerar.py, com as mesmas regras do
+"""Onde esconder a pena numa cena que nao e da torre, com as mesmas regras do
 gerar_partes/esconderijo.py: um nicho de 1x2 numa parede ao lado do chao (bloco embaixo e atras)
 ou, sem parede, um chao falso de 1 bloco. Sem objeto da cena no caminho."""
 import itertools

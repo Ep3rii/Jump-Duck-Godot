@@ -8,7 +8,8 @@ extends Node2D
 ## Na ponte quebrada (fase 2, 2026-12-21) a mesma peca e uma tabua pendurada por cordas (aparencia).
 ## Arte: lustre.png (16 quadros de 48x24, topo do aro na linha TOPO_ARO) e lustre_elo.png (elos
 ## de 4x4), de tools/arte/revisao_49_corredor.py;
-## balanco_ponte.png e corda_elo.png, nas mesmas medidas, de revisao_56_caminho.py.
+## balanco_ponte.png e corda_elo.png, nas mesmas medidas, de revisao_56_caminho.py; gaiola_larga.png, de
+## revisao_59_topo.py.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
@@ -22,10 +23,11 @@ const ELO_PASSO := 3.0  # px entre os elos ao longo da corrente
 const PONTA_DA_CORRENTE := 22.0  # px do meio do aro ate onde cada corrente prende
 
 ## Aparencia -> [arte da peca, arte do elo, som do passo].
-const PECAS := {"lustre": ["lustre", "lustre_elo", "pedra"], "ponte": ["balanco_ponte", "corda_elo", "madeira"]}
+const PECAS := {"lustre": ["lustre", "lustre_elo", "pedra"], "ponte": ["balanco_ponte", "corda_elo", "madeira"],
+	"gaiola": ["gaiola_larga", "lustre_elo", "pedra"]}
 
-## So muda o desenho e o som: aro de ferro ou tabua da ponte.
-@export_enum("lustre", "ponte") var aparencia := "lustre":
+## So muda o desenho e o som: aro de ferro, tabua da ponte ou gaiola larga do viveiro (fase 10).
+@export_enum("lustre", "ponte", "gaiola") var aparencia := "lustre":
 	set(v):
 		aparencia = v
 		queue_redraw()
