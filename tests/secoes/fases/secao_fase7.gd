@@ -1,13 +1,17 @@
 class_name SecaoFase7
 extends RefCounted
-## Fase 8 do jogo (id fase7): vento forte (escadas vai-e-volta com rajadas e correntes).
+## Fase 8 do jogo (id fase7): Vento Forte refeita (proposta aprovada em 2026-12-21). Aqui a carga, a
+## chegada, o lado de fora e a saida; os mecanismos ficam em SecaoFase7Vento.
+
+const CEU_DE := 1184.0
+const CEU_ATE := 2272.0
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
 var comandos: ComandosTeste
 var mundo: MundoTeste
-var percurso: PercursoTeste
 var torre: ConferenciaTorreTeste
+var _vento: SecaoFase7Vento
 
 
 func _init(contexto: ContextoTeste) -> void:
@@ -15,127 +19,74 @@ func _init(contexto: ContextoTeste) -> void:
 	verifica = contexto.verifica
 	comandos = contexto.comandos
 	mundo = contexto.mundo
-	percurso = contexto.percurso
 	torre = contexto.torre
+	_vento = SecaoFase7Vento.new(contexto)
 
 
 func rodar() -> void:
-	await _vento_forte_carregada()
-	await _rajada_contra()
-	await _corrente1()
-	await _rajada_a_favor()
-	await _baixo_pulo_na_torre_d()
-	await _corrente2_e_torre_de_cima()
-	await _salao_embaixo()
+	_vento_forte_carregada()
+	_quem_mora_ali()
+	_lado_de_fora()
+	await torre.confere_chegada(Vector2(56, 2992))
+	mundo.parar_inimigos()
+	await _rajada_da_entrada()
+	await _vento.rodar()
 	await _saida()
 
 
 func _vento_forte_carregada() -> void:
-	print("-- fase 8: vento forte (escadas vai-e-volta com rajadas e correntes)")
-	verifica.check(Game.estado.current_level_name == "fase7" and Game.partida.total_collectibles == 4, "vento forte carregada com 4 flores")
+	print("-- fase 8: vento forte (janelas, muralha, cestos e chamine)")
+	verifica.check(Game.estado.current_level_name == "fase7" and Game.partida.total_collectibles == 9, "vento forte carregada com 9 flores")
+	var itens := arvore.current_scene.get_node("Itens")
+	var marcos := arvore.get_nodes_in_group("checkpoint").size()
+	verifica.check(itens.find_children("Vida*", "", false, false).size() == 3 and itens.has_node("PenaDourada") and marcos == 7,
+		"3 vidas, a pena secreta e 7 checkpoints (%d)" % marcos)
 	verifica.check((mundo.node("Ambiente") as Ambiente).clima.tipo == "folhas", "no vento forte voam folhas e gravetos")
-	var coruja := mundo.node("Dicas/Coruja")
-	verifica.check(coruja != null and coruja.bicho == "coruja", "no vento forte uma coruja avisa da pedra solta")
-	verifica.check(mundo.node("EscadasFundo") != null and arvore.current_scene.get_node_or_null("EscadasFrente") == null,
-		"escadas vai-e-volta numa camada so")
-	var placas := arvore.get_nodes_in_group("dica").filter(func(d): return not "bicho" in d)
-	verifica.check(placas.is_empty(), "sem placas: quem avisa da pedra solta e a coruja")
 	torre.confere_torre()
 	torre.confere_decor_torre(15)
-	var rajadas := arvore.get_nodes_in_group("vento").filter(func(v): return v.direcao != 2)
-	verifica.check(rajadas.size() >= 4 and rajadas.all(func(v): return v.forca <= 0.5 and v.aceleracao > 0.0 and v.aceleracao < 0.1)
-		and rajadas[0].ARTE == "vento_fino", "vento mais suave: rajadas de forca 0,5 que crescem aos poucos, riscos finos")
-	await torre.confere_chegada(Vector2(56, 1440))
-	mundo.park_birds()
+	var suaves := arvore.get_nodes_in_group("vento").filter(func(v): return v.direcao != 2 and not v.vendaval)
+	verifica.check(suaves.size() >= 5 and suaves.all(func(v): return v.forca_h() <= AreaVento.LIMITE_H and v.aceleracao < 0.1),
+		"fora os vendavais, o vento continua suave (%d areas)" % suaves.size())
 
 
-func _rajada_contra() -> void:
+func _quem_mora_ali() -> void:
+	verifica.check(arvore.get_nodes_in_group("corvo").size() == 3 and arvore.get_nodes_in_group("aguia").is_empty(),
+		"tres corvos e nenhuma aguia")
+	var gavioes := arvore.current_scene.get_node("Entidades").find_children("Gaviaozinho*", "", false, false).size()
+	verifica.check(gavioes == 6, "seis gavioezinhos (%d)" % gavioes)
+	var coruja := mundo.node("Dicas/Coruja")
+	var falas := "|".join(coruja.falas)
+	verifica.check(coruja.bicho == "coruja" and not falas.contains("PULO") and not falas.contains("ESPERE") and not falas.contains("ALAVANCA"),
+		"a coruja conta uma historia e nao ensina comando")
+	var placas := arvore.get_nodes_in_group("dica").filter(func(d): return not "bicho" in d)
+	verifica.check(placas.is_empty(), "sem placas de dica")
+
+
+func _lado_de_fora() -> void:
+	var fundo: FundoFase = mundo.node("Fundo")
+	verifica.check(fundo.por_dentro() and fundo.andares_abertos == Vector2(CEU_DE, CEU_ATE) and fundo.tema_do_ceu == TemasFundo.Tema.NOITE,
+		"a muralha e os cestos ficam do lado de fora, de noite")
+	var ceu: TileMapLayer = fundo.get_node("Ceu")
+	var area := ceu.get_used_rect()
+	verifica.check(ceu.position.y == CEU_ATE and area.end.y == 0 and area.size.y * 16.0 == CEU_ATE - CEU_DE,
+		"o ceu so cobre os andares de fora (%s)" % area)
+	var lua: TileMapLayer = fundo.get_node("Astro")
+	verifica.check(lua.get_used_cells().size() == 1 and fundo.has_node("Nuvens"), "uma lua e nuvens")
+	var na_frente: Array = fundo.luzes().filter(func(luz: Array) -> bool: return luz[0].y > CEU_DE + 32.0 and luz[0].y < CEU_ATE)
+	verifica.check(na_frente.is_empty(), "nenhuma janela da torre pendurada no ceu")
+
+
+func _rajada_da_entrada() -> void:
+	print("-- a primeira rajada")
 	var p := mundo.player()
-	print("-- rajada contra no lance")
-	mundo.set_gust("Mecanicas/Rajada1", false)
-	mundo.reset_player(Vector2(56, 1440))
+	mundo.set_gust("Mecanicas/RajadaEntrada", false)
+	mundo.reset_player(Vector2(480, 2992))
 	await comandos.hold(KEY_RIGHT, 40)
-	var calma := p.position
-	mundo.set_gust("Mecanicas/Rajada1", true)
-	mundo.reset_player(Vector2(56, 1440))
+	var calma := p.position.x
+	mundo.set_gust("Mecanicas/RajadaEntrada", true)
+	mundo.reset_player(Vector2(480, 2992))
 	await comandos.hold(KEY_RIGHT, 40)
-	# vento suave (forca 0,5 com rampa): atrasa uns 10 px em 40 quadros, mas atrasa
-	verifica.check(calma.y < 1440.0 and p.position.x < calma.x - 8.0 and p.position.y > calma.y,
-		"contra a rajada o pato sobe menos o lance (calma %s, rajada %s)" % [calma, p.position])
-	mundo.set_gust("Mecanicas/Rajada1", false)
-	mundo.reset_player(Vector2(56, 1440))
-	var r := await percurso.andar_ate(KEY_RIGHT, func(): return p.position.x >= 178.0, 160)
-	verifica.check(p.position.y == 1360.0 and r["no_ar"] == 0 and r["camadas"].keys() == ["EscadasFundo"],
-		"na calmaria sobe o lance ate o patamar (%s, %d no ar)" % [p.position, r["no_ar"]])
-
-
-func _corrente1() -> void:
-	var vidas := Game.partida.max_lives
-	var p := mundo.player()
-	print("-- corrente 1")
-	mundo.reset_player(Vector2(280, 1200))
-	await comandos.frames(120)
-	verifica.check(p.position.y < 992.0, "a corrente levanta o pato acima do patamar da torre D (y=%.0f)" % p.position.y)
-	await comandos.hold(KEY_RIGHT, 30)
-	await comandos.frames(30)
-	verifica.check(p.position.y <= 992.0 and p.position.y >= 930.0 and p.colisao.place_meeting(p.position.x, p.position.y + 1.0)
-		and Game.partida.player_lives == vidas,
-		"sai da corrente no patamar (ou no lance logo acima) sem se machucar (%s)" % [p.position])
-
-
-func _rajada_a_favor() -> void:
-	var p := mundo.player()
-	print("-- rajada a favor no patamar")
-	mundo.set_gust("Mecanicas/Rajada2", true)
-	mundo.reset_player(Vector2(340, 992))
-	await comandos.frames(20)
-	verifica.check(p.position.x > 340.0, "a rajada empurra o pato parado para a direita (x=%.0f)" % p.position.x)
-	mundo.set_gust("Mecanicas/Rajada2", false)
-
-
-func _baixo_pulo_na_torre_d() -> void:
-	var vidas := Game.partida.max_lives
-	var p := mundo.player()
-	print("-- BAIXO + PULO no 2o lance da torre D")
-	mundo.reset_player(Vector2(440, 820))
-	await comandos.frames(30)
-	verifica.check(p.position.y == 848.0, "pousa no degrau fino do 2o lance (y=%.0f)" % p.position.y)
-	await percurso.baixo_pulo(50)
-	verifica.check(p.position.y == 896.0 and Game.partida.player_lives == vidas, "desce atraves do lance ate o patamar de baixo (y=%.0f)" % p.position.y)
-
-
-func _corrente2_e_torre_de_cima() -> void:
-	var vidas := Game.partida.max_lives
-	var p := mundo.player()
-	print("-- corrente 2 e a torre de cima")
-	mundo.set_gust("Mecanicas/Rajada3", false)
-	mundo.set_gust("Mecanicas/Rajada4", false)
-	mundo.reset_player(Vector2(280, 608))
-	await comandos.frames(120)
-	verifica.check(p.position.y < 400.0, "a corrente 2 levanta o pato acima do patamar 25 (y=%.0f)" % p.position.y)
-	await comandos.hold(KEY_LEFT, 30)
-	await comandos.frames(20)
-	verifica.check(p.position.y <= 400.0 and p.position.y > 340.0 and p.colisao.place_meeting(p.position.x, p.position.y + 1.0)
-		and Game.partida.player_lives == vidas,
-		"sai da corrente no patamar de cima (ou no lance logo acima) (y=%.0f)" % p.position.y)
-	mundo.set_gust("Mecanicas/Rajada4", false)
-	mundo.reset_player(Vector2(232, 400))
-	var r := await percurso.andar_ate(KEY_LEFT, func(): return p.position.x <= 88.0, 200)
-	verifica.check(p.position.y == 320.0 and r["no_ar"] == 0, "sobe o lance da torre de cima ate o patamar da parede (%s)" % [p.position])
-	r = await percurso.andar_ate(KEY_RIGHT, func(): return p.position.y <= 240.0, 300)
-	verifica.check(p.position.y == 240.0 and r["no_ar"] == 0, "na calmaria sobe a torre de cima ate o topo (%s, %d no ar)" % [p.position, r["no_ar"]])
-
-
-func _salao_embaixo() -> void:
-	var p := mundo.player()
-	print("-- salao embaixo da torre D (desvio com vida e flor)")
-	mundo.set_gust("Mecanicas/Rajada1", false)
-	mundo.reset_player(Vector2(200, 1440))
-	Game.partida.player_lives = 2
-	var flores := Game.partida.current_collectibles
-	var r := await percurso.andar_ate(KEY_RIGHT, func(): return p.position.x >= 440.0, 200)
-	verifica.check(r["min_y"] == 1440.0 and p.position.x >= 440.0, "pelo chao passa pela passagem do pilar (menor y %.0f)" % r["min_y"])
-	verifica.check(Game.partida.player_lives == 3 and Game.partida.current_collectibles == flores + 1, "e pega a vida e a flor do salao")
+	verifica.check(p.position.x < calma - 8.0 and p.position.x > 480.0, "contra a rajada ele anda mais devagar, mas anda (%.0f contra %.0f)" % [p.position.x, calma])
 
 
 func _saida() -> void:

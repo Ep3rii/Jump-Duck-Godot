@@ -131,7 +131,7 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | 5 | O CORREDOR DO REI (`scenes/fase4.tscn`, 6400 x 720 px) | gerada por `tools/fases/corredor_longo.py`: começa na lama do brejo e entra na torre em quatro trechos: **portaria** (chave no ressalto, porta trancada e a segunda chave no fundo do **porão**), **biblioteca** em três andares e um sótão (**estantes sobre trilhos**, `estante_deslizante.gd`: o pato empurra, elas ficam onde ele deixou e viram degrau, passagem e ponte; duas caixas empilhadas levam ao sótão), **salão dos lustres** (ida por baixo, volta por cima até a **alavanca**, `acionador_toque.gd`; os lustres, `lustre.gd`, são só plataformas; depois a **grade levadiça** que segura 4 s) e **antecâmara** em dois andares (a caixa de cima cai na placa que segura a grade de baixo); gaviõezinhos |
 | 6 | A SALA DO TRONO (`scenes/fase5.tscn`, 6400 x 688 px) | gerada por `tools/fases/trono_longo.py`: **banquete** em três andares (mesas, mezanino e galeria, com lajes soltas e plataformas móveis), **adega** em ziguezague (desce três andares e sobe pelo outro lado; os barris viram nas paredes e seguem de andar em andar, `lancador_barris.gd`/`barril_rolando.gd`: 1 coração, empurrando e derrubando; só eles quebram os **muros frágeis**), **claustro** a céu aberto com garoa e três tanques (`acionador_toque.gd` enche e esvazia, `tanque_agua.gd`; a fonte só se cruza mergulhando e, vazia, abre o túnel; o Rei passa e provoca) e **antessala** com a chave na galeria de retratos; no fim, o **duelo breve** com o Rei Gavião: só mergulhos, tonto depois de cada um (o pisão também vale no meio do mergulho), 5 golpes. Ele deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída só leva adiante com ela |
 | 7 | A ESCADARIA (`scenes/fase6.tscn`, 640 x 3792 px) | gerada por `tools/fases/escadaria_longa.py`, de baixo para cima: **pé da torre** (escadas vai-e-volta de degraus finos, BAIXO + PULO desce, e passarelas com pedras que caem), **poço dos contrapesos** (`contrapeso.gd`: o prato pesado desce e ergue o outro; a caixa pesa mais que o pato), **casa do relógio** (`roda_relogio.gd`: rodas com estrados de mão única levam ao andar de cima ou cruzam os fossos) e **campanário** (`sino.gd`: depois de balançar em silêncio, a badalada derruba as pedras soltas e empurra o pato, sem tirar coração); gaviõezinhos e dois corvos, sem águia |
-| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical (~7 telas), as mesmas escadas vai-e-volta com **rajadas de vento** suaves soprando nos lances, duas **correntes de ar** entre as torres, pedras nos patamares do caminho (a única placa avisa da pedra solta antes da rajada), a decoração nova da torre, um salão embaixo da segunda torre com vida e flor, gaviões e duas águias |
+| 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical em zigue-zague (960 x 3072), em quatro trechos: as **janelas com venezianas**, em que a alavanca escolhe por onde o vento sopra; a **muralha** a céu aberto, de noite, em que o vendaval empurra para trás e só as ameias abrigam; o vão dos **cestos** do cabo, que só andam na rajada; e a **chaminé** de tubos de vento que se alternam, com pedras soltas. Quem cai do lado de fora perde 1 coração num telhado e volta por uma escada curta; gaviões e corvos |
 | 9 | O POÇO ALTO (`scenes/fase8.tscn`) | torre vertical (redesenhada em 13/12/2026, `fases_torre_partes/poco_alto.py`): quatro andares ligados por correntes de ar que alternam os lados — chave e porta trancada com um gaviãozinho; ponte de pedras de 3 blocos com rajada contra; pilar alto (pulo duplo) com a flor, buraco e águia; pedras com gaviãozinho — e, no alto, o Rei passa pela claraboia e provoca (música tensa), um vão com 3 pedras e a sala do **portão do topo** (`portao_topo.tscn`), que só abre com a segunda chave e é a saída: a metade da frente do portão fica na frente do pato, que some dentro dele; a placa de saída fica invisível |
 | 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada: começa na porta da casinha da escada, no terraço a céu aberto; o caminho leva direto à arena aberta do Rei Gavião; depois da vitória, a placa leva ao final |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata e os dois olham o pôr do sol; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
@@ -231,7 +231,7 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
 ## Gerador de fases (`tools/fases/`)
 
 - `gerar.py` monta as cenas das fases da torre feitas por código. **Exige o nome da
-  fase** ou `todas`: `python tools/fases/gerar.py fase7` (ou `fase8`,
+  fase** ou `todas`: `python tools/fases/gerar.py fase8` (ou
   `fase_final`, `todas`); sem argumento só mostra o uso e a prévia em texto, sem gravar. Ele
   **reescreve** `scenes/<fase>.tscn` inteiro: mudança feita à mão no editor nessas cinco cenas
   se perde na próxima geração (mude o desenho no script). Antes de gravar ele confere os
@@ -244,9 +244,10 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
   paredes para o pato entrar e sair andando, `entrada_andando`, a placa de saída a 120 px da
   borda direita e `tema` no `Fundo`; o chão do fim é o tapete
   até a borda (pedra com pedra).
-- `corredor_longo.py`, `trono_longo.py` e `escadaria_longa.py` (partes em `<nome>_partes/`) montam
-  `fase4` (O Corredor do Rei), `fase5` (A Sala do Trono) e `fase6` (A Escadaria) com as mesmas peças do `gerar.py`.
-- `fases_torre.py` é a **fonte** das cenas `fase7` (Vento Forte) e `fase_final` (O Topo da Torre): mapa
+- `corredor_longo.py`, `trono_longo.py`, `escadaria_longa.py` e `vento_longo.py` (partes em
+  `<nome>_partes/`) montam `fase4` (O Corredor do Rei), `fase5` (A Sala do Trono), `fase6` (A Escadaria)
+  e `fase7` (Vento Forte) com as mesmas peças do `gerar.py`.
+- `fases_torre.py` é a **fonte** das cenas `fase8` (O Poço Alto) e `fase_final` (O Topo da Torre): mapa
   de tiles, escadas, objetos, falas. `vai_e_volta` monta uma torre de escadas vai-e-volta
   (camada `EscadasFundo` só): cada lance sobe de uma parede até um patamar junto da outra e o
   seguinte volta, sem cruzar (`torre_x`, das escadas cruzadas antigas, continua no gerador).

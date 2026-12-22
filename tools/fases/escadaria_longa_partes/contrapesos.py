@@ -1,7 +1,7 @@
 """Trecho 2, o poco dos contrapesos: travessias (o prato desce com o pato e ergue o outro) e subidas
 em que so o peso da caixa segura o prato no alto."""
-from escadaria_longa_partes.andar import (ALTURA, BLOCO, Andar, abre, bloco, premio, reserva,
-                                          reserva_trecho, sobe_escada)
+from escadaria_longa_partes.andar import ALTURA, andar_da_escadaria
+from gerar_partes.andar import BLOCO, abre, bloco, premio, reserva, reserva_trecho, sobe_escada
 from gerar_partes.valores_godot import NPA, R2, R2I
 
 FOSSO = (14, 12)  # u, largura: 192 px, nem o pulo duplo passa sem os pratos
@@ -53,7 +53,7 @@ def _pena(f, andar):
 
 
 def monta_contrapesos(f):
-    andares = [Andar(i) for i in range(6)]
+    andares = [andar_da_escadaria(i) for i in range(6)]
     f.add("checkpoint", andares[0].x(12), andares[0].y())
     _subida(f, andares[0], caixa_no_chao=False)
     _travessia(f, andares[1])

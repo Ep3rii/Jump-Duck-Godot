@@ -2,9 +2,7 @@
   (fase4 = Fase 5 O CORREDOR DO REI tem gerador proprio desde 2026-12-21: corredor_longo.py)
   (fase5 = Fase 6 A SALA DO TRONO tambem tem gerador proprio desde 2026-12-21: trono_longo.py)
   (fase6 = Fase 7 A ESCADARIA: gerador proprio desde 2026-12-21, escadaria_longa.py)
-  fase7      -> Fase 8  VENTO FORTE: torre vertical (~7 telas), duas torres vai-e-volta com
-                rajadas de vento (forca 0,5) nos lances e correntes de ar na chamine entre elas;
-                enfeites nos pisos e paredes fora do vento.
+  (fase7 = Fase 8 VENTO FORTE: gerador proprio desde 2026-12-21, vento_longo.py)
   fase_final -> Fase 10 O TOPO DA TORRE, o TERRACO a ceu aberto numa tarde sombria (2026-12-13:
                 sem teto, ameias ao longo do caminho e da arena): o pato comeca na porta da
                 casinha da escada (a porta grande do fim da fase 9 abriu com a chave dourada);
@@ -33,6 +31,5 @@ O desenho de cada fase fica em tools/fases/fases_torre_partes/ (um modulo por fa
 escadas e as pecas comuns); aqui so o catalogo que o gerar.py usa."""
 from fases_torre_partes.poco_alto import poco_alto
 from fases_torre_partes.topo_da_torre import topo_da_torre
-from fases_torre_partes.vento_forte import vento_forte
 
-FASES = {"fase7": vento_forte, "fase8": poco_alto, "fase_final": topo_da_torre}
+FASES = {"fase8": poco_alto, "fase_final": topo_da_torre}

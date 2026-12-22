@@ -527,7 +527,7 @@ func _run() -> void:
 	await quadros_fisica(40)
 	await shot("23a1_fase6_topo_tapete")
 
-	# Fase 8 (fase7): vento forte nas escadas
+	# Fase 8 (fase7): vento forte
 	Game.estado.game_state = "playing"
 	Game.room_goto("fase7")
 	await wait_ready()
@@ -537,25 +537,12 @@ func _run() -> void:
 	for b in get_tree().get_nodes_in_group("ave"):
 		b.set_physics_process(false)
 		b.position = Vector2(-500, -500)
-	get_tree().current_scene.get_node("Mecanicas/Rajada1")._t = 0
-	p.position = Vector2(120, 1408)
-	await quadros_fisica(20)
-	await shot("23c_fase7_rajada_no_lance")
-	p.position = Vector2(280, 1100)
-	await quadros_fisica(40)
-	await shot("23c1_fase7_corrente")
-	p.position = Vector2(360, 992)
-	await quadros_fisica(40)
-	await shot("23c2_fase7_segunda_torre")
-	p.position = Vector2(376, 800)
-	await quadros_fisica(40)
-	await shot("23c3_fase7_dica_pedra")
-	p.position = Vector2(380, 1440)
-	await quadros_fisica(40)
-	await shot("23c4_fase7_salao_decorado")
-	p.position = Vector2(380, 240)
-	await quadros_fisica(40)
-	await shot("23c5_fase7_topo_decorado")
+	for lugar: Array in [[Vector2(328, 2704), "23c_fase7_alavanca"], [Vector2(488, 2160), "23c1_fase7_muralha"],
+			[Vector2(440, 1712), "23c2_fase7_lua"], [Vector2(344, 1488), "23c3_fase7_cestos"],
+			[Vector2(400, 992), "23c4_fase7_chamine"], [Vector2(760, 192), "23c5_fase7_salao_do_alto"]]:
+		p.position = lugar[0]
+		await quadros_fisica(40)
+		await shot(lugar[1])
 
 	Game.estado.game_state = "playing"
 	Game.room_goto("fase8")

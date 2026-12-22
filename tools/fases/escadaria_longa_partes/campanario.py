@@ -1,8 +1,8 @@
 """Trecho 4, o campanario: um sino por andar. Nos andares de piso inteiro a subida e por duas pedras
 soltas; nos outros, pedras soltas cruzam o fosso. A badalada derruba todas e empurra o pato."""
-from escadaria_longa_partes.andar import (ALTURA, BLOCO, Andar, abre, premio, reserva_trecho,
-                                          sobe_escada)
+from escadaria_longa_partes.andar import ALTURA, andar_da_escadaria
 from fases_torre_partes.comum import saida
+from gerar_partes.andar import BLOCO, abre, premio, reserva_trecho, sobe_escada
 from gerar_partes.tiles import px
 from gerar_partes.valores_godot import R2
 
@@ -41,7 +41,7 @@ def _subida(f, andar):
 
 
 def monta_campanario(f):
-    andares = [Andar(i) for i in range(12, 19)]
+    andares = [andar_da_escadaria(i) for i in range(12, 19)]
     for andar in andares[0:6:2]:
         _subida(f, andar)
     for andar in andares[1:6:2]:

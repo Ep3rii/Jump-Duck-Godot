@@ -1,7 +1,7 @@
 """Trecho 3, a casa do relogio: rodas grandes levam ao andar de cima e rodas pequenas cruzam os
 fossos. Depois de uma roda grande a abertura e larga: o andar seguinte comeca mais adiante."""
-from escadaria_longa_partes.andar import (ALTURA, BLOCO, Andar, abre, premio, reserva, reserva_trecho,
-                                          sobe_escada)
+from escadaria_longa_partes.andar import ALTURA, andar_da_escadaria
+from gerar_partes.andar import BLOCO, abre, premio, reserva, reserva_trecho, sobe_escada
 from gerar_partes.tiles import px
 
 RAIO_GRANDE, RAIO_PEQUENO = 72, 40
@@ -27,7 +27,7 @@ def _travessia(f, andar):
 
 
 def monta_relogio(f):
-    andares = [Andar(i) for i in range(6, 12)]
+    andares = [andar_da_escadaria(i) for i in range(6, 12)]
     f.add("checkpoint", andares[0].x(12), andares[0].y())
     for andar, estrados, sentido in ((andares[0], 4, 1), (andares[2], 3, 1), (andares[4], 2, -1)):
         _elevador(f, andar, estrados, sentido)

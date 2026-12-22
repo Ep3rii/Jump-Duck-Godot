@@ -55,6 +55,9 @@ void fragment() {
 ## (px): ali o fundo e o ceu de 'tema_do_ceu' e so ali chove. (ZERO = nao ha.)
 @export var ceu_aberto := Vector2.ZERO
 @export var tema_do_ceu := TemasFundo.Tema.TOPO
+## Andares do lado de fora numa fase por dentro da torre (muralha da fase 8), em y do mundo (px): de cima
+## a baixo dali o fundo e o ceu de 'tema_do_ceu', na largura toda. (ZERO = nao ha.)
+@export var andares_abertos := Vector2.ZERO
 
 var _janelas: Array[Vector2] = []
 
@@ -69,6 +72,8 @@ func _ready() -> void:
 			_montar_ar_livre(tema_de_fora, Vector2i(-SOBRA, fachada), null)
 		if ceu_aberto != Vector2.ZERO:
 			_montar_ar_livre(tema_do_ceu, Vector2i(int(ceu_aberto.x / T), ceili(ceu_aberto.y / T)), null)
+		if andares_abertos != Vector2.ZERO:
+			_montar_ar_livre(tema_do_ceu, Vector2i(-SOBRA, colunas + SOBRA), null, andares_abertos)
 		return
 	var faixa := Vector2i(-SOBRA, colunas + SOBRA)
 	_montar_ar_livre(tema, faixa, null)
@@ -132,11 +137,19 @@ func _meio_da_vista() -> float:
 	return Game.sala.cam_pos.x + Game.sala.view_size.x * 0.5
 
 
-func _montar_ar_livre(qual: TemasFundo.Tema, faixa: Vector2i, passagem: ShaderMaterial) -> void:
+## andares = y de cima e de baixo (px) quando o ceu nao vai do teto ao fundo da sala.
+func _montar_ar_livre(qual: TemasFundo.Tema, faixa: Vector2i, passagem: ShaderMaterial,
+		andares := Vector2.ZERO) -> void:
 	var dados := TemasFundo.do_tema(qual)
-	var base := Game.sala.room_height - sobe * T
-	var camadas := CeuFundo.montar(dados, ListaFases.clima_da_fase(Game.sala.room), faixa, ceili(base / float(T)) + SOBRA)
-	camadas.append_array(ArLivreFundo.montar(dados, faixa, sobe + SOBRA))
+	var base: float = Game.sala.room_height - sobe * T
+	var alto := ceili(base / T) + SOBRA
+	var fundo := sobe + SOBRA
+	if andares != Vector2.ZERO:
+		base = andares.y
+		alto = int((andares.y - andares.x) / T)
+		fundo = 0
+	var camadas := CeuFundo.montar(dados, ListaFases.clima_da_fase(Game.sala.room), faixa, alto)
+	camadas.append_array(ArLivreFundo.montar(dados, faixa, fundo))
 	for camada in camadas:
 		camada.position.y = base
 		camada.material = passagem
@@ -156,22 +169,23 @@ func _montar_enfeites_da_torre(faixa: Vector2i) -> void:
 	var dados := TemasFundo.do_tema(tema)
 	var sala := Rect2(faixa.x * T, 0.0, (faixa.y - faixa.x) * T, Game.sala.room_height)
 	var lugares := LugaresTorre.new(TerrenoFixo.new(get_tree)).escolher(sala, dados.get("dourado", false))
-	if ceu_aberto != Vector2.ZERO:
-		lugares[0] = lugares[0].filter(func(lugar: Vector2) -> bool: return not _no_ceu_aberto(lugar.x))
+	for i in lugares.size():
+		lugares[i] = lugares[i].filter(func(lugar: Vector2) -> bool: return not _no_ceu_aberto(lugar))
 	_janelas.assign(lugares[0])
 	for camada in TorreFundo.enfeites(dados, lugares[0], lugares[1], faixa, ceili(Game.sala.room_height / float(T))):
 		_tira_do_ceu_aberto(camada)
 		add_child(camada)
 
 
-func _no_ceu_aberto(x: float) -> bool:
-	return ceu_aberto != Vector2.ZERO and x >= ceu_aberto.x and x < ceu_aberto.y
+func _no_ceu_aberto(lugar: Vector2) -> bool:
+	var no_patio := lugar.x >= ceu_aberto.x and lugar.x < ceu_aberto.y
+	return no_patio or lugar.y >= andares_abertos.x and lugar.y < andares_abertos.y
 
 
-## Janelas, estandartes e colunas da parede nao aparecem na frente do ceu do claustro.
+## Janelas, estandartes e colunas da parede nao aparecem na frente do ceu.
 func _tira_do_ceu_aberto(camada: TileMapLayer) -> void:
 	for celula in camada.get_used_cells():
-		if _no_ceu_aberto(celula.x * T + T * 0.5):
+		if _no_ceu_aberto(celula * T + Vector2i(T, T) / 2):
 			camada.erase_cell(celula)
 
 

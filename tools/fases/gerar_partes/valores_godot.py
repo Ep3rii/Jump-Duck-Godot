@@ -33,6 +33,11 @@ class PV2(list):
         return "PackedVector2Array(%s)" % ", ".join("%s, %s" % (_n(a), _n(b)) for a, b in self)
 
 
+class PI(list):
+    def gd(self):
+        return "PackedInt32Array(%s)" % ", ".join("%d" % n for n in self)
+
+
 class PSA(list):
     def gd(self):
         return "PackedStringArray(%s)" % ", ".join('"%s"' % s for s in self)

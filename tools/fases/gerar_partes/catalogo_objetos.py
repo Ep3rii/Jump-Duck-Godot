@@ -20,6 +20,8 @@ CENAS = {
     "passarela": "passarela", "contrapeso": "contrapeso", "roda_relogio": "roda_relogio", "sino": "sino",
     "acionador_toque": "acionador_toque", "tanque_agua": "tanque_agua",
     "estante_deslizante": "estante_deslizante",
+    "veneziana": "veneziana", "ameia_abrigo": "ameia_abrigo", "cesto_vento": "cesto_vento",
+    "arcada_muralha": "arcada_muralha", "telhado_torre": "telhado_torre", "cabo_da_ponte": "cabo_da_ponte",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -34,6 +36,8 @@ GRUPO = {
     "lancador_barris": "Mecanicas", "parede_fragil": "Mecanicas", "agua": "Agua", "passarela": "Mecanicas",
     "contrapeso": "Mecanicas", "roda_relogio": "Mecanicas", "sino": "Mecanicas",
     "acionador_toque": "Mecanicas", "tanque_agua": "Agua", "estante_deslizante": "Mecanicas",
+    "veneziana": "Mecanicas", "ameia_abrigo": "Mecanicas", "cesto_vento": "Mecanicas",
+    "arcada_muralha": "Decoracao", "telhado_torre": "Mecanicas", "cabo_da_ponte": "Mecanicas",
     "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
     "player": "Jogador",
 }

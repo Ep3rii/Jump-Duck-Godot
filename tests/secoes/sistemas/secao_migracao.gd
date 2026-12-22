@@ -16,22 +16,23 @@ func rodar() -> void:
 func _recordes_das_fases_refeitas() -> void:
 	print("-- save antigo: recordes das fases refeitas")
 	var rec := {"score": 80, "stars": 2, "time": 50.0}
-	# versao 18 alongou o caminho (fase1); a 17 alongou o brejo (fase2); a 16 alongou o jacare (fase3); a 15 alongou o corredor do rei (fase4); a 14 alongou a sala do trono (fase5); a 13 refez a escadaria (fase6); a 12 refez a sala do trono (fase5); a 11 o corredor do rei (fase4); a 10 o caminho ate o jacare (fase3); a 9 refez o brejo (fase2); a 8 refez o
+	# versao 19 refez o vento forte (fase7); a 18 alongou o caminho (fase1); a 17 alongou o brejo (fase2); a 16 alongou o jacare (fase3); a 15 alongou o corredor do rei (fase4); a 14 alongou a sala do trono (fase5); a 13 refez a escadaria (fase6); a 12 refez a sala do trono (fase5); a 11 o corredor do rei (fase4); a 10 o caminho ate o jacare (fase3); a 9 refez o brejo (fase2); a 8 refez o
 	# caminho (fase1); a 7 encurtou a fazenda (tutorial); a 6 refez o jacare (fase3), o poco (fase8) e o topo; a 5 refez
 	# tudo menos o brejo (fase2); a 4 ja tinha refeito o brejo
-	for caso in [[17, ["tutorial", "fase2", "fase3", "fase4", "fase5", "fase6", "fase_final"], ["fase1"]],
-			[16, ["tutorial", "fase3", "fase4", "fase5", "fase6", "fase_final"], ["fase1", "fase2"]],
-			[15, ["tutorial", "fase4", "fase5", "fase6", "fase_final"], ["fase1", "fase2", "fase3"]],
-			[14, ["tutorial", "fase5", "fase6", "fase_final"], ["fase1", "fase2", "fase3", "fase4"]],
-			[13, ["tutorial", "fase6", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5"]],
-			[12, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5", "fase6"]],
-			[11, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5"]],
-			[10, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5"]],
-			[9, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5"]],
-			[8, ["tutorial", "fase_final"], ["fase1", "fase2", "fase4", "fase5"]],
-			[7, ["tutorial", "fase_final"], ["fase1", "fase2", "fase4", "fase5"]],
-			[6, ["fase_final"], ["tutorial", "fase1", "fase2", "fase4", "fase5"]],
-			[5, ["fase7"], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase_final"]],
+	for caso in [[18, ["tutorial", "fase1", "fase2", "fase3", "fase4", "fase5", "fase6", "fase_final"], ["fase7"]],
+			[17, ["tutorial", "fase2", "fase3", "fase4", "fase5", "fase6", "fase_final"], ["fase1", "fase7"]],
+			[16, ["tutorial", "fase3", "fase4", "fase5", "fase6", "fase_final"], ["fase1", "fase2", "fase7"]],
+			[15, ["tutorial", "fase4", "fase5", "fase6", "fase_final"], ["fase1", "fase2", "fase3", "fase7"]],
+			[14, ["tutorial", "fase5", "fase6", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase7"]],
+			[13, ["tutorial", "fase6", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5", "fase7"]],
+			[12, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5", "fase6", "fase7"]],
+			[11, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5", "fase7"]],
+			[10, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5", "fase7"]],
+			[9, ["tutorial", "fase_final"], ["fase1", "fase2", "fase3", "fase4", "fase5", "fase7"]],
+			[8, ["tutorial", "fase_final"], ["fase1", "fase2", "fase4", "fase5", "fase7"]],
+			[7, ["tutorial", "fase_final"], ["fase1", "fase2", "fase4", "fase5", "fase7"]],
+			[6, ["fase_final"], ["tutorial", "fase1", "fase2", "fase4", "fase5", "fase7"]],
+			[5, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[4, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[3, [], ["fase1", "fase2", "fase4", "fase5", "fase6", "fase7", "fase_final"]],
 			[1, [], ["fase1", "fase2", "fase4", "fase5", "fase_final", "fase6", "fase7"]]]:

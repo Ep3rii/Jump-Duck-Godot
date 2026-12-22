@@ -1,6 +1,6 @@
 """Enfeites da Escadaria longa: cada trecho com a sua cara (salao, oficina, relojoaria, campanario)."""
 import enfeites_torre as et
-from escadaria_longa_partes.andar import ANTIGA, Andar
+from escadaria_longa_partes.andar import ANTIGA, andar_da_escadaria
 from gerar_partes.decor_torre import (ARMADURA, BARRIL, CAIXOTES, CANDELABRO, ESCUDO, ESTANTE, JANELA_GRADE,
                                       MESA_MAPA, PILHA_BARRIS, QUADROS, RETRATO, TAPECARIA, VASO, VELAS)
 from gerar_partes.tiles import meio, px
@@ -23,7 +23,7 @@ def enfeita(f):
     trechos = [(0, 6, [CAIXOTES, PILHA_BARRIS, BARRIL]), (6, 12, [MESA_MAPA, ESTANTE, VELAS]),
                (12, 18, [VASO, CANDELABRO, BARRIL]), (18, 19, [ARMADURA, CANDELABRO, VASO])]
     for primeiro, fim, pecas in trechos:
-        topo = max(0, Andar(fim - 1).y(8))
-        et.pecas_de_chao(f, (0, topo, largura, Andar(primeiro).y() + 1), pecas, passo=120)
+        topo = max(0, andar_da_escadaria(fim - 1).y(8))
+        et.pecas_de_chao(f, (0, topo, largura, andar_da_escadaria(primeiro).y() + 1), pecas, passo=120)
     et.pecas_de_parede(f, (0, 0, largura, altura), [TAPECARIA, QUADROS, ESCUDO, JANELA_GRADE, RETRATO])
     et.teias(f, (0, 0, largura, altura), dist=200)

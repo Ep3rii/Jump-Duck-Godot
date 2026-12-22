@@ -19,8 +19,7 @@ const NUVEM_DESDE := 8  # mais baixo que isto ela ficaria atras dos montes
 const ESPACO := Vector2i(9, 3)
 const CHUVOSOS: Array[String] = ["chuva", "temporal"]
 const CHANCE_POR_CLIMA := {"": 45, "folhas": 80}  # de cada 100 espacos
-const ASTRO_ALTURA := 11
-const ASTRO_COLUNA := 5
+const ASTRO_LUGAR := Vector2i(5, 11)  # coluna, linhas acima da base
 const ASTRO_A_CADA := 120  # colunas: nunca dois na mesma tela
 
 
@@ -29,7 +28,7 @@ const ASTRO_A_CADA := 120  # colunas: nunca dois na mesma tela
 static func montar(tema: Dictionary, clima: String, faixa: Vector2i, alto: int) -> Array[CamadaFundo]:
 	var camadas: Array[CamadaFundo] = [_ceu(tema["ceu"], faixa, alto)]
 	if not String(tema["astro"]).is_empty() and not CHUVOSOS.has(clima):
-		camadas.append(_astro(tema["astro"], faixa))
+		camadas.append(_astro(tema["astro"], tema.get("astro_lugar", ASTRO_LUGAR), faixa))
 	var nuvens := CamadaFundo.new("Nuvens", "nuvens", tema["nuvem"])
 	if CHUVOSOS.has(clima):
 		_teto_de_chuva(nuvens, faixa, alto)
@@ -61,11 +60,11 @@ static func _tile_da_altura(altura: int) -> int:
 	return PASSAGENS.size()
 
 
-static func _astro(nome: String, faixa: Vector2i) -> CamadaFundo:
+static func _astro(nome: String, lugar: Vector2i, faixa: Vector2i) -> CamadaFundo:
 	var camada := CamadaFundo.new("Astro", nome)
-	for coluna in range(ASTRO_COLUNA, faixa.y, ASTRO_A_CADA):
+	for coluna in range(lugar.x, faixa.y, ASTRO_A_CADA):
 		if coluna >= faixa.x:
-			camada.set_cell(Vector2i(coluna, -ASTRO_ALTURA), CamadaFundo.FONTE, Vector2i.ZERO)
+			camada.set_cell(Vector2i(coluna, -lugar.y), CamadaFundo.FONTE, Vector2i.ZERO)
 	return camada
 
 

@@ -32,7 +32,7 @@ mudou na reforma (ver "Reforma da torre").
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria com porão, biblioteca em andares, salão dos lustres e antecâmara (6400 x 720 px) | duas chaves, **estantes que deslizam**, caixas empilhadas, **lustres que balançam**, **alavanca**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete em três andares, adega em ziguezague, claustro com tanques e antessala (6400 x 688 px) | lajes soltas, **barris que viram e descem**, **muros frágeis**, **registros e comportas**, mergulho na fonte, chave; duelo breve com o Rei Gavião; **chave dourada** | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, 640 x 3792 px desde 21/12/2026): pé da torre, contrapesos, relógio e campanário | **escadas vai-e-volta** (BAIXO + PULO desce), pedras que caem, **contrapesos**, **rodas do relógio**, **sino** | gaviõezinhos + corvos |
-| 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, ~7 telas) | escadas vai-e-volta com **vento** (novo) soprando nos lances, correntes de ar entre as torres, pedras que caem | gaviõezinhos + 2 águias |
+| 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, por dentro e por fora) | o **vento vira o caminho**: venezianas com alavanca, muralha com vendaval e ameias, cestos do cabo que só andam na rajada e chaminé de tubos alternados | 6 gaviõezinhos + 3 corvos |
 | 9 | **O POÇO ALTO** (`scenes/fase8.tscn`) | Torre | redesenhada (13/12/2026): quatro andares ligados por correntes de ar, pedras de 3 blocos, rajada, pilar do pulo duplo, chaves; o Rei passa e provoca; **portão do topo** que só abre com a chave | gaviõezinhos + águias |
 | 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Do portão do topo, pelo corredor até a porta grande e a arena | porta grande que só abre com a chave dourada; luta contra o gavião em 2 etapas | gaviões, águia + **gavião (chefe)** |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | Topo da torre | o pato encontra a **Pata** e os dois olham o pôr do sol | — |
@@ -67,8 +67,8 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   dir., 47 meio sem enfeite).
 - **Fases 5, 6, 7, 8 e 10 geradas** por `tools/fases/gerar.py` + `fases_torre.py`: O Corredor do
   Rei (`fase4`), A Sala do Trono (`fase5`), A Escadaria (`fase6`), Vento Forte (`fase7`) e O Topo
-  da Torre (`fase_final`); desde 21/12/2026 as três primeiras saem do `corredor_longo.py`,
-  `trono_longo.py` e `escadaria_longa.py`, com as mesmas peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
+  da Torre (`fase_final`); desde 21/12/2026 as quatro primeiras saem do `corredor_longo.py`,
+  `trono_longo.py`, `escadaria_longa.py` e `vento_longo.py`, com as mesmas peças. Nas cinco: piso com tapete (linha 11) no lugar do tapete solto, tochas
   de parede 8x16 (uma a cada ~10 colunas, 2-3 blocos acima do piso), placa de saída a ~120 px da
   borda direita, entrada andando pela abertura da parede esquerda e tapete até a borda no fim.
 - **Escadas vai-e-volta (A Escadaria e Vento Forte, 3º pedido de 28/11):** os lances não se
@@ -80,6 +80,9 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   (vida e flor) embaixo da segunda torre, ligado ao chão. Os mapas mudaram: save versão 4. As torres são ligadas por
   passarelas com pedras que caem (Vento Forte: rajadas nos lances e correntes de ar entre as
   passarelas). Os patamares de fora do caminho guardam flores e a vida.
+- **Vento Forte refeita (21/12/2026):** as escadas com rajadas saíram; o vento agora é o caminho
+  (`vento_longo.py`): janelas com venezianas e alavanca, muralha com vendaval, cestos do cabo e chaminé.
+  Fossos medidos com o pulo duplo: 144 px só com vento a favor, 96 px só sem vento contra. Save versão 19.
 - **Duelo na Sala do Trono (`fase5`):** o Rei Gavião (`gaviao_chefe` com `duelo`) fala, faz uma
   luta breve só com mergulhos (tonto depois de cada um, 5 pisões), desafia o pato, deixa cair a
   **chave dourada** (`chave_rei.tscn`) e voa para o topo. A saída da sala tem

@@ -52,14 +52,6 @@ def pilar(f, col, y0, y1, passagens=()):
             f.mapa.bloco(col, y, col, y)
 
 
-def no_degrau(cel, sub, sobe):
-    """Ponto (x, y) em pe no degrau 'sub' (0..3, da esquerda para a direita) da celula de lance
-    fino 'cel' (sobe = 1 para a direita, -1 para a esquerda): para flores em cima de degrau."""
-    cx, cy = cel
-    topo = cy * 16 + (12 - 4 * sub if sobe > 0 else 4 * sub)
-    return cx * 16 + 4 * sub + 2, topo
-
-
 def pedras(f, x0, linha, w=2):
     """Pedras que caem no lugar das celulas x0..x0+w-1 da linha (o topo fica na borda de cima
     da linha, a mesma altura do patamar)."""

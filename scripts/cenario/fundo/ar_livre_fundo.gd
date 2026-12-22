@@ -21,7 +21,8 @@ static func montar(tema: Dictionary, faixa: Vector2i, fundo: int) -> Array[Camad
 		camadas.append(_tira("ColinasLonge", "colinas_longe", tinta, 0, -4, fundo, faixa))
 	else:
 		camadas.append(_tira("Horizonte", tema["horizonte"], tinta, COMECO_DO_HORIZONTE, -1, fundo, faixa))
-		camadas.append(_de_vez_em_quando("Marco", tema["marco"], tinta, COMECO_DO_HORIZONTE, -1, faixa))
+		if not String(tema["marco"]).is_empty():
+			camadas.append(_de_vez_em_quando("Marco", tema["marco"], tinta, COMECO_DO_HORIZONTE, -1, faixa))
 		if not String(tema["torre"]).is_empty():
 			camadas.append(_torres(tema, tinta, faixa))
 	var brejo: bool = tema.get("brejo", false)

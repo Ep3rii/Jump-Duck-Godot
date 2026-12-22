@@ -12,6 +12,9 @@ extends Node2D
 ## Com "rajada" liga e desliga (no intervalo nao ha riscos; um pouco antes da rajada voltam
 ## poucos riscos bem apagados, avisando). Origem no canto INFERIOR esquerdo, tamanho em tiles
 ## de 16 px.
+## Com "vendaval" (muralha da fase 8) o empurrao passa do passo do pato: so se avanca de abrigo em
+## abrigo. Quem protege do vento horizontal entra no grupo "abrigo_vento" e implementa
+## abriga(mascara, sentido): a ameia (ameia_abrigo.gd) e o cesto (cesto_vento.gd).
 ## Visual: riscos finos de 1 px (vento_fino.png), esparsos e em quadriculado transparente
 ## (PixelFx.material_dither): o vento se ve sem cobrir a tela.
 
@@ -43,6 +46,12 @@ const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 ## Frames de atraso no ciclo (para varias areas nao soprarem juntas).
 @export var atraso := 0
 
+## Vento mais forte que o passo do pato (teto LIMITE_VENDAVAL em vez de LIMITE_H).
+@export var vendaval := false
+## Uma veneziana fechada (veneziana.gd) corta o vento.
+@export var ligado := true
+
+const LIMITE_VENDAVAL := 3.0
 const WARN := 40  # frames de aviso antes da rajada
 ## Teto do empurrao horizontal (de uma area e da soma de todas): cenas antigas com forca 1,0
 ## ficam em 0,7 ate o lote das cenas trocar o valor.
@@ -94,6 +103,8 @@ func _cycle() -> int:
 
 
 func is_blowing() -> bool:
+	if not ligado:
+		return false
 	if not rajada:
 		return true
 	return posmod(_t, _cycle()) < tempo_ligado
@@ -101,14 +112,14 @@ func is_blowing() -> bool:
 
 ## Falta pouco para a rajada (as listras aparecem antes do empurrao).
 func is_warning() -> bool:
-	if not rajada or is_blowing():
+	if not ligado or not rajada or is_blowing():
 		return false
 	return posmod(_t, _cycle()) >= _cycle() - WARN
 
 
-## Empurrao maximo desta area (px/quadro): forca, com o teto LIMITE_H na horizontal.
+## Empurrao maximo desta area (px/quadro): forca, com o teto da area na horizontal.
 func forca_h() -> float:
-	return minf(forca, LIMITE_H)
+	return minf(forca, LIMITE_VENDAVAL if vendaval else LIMITE_H)
 
 
 ## Empurrao para o pato com a mascara r (Vector2.ZERO sem vento). Na horizontal vale o
@@ -123,13 +134,26 @@ func push_for(r: Rect2) -> Vector2:
 	return Vector2(_empurra if direcao == 0 else -_empurra, 0)
 
 
-## Soma o vento de todas as areas sobre o retangulo r (horizontal limitada a LIMITE_H).
+## Soma o vento de todas as areas sobre o retangulo r (horizontal comum limitada a LIMITE_H; o
+## vendaval tem o teto dele).
 static func total(tree: SceneTree, r: Rect2) -> Vector2:
 	var sum := Vector2.ZERO
+	var vendavais := 0.0
 	for v: AreaVento in tree.get_nodes_in_group("vento"):
-		sum += v.push_for(r)
-	sum.x = clampf(sum.x, -LIMITE_H, LIMITE_H)
+		var empurrao := v.push_for(r)
+		if v.vendaval:
+			vendavais += empurrao.x
+			empurrao.x = 0.0
+		sum += empurrao
+	sum.x = clampf(sum.x, -LIMITE_H, LIMITE_H) + clampf(vendavais, -LIMITE_VENDAVAL, LIMITE_VENDAVAL)
 	return sum
+
+
+## Algo segura o vento horizontal antes de ele chegar ao retangulo r?
+func _abrigado(r: Rect2) -> bool:
+	var sentido := 1 if direcao == 0 else -1
+	return get_tree().get_nodes_in_group("abrigo_vento").any(
+		func(abrigo: Node2D) -> bool: return abrigo.abriga(r, sentido))
 
 
 func _physics_process(_delta: float) -> void:
@@ -148,14 +172,14 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Empurrao no pato: sobe aos poucos ate forca com ele dentro e soprando; senao cai aos poucos
-## (e zera de vez se ele esta longe).
+## (e zera de vez se ele esta longe ou abrigado).
 func _atualiza_empurrao(p: Player) -> void:
 	var dentro := false
 	var longe := true
 	if p != null:
 		var m: Rect2 = p.get_mask()
 		dentro = m.intersects(get_rect())
-		longe = not m.intersects(get_rect().grow(SOBRA))
+		longe = not m.intersects(get_rect().grow(SOBRA)) or _abrigado(m)
 	var alvo := forca_h() if dentro and is_blowing() else 0.0
 	_empurra = 0.0 if longe else move_toward(_empurra, alvo, aceleracao)
 

@@ -144,6 +144,9 @@ CATALOGO.update({
     "sombra_jacare": (88, 36, None, "anim", 16),
     "cenario/ossos": (32, 16, B, "estatico"), "cenario/tronco_mordido": (32, 16, B, "estatico"),
     "coluna_bolhas": (16, 16, None, "anim", 16), "canoa": (56, 24, B, "anim", 16),  # revisao_55_brejo.py
+    # vento forte (revisao_57_vento.py)
+    "veneziana": (32, 40, P, "anim", 16), "respiro": (64, 8, P, "anim", 16), "cesto_vento": (40, 20, B, "anim", 16),
+    "arcada": (16, 16, None, "estatico"), "telhado": (16, 16, None, "estatico"),
     # o caminho alongado (revisao_56_caminho.py)
     "carroca": (50, 33, B, "anim", 16), "balanco_ponte": (48, 24, B, "anim", 16), "corda_elo": (4, 4, None, "estatico"),
     "cabo_ponte": (16, 16, None, "estatico"), "raizes_toca": (16, 24, B, "estatico"), "arvore_oca": (16, 16, None, "estatico"),
