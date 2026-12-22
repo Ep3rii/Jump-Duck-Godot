@@ -66,12 +66,9 @@ func _carrega_a_fazenda() -> void:
 		"no maximo 3 placas nas outras nove fases (%s)" % [placas_do_jogo])
 
 
-## Pedido 2026-12-21: sem a aguia (ela so aparece da torre em diante) e nenhum texto da fase
-## entrega tecla, comando ou solucao.
+## Pedido 2026-12-21: nenhum texto da fase entrega tecla, comando ou solucao.
 func _descoberta_sem_resposta() -> void:
-	var aguias := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool:
-		return e.scene_file_path.ends_with("aguia.tscn"))
-	verifica.check(aguias.is_empty() and Game.legendas.atual().is_empty(), "sem aguia e sem texto que abre sozinho")
+	verifica.check(Game.legendas.atual().is_empty(), "sem texto que abre sozinho")
 	var textos: Array[String] = []
 	for placa: Node in arvore.get_nodes_in_group("dica"):
 		textos.append(placa.texto)

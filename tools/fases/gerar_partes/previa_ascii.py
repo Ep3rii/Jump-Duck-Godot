@@ -10,10 +10,10 @@ from gerar_partes.catalogo_objetos import TOCHA
 from gerar_partes.decor_torre import DECOR_LETRA, DECOR_TORRE, TEIA
 from gerar_partes.tiles import FINO_SOBE_DIR, FINO_SOBE_ESQ, SOBE_DIR, SOBE_ESQ, T
 
-LETRA_OBJETO = {"flor": "f", "chave": "k", "porta": "D", "caixa": "x", "gaviaozinho": "g", "aguia": "A",
+LETRA_OBJETO = {"flor": "f", "chave": "k", "porta": "D", "caixa": "x", "gaviaozinho": "g",
                 "checkpoint": "C", "saida": "S", "player": "P", "vida": "v", "placa": "_",
                 "plataforma": "=", "plataforma_cai": "~", "dica": "i",
-                "gaviao_chefe": "G", "porta_trono": "O", "vento": "w"}
+                "gaviao_chefe": "G", "porta_trono": "O", "portao_de_ferro": "O", "vento": "w"}
 
 
 def _letra_do_tile(t):

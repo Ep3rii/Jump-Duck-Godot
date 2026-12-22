@@ -10,7 +10,7 @@ CENAS = {
     "block": "block", "porta": "porta", "placa": "placa",
     "plataforma": "plataforma", "plataforma_cai": "plataforma_cai", "vento": "vento",
     "caixa": "caixa", "chave": "chave", "flor": "flor", "vida": "vida", "checkpoint": "checkpoint",
-    "saida": "saida", "gaviaozinho": "gaviaozinho", "aguia": "aguia", "dica": "dica",
+    "saida": "saida", "gaviaozinho": "gaviaozinho", "dica": "dica",
     "player": "player", "decoracao": "decoracao", "arena_chefe": "arena_chefe",
     "gaviao_chefe": "gaviao_chefe", "porta_trono": "porta_trono", "perigo": "perigo",
     "rei_passagem": "rei_passagem", "animal": "animal",
@@ -25,7 +25,7 @@ CENAS = {
     "agua_poco": "agua_poco", "bolsao_de_ar": "bolsao_de_ar", "baldes_bica": "baldes_bica", "roda_dagua": "roda_dagua",
     "bando": "bando", "gaiola_presa": "gaiola_presa", "telhado_fraco": "telhado_fraco",
     "trancas_viveiro": "trancas_viveiro", "viveiro_ferro": "viveiro_ferro", "parede_interna": "parede_interna",
-    "rei_cacador": "rei_cacador",
+    "rei_cacador": "rei_cacador", "portao_de_ferro": "portao_de_ferro",
 }
 # grupo de cada tipo (no pai) e z_index do grupo
 GRUPO = {
@@ -34,7 +34,7 @@ GRUPO = {
     "vento": "Mecanicas", "arena_chefe": "Mecanicas", "porta_trono": "Mecanicas",
     "perigo": "Mecanicas", "caixa": "Itens", "chave": "Itens",
     "flor": "Itens", "vida": "Itens",
-    "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades", "aguia": "Entidades",
+    "checkpoint": "Itens", "saida": "Itens", "gaviaozinho": "Entidades",
     "corvo": "Entidades", "cobra": "Entidades", "pena_dourada": "Itens", "parede_falsa": "Mecanicas",
     "guarda_caixas": "Mecanicas", "lustre": "Mecanicas",
     "lancador_barris": "Mecanicas", "parede_fragil": "Mecanicas", "agua": "Agua", "passarela": "Mecanicas",
@@ -45,7 +45,7 @@ GRUPO = {
     "agua_poco": "Agua", "bolsao_de_ar": "Mecanicas", "baldes_bica": "Mecanicas", "roda_dagua": "Mecanicas",
     "bando": "Entidades", "gaiola_presa": "Mecanicas", "telhado_fraco": "Mecanicas",
     "trancas_viveiro": "Mecanicas", "viveiro_ferro": "Decoracao", "parede_interna": "Decoracao",
-    "rei_cacador": "Entidades",
+    "rei_cacador": "Entidades", "portao_de_ferro": "Mecanicas",
     "gaviao_chefe": "Entidades", "rei_passagem": "Entidades", "dica": "Dicas", "animal": "Dicas",
     "player": "Jogador",
 }
@@ -59,8 +59,9 @@ AFASTA_TOCHA = {"flor": 16, "vida": 16, "checkpoint": 20, "saida": 24, "chave": 
 # caixa aproximada (x0, x1, y0, y1) dos objetos que a decoracao nao pode cobrir
 CAIXA_OBJ = {"flor": (-8, 8, -16, 0), "vida": (-8, 8, -16, 0), "chave": (-8, 8, -16, 0),
              "dica": (-12, 12, -24, 0), "animal": (-8, 8, -16, 0), "saida": (-16, 16, -32, 0), "caixa": (-8, 8, -16, 0),
-             "gaviaozinho": (-14, 14, -16, 14), "aguia": (-16, 16, -16, 16),
+             "gaviaozinho": (-14, 14, -16, 14),
              "corvo": (-13, 13, -13, 14), "cobra": (-11, 11, -16, 0),
-             "player": (-8, 8, -16, 0), "porta": (0, 16, -48, 0), "placa": (0, 32, -8, 0)}
+             "player": (-8, 8, -16, 0), "porta": (0, 16, -48, 0),
+             "portao_de_ferro": (0, 48, -160, 0), "placa": (0, 32, -8, 0)}
 # mascara do gaviaozinho (gaviaozinho.gd): +-8 px em x em volta do corpo
 GAVIAOZINHO_MASK = 8

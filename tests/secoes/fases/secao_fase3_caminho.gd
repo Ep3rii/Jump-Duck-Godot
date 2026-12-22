@@ -43,8 +43,6 @@ func _territorio() -> void:
 	verifica.check(Game.sala.room_width == 9280, "fase longa (%d px)" % Game.sala.room_width)
 	verifica.check(arvore.get_nodes_in_group("dica").is_empty(), "sem placa: os rastros contam a historia")
 	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 8, "oito checkpoints")
-	var aguias := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
-	verifica.check(aguias.is_empty(), "sem aguia")
 	var clima := (mundo.node("Ambiente") as Ambiente).clima
 	verifica.check(clima.chove() and clima.particulas.size() > ClimaAmbiente.GOTAS * 2, "chuva mais forte que a do brejo (%d gotas)" % clima.particulas.size())
 

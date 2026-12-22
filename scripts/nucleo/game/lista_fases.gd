@@ -8,7 +8,7 @@ const LABORATORIO := "laboratorio"
 ## Ultima fase do jogo: a tela de fase concluida dela leva a cutscene final.
 const FASE_FINAL := "fase_final"
 ## A porta grande que a chave dourada do Rei abre fica no fim desta fase (o HUD mostra a chave).
-const FASE_DA_PORTA_GRANDE := "fase8"
+const FASE_DA_CHAVE_DOURADA := "fase5"
 
 ## Musica de cada fase (assets/audio/musica/<nome>.wav, tools/audio/musica.py): uma por
 ## ambiente (pedido 2026-12-13). Fora da lista (laboratorio, fase de testes): a da fazenda.

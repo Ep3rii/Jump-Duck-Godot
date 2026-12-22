@@ -4,7 +4,7 @@ extends Node2D
 ## Encostar numa porta trancada (porta.gd com "trancada") gasta 1 chave e abre a porta.
 ## Origem = ponto no chao embaixo da chave. Arte: assets/sprites/arte/chave.png (16 quadros de
 ## 16x16, tools/arte/revisao_03_itens.py): a chave de prata girando, com o cintilar nos quadros
-## 1-2. O HUD usa o quadro 0 (de frente).
+## 1-2. O HUD tem o icone pequeno dele (hud_chaves_ui.gd).
 
 const EfeitoScene := preload("res://scenes/efeito.tscn")
 const Particulas := preload("res://scripts/cenario/particulas.gd")
@@ -54,8 +54,7 @@ func _draw() -> void:
 	draw_key(self, Vector2(0, -8 + bob), int(_time * FPS_GIRO) % QUADROS)
 
 
-## Desenha a chave (assets/sprites/arte/chave.png, quadros de 16x16) centrada em c; o HUD usa a
-## mesma funcao com o quadro 0. Se a tira ainda tiver 1 quadro so, fica sempre no quadro 0.
+## Desenha a chave (assets/sprites/arte/chave.png, quadros de 16x16) centrada em c. Se a tira ainda tiver 1 quadro so, fica sempre no quadro 0.
 static func draw_key(ci: CanvasItem, c: Vector2, frame := 0) -> void:
 	var n := int(Sprites.art("chave").get_width()) / Sprites.QUADRO
 	var q := posmod(frame, n) if n > 1 else 0

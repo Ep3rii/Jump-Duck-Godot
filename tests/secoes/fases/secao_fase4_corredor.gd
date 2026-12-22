@@ -47,8 +47,7 @@ func _trechos() -> void:
 	var vidas := arvore.current_scene.find_children("Vida*", "", true, false)
 	verifica.check(vidas.size() == 3, "tres vidas (%d)" % vidas.size())
 	var inimigos := arvore.get_nodes_in_group("enemy")
-	var aguias := inimigos.filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
-	verifica.check(aguias.is_empty() and inimigos.size() == 9, "nove gavioezinhos e nenhuma aguia (%d inimigos)" % inimigos.size())
+	verifica.check(inimigos.size() == 9, "nove gavioezinhos (%d inimigos)" % inimigos.size())
 	verifica.check(arvore.current_scene.find_children("Lustre*", "Node2D", true, false).size() == 10, "dez lustres: cinco de ida e cinco de volta")
 
 

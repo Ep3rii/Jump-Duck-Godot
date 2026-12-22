@@ -50,8 +50,7 @@ func _vento_forte_carregada() -> void:
 
 
 func _quem_mora_ali() -> void:
-	verifica.check(arvore.get_nodes_in_group("corvo").size() == 3 and arvore.get_nodes_in_group("aguia").is_empty(),
-		"tres corvos e nenhuma aguia")
+	verifica.check(arvore.get_nodes_in_group("corvo").size() == 3, "tres corvos")
 	var gavioes := arvore.current_scene.get_node("Entidades").find_children("Gaviaozinho*", "", false, false).size()
 	verifica.check(gavioes == 6, "seis gavioezinhos (%d)" % gavioes)
 	var coruja := mundo.node("Dicas/Coruja")

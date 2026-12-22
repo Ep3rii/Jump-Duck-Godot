@@ -1,4 +1,4 @@
-"""Revisao de arte, lote 11: fundos e tiles (sol, tocha, bandeira, passaros, vista da janela e
+"""Revisao de arte, lote 11: fundos e tiles (sol, tocha, bandeira, vista da janela e
 escadas do tileset de grama).
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
@@ -14,11 +14,6 @@ Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255):
                                   ondulando suave: a barra fica parada e o pano balanca mais
                                   embaixo, com as dobras andando. Contorno 3e2731.
                                   Origem: topo-centro (x - 10).
-  fundo/passaro.png      128x8    16 quadros de 8x8. Passarinho distante com batida de asas em
-                                  16 fases (descida com a asa esticada, subida com o punho
-                                  dobrado, corpo subindo e descendo). 3a4466 (corpo e asa de
-                                  perto) e 181425 (asa de longe e olho), sem contorno separado.
-                                  Origem: centro (4,4).
   fundo/janela_vista.png 120x46   5 quadros de 24x46, um por andar (0 a 4): o lado de fora visto
                                   pela janela da torre, com as formas das camadas de fundo
                                   (montanhas, colinas, nuvens, mar de nuvens). O ceu e
@@ -38,7 +33,7 @@ Uso: python tools/arte/revisao_11_fundos.py [--salvar]
   --salvar: grava os PNGs acima 1:1 com PIL (o tileset e lido do proprio PNG e reprocessado:
             rodar de novo da o mesmo resultado).
 As pecas ficam em tools/arte/revisao_11_fundos_partes/ (grade, cores, sol, tocha, bandeira,
-passaro, vista, tileset, conferencia, previa); aqui so a entrada e a ordem de gravacao.
+vista, tileset, conferencia, previa); aqui so a entrada e a ordem de gravacao.
 """
 import os
 import sys

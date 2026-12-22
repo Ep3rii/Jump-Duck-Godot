@@ -31,10 +31,10 @@ def _amplia(im, esc):
 
 
 def _linhas_animadas(p):
-    """Sol (2x), tocha (5x), bandeira (4x), passaro (10x), quadros lado a lado."""
+    """Sol (2x), tocha (5x) e bandeira (4x), quadros lado a lado."""
     linhas = []
     for nome, esc, bg in (("fundo/sol", 2, CEU), ("fundo/tocha", 5, PAREDE),
-                          ("fundo/bandeira", 4, PAREDE), ("fundo/passaro", 10, CEU)):
+                          ("fundo/bandeira", 4, PAREDE)):
         im = p[nome]
         fw = QUADRO[nome]
         q = quadros_de(im, fw)
@@ -108,4 +108,3 @@ def previa(p, out, caminho_janela):
     gif(out, "sol", quadros_de(p["fundo/sol"], 48), 4, CEU, 220)
     gif(out, "tocha", quadros_de(p["fundo/tocha"], 16), 8, PAREDE, 80)
     gif(out, "bandeira", quadros_de(p["fundo/bandeira"], 20), 6, PAREDE, 125)
-    gif(out, "passaro", quadros_de(p["fundo/passaro"], 8), 12, CEU, 62)

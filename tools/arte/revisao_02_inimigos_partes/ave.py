@@ -1,12 +1,12 @@
-"""Boneco de ave (gaviaozinho e aguia): um "boneco" de poligonos (corpo, cabeca, cauda, duas asas
+"""Boneco de ave (gaviaozinho e corvo): um "boneco" de poligonos (corpo, cabeca, cauda, duas asas
 de dois segmentos com penas na borda de tras). Cada quadro tem os angulos proprios, entao nada e
-repetido e da para girar o boneco inteiro (rasante, mergulho, presa, rodopio da derrota) sem
+repetido e da para girar o boneco inteiro (rasante, mergulho, rodopio da derrota) sem
 girar pixels."""
 from estilo import Desenho
 from pixelkit.contorno import contorna
 from revisao_02_inimigos_partes.ave_acabamento import juntas_em_meio_tom, luz_de_cima, ponta_da_cauda
 from revisao_02_inimigos_partes.ave_cabeca import cabeca, pinta_bico, pinta_olho
-from revisao_02_inimigos_partes.cores import (AMARELO, AREIA, BRANCO, CINZA, COBRE, CREME, ESC,
+from revisao_02_inimigos_partes.cores import (AMARELO, AREIA, BRANCO, COBRE, CREME, ESC,
                                               LARANJA, MARROM, PELE)
 from revisao_02_inimigos_partes.geometria import asa_poligono, oval
 from revisao_02_inimigos_partes.molde_ave import MoldeAve
@@ -15,11 +15,6 @@ ESP_GAV = dict(
     k=1.0, W=23, H=19, piv=(10, 10), cauda_len=9.2,
     corpo=AREIA, asa=AREIA, asa_longe=COBRE, peito=CREME, cabeca=AREIA, cauda=AREIA,
     luz={AREIA: PELE}, junta=MARROM, ponta=CREME, rosto=PELE, sobrancelha=MARROM,
-)
-ESP_AGU = dict(
-    k=1.4, W=31, H=26, piv=(14, 13), cauda_len=9.6,
-    corpo=MARROM, asa=COBRE, asa_longe=MARROM, peito=None, cabeca=BRANCO, cauda=BRANCO,
-    luz={COBRE: PELE, MARROM: COBRE}, junta=MARROM, ponta=None, rosto=BRANCO, sobrancelha=CINZA,
 )
 
 

@@ -90,15 +90,14 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
   conta começa em 0 a cada entrada na fase; o total da aventura fica no mapa e no álbum.
 - **Chave e porta trancada:** a chave vai para o bolso (aparece no HUD, embaixo dos corações);
   encostar numa porta com fechadura gasta 1 chave e abre a porta para sempre.
-- **Chave dourada do Rei:** cai na Sala do Trono depois do duelo, fica no save e é a única que
-  abre a porta grande do fim da fase 9 (e a saída da Sala do Trono só leva adiante com ela).
+- **Chave dourada do Rei:** cai na Sala do Trono depois do duelo, fica no save, e a saída
+  da Sala do Trono só leva adiante com ela.
 - **Aves de rapina:** o gaviãozinho patrulha **baixo e devagar** (20 px acima do chão, só onde o
   chão embaixo da patrulha é reto; nas escadas e saídas de poço fica onde a cena o pôs), tem a
   vista curta e para a frente e **demora a avistar** (um "!" cresce em cima dele enquanto olha);
   avistou, dá a **investida** na hora, com a animação inteira (preparo, investida, recuperação),
   sem nunca entrar em parede, e volta devagar. Nenhum inimigo fica entre plataformas na
-  diagonal. A águia circula, grita, mergulha em diagonal e, se bate no chão, fica com o bico
-  preso (2 golpes). Pisão ou caixa arremessada.
+  diagonal. O corvo desce num rasante em U. Pisão ou caixa arremessada.
 - **Vento:** áreas com riscos finos e transparentes empurram o pato (e caixas paradas) para o
   lado, **suave**: o empurrão cresce aos poucos até 0,5 px/quadro (`forca`, `aceleracao`) e
   some aos poucos ao sair; as rajadas ligam e desligam, e os riscos voltam um pouco antes de
@@ -132,7 +131,7 @@ desde a fase1 ele fica um abaixo (a cena `fase4.tscn` é a 5ª fase).
 | 6 | A SALA DO TRONO (`scenes/fase5.tscn`, 6400 x 688 px) | gerada por `tools/fases/trono_longo.py`: **banquete** em três andares (mesas, mezanino e galeria, com lajes soltas e plataformas móveis), **adega** em ziguezague (desce três andares e sobe pelo outro lado; os barris viram nas paredes e seguem de andar em andar, `lancador_barris.gd`/`barril_rolando.gd`: 1 coração, empurrando e derrubando; só eles quebram os **muros frágeis**), **claustro** a céu aberto com garoa e três tanques (`acionador_toque.gd` enche e esvazia, `tanque_agua.gd`; a fonte só se cruza mergulhando e, vazia, abre o túnel; o Rei passa e provoca) e **antessala** com a chave na galeria de retratos; no fim, o **duelo breve** com o Rei Gavião: só mergulhos, tonto depois de cada um (o pisão também vale no meio do mergulho), 5 golpes. Ele deixa cair a **chave dourada** (fica no save) e voa para o topo; a saída só leva adiante com ela |
 | 7 | A ESCADARIA (`scenes/fase6.tscn`, 640 x 3792 px) | gerada por `tools/fases/escadaria_longa.py`, de baixo para cima: **pé da torre** (escadas vai-e-volta de degraus finos, BAIXO + PULO desce, e passarelas com pedras que caem), **poço dos contrapesos** (`contrapeso.gd`: o prato pesado desce e ergue o outro; a caixa pesa mais que o pato), **casa do relógio** (`roda_relogio.gd`: rodas com estrados de mão única levam ao andar de cima ou cruzam os fossos) e **campanário** (`sino.gd`: depois de balançar em silêncio, a badalada derruba as pedras soltas e empurra o pato, sem tirar coração); gaviõezinhos e dois corvos, sem águia |
 | 8 | VENTO FORTE (`scenes/fase7.tscn`) | gerada: torre vertical em zigue-zague (960 x 3072), em quatro trechos: as **janelas com venezianas**, em que a alavanca escolhe por onde o vento sopra; a **muralha** a céu aberto, de noite, em que o vendaval empurra para trás e só as ameias abrigam; o vão dos **cestos** do cabo, que só andam na rajada; e a **chaminé** de tubos de vento que se alternam, com pedras soltas. Quem cai do lado de fora perde 1 coração num telhado e volta por uma escada curta; gaviões e corvos |
-| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | gerada: poço vertical (960 x 2944) que enche, e a **água leva o pato para cima**. No **fundo seco** a chave fica nas galerias e abre a casa do registro; girado, a água sobe e as **galerias alagadas** se atravessam a nado, com bolsões de ar no teto e outro registro atrás de uma grade; depois a bica enche os **baldes** que erguem o pato e move a **roda d'água**; o último registro solta a **cheia**, que sobe atrás do pato (alcançado, ele boia; o perigo é o fôlego debaixo de uma laje). As caixas boiam, as tochas cobertas apagam e as aves vão embora; a água nunca desce. No alto o Rei provoca e a **porta grande** só abre com a chave dourada |
+| 9 | O POÇO ALTO (`scenes/fase8.tscn`) | gerada: poço vertical (960 x 2944) que enche, e a **água leva o pato para cima**. No **fundo seco** a chave fica nas galerias e abre a casa do registro; girado, a água sobe e as **galerias alagadas** se atravessam a nado, com bolsões de ar no teto e outro registro atrás de uma grade; depois a bica enche os **baldes** que erguem o pato e move a **roda d'água**; o último registro solta a **cheia**, que sobe atrás do pato (alcançado, ele boia; o perigo é o fôlego debaixo de uma laje). As caixas boiam, as tochas cobertas apagam e as aves vão embora; a água nunca desce. No alto o Rei provoca e o pato sai andando |
 | 10 | O TOPO DA TORRE (`scenes/fase_final.tscn`) | gerada por `tools/fases/topo_longo.py` (8848 x 576 px), a céu aberto numa tarde sombria: o pato solta as aves que o Rei prendeu, e o **bando vira caminho**. **Terraço** (a caixa jogada quebra o cadeado da gaiola, `gaiola_presa.gd`; o bando, `bando.gd`, faz a ponte ou leva o pato), **telhados** (o Rei caça o pato, `rei_cacador.gd`: a sombra avisa 1 s antes, o mergulho tira 1 coração e fura as **telhas podres**, `telhado_fraco.gd`, que dão nos sótãos; debaixo de um beiral o pato está a salvo), **viveiro real** (três trancas em qualquer ordem abrem a grade e o teto), **revoada** (três travessias sobre dois bandos; o Rei espanta o que ele marcar) e a arena aberta do Rei Gavião, com a mesma luta; depois da vitória, a placa leva ao final |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | botão VER O FINAL na tela de vitória do Topo da Torre: no topo da torre o pato encontra a Pata, os dois olham o pôr do sol e as aves soltas passam ao fundo; termina em "FIM" e nos créditos (Enter, Espaço ou Esc pulam) |
 
@@ -339,10 +338,10 @@ godot --path . res://tests/screenshots.tscn
    `decoracao` (moinho, celeiro, cerca, árvore, arbusto, seta de saída, junco, pilar, plantações,
    espantalho, trono, estandarte, tapete), `agua` (água nadável, desenhada translúcida na frente
    do pato; caixas boiam nela), `chave`, `porta` com `trancada` (abre com a chave),
-   `porta_trono` (porta grande do topo: só abre com a chave dourada, `entrar_ate`,
+   `portao_de_ferro` (o portão do fim da fase 9: de perfil, 3 por 10 blocos com a torre; gasta uma chave comum e fica aberto),
+   `porta_trono` (porta grande do topo, sem uso desde 22/12/2026: só abre com a chave dourada, `entrar_ate`,
    `esconde_o_outro_lado`), `chave_rei` (a chave dourada; normalmente quem a solta é o
-   `gaviao_chefe` com `duelo`), `gaviaozinho` (`alcance` da patrulha), `aguia` (circula em
-   volta de onde foi posta), `vento` (direção Direita/Esquerda/Cima, `forca`, `rajada` com
+   `gaviao_chefe` com `duelo`), `gaviaozinho` (`alcance` da patrulha), `vento` (direção Direita/Esquerda/Cima, `forca`, `rajada` com
    tempos e `atraso`), `plataforma_cai` (pedra rachada; `tempo_tremendo`, `tempo_volta`),
    `gaviao_chefe` (limites da arena, `porta_entrada` que fecha na luta; `duelo`, `falas_inicio`,
    `falas_fim`), `jacare_chefe` (use `alvos_ao_derrotar` para abrir a porta da arena; todo

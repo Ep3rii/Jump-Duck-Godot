@@ -14,7 +14,7 @@ import os
 # load_png() amplia 4x ao ler estes arquivos e Canvas.save() reduz 4x ao gravar.
 AMPLIADOS_4X = {"pato_parado", "pato_mergulhando", "pato_olhando_cima", "pato_olhando_baixo", "pato_coragem", "pato_correndo", "pato_pulando", "pato_apice", "pato_caindo", "pato_dano",
                 "pato_morte", "tileset_grama", "tileset_pedra", "flor", "estrela", "chave", "caixa", "feno",
-                "raposa", "jacare", "gaviaozinho", "aguia"}
+                "raposa", "jacare", "gaviaozinho"}
 SEM_REDUCAO = {"fonte"}  # a fonte ja e desenhada em pixels do jogo
 # largura e altura de cada quadro NA GRADE DE 32 (para reduzir quadro a quadro); sem entrada = 1 quadro
 QUADRO_32 = {
@@ -23,7 +23,7 @@ QUADRO_32 = {
     "pato_dano": 32, "pato_morte": 32, "flor": 32, "estrela": 32, "chave": 32, "caixa": 32, "feno": 32,
     "coracao": 32, "agua": 32, "bloco": 32, "pata": 32, "porta": 32, "placa": 32,
     "pedra_cai": 32, "brilho": 32, "junco": 32,
-    "raposa": 46, "jacare": 64, "gaviaozinho": 46, "aguia": 62,
+    "raposa": 46, "jacare": 64, "gaviaozinho": 46,
     "chefe_jacare": 144, "chefe_gaviao": 96,
     "saida": 40, "checkpoint": 28, "vento": 24,
     "cenario/cerca": 32, "cenario/moinho_pas": 192, "fundo/sol": 96, "fundo/tocha": 32,

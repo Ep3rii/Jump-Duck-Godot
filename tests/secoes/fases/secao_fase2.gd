@@ -58,8 +58,8 @@ func _brejo_carregado() -> void:
 	verifica.check(arvore.get_nodes_in_group("agua").all(func(a: AguaFase) -> bool: return a.estilo == "brejo"), "agua turva do brejo")
 	verifica.check((mundo.node("Terreno") as TileMapLayer).tile_set.resource_path.ends_with("brejo_solida.tres"), "chao de lama do brejo")
 	var inimigos := arvore.get_nodes_in_group("enemy")
-	verifica.check(inimigos.size() == 11 and not inimigos.any(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn")),
-		"9 jacares e 2 cobras, sem aguia (%d)" % inimigos.size())
+	verifica.check(inimigos.size() == 11,
+		"9 jacares e 2 cobras (%d)" % inimigos.size())
 	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 9, "nove checkpoints")
 	_jacare1 = mundo.node("Entidades/Jacare1")
 	_jacare2 = mundo.node("Entidades/Jacare2")

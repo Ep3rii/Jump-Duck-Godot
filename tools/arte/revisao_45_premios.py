@@ -9,7 +9,7 @@ Pecas paradas (gravadas com --salvar em assets/sprites/arte/, 1 px do arquivo = 
   ui/icones_mini.png    54x9   6 icones de 9x9: flor, pena dourada, pena apagada, relogio,
                                coracao, interrogacao
   ui/album_bichos.png  240x16  15 retratos de 16x16: galinha, porco, vaca, ovelha, sapo, coruja,
-                               raposa, jacare, gaviaozinho, aguia, cobra, corvo, jacare_chefe,
+                               raposa, jacare, gaviaozinho, cobra, corvo, jacare_chefe,
                                gaviao_chefe, desconhecido
 
 Os retratos sao recortados das tiras do jogo: rode de novo se a arte de um bicho mudar.

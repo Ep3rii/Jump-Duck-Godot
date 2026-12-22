@@ -24,7 +24,7 @@ CATALOGO = {
     "vaca": (32, 24, B, "anim"), "raposa": (23, 17, B, "anim", 32),
     # jacares: o verde-escuro 193c3e tambem vale (o plano nao manda regravar o contorno deles)
     "jacare": (32, 14, (B, F), "anim", 48),
-    "gaviaozinho": (27, 29, B, "anim", 64), "aguia": (37, 37, B, "anim", 96),
+    "gaviaozinho": (27, 29, B, "anim", 64),
     "chefe_jacare": (88, 36, (B, F), "anim", 112),  # revisao_32_jacare.py: boca longa, mordida presa no tronco
     "chefe_jacare_rabada": (88, 36, (B, F), "anim", 16),  # revisao_42_jacare_rabada.py: cauda batendo na agua
     "onda_jacare": (32, 16, None, "anim", 16),  # revisao_42_jacare_rabada.py: onda da rabada (efeito)
@@ -101,7 +101,7 @@ CATALOGO.update({
     "ui/logo": (128, 32, P, "anim"), "ui/kit_ui": (24, 24, None, "estatico"),
     "ui/bolha_ar": (8, 8, None, "anim"), "ui/botoes_toque": (16, 16, None, "estatico"),
     "fonte_grande": (792, 54, None, "estatico"),
-    "fundo/passaro": (8, 8, None, "anim"), "fundo/janela_vista": (24, 46, None, "estatico"),
+    "fundo/janela_vista": (24, 46, None, "estatico"),
     "ambiente/borboleta": (8, 8, B, "anim"), "ambiente/libelula": (8, 8, B, "anim"),
     "ambiente/decalques_chao": (8, 8, None, "estatico"), "bolhas": (8, 8, None, "estatico"),
     "particulas": (8, 8, None, "estatico"),
@@ -120,7 +120,8 @@ CATALOGO.update({
     # revisao_45_premios.py: chapeus de premio, icones mini e retratos do album de bichos
     "chapeu_corredor": (12, 9, None, "estatico"), "chapeu_cavaleiro": (12, 9, None, "estatico"),
     "chapeu_flores": (12, 9, None, "estatico"),
-    "ui/icones_mini": (9, 9, None, "estatico"), "ui/album_bichos": (16, 16, None, "estatico"),
+    "ui/icones_mini": (9, 9, None, "estatico"), "ui/chaves_hud": (7, 10, B, "estatico"),
+    "ui/album_bichos": (16, 16, None, "estatico"),
     # revisao_39_ameia.py: ameia do terraco (2 desenhos parados), contorno 262b44
     "cenario/ameia": (16, 24, None, "estatico"),
 })
@@ -164,6 +165,8 @@ CATALOGO.update({
     # corredor do rei (revisao_49_corredor.py)
     "lustre": (48, 24, P, "anim", 16), "lustre_elo": (4, 4, P, "estatico"),
     "grade_levadica": (16, 48, P, "anim", 16),
+    "portao_ferro": (48, 64, P, "anim", 16), "portao_ferro_cadeado": (48, 64, P, "anim", 16),
+    "portao_ferro_torre": (56, 96, P, "anim", 16),
     "estante_deslizante": (48, 48, B, "estatico"), "trilho": (16, 4, None, "estatico"),  # revisao_53_corredor.py
     "alavanca": (16, 24, B, "anim", 16),
     # sala do trono (revisao_50_trono.py)
@@ -182,7 +185,7 @@ CATALOGO.update({
     "cenario/cogumelos": (16, 10, B, "estatico", 3), "cenario/toco": (24, 16, (B, F), "estatico", 2),
     "cenario/vitoria_regia": (32, 8, (F, B), "anim", 16), "folhas_agua": (16, 6, F, "anim", 16),
     "ambiente/decalques_brejo": (8, 8, None, "estatico"), "ambiente/vagalume": (8, 8, None, "anim", 16),
-    "fundo/brejo_longe": (512, 90, None, "estatico"), "fundo/brejo_perto": (512, 75, None, "estatico"),
+    "fundo/brejo_perto": (512, 75, None, "estatico"),
     "fundo/nevoa": (128, 16, None, "estatico"),
 })
 TAMANHO_EXATO.update({"tileset_brejo": (64, 160), "tileset_grama_umida": (64, 160)})

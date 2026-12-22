@@ -1,12 +1,12 @@
 extends Node2D
 ## Climax do fim da fase 9 (fase8.tscn, "O POCO ALTO"): quando o pato chega no alto (pisando na
-## area 'gatilho'), a musica fica tensa (Game.audio.musica_tensa), a camera desliza ate a porta do topo
+## area 'gatilho'), a musica fica tensa (Game.audio.musica_tensa), a camera desliza ate a saida
 ## (camera.gd mostrar) e o REI GAVIAO desce voando pela claraboia do teto, para no alto da sala,
 ## provoca o pato com uma fala curta (Game.legendas.legendar) e some de novo para o alto. O pato fica
 ## parado so durante a passagem (player.caminhada.conduzir); quando o Rei vai embora, a camera volta e o
 ## controle tambem. Acontece uma vez por fase carregada.
-## A musica tensa desliga quando o pato morre ou sai do alto (e religa quando ele volta para a
-## 'zona_tensa') e quando a porta do topo abre (porta_da_saida); comecar a fase de novo tambem desliga
+## A musica tensa desliga quando o pato morre, sai do alto ou chega ao tapete da saida (e religa
+## quando ele volta para a 'zona_tensa'); comecar a fase de novo tambem desliga
 ## (game.gd begin_level). Num dano com volta ao checkpoint (que fica no alto), a musica volta ao
 ## normal e so fica tensa de novo depois de CALMA quadros com o pato de pe.
 ## So a arte e os quadros do chefe (TiraGaviao, chefe_gaviao.png) sao reaproveitados: este
@@ -18,8 +18,6 @@ const MusicaTensa := preload("res://scripts/nucleo/musica_tensa.gd")
 const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 
 ## Area (px do mundo) em que o pato, pisando no chao, dispara a passagem.
-## A porta grande do topo (porta_trono.gd): aberta (ou abrindo), a musica tensa nao volta mais.
-@export var porta_da_saida: NodePath
 @export var gatilho := Rect2(72, 168, 152, 32)
 ## Area em que a musica tensa toca de novo depois de uma morte (o alto da sala).
 @export var zona_tensa := Rect2(0, 32, 768, 168)
@@ -27,11 +25,11 @@ const CameraJogo := preload("res://scripts/nucleo/camera.gd")
 @export var entrada := Vector2(640, -40)
 @export var parada := Vector2(640, 84)
 @export var saida := Vector2(640, -64)
-## Centro do que a camera mostra (o portao e a claraboia em cima dele).
+## Centro do que a camera mostra (a claraboia e a saida).
 @export var ponto_camera := Vector2(576, 108)
 @export var falas := PackedStringArray([
 	"REI GAVIÃO: AINDA DE PÉ, PATINHO? HA!",
-	"REI GAVIÃO: ESSE PORTÃO SÓ ABRE COM A CHAVE... E LÁ NO TOPO EU TE ESPERO!"])
+	"REI GAVIÃO: LÁ NO TOPO DA TORRE EU TE ESPERO!"])
 
 const CAMERA_IDA := 40
 const CAMERA_VOLTA := 36
@@ -151,7 +149,7 @@ func _soltar(p: Player) -> void:
 
 
 ## Depois da passagem: morreu (ou desceu do alto), a musica volta ao normal; de volta ao alto,
-## fica tensa de novo (ate o portao abrir).
+## fica tensa de novo (menos perto da saida, fora da zona).
 func _musica_depois(p: Player) -> void:
 	var st: String = p.corpo.player_state
 	var quer := Game.audio.musica_tensa_ligada
@@ -163,14 +161,9 @@ func _musica_depois(p: Player) -> void:
 			_calma -= 1
 			quer = false
 		else:
-			quer = zona_tensa.has_point(p.position) and not _portao_aberto()
+			quer = zona_tensa.has_point(p.position)
 	if quer != Game.audio.musica_tensa_ligada:
 		Game.audio.musica_tensa(quer)
-
-
-func _portao_aberto() -> bool:
-	var porta := get_node_or_null(porta_da_saida)
-	return porta != null and porta.get("estado") != "fechada"
 
 
 ## O Rei fica com a cor da propria arte no escuro (luz.gd), como o chefe.

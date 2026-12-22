@@ -22,7 +22,7 @@ func rodar() -> void:
 
 func _derrota_com_animacao() -> void:
 	print("-- derrota dos inimigos (16 quadros pintados antes de sumir)")
-	for nome: String in ["raposa", "jacare", "gaviaozinho", "aguia", "cobra", "corvo"]:
+	for nome: String in ["raposa", "jacare", "gaviaozinho", "cobra", "corvo"]:
 		var e: Node2D = load("res://scenes/%s.tscn" % nome).instantiate()
 		e.position = Vector2(300, 200)
 		arvore.current_scene.add_child(e)

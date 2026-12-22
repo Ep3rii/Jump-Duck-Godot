@@ -5,7 +5,7 @@ from revisao_02_inimigos_partes.cores import ESC, J_ESC, PRETO
 BORDA_OK = {ESC, J_ESC, PRETO}
 # Aves: a borda tem de ficar VAZIA (ha margem); jacare derrota: afunda saindo por baixo (o jogo
 # recorta acima da agua), entao a linha de baixo dele nao conta.
-BORDA_VAZIA = {"gaviaozinho", "aguia"}
+BORDA_VAZIA = {"gaviaozinho"}
 
 
 def assinatura(cv):

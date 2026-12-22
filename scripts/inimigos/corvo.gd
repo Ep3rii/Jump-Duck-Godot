@@ -2,7 +2,7 @@ extends Enemy
 ## Corvo da torre (pedido 2026-12-13, ideias extras): ave cacadora a servico do Rei Gaviao.
 ## Patrulha voando de um lado para o outro (alcance px da origem), balancando de leve. Com o
 ## pato logo abaixo e a frente, da um RASANTE: desce em curva ate a altura do pato, passa por
-## ele e sobe de volta do outro lado (um arco em U, sem ficar preso como a aguia). Um golpe
+## ele e sobe de volta do outro lado (um arco em U). Um golpe
 ## (pisao ou caixa) derrota.
 ## Arte: assets/sprites/arte/corvo.png (quadros de 26x27, olhando para a DIREITA: voo 0-15,
 ## mergulho 16-31, derrota 32-47; tools/arte/revisao_40_ideias.py). Origem = meio do corpo.

@@ -6,9 +6,6 @@ Pecas (gravadas com --salvar em assets/sprites/arte/, 1 px do arquivo = 1 px do 
   jacare.png      1536x14   quadro 32x14  nado 0-15, mordida 16-31, derrota 32-47 (vira e afunda)
   gaviaozinho.png 1728x29   quadro 27x29  voo 0-15, rasante 16-31, grito 32-47, derrota 48-63
                                           (PIVO (13,14))
-  aguia.png       3552x37   quadro 37x37  voo 0-15, mergulho 16-31, presa no chao 32-47,
-                                          grito 48-63, presa na parede 64-79, derrota 80-95
-                                          (PIVO (18,18), PIVO_PRESA (27,28), PIVO_PAREDE (33,18))
   As aves sao desenhadas num quadro grande e recortadas com 1 px vazio em volta da uniao de todos
   os quadros (nada cortado); o script FALHA (e nao grava) se algum desenho encostar na borda.
   tontura.png      192x12   quadro 12x12  3 estrelinhas girando (centro (6,6) = topo da cabeca)
@@ -18,7 +15,7 @@ Endesga 32, luz de cima/esquerda, contorno de 1 px na cor da familia (3e2731 nos
 jacare segue o verde-escuro 193c3e do jacare chefe), juntas internas em meio-tom.
 As aves sao um "boneco" de poligonos (corpo, cabeca, cauda, duas asas de dois segmentos com
 penas na borda de tras): cada quadro tem os angulos proprios, entao nada e repetido e da para
-girar o boneco inteiro (rasante, mergulho, presa, rodopio da derrota) sem girar pixels.
+girar o boneco inteiro (rasante, mergulho, rodopio da derrota) sem girar pixels.
 
 Uso: python tools/arte/revisao_02_inimigos.py [--salvar]
      previa em tools/arte/saida/revisao_02.png e GIFs revisao_02_*.gif

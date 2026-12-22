@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/portao_de_ferro.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/arte/portao_ferro.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/arte/portao_ferro_torre.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/arte/portao_ferro_cadeado.png" id="4"]
+
+[node name="PortaoDeFerro" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Passagem" type="Sprite2D" parent="."]
+position = Vector2(0, -64)
+texture = ExtResource("2")
+centered = false
+hframes = 16
+
+[node name="Torre" type="Sprite2D" parent="."]
+z_index = 290
+position = Vector2(-4, -160)
+texture = ExtResource("3")
+centered = false
+hframes = 16
+
+[node name="Cadeado" type="Sprite2D" parent="."]
+position = Vector2(0, -64)
+texture = ExtResource("4")
+centered = false
+hframes = 16

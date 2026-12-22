@@ -1,5 +1,5 @@
-"""Ave de rapina na grade de 32 (2 px do desenho = 1 px do jogo), usada pelo gaviaozinho, pela
-aguia e pelo gaviao chefe. Quadradas como o pato: corpo e cabeca sao blocos de cantos
+"""Ave de rapina na grade de 32 (2 px do desenho = 1 px do jogo), usada pelo gaviaozinho e
+pelo gaviao chefe. Quadradas como o pato: corpo e cabeca sao blocos de cantos
 arredondados, e a asa e um bloco em escada que afina ate a ponta. Nada e girado: cada pose da
 asa e desenhada em retangulos, entao as bordas ficam retas e limpas."""
 from estilo import Desenho

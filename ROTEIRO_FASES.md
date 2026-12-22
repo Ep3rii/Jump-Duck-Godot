@@ -33,7 +33,7 @@ mudou na reforma (ver "Reforma da torre").
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete em três andares, adega em ziguezague, claustro com tanques e antessala (6400 x 688 px) | lajes soltas, **barris que viram e descem**, **muros frágeis**, **registros e comportas**, mergulho na fonte, chave; duelo breve com o Rei Gavião; **chave dourada** | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, 640 x 3792 px desde 21/12/2026): pé da torre, contrapesos, relógio e campanário | **escadas vai-e-volta** (BAIXO + PULO desce), pedras que caem, **contrapesos**, **rodas do relógio**, **sino** | gaviõezinhos + corvos |
 | 8 | **VENTO FORTE** (`scenes/fase7.tscn`, gerada) | Torre (vertical, por dentro e por fora) | o **vento vira o caminho**: venezianas com alavanca, muralha com vendaval e ameias, cestos do cabo que só andam na rajada e chaminé de tubos alternados | 6 gaviõezinhos + 3 corvos |
-| 9 | **O POÇO ALTO** (`scenes/fase8.tscn`, gerada) | Torre (poço vertical) | a **água vira o elevador**: registros que enchem o poço, galerias a nado com bolsões de ar, baldes da bica, roda d'água e a cheia que sobe atrás do pato; no alto o Rei provoca e a **porta grande** só abre com a chave dourada | 5 gaviõezinhos + 3 corvos |
+| 9 | **O POÇO ALTO** (`scenes/fase8.tscn`, gerada) | Torre (poço vertical) | a **água vira o elevador**: registros que enchem o poço, galerias a nado com bolsões de ar, baldes da bica, roda d'água e a cheia que sobe atrás do pato; no alto o Rei provoca e o pato sai andando | 5 gaviõezinhos + 3 corvos |
 | 10 | **O TOPO DA TORRE** (`scenes/fase_final.tscn`, gerada) | Alto da torre, a céu aberto (8848 px desde 22/12/2026): terraço, telhados, viveiro real, revoada e arena | o **bando de aves vira caminho**: gaiolas que a caixa abre, o Rei que caça o pato e fura as telhas podres, três trancas em qualquer ordem, dois bandos que levam o pato pelo céu; luta contra o gavião em 2 etapas | 6 gaviõezinhos + 3 corvos + **gavião (chefe)** |
 | — | Cutscene final (`scenes/cutscene_final.tscn`) | Topo da torre | o pato encontra a **Pata** e os dois olham o pôr do sol | — |
 
@@ -88,17 +88,17 @@ mão no editor, porque a próxima geração reescreve o arquivo.
   sempre com a sombra avisando 1 s antes, e as aves soltas passam ao fundo da cena final
   (`aves_soltas_final.gd`). A luta não mudou. Sem águia.
 - **O Poço Alto refeito (22/12/2026):** as correntes de ar e a águia saíram; agora o poço enche (`poco_longo.py`):
-  fundo seco, galerias alagadas, baldes e roda d'água, cheia e a sala do portão. Decisões do dono: alcançado
+  fundo seco, galerias alagadas, baldes e roda d'água, cheia e a sala da saída. Decisões do dono: alcançado
   pela cheia o pato boia, e a água só sobe. Save versão 20.
 - **Duelo na Sala do Trono (`fase5`):** o Rei Gavião (`gaviao_chefe` com `duelo`) fala, faz uma
   luta breve só com mergulhos (tonto depois de cada um, 5 pisões), desafia o pato, deixa cair a
   **chave dourada** (`chave_rei.tscn`) e voa para o topo. A saída da sala tem
   `exige_chave_rei`.
-- **Chave dourada (`chave_rei`):** pegar grava `chave_rei` no save; vale também jogando o topo
-  depois pelo menu FASES.
-- **Porta grande (`porta_trono.tscn`):** no Topo da Torre; trancada, é sólida e a câmera não
-  passa dela. Com a chave dourada a fechadura gira, as folhas abrem e o pato entra sozinho até
-  a arena da luta final.
+- **Chave dourada (`chave_rei`):** pegar grava `chave_rei` no save e libera a saída da Sala do Trono.
+- **Porta grande (`porta_trono.tscn`):** saiu do fim da Fase 9 em 22/12/2026, a pedido do dono; nenhuma fase
+  a usa. No lugar dela há o **portão de ferro** (`portao_de_ferro.tscn`, arte `revisao_60_portao.py`), visto
+  de perfil porque o pato anda de lado: abre com
+  uma chave comum, que fica em duas prateleiras na outra ponta da mesma sala, já que a água só sobe.
 - **Cutscene inicial (`cutscene_inicial.tscn`):** abre o jogo novo (JOGAR / NOVO JOGO) e termina
   no tutorial.
 - **Curva de dificuldade:** mais inimigos nas fases 7 a 9 e escadas de grama na fazenda e no
@@ -346,10 +346,7 @@ Inimigos voadores da família do gavião, em dois tipos:
   a avistar o pato à frente (um "!" cresce) e então dá a **investida** com a animação inteira
   (preparo, investida, recuperação) e volta devagar (desde 28/11/2026; antes era o rasante em
   arco). 1 golpe (pisão ou caixa).
-- **Águia** (`aguia.gd`): circula no alto, grita e treme, e **mergulha em diagonal** em linha reta
-  até onde o pato estava. Se bate no chão ou na parede, fica com o **bico preso** um tempo (a hora
-  de pisar); depois sobe de volta. 2 golpes (pisão ou caixa).
-- Nenhuma das duas mergulha através de paredes: só ataca com o caminho livre.
+- Não investe através de paredes: só ataca com o caminho livre.
 
 ### Chave e porta trancada (Fases 4, 5 e 8) — feito
 - A chave (`chave.gd`) é um item; as chaves no bolso aparecem no HUD, embaixo dos corações.
@@ -413,7 +410,7 @@ atual) desenham direto em pixels do jogo.
 |---|---|---|
 | **Blocos e texturas** (chão, parede, caixa, pedra que cai, cipó, água) | **16x16** por bloco | 1 bloco |
 | **Entidades pequenas** (pato, Pata, flor, chave, coração) | **16x16** por quadro | o tamanho do pato |
-| **Inimigos comuns** | raposa 23x17, jacaré 32x14, gaviãozinho 27x29, águia 37x37 | um pouco maiores que o pato |
+| **Inimigos comuns** | raposa 23x17, jacaré 32x14, gaviãozinho 27x29 | um pouco maiores que o pato |
 | **Mini-chefes e chefes** | jacaré gigante **72x32**, gavião **48x48** por quadro | o jacaré tem 4,5 x 2 blocos e o gavião 3 x 3 |
 | Objetos mais altos que um bloco (bandeiras, porta) | 16 de largura x altura em blocos | conforme o objeto |
 | **Cenário grande e fundos** | conforme o desenho, na mesma densidade (1:1) | ver "Escala" abaixo |
@@ -488,7 +485,7 @@ chefes) é desenhado com ela, para sair igual ao pato e ao tileset.
 | Tileset de grama | `assets/sprites/arte/tileset_grama.png` (64x160 = 4x10 blocos de 16; a linha 9 tem as escadas: bloco 0 sobe para a direita, bloco 1 sobe para a esquerda) | os 16 blocos originais ampliados com todas as bordas finas (1 px) e suaves (`#1d6b22`), mais 20 novos: 4 variações do topo (sem flores, flores amarelas, pedrinha, cogumelo), 4 da terra (pedrinhas, raiz, camada, pontinhos), canto interno dos dois lados, coluna de 1 bloco (topo, meio, base), teto de terra (esq., meio, dir.), bloquinho sozinho, tronco (esq., meio, dir.) e ponte. O jogo escolhe sozinho o bloco de cada célula (`Level._retile_grass`), com as variações pela posição; tronco e ponte são colocados à mão (linha 8 do tileset) |
 | Tileset de pedra da torre | `assets/sprites/arte/tileset_pedra.png` (64x192 = 4x12 blocos de 16, `tools/arte/pedra.py` + `escadas.py` na linha 9: bloco 0 sobe para a direita, bloco 1 sobe para a esquerda; `revisao_13_tiles.py` nas linhas 10, degraus finos, e 11, piso com tapete) | alvenaria medieval escura e suja: pedras de tamanhos diferentes, capa de pedras no topo, manchas de umidade, musgo, rachaduras e tijolo faltando. Mesmos 40 blocos e índices do tileset de grama, então o auto-tile do jogo serve para os dois; a linha 8 tem uma laje solta de meio bloco |
 | Flor, estrela, chave, caixa e feno | `flor.png` (4 quadros), `estrela.png` (cheia, vazia), `chave.png`, `caixa.png`, `feno.png` em `assets/sprites/arte/` (`tools/arte/itens.py`) | flor e estrela são as originais com o dobro de detalhe e contorno de 1 px (a flor perdeu o brilhinho solto); chave, caixa e feno são os desenhos que o jogo fazia em código, no dobro. O coração continua sendo o original, que já estava na grade |
-| Inimigos comuns | `raposa.png` (6 quadros de trote), `jacare.png` (4 nadando + 2 de mordida), `gaviaozinho.png` (6 de voo + 1 de rasante), `aguia.png` (6 de voo + 1 de mergulho) em `assets/sprites/arte/` (`tools/arte/inimigos.py`) | simples como o pato e um pouco maiores que ele (águia bem maior); aves quadradas com asas em degraus que seguem a batida, pernas recolhidas no voo; raposa com as quatro pernas de coxa e meia escura; jacaré verde-água com quatro pernas, cauda ondulando e dentes presos às mandíbulas. Revisados depois de uma avaliação com 20 agentes. A máscara de colisão continua do tamanho da do pato |
+| Inimigos comuns | `raposa.png` (6 quadros de trote), `jacare.png` (4 nadando + 2 de mordida), `gaviaozinho.png` (6 de voo + 1 de rasante) em `assets/sprites/arte/` (`tools/arte/inimigos.py`) | simples como o pato e um pouco maiores que ele; aves quadradas com asas em degraus que seguem a batida, pernas recolhidas no voo; raposa com as quatro pernas de coxa e meia escura; jacaré verde-água com quatro pernas, cauda ondulando e dentes presos às mandíbulas. Revisados depois de uma avaliação com 20 agentes. A máscara de colisão continua do tamanho da do pato |
 | Coração, água e bloco | `coracao.png` (cheio, vazio), `agua.png` (4 quadros), `bloco.png` (`tools/arte/lote_base.py`) | coração em degraus de 2 px (HUD e vida extra); água com espuma que anda; bloco de terra com grama para paredes e chão escondido |
 | Chefes | `chefe_jacare.png` (11 quadros de 64x64: nadando, saltando, mordida em 3 aberturas, dor de dente), `chefe_gaviao.png` (13 quadros: voo, grito, mergulho, investida, atordoado) (`tools/arte/chefes.py`) | 2 blocos no jogo (32 px); o gavião usa a mesma construção das aves comuns; a cor de raiva da etapa 2 e o piscar do aviso vêm do código (tinta por cima da arte) |
 | Cutscene | `pata.png` (11 quadros: parada, andando, feliz), `ninho.png` (`tools/arte/cutscene_arte.py`) | a Pata é o pato aprovado com laço rosa, cílios e bochecha; topo da torre montado com o tileset de pedra; sol, montanhas e nuvens dos fundos; corações com a arte do HUD |
@@ -541,7 +538,6 @@ próximo"). Salvou, o Godot reimporta sozinho e o jogo já mostra a mudança.
    | `raposa.png` | 23x17 | 32 | trote, derrota |
    | `jacare.png` | 32x14 | 48 | nado, mordida, derrota |
    | `gaviaozinho.png` | 27x29 | 64 | voo, rasante, grito, derrota |
-   | `aguia.png` | 37x37 | 96 | voo, mergulho, bico preso no chão, grito, bico preso na parede, derrota |
    | `chefe_jacare.png` | 88x36 | 112 por linha, 5 linhas (uma por estágio de dano) | nado, salto, mordida, preso no tronco, dano, desmaio, desmaiado (`revisao_32_jacare.py`) |
    | `chefe_gaviao.png` | 48x48 | 192 por linha, 5 linhas (uma por estágio de dano) | 12 blocos (voo, grito, mergulho, investida…; lista em `gaviao_chefe.gd`) |
    | `galinha.png` / `ovelha.png`, `porco.png` / `vaca.png` (e `_fala`, `_susto`) | 16x16 / 24x16 / 32x24 | 16 | uma por arquivo |
@@ -610,7 +606,6 @@ quadros; os tamanhos e quadros atuais estão em "Editar a arte à mão".
 | Fases 4–8 | fundo: parede de tijolos com janelas e tochas | 128x128 | 1 (+ tochas 3) |
 | Fases 4–8 | chave (brilhando) | 32x32 | 2–4 |
 | Fases 4–8 | gaviãozinho (voo, grito, rasante) | 32x32 | 4 + 1 + 2 |
-| Fases 4–8 | águia (voo, grito, mergulho, bico preso) | 32x32 | 4 + 1 + 2 + 2 |
 | Fases 6–8 | pedra que cai (inteira, rachada) | 32x32 | 2 |
 | Fases 6–8 | vento (listras) | 32x32 | 3–4 |
 | Final | gavião chefe (voo, grito, mergulho, investida, atordoado, dano) | 64x64 | 4 + 2 + 2 + 2 + 3 |

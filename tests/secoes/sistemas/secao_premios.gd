@@ -16,7 +16,7 @@ func rodar() -> void:
 	_chapeus_por_conquista()
 	_escolha_fica_no_save()
 	_bichos_do_album()
-	_chave_dourada_na_fase_da_porta()
+	_chave_dourada_na_fase_da_saida()
 	_tremor_da_camera()
 	ArquivosTeste.apagar(SAVE_PREMIOS)
 
@@ -85,7 +85,7 @@ func _escolha_fica_no_save() -> void:
 func _bichos_do_album() -> void:
 	print("-- album: bichos encontrados")
 	var ids: Array[String] = []
-	for cena in ["raposa", "jacare", "gaviaozinho", "aguia", "cobra", "corvo", "jacare_chefe", "gaviao_chefe", "animal"]:
+	for cena in ["raposa", "jacare", "gaviaozinho", "cobra", "corvo", "jacare_chefe", "gaviao_chefe", "animal"]:
 		var no: Node = load("res://scenes/%s.tscn" % cena).instantiate()
 		ids.append(BichosAlbum.id_do_no(no))
 		no.free()
@@ -93,23 +93,36 @@ func _bichos_do_album() -> void:
 	verifica.check(BichosAlbum.retrato(3, true) == 3 and BichosAlbum.retrato(3, false) == BichosAlbum.QUADRO_DESCONHECIDO,
 		"bicho ainda nao encontrado aparece como ?")
 	var retratos: Texture2D = load("res://assets/sprites/arte/ui/album_bichos.png")
-	verifica.check(retratos.get_width() == 16 * (BichosAlbum.QUADRO_DESCONHECIDO + 1), "um retrato por bicho, mais o ?")
+	verifica.check(BichosAlbum.QUADRO_DESCONHECIDO == BichosAlbum.IDS.size()
+		and retratos.get_width() == 16 * (BichosAlbum.QUADRO_DESCONHECIDO + 1), "um retrato por bicho, mais o ?")
+	_bicho_que_saiu_do_jogo()
 
 
-func _chave_dourada_na_fase_da_porta() -> void:
-	print("-- chave dourada no HUD: na fase da porta grande")
+## A aguia saiu do jogo (2026-12-22): quem ja a tinha encontrado nao pode ficar com "14 DE 13".
+func _bicho_que_saiu_do_jogo() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value(ProgressoSalvo.SECAO, "versao", ProgressoSalvo.SAVE_VERSAO)
+	cfg.set_value(ProgressoSalvo.SECAO, "bichos", {"sapo": true, "aguia": true})
+	cfg.save(SAVE_PREMIOS)
+	var lido := _progresso_novo()
+	lido.carregar()
+	verifica.check(lido.bichos.keys() == ["sapo"], "o album so conta bicho que existe no jogo (%s)" % [lido.bichos.keys()])
+
+
+func _chave_dourada_na_fase_da_saida() -> void:
+	print("-- chave dourada no HUD: na fase cuja saida ela libera")
 	var fase_antes := Game.estado.current_level_name
 	var chave_antes := Game.progresso.chave_rei
 	var onde: Array[String] = []
 	Game.progresso.chave_rei = true
 	for f: Dictionary in ListaFases.new().lista:
 		Game.estado.current_level_name = f["id"]
-		if Game.ui.hud.mostra_chave_do_rei():
+		if Game.ui.hud.chaves.mostra_chave_do_rei():
 			onde.append(f["id"])
-	verifica.check(onde == ["fase8"], "a chave dourada aparece na fase 9, a da porta que ela abre (%s)" % [onde])
+	verifica.check(onde == ["fase5"], "a chave dourada aparece na Sala do Trono, a da saida que ela libera (%s)" % [onde])
 	Game.progresso.chave_rei = false
 	Game.estado.current_level_name = "fase8"
-	verifica.check(not Game.ui.hud.mostra_chave_do_rei(), "sem ter pego a chave, nada no HUD")
+	verifica.check(not Game.ui.hud.chaves.mostra_chave_do_rei(), "sem ter pego a chave, nada no HUD")
 	Game.estado.current_level_name = fase_antes
 	Game.progresso.chave_rei = chave_antes
 

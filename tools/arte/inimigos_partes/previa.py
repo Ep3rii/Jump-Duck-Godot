@@ -4,7 +4,7 @@ import os
 from itertools import product
 
 from inimigos_partes.animacoes import grito16
-from inimigos_partes.aves import aguia, gaviaozinho
+from inimigos_partes.aves import gaviaozinho
 from pixelkit.canvas import Canvas
 from pixelkit.gif import save_gif
 from pixelkit.leitura import load_png
@@ -12,7 +12,7 @@ from pixelkit.paleta import hexc
 
 ESCALA = 4
 CEU, GRAMA = hexc("76c2f6"), hexc("28b228")
-LINHAS = [("raposa", True), ("jacare", True), ("gaviaozinho", False), ("aguia", False)]
+LINHAS = [("raposa", True), ("jacare", True), ("gaviaozinho", False)]
 FUNDO_GIF = (118, 194, 246)
 
 
@@ -56,7 +56,5 @@ def folha(p, arte, out):
     bg = FUNDO_GIF
     save_gif(os.path.join(out, "raposa.gif"), p["raposa"], delay_cs=4, scale=6, bg=bg)
     save_gif(os.path.join(out, "gaviaozinho.gif"), p["gaviaozinho"][:16], delay_cs=5, scale=6, bg=bg)
-    save_gif(os.path.join(out, "aguia.gif"), p["aguia"][:16], delay_cs=6, scale=6, bg=bg)
     save_gif(os.path.join(out, "jacare.gif"), p["jacare"], delay_cs=6, scale=6, bg=bg)
     save_gif(os.path.join(out, "gaviaozinho_grito.gif"), grito16(gaviaozinho), delay_cs=5, scale=6, bg=bg)
-    save_gif(os.path.join(out, "aguia_grito.gif"), grito16(aguia), delay_cs=5, scale=6, bg=bg)

@@ -1,13 +1,13 @@
-"""Corvo da torre, ave de caca a servico do Rei Gaviao: o mesmo boneco de poligonos do gaviaozinho
-e da aguia (revisao_02_inimigos_partes/ave.py), um pouco menor, preto-azulado com reflexo roxo,
+"""Corvo da torre, ave de caca a servico do Rei Gaviao: o mesmo boneco de poligonos do
+gaviaozinho (revisao_02_inimigos_partes/ave.py), um pouco menor, preto-azulado com reflexo roxo,
 bico e pernas cinza-chumbo e olho VERMELHO. Olha para a DIREITA (o jogo espelha).
 
-Tira: voo 0-15 (a batida de asa do gaviaozinho), mergulho 16-31 (o mergulho em diagonal da
-aguia) e derrota 32-47 (rodopio com olhos em X, penas soltando, some em quadriculado).
+Tira: voo 0-15 (a batida de asa do gaviaozinho), mergulho 16-31 (em diagonal,
+ave_mergulho.py) e derrota 32-47 (rodopio com olhos em X, penas soltando, some em quadriculado).
 Quadro: a janela comum das 48 poses com 1 px de margem (montagem.monta_ave); o pivo e o meio do
 corpo, devolvido pela montagem."""
-from revisao_02_inimigos_partes.aguia import agu_mergulho
 from revisao_02_inimigos_partes.ave import ESP_GAV
+from revisao_02_inimigos_partes.ave_mergulho import ave_mergulho
 from revisao_02_inimigos_partes.cores import AMARELO, LARANJA, OURO, PRETO
 from revisao_02_inimigos_partes.gaviaozinho import ave_derrota, gav_voo
 from revisao_02_inimigos_partes.grade import pixels
@@ -45,7 +45,7 @@ def _tinge(cv):
 def corvo_tira():
     """(48 quadros recortados, (largura, altura), pivo do corpo no quadro final)."""
     e = esp_grande(ESP_CORVO)
-    qs = ([gav_voo(i, e) for i in range(16)] + [agu_mergulho(i, e) for i in range(16)]
+    qs = ([gav_voo(i, e) for i in range(16)] + [ave_mergulho(i, e) for i in range(16)]
           + [ave_derrota(i, e) for i in range(16)])
     qs = [_tinge(q) for q in qs]
     quadros, tamanho, pivos = monta_ave([("PIVO", qs, e["piv"])])

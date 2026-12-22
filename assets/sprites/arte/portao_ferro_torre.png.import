@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cx6qo6t4lpf4k"
-path="res://.godot/imported/passaro.png-5363481c961aaa9201e74afc5eb03a74.ctex"
+uid="uid://x7ubs4418nj3"
+path="res://.godot/imported/portao_ferro_torre.png-fe7cec18d5acb835ff5eec93462f6fd0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/arte/fundo/passaro.png"
-dest_files=["res://.godot/imported/passaro.png-5363481c961aaa9201e74afc5eb03a74.ctex"]
+source_file="res://assets/sprites/arte/portao_ferro_torre.png"
+dest_files=["res://.godot/imported/portao_ferro_torre.png-fe7cec18d5acb835ff5eec93462f6fd0.ctex"]
 
 [params]
 

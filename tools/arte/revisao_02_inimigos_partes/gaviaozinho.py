@@ -1,4 +1,4 @@
-"""Poses do boneco de ave que o gaviaozinho e a aguia dividem (voo, rasante, grito, derrota)."""
+"""Poses do boneco de ave que o gaviaozinho e o corvo dividem (voo, rasante, grito, derrota)."""
 import math
 
 from revisao_02_inimigos_partes.ave import ESP_GAV, ave

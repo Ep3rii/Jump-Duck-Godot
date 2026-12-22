@@ -2,11 +2,7 @@
 "brejo" dos temas Brejo e Base da torre).
 
 Pecas (1 px do arquivo = 1 px do jogo, so Endesga 32, alfa 0/255; tiras que emendam na
-horizontal, como fundo/colinas_longe.png e colinas_perto.png):
-  fundo/brejo_longe.png  512x90  no lugar das colinas de longe: brejo raso e plano (terra baixa
-                         3a4466 com espelhos d'agua 5a6988) e silhuetas de arvores mortas e de
-                         mangues ao longe (262b44/3a4466) com galhos finos. A ultima linha e a cor
-                         que o fundo usa para encher embaixo da tira.
+horizontal, como fundo/colinas_perto.png):
   fundo/brejo_perto.png  512x75  no lugar das colinas de perto: margem escura do brejo com
                          mangues de raiz-escora (193c3e/265c42), moitas de junco e taboa
                          (265c42/3e8948 com espigas 733e39) e poças com reflexo.
@@ -80,17 +76,6 @@ class Tela:
         return im
 
 
-def arvore_seca(t, x, pe, alto, cor, semente):
-    t.linha(x, pe, x + (semente % 3) - 1, pe - alto, cor, 2 if alto > 30 else 1)
-    n = 3 + semente % 3
-    for i in range(n):
-        y = pe - alto * (0.45 + 0.5 * i / n)
-        lado = 1 if (i + semente) % 2 else -1
-        comp = 4 + (semente * (i + 3)) % 7
-        t.linha(x, y, x + lado * comp, y - comp * 0.7, cor)
-        t.linha(x + lado * comp, y - comp * 0.7, x + lado * (comp + 2), y - comp * 0.7 - 3, cor)
-
-
 def _tufo_copa(t, cx, cy, rr, cor_copa):
     """Um tufo da copa: elipse cheia, um pouco achatada na vertical."""
     for yy, xx in itertools.product(range(-int(rr), int(rr) + 1), range(-int(rr), int(rr) + 1)):
@@ -119,36 +104,6 @@ def mangue(t, x, pe, alto, larg, cor, cor_copa, semente):
 def _enche_coluna(t, x, y0, h, cor):
     for y in range(y0, h):
         t.put(x, y, cor)
-
-
-def _espelhos(t, x, chao_x, h, espelho):
-    """Espelhos d'agua rasos (faixas claras) no meio da terra baixa."""
-    for y0 in (chao_x + 6, chao_x + 14):
-        if math.sin(TAU * 9 * x / W + y0) > 0.55 and y0 < h - 2:
-            t.put(x, y0, espelho)
-
-
-def brejo_longe():
-    h = 90
-    t = Tela(W, h)
-    TERRA, ESPELHO, SIL, SIL_ESC = c("3a4466"), c("5a6988"), c("3a4466"), c("262b44")
-    chao = [int(64 + onda(x, [(2.0, 3, 0.4), (1.2, 7, 1.9), (0.6, 13, 0.2)])) for x in range(W)]
-    for x in range(W):
-        _enche_coluna(t, x, chao[x], h, TERRA)
-        _espelhos(t, x, chao[x], h, ESPELHO)
-    # silhuetas: arvores mortas e mangues ao longe
-    for i, xb in enumerate(range(20, W, 64)):
-        xx = xb + (i * 23) % 30
-        if i % 2 == 0:
-            arvore_seca(t, xx, chao[xx % W], 26 + (i * 7) % 22, SIL_ESC, i)
-        else:
-            mangue(t, xx, chao[xx % W] + 1, 16 + (i * 5) % 8, 9 + i % 3, SIL_ESC, SIL_ESC, i)
-    for i, xb in enumerate(range(50, W, 96)):
-        arvore_seca(t, xb, chao[xb % W], 12 + i % 4 * 3, SIL, i + 7)
-    # a ultima linha e a cor de encher
-    for x in range(W):
-        t.put(x, h - 1, TERRA)
-    return t.img()
 
 
 def _poca(t, chao, x0, larg, poca, poca_luz):
@@ -219,10 +174,9 @@ def nevoa():
 
 
 def main():
-    longe = brejo_longe()
     perto = brejo_perto()
     nev = nevoa()
-    # previa: ceu do brejo (faixas da hora "Brejo"), longe, nevoa, perto, nevoa
+    # previa: ceu do brejo (faixas da hora "Brejo"), nevoa, perto, nevoa
     ceu = ["3a4466", "5a6988", "8b9bb4", "8b9bb4", "c0cbdc"]
     faixas = [0.0, 0.24, 0.44, 0.6, 0.74]
     vw, vh = 384, 216
@@ -231,24 +185,21 @@ def main():
         y0 = int(vh * f)
         y1 = vh if i == 4 else int(vh * faixas[i + 1])
         prev.paste(c(ceu[i]), (0, y0, vw, y1))
-    prev.alpha_composite(longe.crop((0, 0, vw, 90)), (0, vh - 54 - 90 + 40))
     for x in range(0, vw, 128):
         prev.alpha_composite(nev, (x, vh - 70))
     prev.alpha_composite(perto.crop((100, 0, 100 + vw, 75)), (0, vh - 75))
     for x in range(0, vw, 128):
         prev.alpha_composite(nev, ((x + 40) % vw, vh - 22))
     z = 3
-    big = Image.new("RGBA", (W, vh + 90 + 75 + 30), (40, 40, 40, 255))
+    big = Image.new("RGBA", (W, vh + 75 + 24), (40, 40, 40, 255))
     big.alpha_composite(prev, (0, 0))
-    big.alpha_composite(longe, (0, vh + 6))
-    big.alpha_composite(perto, (0, vh + 6 + 90 + 6))
-    big.alpha_composite(nev, (0, vh + 6 + 90 + 6 + 75 + 2)) if vh + 6 + 90 + 6 + 75 + 2 + 16 <= big.height else None
+    big.alpha_composite(perto, (0, vh + 6))
+    big.alpha_composite(nev, (0, vh + 6 + 75 + 2))
     big.resize((big.width * z, big.height * z), Image.NEAREST).save(os.path.join(OUT, "revisao_24_brejo_fundo.png"))
     if "--salvar" in sys.argv:
-        longe.save(os.path.join(ARTE, "fundo", "brejo_longe.png"))
         perto.save(os.path.join(ARTE, "fundo", "brejo_perto.png"))
         nev.save(os.path.join(ARTE, "fundo", "nevoa.png"))
-        print("gravados fundo/brejo_longe, fundo/brejo_perto e fundo/nevoa")
+        print("gravados fundo/brejo_perto e fundo/nevoa")
 
 
 if __name__ == "__main__":

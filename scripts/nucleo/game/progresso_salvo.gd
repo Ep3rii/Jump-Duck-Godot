@@ -173,7 +173,10 @@ func carregar() -> void:
 		penas = penas_salvas
 	var bichos_salvos: Variant = cfg.get_value(SECAO, "bichos", {})
 	if bichos_salvos is Dictionary:
-		bichos = bichos_salvos
+		# so os que ainda existem: a aguia saiu do jogo e deixaria o album com "14 DE 13"
+		for id: String in BichosAlbum.IDS:
+			if bichos_salvos.has(id):
+				bichos[id] = true
 	var saved: Variant = cfg.get_value(SECAO, "best", {})
 	if saved is Dictionary:
 		best = saved

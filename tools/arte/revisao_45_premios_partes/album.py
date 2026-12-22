@@ -76,7 +76,6 @@ RETRATOS: list[tuple[str, Recorte | list[str]]] = [
     ("raposa", Recorte("raposa", (7, 1), (16, 13), (0, 2))),
     ("jacare", Recorte("jacare", (16, 0), (16, 14), (0, 1), CONTORNO_FOLHA)),
     ("gaviaozinho", Recorte("gaviaozinho", (11, 6), quadro=(12, 27))),
-    ("aguia", Recorte("aguia", (21, 10))),
     ("cobra", Recorte("cobra", (2, 1), quadro=(20, 23))),
     ("corvo", Recorte("corvo", (10, 5), quadro=(12, 26))),
     ("jacare_chefe", JACARE_CHEFE),

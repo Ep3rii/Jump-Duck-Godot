@@ -1,10 +1,9 @@
 """Inimigos comuns em pixel art 16x16 (Endesga 32), 16 quadros por animacao:
   - raposa e jacare: desenhados direto em pixels do jogo (mapa fixo + pernas/cauda/boca em
     codigo) e ampliados 2x, para o reduz2 so amostrar (nada some no contorno refeito);
-  - gaviaozinho e aguia: ave() desenha na grade de 32 (o gaviao chefe, em chefes.py, usa a
+  - gaviaozinho: ave() desenha na grade de 32 (o gaviao chefe, em chefes.py, usa a
     mesma ave()); depois em16() faz a reducao aqui mesmo e retoque_ave() redesenha a mao, no
-    tamanho do jogo, bico, patas, olho, luz de cima e juntas internas; o mergulho e o bico
-    preso da aguia sao desenhados direto em pixels do jogo (aguia_mergulho, aguia_presa).
+    tamanho do jogo, bico, patas, olho, luz de cima e juntas internas.
 Grade: 2 px do desenho = 1 px do jogo. Gravados em assets/sprites/arte/ (com --salvar).
 Uso: python tools/arte/inimigos.py [--salvar]   (previas em tools/arte/saida/)
 As partes ficam em tools/arte/inimigos_partes/ (uma por responsabilidade); aqui so a entrada."""

@@ -5,7 +5,7 @@ Proposta aprovada em 2026-12-22: o poco enche, e a agua leva o pato para cima. D
   2. galerias alagadas  as mesmas salas, agora a nado, com bolsoes de ar; outro registro;
   3. baldes             a bica enche um balde e ergue o outro; a roda d'agua; o registro da cheia;
   4. cheia              a agua sobe sozinha atras do pato;
-  5. sala do portao     o Rei provoca e a porta grande abre com a chave dourada (como antes).
+  5. sala da saida      o Rei provoca; o portao de ferro abre com a chave das prateleiras.
 Decisoes do dono: alcancado pela cheia, o pato boia (o perigo e o folego sob uma laje); a agua so sobe.
 
 Idempotente. Uso: python tools/fases/poco_longo.py            grava scenes/fase8.tscn
@@ -27,8 +27,8 @@ from poco_longo_partes.enfeites import enfeita  # noqa: E402
 from poco_longo_partes.fundo_seco import monta_fundo_seco  # noqa: E402
 from poco_longo_partes.galerias_alagadas import monta_galerias_alagadas  # noqa: E402
 from poco_longo_partes.medidas import (BASE, COLUNAS, LINHAS, NIVEL_BALDES, NIVEL_DA_BOCA, NIVEL_GALERIAS,  # noqa: E402
-                                       POCO, SALA_DO_PORTAO)
-from poco_longo_partes.sala_do_portao import monta_sala_do_portao  # noqa: E402
+                                       POCO, SALA_DA_SAIDA)
+from poco_longo_partes.sala_da_saida import monta_sala_da_saida  # noqa: E402
 
 TEMA_POCO = 9  # TemasFundo.Tema
 Z_NA_FRENTE_DA_AGUA = -470  # a agua vai de parede a parede por tras do terreno (como no claustro)
@@ -46,9 +46,9 @@ def poco_longo():
     f.fundo_extra = {"escuro_abaixo_de": float(px(NIVEL_GALERIAS))}
     f.z_camada["Terreno"] = Z_NA_FRENTE_DA_AGUA
     f.mapa.bloco(0, 0, COLUNAS - 1, LINHAS - 1)
-    f.mapa.vazio(POCO[0], SALA_DO_PORTAO, POCO[1], BASE - 1)
+    f.mapa.vazio(POCO[0], SALA_DA_SAIDA, POCO[1], BASE - 1)
     _agua(f)
-    for monta in (monta_fundo_seco, monta_galerias_alagadas, monta_baldes, monta_cheia, monta_sala_do_portao):
+    for monta in (monta_fundo_seco, monta_galerias_alagadas, monta_baldes, monta_cheia, monta_sala_da_saida):
         monta(f)
     tochas_auto(f, dist_min=160.0, evita=f.sem_enfeite)
     enfeita(f)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhtvik6ctstx3"
-path="res://.godot/imported/brejo_longe.png-19909671b5306fc09321feabcb7bda17.ctex"
+uid="uid://dv286t6wrasi1"
+path="res://.godot/imported/chaves_hud.png-92fd2442b7ef94c9be600dc4d3bae381.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/arte/fundo/brejo_longe.png"
-dest_files=["res://.godot/imported/brejo_longe.png-19909671b5306fc09321feabcb7bda17.ctex"]
+source_file="res://assets/sprites/arte/ui/chaves_hud.png"
+dest_files=["res://.godot/imported/chaves_hud.png-92fd2442b7ef94c9be600dc4d3bae381.ctex"]
 
 [params]
 

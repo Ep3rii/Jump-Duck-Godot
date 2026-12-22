@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://f50a8mhdnbas"
-path="res://.godot/imported/aguia.png-b41a5e2e3d9a923b1984254f7c508b82.ctex"
+uid="uid://dsvabjce5uvah"
+path="res://.godot/imported/portao_ferro_cadeado.png-90640b9dbb0278ce2f3889ecaed3f487.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/arte/aguia.png"
-dest_files=["res://.godot/imported/aguia.png-b41a5e2e3d9a923b1984254f7c508b82.ctex"]
+source_file="res://assets/sprites/arte/portao_ferro_cadeado.png"
+dest_files=["res://.godot/imported/portao_ferro_cadeado.png-90640b9dbb0278ce2f3889ecaed3f487.ctex"]
 
 [params]
 

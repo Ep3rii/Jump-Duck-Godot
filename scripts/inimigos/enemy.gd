@@ -1,7 +1,7 @@
 class_name Enemy
 extends Node2D
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
-## Base de todos os inimigos (raposa, jacare, gaviaozinho, aguia e os chefes).
+## Base de todos os inimigos (raposa, jacare, gaviaozinho, cobra, corvo e os chefes).
 ##
 ## Contrato com o jogador (player.gd):
 ## - get_mask(): retangulo que machuca / pode ser atingido (o "hurtbox" do inimigo);
@@ -176,7 +176,7 @@ func _derrota_passo(v: float) -> void:
 
 ## Ate onde a queda da derrota pode levar position.y: desce a base da mascara (estreitada ao
 ## meio, para nao raspar numa parede do lado, e esticada derrota_fundo px para baixo) de 1 em 1
-## px ate encostar num solido. Se ja comeca dentro de um (ex.: aguia de bico preso no chao),
+## px ate encostar num solido. Se ja comeca dentro de um,
 ## sobe ate o desenho sair do piso.
 func _chao_da_derrota() -> float:
 	var m := get_mask()

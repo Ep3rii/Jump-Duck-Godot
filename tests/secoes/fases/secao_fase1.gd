@@ -56,8 +56,7 @@ func _fase_carregada() -> void:
 	var fundo: FundoFase = mundo.node("Fundo")
 	verifica.check(fundo.tema == TemasFundo.Tema.CAMINHO and fundo.has_node("Torre"), "dia claro, torre longe ao fundo")
 	var inimigos := arvore.get_nodes_in_group("enemy")
-	var aguias := inimigos.filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
-	verifica.check(inimigos.size() == 13 and aguias.is_empty(), "10 raposas e 3 cobras, sem aguia (%d)" % inimigos.size())
+	verifica.check(inimigos.size() == 13, "10 raposas e 3 cobras (%d)" % inimigos.size())
 	verifica.check(arvore.get_nodes_in_group("dica").is_empty(), "sem placa")
 	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 8, "um checkpoint por trecho dificil")
 

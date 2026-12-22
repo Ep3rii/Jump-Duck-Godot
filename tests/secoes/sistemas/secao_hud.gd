@@ -3,6 +3,7 @@ extends RefCounted
 ## HUD (pedido 2026-12-21): contador de flores que some e pula, coracoes que tremem ao perder
 ## vida e a faixa da pena dourada com as penas da fase. Os tempos rodam num relogio de teste.
 
+const Sprites := preload("res://scripts/nucleo/sprites.gd")
 const QUADRO_MS := 16
 
 var verifica: VerificacaoTeste
@@ -20,6 +21,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	_contador_de_flores()
+	_chaves_pequenas()
 	_coracoes_tremem()
 	_coracao_inteiro()
 	_faixa_da_pena()
@@ -31,6 +33,14 @@ func _passa(ms: int, quadro: Callable) -> void:
 	while _agora < fim:
 		_agora += QUADRO_MS
 		quadro.call()
+
+
+## Pedido 2026-12-22: as chaves do HUD menores que as da fase (16x16).
+func _chaves_pequenas() -> void:
+	print("-- HUD: chaves pequenas")
+	var icones := Sprites.art(HudChavesUi.ARTE)
+	verifica.check(icones != null and icones.get_size() == HudChavesUi.TAMANHO * Vector2(2, 1) and HudChavesUi.TAMANHO.y < 16.0,
+		"a chave comum e a dourada tem icone proprio, menor que a chave da fase")
 
 
 func _contador_de_flores() -> void:

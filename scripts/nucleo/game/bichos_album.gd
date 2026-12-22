@@ -5,8 +5,8 @@ extends RefCounted
 ## script do inimigo.
 
 const IDS: Array[String] = ["galinha", "porco", "vaca", "ovelha", "sapo", "coruja", "raposa",
-	"jacare", "gaviaozinho", "aguia", "cobra", "corvo", "jacare_chefe", "gaviao_chefe"]
-const QUADRO_DESCONHECIDO := 14
+	"jacare", "gaviaozinho", "cobra", "corvo", "jacare_chefe", "gaviao_chefe"]
+const QUADRO_DESCONHECIDO := 13
 
 
 ## Id do album deste no ("" = nao e um bicho do album).

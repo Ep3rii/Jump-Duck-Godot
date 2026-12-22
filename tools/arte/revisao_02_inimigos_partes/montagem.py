@@ -1,10 +1,8 @@
 """Montagem das aves: tudo e desenhado num quadro GRANDE (sem cortar nada, nem o contorno que
 cresce 1 px para fora) e depois recortado numa janela comum com MARGEM px vazios em volta da
-uniao de todos os quadros. Cada grupo de pivo (corpo; bico no chao; bico na parede) e
-centralizado na janela."""
+uniao de todos os quadros. Cada grupo de pivo e centralizado na janela."""
 from pixelkit.canvas import Canvas
-from revisao_02_inimigos_partes.aguia import agu_mergulho, agu_parede, agu_presa, agu_voo
-from revisao_02_inimigos_partes.ave import ESP_AGU, ESP_GAV
+from revisao_02_inimigos_partes.ave import ESP_GAV
 from revisao_02_inimigos_partes.gaviaozinho import ave_derrota, gav_grito, gav_rasante, gav_voo
 from revisao_02_inimigos_partes.grade import pixels
 
@@ -59,21 +57,3 @@ def gaviaozinho_tira():
     qs = ([gav_voo(i, e) for i in range(16)] + [gav_rasante(i, e) for i in range(16)]
           + [gav_grito(i, e) for i in range(16)] + [ave_derrota(i, e) for i in range(16)])
     return monta_ave([("PIVO", qs, e["piv"])])
-
-
-def aguia_tira():
-    """Ordem final: voo 0-15, mergulho 16-31, presa 32-47, grito 48-63, parede 64-79,
-    derrota 80-95 (corpo = voo/mergulho/grito/derrota, mesmo PIVO)."""
-    e = esp_grande(ESP_AGU)
-    voo = [agu_voo(i, e) for i in range(16)]
-    merg = [agu_mergulho(i, e) for i in range(16)]
-    grito = [gav_grito(i, e) for i in range(16)]
-    derr = [ave_derrota(i, e) for i in range(16)]
-    alvo = (GRANDE // 2, GRANDE // 2)
-    presa = [agu_presa(i, e, alvo) for i in range(16)]
-    parede = [agu_parede(i, e, alvo) for i in range(16)]
-    qs, tam, pivos = monta_ave([("PIVO", voo + merg + grito + derr, e["piv"]),
-                                ("PIVO_PRESA", presa, alvo), ("PIVO_PAREDE", parede, alvo)])
-    corpo, presa_f, parede_f = qs[:64], qs[64:80], qs[80:96]
-    ordem = corpo[0:16] + corpo[16:32] + presa_f + corpo[32:48] + parede_f + corpo[48:64]
-    return ordem, tam, pivos

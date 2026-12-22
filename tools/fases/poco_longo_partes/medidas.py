@@ -1,4 +1,4 @@
-"""Medidas do Poco Alto (fase 9): o poco vai do fundo a sala do portao, com salas cavadas dos dois lados.
+"""Medidas do Poco Alto (fase 9): o poco vai do fundo a sala da saida, com salas cavadas dos dois lados.
 As linhas sao superficies (de piso ou de agua), de baixo para cima."""
 from gerar_partes.tiles import px
 
@@ -6,7 +6,7 @@ COLUNAS, LINHAS = 60, 184
 BASE = 178
 POCO = (18, 41)  # primeira e ultima coluna do poco
 NIVEL_GALERIAS, NIVEL_BALDES, NIVEL_DA_BOCA = 152, 131, 14
-SALA_DO_PORTAO = 12
+SALA_DA_SAIDA = 12
 AGUA = "../../Agua/AguaDoPoco"
 
 

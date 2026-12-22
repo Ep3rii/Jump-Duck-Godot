@@ -49,8 +49,7 @@ func _trechos() -> void:
 	var vidas := arvore.current_scene.find_children("Vida*", "", true, false)
 	verifica.check(vidas.size() == 3, "tres vidas (%d)" % vidas.size())
 	var gavioes := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("gaviaozinho.tscn"))
-	var aguias := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
-	verifica.check(gavioes.size() == 7 and aguias.is_empty(), "poucos inimigos: sete gavioezinhos e nenhuma aguia (%d)" % gavioes.size())
+	verifica.check(gavioes.size() == 7, "poucos inimigos: sete gavioezinhos (%d)" % gavioes.size())
 	verifica.check(mundo.node("Entidades/ReiPassagem") != null, "o Rei passa pelo claustro antes do duelo")
 
 

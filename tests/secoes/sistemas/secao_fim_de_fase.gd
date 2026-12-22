@@ -75,7 +75,7 @@ func _pedra_misturada() -> void:
 
 
 func _poco_alto() -> void:
-	print("-- fase 8 (poco alto): luz da placa e fundo so de parede")
+	print("-- fase 8 (poco alto): luz do portao e fundo so de parede")
 	Game.room_goto("fase8")
 	await mundo.wait_level()
 	for i in 200:
@@ -84,15 +84,16 @@ func _poco_alto() -> void:
 			break
 	await comandos.frames(5)
 	_saida_fase8 = mundo.node("Itens/Saida")
-	mundo.reset_player(_saida_fase8.position + Vector2(-60, 0))
+	mundo.reset_player(_saida_fase8.position + Vector2(-110, 0))
 	await comandos.frames(40)
-	# pedido 2026-12-13: dentro da torre so a parede de fundo; o terraco nao aparece antes da porta
+	# pedido 2026-12-13: dentro da torre so a parede de fundo; o terraco nao aparece antes da saida
 	var fundo: FundoFase = mundo.node("Fundo")
-	verifica.check(fundo.por_dentro() and not fundo.has_node("Ceu"), "junto da porta do topo o fundo continua a parede da torre")
-	# a placa da fase 9 fica escondida logo depois da porta do topo: ela nao acende
-	var luz_placa := (mundo.node("Luz").coletar() as Array).any(func(l): return l[0] == _saida_fase8.global_position + Vector2(0, -16))
-	verifica.check(_saida_fase8.invisivel and _saida_fase8.is_in_group("exit") and not _saida_fase8.is_in_group("luz") and not luz_placa,
-		"na fase escura a placa invisivel nao acende")
+	verifica.check(fundo.por_dentro() and not fundo.has_node("Ceu"), "junto da saida do topo o fundo continua a parede da torre")
+	# o portao de ferro (pedido 2026-12-22) ja mostra a saida: a placa se esconde e o cadeado brilha no escuro
+	var cadeado: Vector2 = mundo.node("Mecanicas/PortaoDeFerro").global_position + PortaoDeFerro.CADEADO
+	var luz_do_cadeado := (mundo.node("Luz").coletar() as Array).any(func(l): return l[0] == cadeado)
+	verifica.check(_saida_fase8.invisivel and _saida_fase8.is_in_group("exit") and luz_do_cadeado,
+		"na fase escura o cadeado do portao brilha")
 
 
 func _tocha_de_parede() -> void:

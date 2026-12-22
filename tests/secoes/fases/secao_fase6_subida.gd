@@ -50,8 +50,8 @@ func _trechos() -> void:
 	verifica.check(Game.sala.room_height == 3792, "torre alta (%d px)" % Game.sala.room_height)
 	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 6, "seis checkpoints")
 	verifica.check(arvore.current_scene.find_children("Vida*", "", true, false).size() == 2, "duas vidas")
-	verifica.check(_do_grupo_com_cena("enemy", "aguia.tscn") == 0 and _do_grupo_com_cena("enemy", "corvo.tscn") == 2
-		and _do_grupo_com_cena("enemy", "gaviaozinho.tscn") == 5, "cinco gavioezinhos, dois corvos e nenhuma aguia")
+	verifica.check(_do_grupo_com_cena("enemy", "corvo.tscn") == 2
+		and _do_grupo_com_cena("enemy", "gaviaozinho.tscn") == 5, "cinco gavioezinhos e dois corvos")
 	verifica.check(arvore.get_nodes_in_group("sino").size() == 6, "um sino por andar do campanario")
 
 

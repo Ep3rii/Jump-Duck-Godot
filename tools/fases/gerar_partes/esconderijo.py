@@ -10,7 +10,7 @@ from gerar_partes.valores_godot import R2I
 
 FUNDO = 1  # colunas do nicho para dentro da parede (as paredes da torre tem 1 bloco)
 ALTO = 2  # linhas do nicho (o pato tem 1 bloco de altura: sobra folga)
-IGNORA = ("decoracao", "gaviaozinho", "aguia", "corvo")  # nao atrapalham o nicho
+IGNORA = ("decoracao", "gaviaozinho", "corvo")  # nao atrapalham o nicho
 
 
 def _cheio(f, cel):

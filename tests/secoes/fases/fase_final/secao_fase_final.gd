@@ -61,8 +61,8 @@ func _comeca_na_casinha_da_escada() -> void:
 	verifica.check(arvore.get_nodes_in_group("porta_trono").is_empty(), "sem porta grande antes da arena")
 	verifica.check(mundo.player().position.x < porta_casinha.position.x and mundo.player().position.y == 416.0,
 		"o pato entra pelo tapete da casinha, como saiu da fase 9 (%s)" % mundo.player().position)
-	verifica.check(arvore.get_nodes_in_group("ave").size() == 9 and arvore.get_nodes_in_group("aguia").is_empty(),
-		"6 gavioezinhos e 3 corvos, sem aguia (%d aves)" % arvore.get_nodes_in_group("ave").size())
+	verifica.check(arvore.get_nodes_in_group("ave").size() == 9,
+		"6 gavioezinhos e 3 corvos (%d aves)" % arvore.get_nodes_in_group("ave").size())
 	# arena aberta (barreira invisivel) e maior que a do jacare (512 px)
 	verifica.check(_arena_corredor.portoes_invisiveis and _arena_corredor.retangulo.size.x > 512.0
 		and _arena_corredor.retangulo.position.x == 8048.0 and mundo.node("Entidades/Gaviao").limite_esq == 8064.0,

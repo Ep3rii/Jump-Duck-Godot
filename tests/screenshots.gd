@@ -588,20 +588,9 @@ func _run() -> void:
 	p.position = Vector2(264, 192)
 	await frames(40)
 	await shot("23f_fase8_vao_final")
-	var porta9 := get_tree().current_scene.get_node("Mecanicas/PortaTopo")
-	p.position = porta9.position + Vector2(-70, 0)
+	p.position = Vector2(800, 192)
 	await quadros_fisica(40)
-	await shot("23f1_fase8_sala_porta")
-	Game.progresso.chave_rei = true
-	p.position = porta9.position + Vector2(-30, 0)
-	Input.action_press("right")
-	for i in 120:
-		if porta9.estado == "abrindo" and porta9._t > 50:
-			break
-		await quadros_fisica(1)
-	Input.action_release("right")
-	await quadros_fisica(10)
-	await shot("23f2_fase8_porta_abrindo")
+	await shot("23f1_fase8_sala_da_saida")
 
 	# Fase 10 (fase_final): terraco, telhados, viveiro, revoada e chefe
 	Game.estado.game_state = "playing"
