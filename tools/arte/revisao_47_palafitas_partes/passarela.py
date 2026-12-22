@@ -93,7 +93,7 @@ def _desfazendo(quadro):
             continue
         lasca = inteira.crop((x0, y0, x1 + 1, y1 + 1))
         dx = ((i % 3) - 1) * (quadro // 3)
-        dy = (quadro * (i + 2)) // 7
+        dy = (quadro * (2 * i + 5)) // 16
         img.alpha_composite(lasca, (max(0, min(T - lasca.width, x0 + dx)), min(T - lasca.height, y0 + dy)))
     if quadro == 15:
         ponto(img, 8, 14, CONTORNO)

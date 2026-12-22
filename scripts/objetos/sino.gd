@@ -29,6 +29,12 @@ var _balanco := 0.0
 
 func _ready() -> void:
 	add_to_group("sino")
+	add_to_group("na_frente_da_parede")
+
+
+## O que ele tampa da parede, com a folga do balanco (LugaresTorre).
+func caixa_na_frente() -> Rect2:
+	return Rect2(global_position - Vector2(LARGURA * 0.6, 0.0), Vector2(LARGURA * 1.2, 36.0))
 
 
 ## Quadros ate a proxima badalada (so contam com o pato no andar).

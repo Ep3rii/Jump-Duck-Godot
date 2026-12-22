@@ -51,6 +51,7 @@ var _anim := 0.0
 func _ready() -> void:
 	material = PixelFx.material_dither()
 	add_to_group("plataforma_cai")
+	add_to_group("na_frente_da_parede")
 	if not Engine.is_editor_hint():
 		add_to_group("solid")
 
@@ -66,6 +67,11 @@ func _arte() -> String:
 
 func get_rect() -> Rect2:
 	return Rect2(global_position.x, global_position.y - 16.0, 16.0 * tiles_w, 16.0)
+
+
+## Parada, ela tampa a parede (LugaresTorre).
+func caixa_na_frente() -> Rect2:
+	return get_rect()
 
 
 ## A badalada do sino (sino.gd) derruba a pedra mesmo sem ninguem em cima.

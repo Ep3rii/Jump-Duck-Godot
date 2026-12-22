@@ -3,7 +3,7 @@
 import sys
 
 from gerar_partes.catalogo_objetos import CAIXA_OBJ, TOCHA
-from gerar_partes.decor_torre import DECOR_TORRE, TEIA, caixa_decor
+from gerar_partes.decor_torre import DECOR_TORRE, TEIA, caixa_decor, cortada_por_coluna
 from gerar_partes.tiles import T
 
 
@@ -76,6 +76,8 @@ def decor_erro(fase, x, y, tipo, props, sem=None):
         return "sem piso reto embaixo"
     if espaco == "chao" and not fase.livre(x + x0 - 3, y + y0 - 6, x + x1 + 3, y):
         return "colada num degrau ou parede"  # nada enfiado embaixo de lance
+    if espaco == "parede" and cortada_por_coluna(x + x0, x + x1):
+        return "cortada por uma coluna da parede"
     erro_teto = _erro_teto(fase, x, y, tipo, props) if espaco == "teto" else None
     if erro_teto:
         return erro_teto

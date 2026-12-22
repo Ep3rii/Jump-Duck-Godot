@@ -6,6 +6,9 @@ extends RefCounted
 const SUFIXOS_DE_CODIGO: Array[String] = ["gd", "tscn"]
 const FAIXA := Vector2i(0, 120)
 const ALTO := 30
+const TORRE_POR_DENTRO: Array[String] = ["fase4", "fase5", "fase6", "fase7", "fase8"]
+const PECAS_PENDURADAS: Array[int] = [TipoDecoracao.TAPECARIA, TipoDecoracao.RETRATO, TipoDecoracao.JANELA_GRADE,
+	TipoDecoracao.ESCUDO, TipoDecoracao.QUADROS, TipoDecoracao.JANELA_QUEBRADA]
 const BORDA_VAZIA := 6.0  # px transparentes em volta da janela e do estandarte
 
 var arvore: SceneTree
@@ -27,6 +30,7 @@ func rodar() -> void:
 	_fundo_proprio_por_fase()
 	await _cada_fase_parada_no_nivel()
 	await _janelas_sem_sobrepor_enfeites()
+	await _colunas_sem_cortar_enfeites()
 
 
 ## Nenhuma cena nem script cria no de parallax (ParallaxBackground, ParallaxLayer, Parallax2D) nem
@@ -121,3 +125,61 @@ func _janelas_sem_sobrepor_enfeites() -> void:
 				if ret.intersects(enfeite.caixa_enfeite()):
 					batidas.append("%s em %s" % [enfeite.name, ret.position])
 	verifica.check(batidas.is_empty(), "nada sobreposto na parede do trono (%s)" % [batidas])
+
+
+## Em cada andar da torre: nenhuma janela, estandarte ou peca pendurada fica atravessada por uma coluna,
+## e as janelas nao encostam nos estandartes (revisao da arte, 2026-12-22).
+func _colunas_sem_cortar_enfeites() -> void:
+	print("-- fundo: colunas da torre sem cortar nada da parede")
+	for id in TORRE_POR_DENTRO:
+		Game.room_goto(id)
+		await mundo.wait_level()
+		await comandos.frames(3)
+		var colunas := _celulas_do_fundo("Colunas")
+		var janelas := _celulas_do_fundo("Janelas")
+		var estandartes := _celulas_do_fundo("Estandartes")
+		var cortados := _em_comum(janelas, colunas) + _em_comum(estandartes, colunas) + _em_comum(estandartes, janelas)
+		verifica.check(not janelas.is_empty() and cortados.is_empty(),
+			"%s: %d celulas de janela, nenhuma cortada (%s)" % [id, janelas.size(), cortados])
+		var tampadas := _tampadas(janelas + estandartes)
+		verifica.check(tampadas.is_empty(), "%s: nenhum mecanismo na frente de janela ou estandarte (%s)" % [id, tampadas])
+		var pecas := _pecas_cortadas(colunas)
+		verifica.check(pecas.is_empty(), "%s: nenhuma peca da parede cortada por coluna (%s)" % [id, pecas])
+
+
+## Celulas de 16 px cobertas pela camada do fundo (um estandarte e um tile so, maior que a celula).
+func _celulas_do_fundo(nome: String) -> Array[Vector2i]:
+	var camada: TileMapLayer = mundo.node("Fundo/" + nome)
+	var celulas: Array[Vector2i] = []
+	for celula in camada.get_used_cells():
+		if nome != "Estandartes":
+			celulas.append(celula)
+			continue
+		for i in TorreFundo.ESTANDARTE.x * TorreFundo.ESTANDARTE.y:
+			celulas.append(celula + Vector2i(i % TorreFundo.ESTANDARTE.x, i / TorreFundo.ESTANDARTE.x))
+	return celulas
+
+
+func _em_comum(umas: Array[Vector2i], outras: Array[Vector2i]) -> Array[Vector2i]:
+	return umas.filter(func(celula: Vector2i) -> bool: return outras.has(celula))
+
+
+func _tampadas(celulas: Array[Vector2i]) -> Array[String]:
+	var tampadas: Array[String] = []
+	for peca in arvore.get_nodes_in_group("na_frente_da_parede"):
+		var caixa: Rect2 = peca.caixa_na_frente()
+		if celulas.any(func(celula: Vector2i) -> bool:
+				return caixa.intersects(Rect2(Vector2(celula * 16), Vector2(16, 16)).grow(-BORDA_VAZIA))):
+			tampadas.append(String(peca.name))
+	return tampadas
+
+
+func _pecas_cortadas(colunas: Array[Vector2i]) -> Array[String]:
+	var cortadas: Array[String] = []
+	for enfeite: Decoracao in arvore.get_nodes_in_group("enfeite_torre"):
+		if not PECAS_PENDURADAS.has(enfeite.tipo):
+			continue
+		var caixa := enfeite.caixa_enfeite()
+		if colunas.any(func(celula: Vector2i) -> bool: return caixa.intersects(Rect2(Vector2(celula * 16), Vector2(16, 16)))):
+			cortadas.append(String(enfeite.name))
+	return cortadas

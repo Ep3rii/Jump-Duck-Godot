@@ -1,4 +1,5 @@
 """Tiles do ceu (uma linha por hora) e das nuvens, com o teto de nuvens da chuva."""
+import math
 from itertools import product
 
 from PIL import Image
@@ -17,6 +18,9 @@ ESTRELAS = [[(3, 4), (12, 11)], [(8, 2)], [(5, 9), (13, 3), (1, 14)]]  # px em c
 COLUNAS = 5 + 4 + len(ESTRELAS)  # faixas lisas, passagens entre elas e o ceu com estrelas
 CHUVA = {(255, 255, 255): (139, 155, 180), (192, 203, 220): (90, 105, 136)}  # branco e gelo -> chumbo
 TETO_W, TETO_H = 192, 64
+# barrigas da base do teto de chuva: (x do meio, meia largura, y mais baixo)
+BARRIGAS = [(14, 26, 50), (56, 30, 54), (100, 24, 49), (140, 28, 55), (178, 24, 51)]
+CORPO_DO_TETO_Y, BARRIGA_Y, SOMBRA_DO_TETO = 29, 42, 4
 
 
 def _cor(hexa):
@@ -68,7 +72,23 @@ def _teto_de_chuva(grande, media):
         carregada = _troca_cores(peca)
         for volta in (-TETO_W, 0, TETO_W):
             _cola(teto, carregada, x + volta, y)
+    _arredonda_base(teto)
     return teto
+
+
+def _arredonda_base(teto):
+    """Uma base so, em barrigas arredondadas: sem ela o ceu aparecia em buracos retos entre as nuvens."""
+    claro, sombra = (cor + (255,) for cor in CHUVA.values())
+    for x in range(TETO_W):
+        fim = max(_fim_da_barriga(x + volta, *barriga) for volta in (-TETO_W, 0, TETO_W) for barriga in BARRIGAS)
+        for y in range(CORPO_DO_TETO_Y, TETO_H):
+            cor = claro if y < fim - SOMBRA_DO_TETO else sombra
+            teto.putpixel((x, y), cor if y < fim else (0, 0, 0, 0))
+
+
+def _fim_da_barriga(x, meio, meia_largura, fundo):
+    lado = min(1.0, abs(x + 0.5 - meio) / meia_largura)
+    return round(BARRIGA_Y + (fundo - BARRIGA_Y) * math.sqrt(1 - lado * lado))
 
 
 def _cola(base, peca, x, y):

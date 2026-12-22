@@ -5,6 +5,7 @@ from pixelkit.canvas import BAYER4
 from pixelkit.paleta import hexc
 
 LARGURA, ALTURA = 480, 190
+PX_DA_EMENDA = 32  # trecho final da tira em que o ruido vira o do comeco
 
 COR = {nome: hexc(valor) for nome, valor in {
     "branco": "ffffff", "gelo": "c0cbdc", "nevoa": "8b9bb4", "ardosia": "5a6988",
@@ -34,3 +35,11 @@ def ruido_suave(posicao: float, semente: int) -> float:
     t = t * t * (3 - 2 * t)
     a, b = ruido_fixo(inteiro, 3, semente), ruido_fixo(inteiro + 1, 3, semente)
     return (a + (b - a) * t) * 2 - 1
+
+
+def ruido_que_emenda(x: int, divisor: float, semente: int) -> float:
+    """ruido_suave(x / divisor) ao longo da tira: no fim dela vai virando o do comeco, para a
+    repeticao da peca nao mostrar um degrau."""
+    valor = ruido_suave(x / divisor, semente)
+    volta = max(0.0, 1.0 - (LARGURA - x) / PX_DA_EMENDA)
+    return valor + (ruido_suave((x - LARGURA) / divisor, semente) - valor) * volta

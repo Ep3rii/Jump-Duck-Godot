@@ -176,13 +176,21 @@ func _montar_enfeites_da_torre(faixa: Vector2i) -> void:
 		return
 	var dados := TemasFundo.do_tema(tema)
 	var sala := Rect2(faixa.x * T, 0.0, (faixa.y - faixa.x) * T, Game.sala.room_height)
-	var lugares := LugaresTorre.new(TerrenoFixo.new(get_tree)).escolher(sala, dados.get("dourado", false))
+	var lugares := LugaresTorre.new(TerrenoFixo.new(get_tree), _na_frente_da_parede()).escolher(sala, dados.get("dourado", false))
 	for i in lugares.size():
 		lugares[i] = lugares[i].filter(func(lugar: Vector2) -> bool: return not _no_ceu_aberto(lugar))
 	_janelas.assign(lugares[0])
 	for camada in TorreFundo.enfeites(dados, lugares[0], lugares[1], faixa, ceili(Game.sala.room_height / float(T))):
 		_tira_do_ceu_aberto(camada)
 		add_child(camada)
+
+
+## Pecas do grupo na_frente_da_parede: cada uma diz o retangulo que tampa (caixa_na_frente).
+func _na_frente_da_parede() -> Array[Rect2]:
+	var caixas: Array[Rect2] = []
+	for peca in get_tree().get_nodes_in_group("na_frente_da_parede"):
+		caixas.append(peca.caixa_na_frente())
+	return caixas
 
 
 func _no_ceu_aberto(lugar: Vector2) -> bool:

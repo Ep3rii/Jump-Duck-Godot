@@ -23,6 +23,13 @@ var _tempo := 0.0
 func _ready() -> void:
 	super()
 	add_to_group("bica")
+	add_to_group("na_frente_da_parede")
+
+
+## O jorro inteiro e o balde da bica, do alto ate onde ele desce (LugaresTorre).
+func caixa_na_frente() -> Rect2:
+	var canto := global_position - Vector2(LARGURA_DO_BALDE * 0.5, altura_roldanas)
+	return Rect2(canto, Vector2(LARGURA_DO_BALDE, altura_roldanas + curso))
 
 
 func _physics_process(delta: float) -> void:

@@ -22,6 +22,8 @@ DECOR_TORRE = {
     GAIOLA: ("teto", (-10, 10, 0, 32)),
     CADEIRA: ("chao", (-8, 8, -32, 0)), FONTE: ("chao", (-24, 24, -48, 0)),
 }
+# colunas da parede do fundo, em px (torre_fundo.gd COLUNA_PRIMEIRA, COLUNA e COLUNA_A_CADA)
+COLUNA_PRIMEIRA, COLUNA_LARGURA, COLUNA_A_CADA = 96, 32, 224
 # pecas que acendem (contam no limite de luzes por tela de luz.gd)
 DECOR_LUZ = (VELAS, CANDELABRO, JANELA_GRADE)
 # letras da previa ascii
@@ -30,6 +32,14 @@ DECOR_LETRA = {ESTANTE: "e", BARRIL: "b", PILHA_BARRIS: "b", ARMADURA: "a", CAIX
                TAPECARIA: "~", CORRENTES: "|", TEIA: "w", AMEIA: "m",
                QUADROS: "q", JANELA_QUEBRADA: "j", VASO: "u", MESA_MAPA: "M", GAIOLA: "g",
                CADEIRA: "h", FONTE: "F"}
+
+
+def cortada_por_coluna(x0, x1):
+    """A peca pendurada de x0 a x1 (px do mundo) fica atravessada por uma coluna da parede?"""
+    if x1 <= COLUNA_PRIMEIRA:
+        return False
+    da_coluna = (x0 - COLUNA_PRIMEIRA) % COLUNA_A_CADA
+    return da_coluna < COLUNA_LARGURA or da_coluna + x1 - x0 > COLUNA_A_CADA
 
 
 def caixa_decor(tipo, props):

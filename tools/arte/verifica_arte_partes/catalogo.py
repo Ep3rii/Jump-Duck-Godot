@@ -210,6 +210,29 @@ CATALOGO.update({
     for peca in ("horizonte", "marco") for fase in ("fazenda", "caminho", "brejo", "pantano", "topo")
 })
 
+# --- fundos inteiros e os atlas de 16 px dos tilesets do fundo (revisao_46_tilesets_fundo.py): o tamanho e
+# o da peca de origem arredondado para blocos
+CATALOGO.update({
+    "fundo/ceu_poente": (6, 216, None, "estatico"), "fundo/topo_torre_poente": (384, 480, None, "estatico"),
+    "fundo/colinas_perto_estrada": (512, 75, None, "estatico"),
+    "fundo/tiles/bandeira": (32, 48, None, "anim", 16), "fundo/tiles/sol": (48, 48, None, "anim", 16),
+    "fundo/tiles/nevoa": (128, 16, None, "estatico"), "fundo/tiles/lua": (32, 32, None, "estatico"),
+    "fundo/tiles/ceu": (16, 16, None, "estatico", 12), "fundo/tiles/nuvens": (256, 96, None, "estatico"),
+    "fundo/tiles/janelas": (48, 64, None, "estatico", 5), "fundo/tiles/friso": (16, 16, None, "estatico"),
+    "fundo/tiles/celeiro": (112, 96, None, "estatico"), "fundo/tiles/coluna": (32, 64, None, "estatico"),
+    "fundo/tiles/montanhas": (512, 144, None, "estatico"), "fundo/tiles/colinas_longe": (512, 96, None, "estatico"),
+    "fundo/tiles/torre_muito_longe": (16, 48, None, "estatico"), "fundo/tiles/torre_longe": (32, 80, None, "estatico"),
+    "fundo/tiles/torre_media": (32, 112, None, "estatico"), "fundo/tiles/torre_perto": (48, 144, None, "estatico"),
+})
+for _peca in ("colinas_perto", "colinas_perto_estrada", "brejo_perto"):
+    CATALOGO["fundo/tiles/" + _peca] = (512, 80, None, "estatico")
+for _andar in ("corredor", "trono", "escadaria", "vento", "poco"):
+    CATALOGO["fundo/tiles/parede_" + _andar] = (64, 64, None, "estatico", 1)
+CATALOGO.update({
+    "fundo/tiles/%s_%s" % (peca, fase): (480, 192, None, "estatico")
+    for peca in ("horizonte", "marco") for fase in ("fazenda", "caminho", "brejo", "pantano", "topo")
+})
+
 
 def deduz_quadro(w, h, n_bloco):
     """Peca sem catalogo: quadro quadrado pela altura se a largura for multipla dela."""

@@ -17,6 +17,7 @@ CONTORNO, ESCURO, MADEIRA, CLARO = "3e2731", "733e39", "b86f50", "e4a672"
 CORDA, CORDA_ESCURA = "ead4aa", "c28569"
 MUSGO = "3e8948"
 T, QUADROS = 16, 16
+Z_NASCE, Z_SOME = 4, 4  # quadros que cada "z" do sono leva para se escrever e para se apagar
 # rachaduras de cada estado: (x, y) dentro do bloco
 RACHADURAS = [(), ((3, 5), (4, 6), (4, 7), (11, 9), (12, 10), (11, 11)),
               ((3, 3), (4, 4), (3, 5), (4, 6), (5, 7), (4, 8), (10, 6), (11, 7), (12, 8), (11, 9), (10, 10), (4, 11),
@@ -61,20 +62,24 @@ def estacada():
     return img
 
 
-def _letra_z(img, x, y, lado):
-    for i in range(lado):
-        ponto(img, x + i, y, "ffffff")
-        ponto(img, x + i, y + lado - 1, "ffffff")
-        ponto(img, x + lado - 1 - i, y + i, "c0cbdc")
+def _letra_z(img, x, y, lado, passo):
+    """Um "z" que se escreve ao nascer (de baixo para cima) e se apaga ao sumir (tambem)."""
+    traco = [(x + i, y + lado - 1, "ffffff") for i in range(lado)]
+    traco += [(x + i, y + lado - 1 - i, "c0cbdc") for i in range(1, lado - 1)]
+    traco += [(x + i, y, "ffffff") for i in range(lado)]
+    escritos = len(traco) * (passo + 1) // Z_NASCE
+    apagados = len(traco) * (passo - QUADROS + Z_SOME) // Z_SOME
+    for px, py, tinta in traco[max(0, apagados):escritos]:
+        ponto(img, px, py, tinta)
 
 
 def sono():
     quadros = []
     for q in range(QUADROS):
         img = folha(T, T)
-        for desvio, lado in ((0, 3), (8, 4)):
+        for desvio, lado in ((0, 3), (8, 4)):  # meio laco um do outro no mesmo caminho: nunca se tocam
             passo = (q + desvio) % QUADROS
-            _letra_z(img, 1 + passo // 2 + desvio // 4, 12 - (passo + 1) // 2 - (lado - 3), lado)
+            _letra_z(img, 1 + passo // 2, 15 - lado - passo * 2 // 3, lado, passo)
         quadros.append(img)
     return tira(quadros)
 

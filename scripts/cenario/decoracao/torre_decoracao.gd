@@ -82,6 +82,7 @@ const CAIXA_TORRE := {
 	TipoDecoracao.GAIOLA: Rect2(-10, 0, 20, 32),
 	TipoDecoracao.CADEIRA: Rect2(-8, -32, 16, 32),
 	TipoDecoracao.FONTE: Rect2(-24, -48, 48, 48),
+	TipoDecoracao.TRONO: Rect2(-24, -48, 48, 48),
 }
 const CAIXA_TOCHA := Rect2(-6, -16, 12, 20)
 const CAIXA_ESTANDARTE := Rect2(-8, 0, 16, 48)

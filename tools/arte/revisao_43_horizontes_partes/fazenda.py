@@ -1,4 +1,6 @@
 """Horizonte da fazenda (fase 1): lavoura em faixas, moinho, celeiro com silo e serra azulada."""
+import math
+
 from pixelkit.canvas import Canvas
 from revisao_43_horizontes_partes.formas import camada_vazia, pinta_letras
 from revisao_43_horizontes_partes.medidas import ALTURA, COR, LARGURA
@@ -11,12 +13,12 @@ ESPINHACOS_DA_SERRA = [(40, 0.7), (78, 1.2), (165, 0.6), (205, 0.9), (280, 0.7),
 COLINA_LAVRADA = [(0, 78), (60, 88), (120, 92), (185, 70), (232, 78), (285, 74), (350, 90),
                   (420, 93), (480, 78)]
 COLINA_DA_FRENTE = [(0, 104), (50, 98), (110, 112), (180, 106), (250, 113), (330, 104), (400, 111), (480, 104)]
-# talhoes da colina lavrada: (x onde comeca na crista, leira, sulco, px por leira, inclinacao)
-TALHOES = [(-60, "folha", "mata", 3.0, 0.03), (34, "trigo", "palha", 2.6, -0.05),
+# talhoes da colina lavrada, em volta da tira (o ultimo passa pela emenda): (x onde comeca na crista, leira, sulco, px por leira, inclinacao)
+TALHOES = [(34, "trigo", "palha", 2.6, -0.05),
            (84, "folha", "mata", 3.4, 0.0), (132, "folha", "folha_clara", 3.4, 0.10),
            (172, "trigo", "palha", 2.8, 0.02), (214, "folha", "mata", 3.0, -0.08),
            (252, "folha", "folha_clara", 3.6, 0.05), (312, "trigo", "palha", 2.6, -0.06),
-           (356, "folha", "mata", 3.2, 0.02)]
+           (356, "folha", "mata", 3.2, 0.02), (420, "folha", "mata", 3.0, 0.03)]
 MOINHO_X, CELEIRO_X, SILO_X = 190, 274, 263
 CELEIRO = ["....llllllllllllllll....",
            "..llrrllssssssssssssss..",
@@ -68,7 +70,10 @@ def _pinta_talhoes(tela: Canvas, crista: list[int]) -> None:
 
 
 def _cor_do_talhao(x: int, fundo: int) -> str:
-    x_na_crista = LARGURA / 2 + (x - LARGURA / 2) / (1.0 + fundo * 0.012) + fundo * 0.35
+    abertura = fundo * 0.012 / (1.0 + fundo * 0.012)  # o leque se fecha nas beiradas: a tira emenda
+    volta = LARGURA / (2 * math.pi)
+    x_na_crista = x - abertura * volta * math.sin((x - LARGURA / 2) / volta) + fundo * 0.35
+    x_na_crista = TALHOES[0][0] + (x_na_crista - TALHOES[0][0]) % LARGURA
     inicio, leira, sulco, passo, inclinacao = [t for t in TALHOES if t[0] <= x_na_crista][-1]
     if x_na_crista - inicio < 1.6:
         return "mata"

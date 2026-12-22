@@ -28,10 +28,12 @@ def pinta_letras(tela: Canvas, x0: int, y0: int, linhas: list[str], cores: dict[
 
 
 def pinta_reflexos(tela: Canvas, y0: int, passo: int, comprimento: int, cor: str, semente: int) -> None:
-    """Tracos horizontais soltos na agua parada, de y0 ate a base da peca."""
+    """Tracos horizontais soltos na agua parada, de y0 ate a base da peca; o que passa
+    da beirada continua do outro lado."""
     for y, x in product(range(y0, ALTURA), range(0, LARGURA, passo)):
         if ruido_fixo(x, y, semente) > 0.81:
-            tela.fill(tela.mask_rect(x + y % 6, y, comprimento + (x + y) % 8, 1), COR[cor])
+            inicio = x + y % 6
+            tela.fill([(px % LARGURA, y) for px in range(inicio, inicio + comprimento + (x + y) % 8)], COR[cor])
 
 
 def pinta_galho(tela: Canvas, pontos: list[tuple[float, float]], raio0: float, raio1: float, cor: str) -> None:

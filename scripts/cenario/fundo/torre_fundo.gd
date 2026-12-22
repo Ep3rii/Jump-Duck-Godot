@@ -46,5 +46,13 @@ static func enfeites(tema: Dictionary, janelas: Array[Vector2], estandartes: Arr
 	return [vidros, panos, colunas]
 
 
+## O retangulo (px do mundo) passa por alguma coluna? O que estivesse ali ficaria cortado por ela.
+static func bate_em_coluna(ret: Rect2) -> bool:
+	var passo := COLUNA_A_CADA * 16.0
+	var inicio := COLUNA_PRIMEIRA * 16.0
+	var proxima := inicio + maxf(0.0, floorf((ret.end.x - 1.0 - inicio) / passo)) * passo
+	return ret.end.x > inicio and ret.position.x < proxima + COLUNA.x * 16.0
+
+
 static func _celula(canto: Vector2) -> Vector2i:
 	return Vector2i((canto / 16.0).floor())

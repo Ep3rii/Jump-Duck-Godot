@@ -30,8 +30,15 @@ var _quadro := 0.0
 
 func _ready() -> void:
 	_quadro = _quadro_final()
+	add_to_group("na_frente_da_parede")
 	if not Engine.is_editor_hint():
 		_liga_ventos()
+
+
+## O que ela tampa da parede (LugaresTorre).
+func caixa_na_frente() -> Rect2:
+	var tamanho: Vector2 = PECAS[aparencia][1]
+	return Rect2(global_position - Vector2(tamanho.x * 0.5, tamanho.y), tamanho)
 
 
 func set_active(_ligado: bool) -> void:

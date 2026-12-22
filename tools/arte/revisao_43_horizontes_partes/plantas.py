@@ -23,7 +23,8 @@ def pinta_bosque(tela: Canvas, crista: list[int], faixa: tuple[int, int], luz: s
     x = faixa[0]
     while x < faixa[1]:
         raio = 2 + int(ruido_fixo(x, 1, semente) * 3.2)
-        pinta_moita(tela, x, crista[x] + 1, raio, luz, base)
+        for x_da_copia, *_ in que_emenda([(x,)]):
+            pinta_moita(tela, x_da_copia, crista[x] + 1, raio, luz, base)
         x += raio + 1 + int(ruido_fixo(x, 2, semente) * 3)
 
 
@@ -33,7 +34,8 @@ def pinta_pinheiral(tela: Canvas, crista: list[int], faixa: tuple[int, int], luz
     x = faixa[0]
     while x < faixa[1]:
         altura = 5 + int(ruido_fixo(x, 4, semente) * 6)
-        _pinta_pinheiro(tela, x, crista[x] + 2, altura, luz, base)
+        for x_da_copia, *_ in que_emenda([(x,)]):
+            _pinta_pinheiro(tela, x_da_copia, crista[x] + 2, altura, luz, base)
         x += 3 + int(ruido_fixo(x, 5, semente) * 4)
 
 
@@ -52,14 +54,14 @@ def pinta_copa_caida(tela: Canvas, x: int, chao: int, altura: int, meia: int, to
     tela.fill(tela.mask_rect(x - 1, topo + 4, 3, altura - 4), COR[sombra])
     for dx in range(-meia, meia + 1):
         arco = (dx / (meia + 0.5)) ** 2
-        y0 = int(topo + altura * 0.42 * arco + ruido_fixo((x + dx) // 3, 6) * 2)
-        fio = altura * (0.36 + 0.34 * ruido_fixo(x + dx, 7) * (0.4 + arco))
+        y0 = int(topo + altura * 0.42 * arco + ruido_fixo((x + dx) % LARGURA // 3, 6) * 2)
+        fio = altura * (0.36 + 0.34 * ruido_fixo((x + dx) % LARGURA, 7) * (0.4 + arco))
         _pinta_fio(tela, x + dx, y0, int(y0 + fio), (luz if dx < meia * 0.3 else base, base, sombra))
 
 
 def _pinta_fio(tela: Canvas, x: int, y0: int, y1: int, tons: tuple[str, str, str]) -> None:
     luz, base, sombra = tons
     for y in range(y0, y1):
-        no_vao = ruido_fixo(x, y // 7, 8) > 0.72 and y > y0 + 4
+        no_vao = ruido_fixo(x % LARGURA, y // 7, 8) > 0.72 and y > y0 + 4
         cor = luz if y < y0 + 2 else (sombra if no_vao else base)
         tela.set(x, y, COR[cor])
