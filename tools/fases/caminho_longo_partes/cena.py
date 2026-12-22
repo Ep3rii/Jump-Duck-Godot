@@ -51,7 +51,7 @@ def _level_e_moldura(c, head, celulas):
     _poe(c, "Moldura", "block", "ParedeEsq", -16, ROWS * T, [("tiles_h", ROWS + 8)])
     _poe(c, "Moldura", "block", "ParedeDir", COLS * T, ROWS * T, [("tiles_h", ROWS + 8)])
     _poe(c, "Moldura", "block", "Teto", 0, 0, [("tiles_w", COLS)])
-    c.no("FundoDaToca", "TileMapLayer", ".", props=[
+    c.no("FundoDaToca", "TileMapLayer", ".", extra_cab=' groups=["comodo_fechado"]', props=[
         ("modulate", TOM_DA_TOCA), ("z_index", Z_FUNDO_DA_TOCA),
         ("tile_map_data", 'PackedByteArray("%s")' % cu.empacota(head, dict(sorted(monta_fundo_da_toca().items())))),
         ("tile_set", _res("grama"))])

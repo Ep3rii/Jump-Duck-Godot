@@ -35,7 +35,8 @@ TEMA_TRONO, TEMA_TOPO = 6, 10  # TemasFundo.Tema: a sala por dentro e o ceu do c
 
 def trono_longo():
     f = Fase("fase5", COLUNAS, LINHAS, tema=TEMA_TRONO)
-    f.fundo_extra = {"ceu_aberto": V2((px(CLAUSTRO[0]), px(CLAUSTRO[1] + 1))), "tema_do_ceu": TEMA_TOPO}
+    f.fundo_extra = {"ceu_aberto": V2((px(CLAUSTRO[0]), px(CLAUSTRO[1] + 1))), "tema_do_ceu": TEMA_TOPO,
+                     "chao_do_patio": float(px(NOBRE))}
     f.mapa.moldura()
     for monta in (monta_banquete, monta_adega, monta_claustro, monta_sala):
         monta(f)

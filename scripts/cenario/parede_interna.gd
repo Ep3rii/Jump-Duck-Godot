@@ -22,9 +22,15 @@ const PENUMBRA := Color(0.62, 0.6, 0.78)  # sem janela: mais escuro que o terrac
 
 
 func _ready() -> void:
+	add_to_group("comodo_fechado")
 	z_as_relative = false
 	z_index = Z
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+
+
+## O comodo no mundo: os bichinhos do ar livre nao entram (LeituraChaoAmbiente).
+func caixa_do_comodo() -> Rect2:
+	return Rect2(global_position, Vector2(tiles_w, tiles_h) * BLOCO)
 
 
 func _draw() -> void:

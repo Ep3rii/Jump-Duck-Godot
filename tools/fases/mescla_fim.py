@@ -21,7 +21,8 @@ Para cada fase:
       "brejo":  transicao GRADUAL fazenda -> brejo (fase1, a fase 2 do jogo). O Terreno continua
                 com o tileset de grama (a fase segue sendo FAZENDA para o ambiente.gd). Primeiro
                 colunas inteiras vao para a camada solida "TerrenoUmido" (grama_umida_solida.tres),
-                em blocos de 2 colunas na ordem de Bayer (manchas de 32 px, cada vez mais; a terra
+                em blocos de 2 colunas na ordem de Bayer (manchas de 32 px, cada vez mais; pilares
+                estreitos ficam inteiros de um chao so, regras.colunas_dos_pilares; a terra
                 dos dois tilesets e quase igual, so o topo muda). Depois a lama do brejo
                 ("TerrenoSeguinte", brejo_solida.tres, terra bem mais escura) entra CELULA A
                 CELULA em manchas irregulares (entra_mancha: coluna inteira fazia listras e o

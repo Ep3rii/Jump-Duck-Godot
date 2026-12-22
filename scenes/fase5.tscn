@@ -39,6 +39,7 @@ script = ExtResource("2_fundo")
 tema = 6
 ceu_aberto = Vector2(3200, 4800)
 tema_do_ceu = 10
+chao_do_patio = 256.0
 
 [node name="Moldura" type="Node2D" parent="."]
 z_index = -800

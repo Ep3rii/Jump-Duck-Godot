@@ -1,5 +1,5 @@
 """Regras de mescla do mescla_fim.py: em que celula/coluna o chao da proxima fase entra."""
-from mescla_fim_partes.config import BAYER, BAYER4
+from mescla_fim_partes.config import BAYER, BAYER4, PILAR_ATE
 
 
 def entra_celula(col, lin, c0, c1):
@@ -61,6 +61,24 @@ def entra(col, c0, c1):
         return False
     avanco = (col - c0 + 1) / float(c1 - c0 + 1)
     return BAYER[(col - c0) % 16] / 16.0 < avanco
+
+
+def colunas_dos_pilares(cells):
+    """{coluna: coluna do meio do pilar}: ilhas de ate PILAR_ATE colunas que descem ate o fundo da sala."""
+    fundo = max(y for _, y in cells)
+    colunas = sorted(x for x, y in cells if y == fundo)
+    ilhas = []
+    for x in colunas:
+        if ilhas and ilhas[-1][-1] == x - 1:
+            ilhas[-1].append(x)
+        else:
+            ilhas.append([x])
+    return {x: ilha[len(ilha) // 2] for ilha in ilhas if len(ilha) <= PILAR_ATE for x in ilha}
+
+
+def pilar_umido(meio, c0, c1):
+    """O pilar inteiro tem um chao so (decisao do dono): seco na primeira metade da mescla, umido na outra."""
+    return meio >= (c0 + c1) / 2
 
 
 def entra_par(col, c0, c1):

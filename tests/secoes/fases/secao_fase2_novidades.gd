@@ -22,6 +22,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	mundo.parar_inimigos()
+	_estacas_atravessam_a_superficie()
 	await _bolhas_devolvem_o_folego()
 	await _tunel_maior_que_um_folego()
 	await _canoa_a_remo()
@@ -104,3 +105,23 @@ func _chave_abre_o_portao() -> void:
 	await comandos.hold(KEY_RIGHT, 30)
 	await comandos.frames(30)
 	verifica.check(portao.is_open, "e abre o portao")
+
+
+## Revisao da arte (2026-12-22): a espuma abre lugar para cada estaca das palafitas.
+func _estacas_atravessam_a_superficie() -> void:
+	var estacas: Array[Rect2] = []
+	for passarela: Passarela in arvore.get_nodes_in_group("estacas"):
+		estacas.append_array(passarela.estacas())
+	var cortadas := 0
+	var cobertas := 0
+	for agua: AguaFase in arvore.get_nodes_in_group("agua"):
+		for estaca in estacas:
+			var x := estaca.position.x - agua.global_position.x
+			if not agua.get_rect().encloses(Rect2(estaca.position.x, agua.surface_y(), estaca.size.x, T)):
+				continue
+			if estaca.end.y < agua.surface_y() + T:
+				continue
+			cortadas += 1
+			if not agua.vaos.has(Vector2(x, estaca.size.x)):
+				cobertas += 1
+	verifica.check(cortadas > 0 and cobertas == 0, "%d estacas inteiras na linha da agua (%d cobertas)" % [cortadas, cobertas])

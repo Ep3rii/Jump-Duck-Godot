@@ -32,6 +32,7 @@ LAJES_SEGUINTE = {"fase3": ("fase4", 0.0)}
 MESCLA_BREJO = {"fase1": {"estrada": (9, 17), "umida": (300, 460)}}
 UMIDA_TRES = "res://assets/tilesets/grama_umida_solida.tres"
 UMIDA_ID = "mescla_umida"
+PILAR_ATE = 8  # colunas: ilha estreita assim nao mistura dois chaos
 BREJO_TRES = "res://assets/tilesets/brejo_solida.tres"
 BREJO_ID = "mescla_brejo"
 

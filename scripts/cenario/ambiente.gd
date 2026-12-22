@@ -115,6 +115,7 @@ func _tem_regiao_de_brejo() -> bool:
 func _ler_chao() -> void:
 	var arvore := get_tree()
 	LeituraChaoAmbiente.ler_blocos_parados(arvore.get_nodes_in_group("solid"), _mapa)
+	LeituraChaoAmbiente.ler_comodos(arvore.get_nodes_in_group("comodo_fechado"), Game.sala.room_height, _mapa)
 	LeituraChaoAmbiente.ler_camadas(arvore.get_nodes_in_group("solid_tiles"),
 		tipo == TipoAmbiente.Tipo.TORRE, _mapa, detalhes)
 	bichos.reiniciar()

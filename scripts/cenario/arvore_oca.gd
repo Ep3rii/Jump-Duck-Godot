@@ -24,6 +24,7 @@ const Z_DA_CASCA := -795  # na frente do terreno (-800)
 
 
 func _ready() -> void:
+	add_to_group("comodo_fechado")
 	z_as_relative = false
 	z_index = Z_DO_OCO
 	var casca := Node2D.new()
@@ -32,6 +33,12 @@ func _ready() -> void:
 	casca.z_index = Z_DA_CASCA
 	casca.draw.connect(_desenhar_casca.bind(casca))
 	add_child(casca)
+
+
+## O oco no mundo: os bichinhos do ar livre nao entram (LeituraChaoAmbiente).
+func caixa_do_comodo() -> Rect2:
+	var tamanho := Vector2(tiles_w, tiles_h) * BLOCO
+	return Rect2(global_position - Vector2(0.0, tamanho.y), tamanho)
 
 
 func _draw() -> void:

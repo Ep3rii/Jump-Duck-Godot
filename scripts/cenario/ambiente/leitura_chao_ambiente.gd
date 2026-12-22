@@ -19,6 +19,21 @@ static func ler_blocos_parados(nos_solidos: Array[Node], mapa: MapaSolidoAmbient
 			mapa.adicionar_retangulo(n.get_rect())
 
 
+## Fundos de comodo (grupo comodo_fechado): camadas de tiles ou pecas com caixa_do_comodo. Do
+## fundo da camada ate o fim da sala tambem fecha: ao buraco do piso so se chega por dentro.
+static func ler_comodos(comodos: Array[Node], fim_da_sala: float, mapa: MapaSolidoAmbiente) -> void:
+	for comodo in comodos:
+		var camada := comodo as TileMapLayer
+		if camada == null:
+			mapa.fechar(comodo.caixa_do_comodo())
+			continue
+		for celula in camada.get_used_cells():
+			var caixa := Rect2(camada.to_global(camada.map_to_local(celula)) + CANTO, CANTO * -2.0)
+			if camada.get_cell_source_id(celula + Vector2i.DOWN) == -1:
+				caixa.end.y = maxf(caixa.end.y, fim_da_sala)
+			mapa.fechar(caixa)
+
+
 ## Camadas de blocos solidos: marca cada bloco no mapa e poe detalhes no topo (e, na torre, no
 ## teto) dos blocos expostos.
 static func ler_camadas(camadas: Array[Node], torre: bool, mapa: MapaSolidoAmbiente,

@@ -31,6 +31,7 @@ func rodar() -> void:
 	await _cada_fase_parada_no_nivel()
 	await _janelas_sem_sobrepor_enfeites()
 	await _colunas_sem_cortar_enfeites()
+	await _claustro_com_nuvens()
 
 
 ## Nenhuma cena nem script cria no de parallax (ParallaxBackground, ParallaxLayer, Parallax2D) nem
@@ -183,3 +184,19 @@ func _pecas_cortadas(colunas: Array[Vector2i]) -> Array[String]:
 		if colunas.any(func(celula: Vector2i) -> bool: return caixa.intersects(Rect2(Vector2(celula * 16), Vector2(16, 16)))):
 			cortadas.append(String(enfeite.name))
 	return cortadas
+
+
+## O patio da fase 6 tem o proprio chao: horizonte e teto de chuva aparecem por cima dele, e embaixo (nos
+## tanques vazios) fica a parede de pedra.
+func _claustro_com_nuvens() -> void:
+	print("-- fundo: claustro com horizonte e nuvens de chuva")
+	Game.room_goto("fase5")
+	await mundo.wait_level()
+	await comandos.frames(3)
+	var fundo: FundoFase = mundo.node("Fundo")
+	for nome: String in ["Horizonte", "Nuvens"]:
+		var camada: TileMapLayer = fundo.get_node(nome)
+		var usado := camada.get_used_rect()
+		var pe := camada.position.y + usado.end.y * 16.0
+		verifica.check(usado.has_area() and pe > 0.0 and pe <= fundo.chao_do_patio,
+			"%s do claustro acima do chao do patio (pe em y %.0f, chao em %.0f)" % [nome, pe, fundo.chao_do_patio])

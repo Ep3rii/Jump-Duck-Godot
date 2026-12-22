@@ -57,6 +57,9 @@ void fragment() {
 ## Patio a ceu aberto no meio de uma fase por dentro da torre (claustro da fase 6), em x do mundo
 ## (px): ali o fundo e o ceu de 'tema_do_ceu' e so ali chove. (ZERO = nao ha.)
 @export var ceu_aberto := Vector2.ZERO
+## Chao do patio (y do mundo, px): o horizonte e as nuvens se apoiam nele e abaixo dele volta a parede de
+## pedra. (0 = o fundo da sala.)
+@export var chao_do_patio := 0.0
 @export var tema_do_ceu := TemasFundo.Tema.TOPO
 ## Andares do lado de fora numa fase por dentro da torre (muralha da fase 8), em y do mundo (px): de cima
 ## a baixo dali o fundo e o ceu de 'tema_do_ceu', na largura toda. (ZERO = nao ha.)
@@ -76,7 +79,8 @@ func _ready() -> void:
 		if fachada > 0:
 			_montar_ar_livre(tema_de_fora, Vector2i(-SOBRA, fachada), null)
 		if ceu_aberto != Vector2.ZERO:
-			_montar_ar_livre(tema_do_ceu, Vector2i(int(ceu_aberto.x / T), ceili(ceu_aberto.y / T)), null)
+			_montar_ar_livre(tema_do_ceu, Vector2i(int(ceu_aberto.x / T), ceili(ceu_aberto.y / T)), null,
+				Vector2(0.0, chao_do_patio))
 		if andares_abertos != Vector2.ZERO:
 			_montar_ar_livre(tema_do_ceu, Vector2i(-SOBRA, colunas + SOBRA), null, andares_abertos)
 		return
@@ -155,7 +159,7 @@ func _montar_ar_livre(qual: TemasFundo.Tema, faixa: Vector2i, passagem: ShaderMa
 	if andares != Vector2.ZERO:
 		base = andares.y
 		alto = int((andares.y - andares.x) / T)
-		fundo = 0
+		fundo = -1  # nada passa da base: dali para baixo e a parede
 	var camadas := CeuFundo.montar(dados, ListaFases.clima_da_fase(Game.sala.room), faixa, alto)
 	camadas.append_array(ArLivreFundo.montar(dados, faixa, fundo))
 	for camada in camadas:

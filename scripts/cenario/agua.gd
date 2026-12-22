@@ -31,6 +31,9 @@ const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 const Z_FUNDO := -980  # atras de tudo, na frente do fundo da fase
 const BLOCO := 16.0
 
+## Estacas que atravessam a linha da agua: (x a partir da origem, largura), em px. A espuma, opaca, abre
+## lugar para elas; o pato continua na frente.
+var vaos: Array[Vector2] = []
 var _time := 0.0
 var _estilo := EstiloAgua.do_nome("lago")
 var _fundo_agua: FundoAgua
@@ -67,6 +70,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		# o auto-tile da fase (AutoTileGrama, no _ready do Level) roda no _ready do pai, depois deste
 		_fundo_sem_flores.call_deferred()
+		_abrir_vaos.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -85,7 +89,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	SuperficieAgua.desenhar(self, _estilo, _arte_nova, _tiles(), _time, global_position.x)
+	SuperficieAgua.desenhar(self, _estilo, _arte_nova, _tiles(), _time, global_position.x, vaos)
 
 
 func get_rect() -> Rect2:
@@ -131,6 +135,19 @@ func _draw_fundo() -> void:
 
 func _draw_veu() -> void:
 	VeuAgua.desenhar(_veu, _estilo, _arte_nova, _tiles())
+
+
+func _abrir_vaos() -> void:
+	if not is_inside_tree():
+		return
+	var espuma := Rect2(global_position.x, surface_y(), BLOCO * tiles_w, BLOCO)
+	for passarela: Passarela in get_tree().get_nodes_in_group("estacas"):
+		for estaca in passarela.estacas():
+			var na_linha := estaca.intersection(espuma)
+			if na_linha.size == Vector2(estaca.size.x, BLOCO):
+				vaos.append(Vector2(estaca.position.x - global_position.x, estaca.size.x))
+	vaos.sort()  # da esquerda para a direita, como a espuma se divide
+	queue_redraw()
 
 
 func _fundo_sem_flores() -> void:

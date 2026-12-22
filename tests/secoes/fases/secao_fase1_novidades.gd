@@ -30,6 +30,8 @@ func rodar() -> void:
 	await _carroca_espera_o_pato()
 	await _flor_de_cima_da_carroca()
 	await _toca_em_ziguezague()
+	_toca_sem_libelulas()
+	_pilares_de_um_chao_so()
 	await _arvore_oca()
 	await _tabuas_que_balancam()
 	await _lama_so_atrasa()
@@ -217,3 +219,30 @@ func _lama_so_atrasa() -> void:
 	verifica.check(_pe(0) - mais_alto < 25.0 and _pe(0) - mais_alto > T, "pula mais baixo, mas sai da poca (%.0f px)" % (_pe(0) - mais_alto))
 	await percurso.hop_to(_coluna(543), _pe(1))
 	verifica.check(p.position.y == _pe(1), "e chega na ilha (%s)" % [p.position])
+
+
+## Revisao da arte (2026-12-22): os bichinhos do ar livre nao voam dentro da toca nem do tronco oco.
+func _toca_sem_libelulas() -> void:
+	var bichos := (mundo.node("Ambiente") as Ambiente).bichos
+	var na_toca := Rect2(_coluna(258), _pe(13), 29 * T, 16 * T)  # ate dentro do buraco do piso
+	var no_tronco := Rect2(_coluna(293), _pe(12), 6 * T, 10 * T)
+	for lugar: Rect2 in [na_toca, no_tronco]:
+		for k in 20:
+			bichos.reiniciar()
+			bichos.atualizar(lugar)
+		var dentro := bichos.lista.filter(func(b: Array) -> bool: return lugar.has_point(b[BichosAmbiente.POS]))
+		verifica.check(dentro.is_empty(), "nenhum bichinho nasce em %s (%d)" % [lugar, dentro.size()])
+
+
+func _pilares_de_um_chao_so() -> void:
+	var secas: TileMapLayer = mundo.node("Terreno")
+	var umidas: TileMapLayer = mundo.node("TerrenoUmido")
+	for pilar: Vector3i in [Vector3i(350, 356, 8), Vector3i(363, 366, 12), Vector3i(386, 392, 9), Vector3i(414, 420, 9)]:
+		var linha := BASE - pilar.z
+		var tipos := {}
+		for coluna in range(pilar.x, pilar.y + 1):
+			for y in range(linha, linha + 6):
+				tipos[umidas.get_cell_source_id(Vector2i(coluna, y)) != -1] = true
+				if secas.get_cell_source_id(Vector2i(coluna, y)) == umidas.get_cell_source_id(Vector2i(coluna, y)):
+					tipos["buraco"] = true
+		verifica.check(tipos.size() == 1, "pilar da coluna %d com um chao so (%s)" % [pilar.x, tipos.keys()])

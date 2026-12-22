@@ -6,8 +6,8 @@ import re
 import cena_util as cu
 from mescla_fim_partes.config import (BREJO_ID, BREJO_TRES, LAJES_SEGUINTE, MESCLA_BREJO,
                                       PEDRA_ID, TERRA, UMIDA_ID, UMIDA_TRES)
-from mescla_fim_partes.regras import (entra, entra_celula, entra_laje, entra_mancha, entra_par,
-                                      fracao_lajes)
+from mescla_fim_partes.regras import (colunas_dos_pilares, entra, entra_celula, entra_laje, entra_mancha,
+                                      entra_par, fracao_lajes, pilar_umido)
 from mescla_fim_partes.texto_cena import garante_ext, garante_ext_pedra, poe_camada
 
 BLOCO_CHEIO = (0, 1, 3, 0)  # bloco cheio; o auto-tile do level.gd escolhe o desenho
@@ -77,13 +77,14 @@ def chao_nenhum(s, fase, head, cells, c0, c1, cols, tset):
 def _separa_brejo(cells, b0, b1, u0, u1):
     """Tira do Terreno as celulas que viram grama umida e lama do brejo: (umida, brejo)."""
     umida, brejo = {}, {}
+    pilares = colunas_dos_pilares(cells)
     for (x, y), v in list(cells.items()):
         if v[2] in (8, 9):
             continue  # pontes/troncos e escadas ficam no Terreno
         if entra_mancha(x, y, b0, b1):
             brejo[(x, y)] = BLOCO_CHEIO
             del cells[(x, y)]
-        elif entra_par(x, u0, u1):
+        elif pilar_umido(pilares[x], u0, u1) if x in pilares else entra_par(x, u0, u1):
             umida[(x, y)] = BLOCO_CHEIO
             del cells[(x, y)]
     return umida, brejo

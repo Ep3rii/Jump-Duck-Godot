@@ -87,8 +87,8 @@ func _lugar_no_ar(vista: Rect2, fase: float) -> Vector2:
 func _voar(b: Array, pos: Vector2) -> void:
 	var vel := _velocidade(b[FASE], b[TIPO]) * float(b[SENTIDO])
 	var nova := pos + vel
-	if _mapa.solido(nova):
-		# bateu na terra: fica onde esta e volta pelo outro lado
+	if _mapa.barrado(nova):
+		# bateu na terra (ou na boca da toca): fica onde esta e volta pelo outro lado
 		b[SENTIDO] = -float(b[SENTIDO])
 		nova = pos
 	b[VEL] = vel

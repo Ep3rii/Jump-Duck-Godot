@@ -22,6 +22,9 @@ const LINHA_ESTACA := 2
 const ESTACA_A_CADA := 4  # blocos
 ## Altura solida: a das tabuas, sem as travessas de baixo (quem nada ou pula por baixo passa rente).
 const ESPESSURA := {"tabuas": 8.0, "telhado": 13.0, "aqueduto": 16.0, "mesa": 6.0}
+## Onde a estaca fica dentro do bloco: (x, largura).
+const ESTACA_NO_BLOCO := {"tabuas": Vector2(5.0, 6.0), "telhado": Vector2(5.0, 6.0), "aqueduto": Vector2(0.0, 16.0),
+	"mesa": Vector2(5.0, 6.0)}
 
 @export_range(1, 24) var tiles_w := 4:
 	set(v):
@@ -41,10 +44,22 @@ const ESPESSURA := {"tabuas": 8.0, "telhado": 13.0, "aqueduto": 16.0, "mesa": 6.
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		add_to_group("solid")
+		add_to_group("estacas")
 
 
 func get_rect() -> Rect2:
 	return Rect2(global_position.x, global_position.y - BLOCO, BLOCO * tiles_w, ESPESSURA[estilo])
+
+
+## Retangulo de cada estaca no mundo: a agua abre lugar para elas na espuma (AguaFase).
+func estacas() -> Array[Rect2]:
+	var no_bloco: Vector2 = ESTACA_NO_BLOCO[estilo]
+	var retangulos: Array[Rect2] = []
+	for coluna in range(tiles_w) if estaca_tiles > 0 else []:
+		if _tem_estaca(coluna):
+			retangulos.append(Rect2(global_position + Vector2(coluna * BLOCO + no_bloco.x, 0.0),
+				Vector2(no_bloco.y, estaca_tiles * BLOCO)))
+	return retangulos
 
 
 ## Som do passo do pato em cima (contrato de PassosPato).
@@ -55,13 +70,17 @@ func som_do_chao() -> String:
 func _draw() -> void:
 	var folha := Sprites.art(ARTE_DO_ESTILO[estilo])
 	for coluna in tiles_w:
-		if coluna % ESTACA_A_CADA == 0 or coluna == tiles_w - 1:
+		if _tem_estaca(coluna):
 			_desenhar_estaca(folha, coluna)
 		elif estilo in ["aqueduto", "mesa"]:
 			_desenhar_bloco(folha, Vector2i(coluna % ESTACA_A_CADA - 1, LINHA_ARCO), Vector2(coluna, 0))
 	var linha := 1 if estilo == "telhado" else 0
 	for coluna in tiles_w:
 		_desenhar_bloco(folha, Vector2i(_coluna_da_arte(coluna), linha), Vector2(coluna, -1))
+
+
+func _tem_estaca(coluna: int) -> bool:
+	return coluna % ESTACA_A_CADA == 0 or coluna == tiles_w - 1
 
 
 func _coluna_da_arte(coluna: int) -> int:

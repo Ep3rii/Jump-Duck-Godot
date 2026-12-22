@@ -20,20 +20,36 @@ const BLOCO := 16.0
 
 
 ## Desenha no 'canvas' a superficie de tiles.x blocos; x_mundo = x da origem no mundo (escolhe
-## os tiles com folha).
+## os tiles com folha); vaos = trechos (x, largura) sem espuma (AguaFase.vaos).
 static func desenhar(canvas: CanvasItem, estilo: EstiloAgua, arte_nova: bool, tiles: Vector2i,
-		tempo: float, x_mundo: float) -> void:
+		tempo: float, x_mundo: float, vaos: Array[Vector2] = []) -> void:
 	var h := BLOCO * tiles.y
 	var frame := int(tempo * estilo.fps_superficie)  # 16 (lago) ou 8 (brejo) quadros por segundo
 	for i in tiles.x:
-		Sprites.draw_frame(canvas, estilo.arte_superficie, Rect2(i * BLOCO, -h, BLOCO, BLOCO),
-			posmod(frame + i * 4, 16))
+		_espuma(canvas, estilo.arte_superficie, Vector2(i * BLOCO, -h), posmod(frame + i * 4, 16), vaos)
 	if estilo.folhas:
 		_folhas(canvas, tiles, tempo, x_mundo)
 	if arte_nova:
 		return  # as faiscas ja vem pintadas na tira da espuma (2 por tile, fases proprias)
 	for i in tiles.x * 2:
 		_brilho(canvas, i, BLOCO * tiles.x, h, tempo)
+
+
+## Um tile de espuma, em pedacos quando ha estaca nele.
+static func _espuma(canvas: CanvasItem, arte: String, canto: Vector2, quadro: int, vaos: Array[Vector2]) -> void:
+	var de := 0.0
+	var trechos: Array[Vector2] = []
+	for vao in vaos:
+		var x := vao.x - canto.x
+		if x + vao.y <= 0.0 or x >= BLOCO:
+			continue
+		trechos.append(Vector2(de, x))
+		de = x + vao.y
+	trechos.append(Vector2(de, BLOCO))
+	for trecho in trechos.filter(func(t: Vector2) -> bool: return t.y > t.x):
+		var pedaco := Rect2(trecho.x, 0.0, trecho.y - trecho.x, BLOCO)
+		canvas.draw_texture_rect_region(Sprites.art(arte), Rect2(canto + pedaco.position, pedaco.size),
+			Rect2(pedaco.position + Vector2(quadro * BLOCO, 0.0), pedaco.size))
 
 
 ## Folhas boiando em alguns tiles (pela coluna do tile no mundo: sempre as mesmas).
