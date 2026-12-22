@@ -143,6 +143,7 @@ CATALOGO.update({
     "aqueduto": (16, 16, None, "estatico"), "tronco_partido": (16, 16, None, "anim", 16),
     "sombra_jacare": (88, 36, None, "anim", 16),
     "cenario/ossos": (32, 16, B, "estatico"), "cenario/tronco_mordido": (32, 16, B, "estatico"),
+    "estacada": (16, 16, None, "estatico"), "sono": (16, 16, None, "anim", 16),  # revisao_54_caca.py
     # corredor do rei (revisao_49_corredor.py)
     "lustre": (48, 24, P, "anim", 16), "lustre_elo": (4, 4, P, "estatico"),
     "grade_levadica": (16, 48, P, "anim", 16),

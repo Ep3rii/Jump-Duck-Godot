@@ -1,11 +1,13 @@
 """Fase 4 do jogo (O JACARE GIGANTE, scenes/fase3.tscn): monta a fase inteira a partir deste script.
 
 Proposta aprovada em 2026-12-21: pelo menos 5 minutos na primeira jogada sem contar a luta, sem aguia nem
-texto que entregue a solucao. O brejo tem dono, e ele se mostra aos poucos:
-  1. territorio   troncos mordidos, ossos, jacares comuns e uma sombra enorme que so passa;
-  2. aqueduto     subida pelas ruinas (pedras que caem, plataformas e a caixa da torre partida);
-  3. travessia    tres lagos so de troncos: bolhas, tremor e a bocada que parte o tronco (1 coracao);
-  4. covil        caverna quieta, sem chuva; checkpoint e a ultima vida;
+texto que entregue a solucao. Alongada no mesmo dia: o jacare caca o pato desde o comeco.
+  1. territorio   rastros, a sombra que so passa e dois lagos em que ela procura o pato: so as moitas de
+                  juncos escondem; vendo, morde (1 coracao, decisao do dono);
+  2. aqueduto     dois niveis: por cima ate a torre partida, por baixo buscar a caixa e o elevador;
+  3. travessia    quatro lagos so de troncos: bolhas, tremor e a bocada (1 coracao); a estacada do ultimo
+                  so cai com duas bocadas;
+  4. covil        caverna sem chuva: dois mergulhos, o morro com a galeria e jacares dormindo;
   arena           a luta de sempre, so ARENA_ANDOU colunas mais a frente.
 
 Idempotente. Uso: python tools/fases/jacare_longo.py            grava scenes/fase3.tscn

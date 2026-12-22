@@ -6,8 +6,8 @@ extends RefCounted
 
 ## Quanto a arena andou para a direita quando a fase cresceu (2026-12-21); a luta e a mesma, entao as
 ## posicoes dos testes dela continuam as antigas, somadas a isto.
-const X0 := 4672.0
-const COLUNAS := 292
+const X0 := 7552.0
+const COLUNAS := 472
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -50,7 +50,7 @@ func rodar() -> void:
 
 func _fase_carregada() -> void:
 	print("-- fase 3 (mini-chefe jacare)")
-	verifica.check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 6, "fase 4 carregada com 6 flores")
+	verifica.check(Game.estado.current_level_name == "fase3" and Game.partida.total_collectibles == 7, "fase 4 carregada com 7 flores")
 	verifica.check(mundo.flores_debaixo_dagua() == 0, "nenhuma flor no fundo dos lagos")
 	verifica.check(mundo.node("Fundo").tema == TemasFundo.Tema.BREJO_FUNDO and mundo.node("Fundo").has_node("Torre"),
 		"fase 4: brejo fundo, torre perto")

@@ -6,6 +6,7 @@ extends Node2D
 ##   aviso     bolhas e o tronco tremendo no ponto marcado, que nao muda mais (AVISO_QUADROS);
 ##   bote      a boca sai da agua e fecha: 1 coracao de quem ainda estiver ali, e o tronco se parte;
 ##   descanso  some por 'descanso' quadros.
+## A bocada tambem quebra a Estacada que fecha o ultimo lago: e so ela.
 ## So ataca com o pato dentro do lago: as ilhas e as margens sao seguras.
 ## Origem = canto de cima/esquerdo do lago (a linha d'agua).
 
@@ -75,6 +76,11 @@ func boca() -> Rect2:
 	return Rect2(_alvo - BOCA.x, position.y - BOCA.y, BOCA.x * 2.0, BOCA.y + BOCA.z)
 
 
+## x da sombra no mundo.
+func sombra_em() -> float:
+	return _x
+
+
 func _mudar(novo: String, quadros: int) -> void:
 	estado = novo
 	_quadros = quadros
@@ -94,6 +100,11 @@ func _rondar(pato: Player) -> void:
 		_dir = 1 if distancia > 0.0 else -1
 		_x += _dir * VEL_RONDA
 		return
+	_marcar(pato)
+
+
+## Escolhe onde a boca vai fechar e comeca o aviso.
+func _marcar(pato: Player) -> void:
 	_tronco = _tronco_do_pato()
 	if _tronco == null and pato.corpo.swim == "none":
 		return  # no ar: espera ele cair em algum lugar
@@ -130,6 +141,9 @@ func _fechar_a_boca(pato: Player) -> void:
 		_tronco.partir()
 		Game.audio.play_sfx("crack")
 	_tronco = null
+	for estacada: Estacada in get_tree().get_nodes_in_group("estacada"):
+		if boca().intersects(estacada.get_rect()):
+			estacada.levar_bocada()
 
 
 func _draw() -> void:

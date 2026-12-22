@@ -1,5 +1,7 @@
 """Tabelas do mescla_fim.py: fases, colunas de cada mescla, tilesets e ordens de Bayer."""
 
+from jacare_longo_partes.relevo import COLS as FIM_DO_JACARE
+
 PEDRA_TRES = "res://assets/tilesets/pedra_solida.tres"
 PEDRA_ID = "mescla_pedra"
 # ordem de Bayer 1D (16 degraus): a coluna entra quando o limiar fica abaixo do avanco
@@ -18,7 +20,7 @@ FASES = {
     # lajes: pedido 2026-12-13 (transicao da entrada da torre): sem lajes de pedra salpicadas na
     # lama; o fim do brejo e so lama (a mescla comeca depois da ultima coluna: fracao 0) e a fase4
     # continua na lama ate a soleira de pedra da fachada
-    "fase3": (True, ("lajes", 400, 401), []),
+    "fase3": (True, ("lajes", FIM_DO_JACARE, FIM_DO_JACARE + 1), []),
 }
 # (a fase8 saiu daqui: desde 2026-12-13 ela e gerada por gerar.py + fases_torre_partes.poco_alto,
 # que ja faz o tapete do comeco e do fim)

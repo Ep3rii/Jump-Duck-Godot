@@ -6,6 +6,9 @@ extends RefCounted
 const AGUA_Y := 304.0
 const NO_TRONCO_Y := 298.0
 const TORRE_Y := 48.0
+const BOIANDO_Y := 310.0
+const DECK_DE_CIMA_Y := 112.0
+const DECK_DE_BAIXO_Y := 240.0
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -23,18 +26,23 @@ func _init(contexto: ContextoTeste) -> void:
 func rodar() -> void:
 	_territorio()
 	await _sombra_nao_machuca()
+	await _juncos_escondem()
+	await _a_cacada_morde_no_aberto()
+	await _elevador_do_aqueduto()
 	await _caixa_na_torre_partida()
 	await _emboscada_avisa_e_morde()
 	await _emboscada_erra_quem_sai()
 	await _ilha_segura()
+	await _bocada_derruba_a_estacada()
 	await _covil_sem_chuva()
+	await _jacare_dormindo_acorda()
 
 
 func _territorio() -> void:
 	print("-- fase 4: territorio do jacare")
-	verifica.check(Game.sala.room_width == 6400, "fase longa (%d px)" % Game.sala.room_width)
+	verifica.check(Game.sala.room_width == 9280, "fase longa (%d px)" % Game.sala.room_width)
 	verifica.check(arvore.get_nodes_in_group("dica").is_empty(), "sem placa: os rastros contam a historia")
-	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 6, "seis checkpoints")
+	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 8, "oito checkpoints")
 	var aguias := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("aguia.tscn"))
 	verifica.check(aguias.is_empty(), "sem aguia")
 	var clima := (mundo.node("Ambiente") as Ambiente).clima
@@ -55,14 +63,76 @@ func _sombra_nao_machuca() -> void:
 	verifica.check(not sombra.passando(), "e nao volta")
 
 
+## Meio da moita, boiando.
+func _na_moita(nome: String) -> Vector2:
+	return (mundo.node("Mecanicas/" + nome) as MoitaJuncos).get_rect().get_center() * Vector2(1, 0) + Vector2(0, BOIANDO_Y)
+
+
+func _juncos_escondem() -> void:
+	print("-- fase 4: nos juncos a sombra nao ve o pato")
+	var cacada: CacadaJacare = mundo.node("Mecanicas/Cacada1")
+	Game.partida.player_lives = Game.partida.max_lives
+	mundo.reset_player(_na_moita("Moita2"))
+	var viu := false
+	var passou_por_baixo := false
+	for i in 900:
+		await comandos.frames(1)
+		viu = viu or cacada.estado != "ronda"
+		passou_por_baixo = passou_por_baixo or absf(cacada.sombra_em() - mundo.player().position.x) < 16.0
+	verifica.check(passou_por_baixo and not viu, "ela passa por baixo da moita e segue")
+	verifica.check(Game.partida.player_lives == Game.partida.max_lives, "sem morder")
+
+
+## Decisao do dono (2026-12-21): fora dos juncos ela morde, com o aviso de 1 s da travessia.
+func _a_cacada_morde_no_aberto() -> void:
+	print("-- fase 4: no aberto a sombra avisa e morde")
+	var cacada: CacadaJacare = mundo.node("Mecanicas/Cacada1")
+	Game.partida.player_lives = Game.partida.max_lives
+	mundo.reset_player(Vector2(111 * 16.0, BOIANDO_Y))
+	var aviso := 0
+	for i in 900:
+		await comandos.frames(1)
+		aviso += int(cacada.estado == "aviso")
+		if cacada.estado == "bote":
+			break
+	verifica.check(aviso >= 55, "um segundo de bolhas antes (%d quadros)" % aviso)
+	verifica.check(Game.partida.player_lives == Game.partida.max_lives - 1, "e a mordida tira 1 coracao")
+	Game.partida.player_lives = Game.partida.max_lives
+	await comandos.frames(240)
+	mundo.reset_player(Vector2(111 * 16.0, BOIANDO_Y))
+	await _espera_estado(cacada, "aviso")
+	mundo.reset_player(_na_moita("Moita2"))
+	await comandos.frames(80)
+	verifica.check(Game.partida.player_lives == Game.partida.max_lives, "quem chega aos juncos a tempo escapa")
+
+
+func _elevador_do_aqueduto() -> void:
+	print("-- fase 4: o elevador leva a caixa do nivel de baixo ao de cima")
+	var elevador: Node2D = mundo.node("Mecanicas/Elevador")
+	var caixa: Caixa = mundo.node("Itens/Caixa1")
+	verifica.check(caixa.position.y == DECK_DE_BAIXO_Y, "a caixa comeca no nivel de baixo")
+	mundo.reset_player(Vector2(245 * 16.0, DECK_DE_CIMA_Y))
+	for i in 900:
+		await comandos.frames(1)
+		if elevador._t == 0.0:
+			break
+	caixa.position = elevador.position + Vector2(24.0, -16.0)
+	var chegou := false
+	for i in 600:
+		await comandos.frames(1)
+		chegou = chegou or caixa.position.y == DECK_DE_CIMA_Y
+	verifica.check(chegou, "e sobe com ele ate o tabuleiro alto")
+	caixa.reset_to_start()
+
+
 func _caixa_na_torre_partida() -> void:
 	print("-- fase 4: a torre partida pede a caixa")
 	var caixa: Caixa = mundo.node("Itens/Caixa1")
-	mundo.reset_player(Vector2(2540, 112))
+	mundo.reset_player(Vector2(4096, 112))
 	await comandos.double_jump_right(70)
 	verifica.check(mundo.player().position.y > TORRE_Y, "sem caixa nao alcanca o alto da torre (y=%.0f)" % mundo.player().position.y)
-	caixa.position = Vector2(2551, 112)
-	mundo.reset_player(Vector2(2551, 96))
+	caixa.position = Vector2(4103, 112)
+	mundo.reset_player(Vector2(4103, 96))
 	await comandos.frames(3)
 	await comandos.double_jump_right(40)
 	await comandos.frames(40)
@@ -113,8 +183,47 @@ func _ilha_segura() -> void:
 	verifica.check(not atacou, "na ilha ele nunca ataca")
 
 
+func _bocada_derruba_a_estacada() -> void:
+	print("-- fase 4: so a bocada do jacare derruba a estacada")
+	var estacada: Estacada = mundo.node("Mecanicas/Estacada")
+	var emboscada: EmboscadaJacare = mundo.node("Mecanicas/Emboscada4")
+	var tronco: TroncoBoiando = mundo.node("Mecanicas/Travessia4a")
+	var ao_lado := Vector2(tronco.get_rect().get_center().x, NO_TRONCO_Y)
+	mundo.reset_player(ao_lado)
+	await comandos.double_jump_right(70)
+	verifica.check(mundo.player().position.x < estacada.position.x, "o pato nao passa por cima")
+	Game.partida.debug_invincible = true
+	for i in estacada.golpes:
+		for q in 420:
+			if not tronco.esta_partido() and emboscada.estado == "ronda":
+				break
+			await comandos.frames(1)
+		mundo.reset_player(ao_lado)
+		await _espera_estado(emboscada, "aviso")
+		await _espera_estado(emboscada, "bote")
+		await comandos.frames(3)
+	Game.partida.debug_invincible = false
+	verifica.check(estacada.caiu() and not estacada.is_in_group("solid"), "duas bocadas nela e ela cai")
+	verifica.check(absf(tronco.get_rect().position.x - 412.0 * 16.0) <= 64.0, "a margem segura fica a um pulo do tronco")
+
+
+func _jacare_dormindo_acorda() -> void:
+	print("-- fase 4: pisar perto do jacare que dorme o acorda")
+	var jacare: JacareDormindo = mundo.node("Entidades/Dorminhoco1")
+	Game.partida.player_lives = Game.partida.max_lives
+	mundo.reset_player(jacare.position + Vector2(-60.0, 0.0))
+	await comandos.frames(60)
+	verifica.check(jacare.estado == "dorme", "de longe ele continua dormindo")
+	mundo.reset_player(jacare.position + Vector2(-24.0, 0.0))
+	await comandos.frames(4)
+	verifica.check(jacare.estado == "aviso" and Game.partida.player_lives == Game.partida.max_lives, "acorda abrindo a boca")
+	await comandos.frames(JacareDormindo.AVISO + 4)
+	verifica.check(Game.partida.player_lives == Game.partida.max_lives - 1, "e morde quem ficou")
+	Game.partida.player_lives = Game.partida.max_lives
+
+
 func _covil_sem_chuva() -> void:
-	mundo.reset_player(mundo.node("Itens/Checkpoint6").position)
+	mundo.reset_player(mundo.node("Itens/Checkpoint8").position)
 	await comandos.frames(60)
 	var fundo: FundoFase = mundo.node("Fundo")
 	var coberto := fundo.trecho_coberto()

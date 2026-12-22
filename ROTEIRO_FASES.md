@@ -28,7 +28,7 @@ mudou na reforma (ver "Reforma da torre").
 | 1 | **A FAZENDA** (`scenes/tutorial.tscn`) | Fazenda (3264 px desde 21/12/2026) | movimento (andar, pulo, pulo duplo, descer por degraus, nadar) e caixas (empurrar o feno, carregar por cima do murinho, caixa + pulo duplo, arremessar); 6 flores; só 2 placas, de história | raposas |
 | 2 | **O CAMINHO** (`scenes/fase1.tscn`) | Da fazenda ao brejo (7040 px desde 21/12/2026) | estrada, bosque, ponte quebrada e beira do brejo: lajes, plataformas móveis (na horizontal e na vertical), uma caixa e depois duas empilhadas | raposas e cobras |
 | 3 | **O BREJO** (`scenes/fase2.tscn`) | Brejo (6720 px desde 21/12/2026) | **nadar** (novo), troncos boiando, mergulho por baixo das raízes de mangue, palafitas com tábuas podres, caixa que boia, canal em penumbra | 7 jacarés e 2 cobras |
-| 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (6400 px desde 21/12/2026) | rastros, aqueduto em ruínas, travessia com emboscada, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras + **mini-chefe jacaré** |
+| 4 | **O JACARÉ GIGANTE** (`scenes/fase3.tscn`) | Brejo fundo, até a base da torre (9280 px desde 21/12/2026) | rastros, **caçada nos juncos**, aqueduto em dois níveis, travessia com emboscada e **estacada**, covil; arena aberta com troncos boiando | 3 jacarés, 3 cobras, 3 jacarés dormindo + **mini-chefe jacaré** |
 | 5 | **O CORREDOR DO REI** (`scenes/fase4.tscn`, gerada) | Torre: portaria com porão, biblioteca em andares, salão dos lustres e antecâmara (6400 x 720 px) | duas chaves, **estantes que deslizam**, caixas empilhadas, **lustres que balançam**, **alavanca**, **grade levadiça** de 4 s, caixa na placa | gaviõezinhos |
 | 6 | **A SALA DO TRONO** (`scenes/fase5.tscn`, gerada) | Torre: banquete em três andares, adega em ziguezague, claustro com tanques e antessala (6400 x 688 px) | lajes soltas, **barris que viram e descem**, **muros frágeis**, **registros e comportas**, mergulho na fonte, chave; duelo breve com o Rei Gavião; **chave dourada** | poucos + **Rei Gavião (duelo)** |
 | 7 | **A ESCADARIA** (`scenes/fase6.tscn`, gerada) | Torre (vertical, 640 x 3792 px desde 21/12/2026): pé da torre, contrapesos, relógio e campanário | **escadas vai-e-volta** (BAIXO + PULO desce), pedras que caem, **contrapesos**, **rodas do relógio**, **sino** | gaviõezinhos + corvos |
@@ -128,8 +128,12 @@ os pulos) e o chão/paisagem do fim por `tools/fases/mescla_fim.py`.
   mudou, só andou 292 colunas. Decidido pelo dono: a bocada da travessia (`emboscada_jacare.gd`) tira
   **1 coração**, sempre com 1 s de aviso (bolhas e tronco tremendo), e nunca ataca as ilhas; **chuva mais
   forte** (`temporal`), sem relâmpagos, que para no covil. A sombra (`sombra_jacare.gd`) só aparece.
-- **Duração (decisão do dono, 21/12/2026):** todas as fases devem durar 5 minutos. As já refeitas que
-  ficaram curtas (5 e 6, sobretudo) serão alongadas, uma por vez.
+- **Duração (decisão do dono, 21/12/2026):** todas as fases devem durar 5 minutos, menos a Fase 1, que
+  continua curta. Uma por vez: 4, 5, 6 e 7 prontas; faltam 2, 3, 8, 9 e 10.
+- **Fase 4 alongada em 21/12/2026** (mesmo gerador, `jacare_longo.py`): a caçada nos juncos, o aqueduto
+  em dois níveis, a estacada e o covil com galeria. Decidido pelo dono: fora dos juncos a sombra
+  **morde** (1 coração), com o aviso de 1 s. O robô chega à arena em 2min42 (antes, 1min30). A luta não
+  mudou, só andou 180 colunas.
 - **Fase 5 alongada em 21/12/2026** (mesmo gerador, `corredor_longo.py`): porão, biblioteca em andares,
   travessia dos lustres em ida e volta e antecâmara em dois andares. Decidido pelo dono: a **estante
   fica** onde o pato a deixou; dá para empurrar dos dois lados e passar por cima. O robô leva 3min23,

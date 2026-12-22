@@ -39,6 +39,13 @@ class Montador:
                      props=[("z_index", z), ("tile_map_data", 'PackedByteArray("%s")' % cu.empacota(self.head, ordenadas)),
                             ("tile_set", _res(tileset))])
 
+    def parede_do_fundo(self, nome, celulas, tileset, z, tom):
+        """Camada so de desenho (fora do grupo solid_tiles), escurecida por 'tom'."""
+        self.cena.no(nome, "TileMapLayer", ".", props=[
+            ("modulate", "Color(%s, %s, %s, 1)" % tom), ("z_index", z),
+            ("tile_map_data", 'PackedByteArray("%s")' % cu.empacota(self.head, dict(sorted(celulas.items())))),
+            ("tile_set", _res(tileset))])
+
     @staticmethod
     def x(coluna):
         return coluna * T + T // 2
