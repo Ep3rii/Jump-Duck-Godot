@@ -107,6 +107,10 @@ func _tanque_de_saida() -> void:
 	var registro: AcionadorToque = mundo.node("Mecanicas/RegistroSaida")
 	var tanque: TanqueAgua = mundo.node("Agua/TanqueSaida")
 	var pato := mundo.player()
+	# ele ja esteve no tanque e voltou para pegar um checkpoint de tras: girar vale mesmo assim
+	mundo.reset_player(mundo.node("Itens/CheckpointTanque").position)
+	await comandos.frames(3)
+	verifica.check(Game.partida.checkpoint_pos.x > COMPORTA_X and not registro.girado, "entrar no tanque ja pega o ponto de volta dele")
 	Game.partida.set_checkpoint(Vector2(3672, 256))
 	mundo.reset_player(registro.global_position)
 	await comandos.frames(3)

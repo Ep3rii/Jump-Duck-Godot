@@ -34,9 +34,12 @@ func activate() -> bool:
 	return true
 
 
+## Vale mesmo ja pego: o pato pode ter voltado e pegado um checkpoint do lado que o registro fecha.
 func set_active(on: bool) -> void:
-	if on:
-		activate()
+	if not on:
+		return
+	pego = true
+	Game.partida.set_checkpoint(position)
 
 
 ## So no editor: um marcador para quem monta as fases ver onde esta o checkpoint.
