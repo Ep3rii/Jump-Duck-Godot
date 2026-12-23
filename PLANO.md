@@ -19,7 +19,7 @@ Base: resumo do Notion (`jump-duck-resumo.md`) + leitura completa do código atu
 
 | Fase | Status |
 |---|---|
-| 0 — Preparação | ✅ git + `.gitignore`, teclas de debug F1–F4, repositório privado [Ep3rii/Jump-Duck-Godot](https://github.com/Ep3rii/Jump-Duck-Godot) (o antigo `Jump-Duck` fica com o projeto GameMaker) |
+| 0 — Preparação | ✅ git + `.gitignore`, teclas de debug F1–F4, repositório [Ep3rii/Jump-Duck-Godot](https://github.com/Ep3rii/Jump-Duck-Godot), criado privado e hoje público, com o jogo nas releases (o antigo `Jump-Duck` fica com o projeto GameMaker) |
 | 1 — Bugs e base | ✅ B1–B6 e E1, E2, E3, E6, E7, E8 corrigidos; 40 testes automáticos passando (`tests/test_runner.tscn`). E4 e E5 feitos na Fase 2 |
 | 2 — Sistemas | ✅ Saída (D4), checkpoint, perigo, vida extra, `enemy.gd` com raposa por cima, fim de jogo recomeça a fase (D3), recorde/estrelas/fases liberadas salvos, menu com CONTINUAR, FASES, CRÉDITOS e CONTROLES, volumes de música e efeitos separados, efeitos sonoros sintetizados (provisórios), fade entre cenas; 76 testes passando. Ficou para a Fase 4: arremesso de objetos (D2), que depende dos objetos carregáveis |
 | 4 — Mecânicas | ✅ Caixa (empurrar, subir, pegar, arremessar e pousar), placa de pressão, porta, plataforma móvel, cipó escalável, perigo com aparência de água, laboratório de mecânicas (`scenes/laboratorio.tscn`), cena modelo `fase_base.tscn` com TileSet sólido pronto para pintar; 106 testes passando |
@@ -77,7 +77,7 @@ A ordem segue a regra "base sólida antes de conteúdo". Tamanho: **P** = alguma
 
 ### Fase 0 — Preparação (P)
 
-1. ✅ Repositório git próprio para o projeto Godot: `Ep3rii/Jump-Duck-Godot` (privado).
+1. ✅ Repositório git próprio para o projeto Godot: `Ep3rii/Jump-Duck-Godot` (na época privado; hoje público).
 2. `.gitignore` do Godot: ignorar a pasta `.godot/` (cache), mas versionar os arquivos `*.import`.
 3. Menu de depuração só no editor (`OS.is_debug_build()`): pular fase, invencível, +1 vida, recarregar fase. Acelera todo o resto.
 

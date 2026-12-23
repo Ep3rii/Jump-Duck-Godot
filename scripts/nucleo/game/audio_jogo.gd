@@ -116,10 +116,29 @@ static func caminho_do_ambiente(nome: String) -> String:
 	return AMBIENTES_DIR % nome
 
 
-## Musica e som ambiente da fase 'id' (ListaFases): chamado quando a fase comeca.
+## Musica e som ambiente da fase 'id' (ListaFases): chamado quando a fase comeca (tambem ao
+## recomecar ou morrer de vez: a musica volta a normal).
 func som_da_fase(id: String) -> void:
+	_tirar_efeitos_da_fase()
 	tocar_musica(ListaFases.musica_da_fase(id))
 	tocar_ambiente(ListaFases.ambiente_da_fase(id))
+
+
+## Fora de fase (menu, cutscenes): sem ambiente, sem musica tensa e sem o filtro do mergulho.
+func sair_da_fase() -> void:
+	_tirar_efeitos_da_fase()
+	tocar_ambiente("")
+
+
+## Para todos os sons na hora, sem fade (SaidaJogo, antes de fechar).
+func silenciar() -> void:
+	for tween: Tween in [_fade_tween, _musica_tween]:
+		if tween != null:
+			tween.kill()
+	musica_atual = ""
+	ambiente_atual = ""
+	for tocador: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", false, false):
+		tocador.stop()
 
 
 ## Troca o som ambiente ("" para). O mesmo que ja toca continua de onde estava.
@@ -187,6 +206,11 @@ func musica_tensa(ligar: bool, na_hora := false) -> void:
 		return
 	_musica_tween = create_tween()
 	_musica_tween.tween_method(_aplica_mix_musica, _musica_mix, alvo, MUSICA_TROCA_S)
+
+
+func _tirar_efeitos_da_fase() -> void:
+	musica_tensa(false, true)
+	agua.abafar(false, true)
 
 
 func _carregar_musica(nome: String) -> AudioStream:

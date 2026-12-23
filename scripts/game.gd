@@ -41,6 +41,7 @@ var _tela := TelaJanela.new()
 var _navegacao: NavegacaoMenu
 var _fade := CortinaFade.new()
 var _depuracao: TeclasDepuracao
+var _saida: SaidaJogo
 
 
 func _init() -> void:
@@ -52,6 +53,7 @@ func _init() -> void:
 	legendas = FilaLegendas.new(audio.tocar_blip, audio.play_sfx, estado)
 	layout_menus = LayoutMenus.new(estado, fases, progresso)
 	acoes_menu = AcoesMenu.new(estado, audio, progresso, config, espera_tecla, layout_menus)
+	_saida = SaidaJogo.new(get_tree, audio.silenciar, func() -> void: get_tree().quit())
 	_ligar_fluxo_dos_menus()
 	_navegacao = NavegacaoMenu.new(estado, acoes_menu, layout_menus, config, espera_tecla, audio)
 	transicao = TransicaoSalas.new(get_tree, _fade, estado)
@@ -61,6 +63,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false  # o X da janela fecha pelo SaidaJogo (_notification)
 	# Particulas e ambiente contam quadros de desenho: 60 por segundo em qualquer monitor.
 	Engine.max_fps = 60
 	mapa_teclas.registrar_acoes()
@@ -82,6 +85,8 @@ func _ready() -> void:
 
 ## O jogo perdeu o foco (alt-tab) ou o celular foi para segundo plano: pausa a fase.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_saida.sair()
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_APPLICATION_PAUSED:
 		return
 	if not estado.in_level or estado.game_state != "playing" or estado.transitioning \
@@ -226,9 +231,7 @@ func go_to_menu() -> void:
 func leave_level() -> void:
 	estado.in_level = false
 	estado.level_started = false
-	audio.musica_tensa(false, true)
-	audio.tocar_ambiente("")
-	audio.agua.abafar(false, true)
+	audio.sair_da_fase()
 	estado.atualizar_pausa()
 
 
@@ -239,9 +242,7 @@ func begin_level(level: Level) -> void:
 	estado.dialogo_congelado = false
 	partida.zerar_fase()
 	_limpar_sala_anterior(level.level_id)
-	audio.musica_tensa(false, true)  # recomecar/morrer de vez: volta a musica normal
 	audio.som_da_fase(level.level_id)
-	audio.agua.abafar(false, true)
 	var flores := get_tree().get_nodes_in_group("flor").filter(level.is_ancestor_of)
 	partida.total_collectibles = maxi(1, flores.size())
 	partida.total_penas = get_tree().get_nodes_in_group("pena_dourada").filter(level.is_ancestor_of).size()
@@ -255,10 +256,7 @@ func begin_level(level: Level) -> void:
 func finish_level() -> void:
 	if not estado.level_started or partida.player_lives <= 0:
 		return
-	var resultado := Pontuacao.resultado_fase(estado.current_level_name,
-		partida.level_elapsed_seconds, partida.current_collectibles, partida.total_collectibles)
-	resultado["ileso"] = not partida.machucou_na_fase
-	partida.guardar_resultado(resultado)
+	var resultado := partida.concluir_fase(estado.current_level_name)
 	partida.last_result_is_record = progresso.registrar_resultado(resultado)
 	estado.level_started = false
 	estado.abrir("complete")
@@ -274,7 +272,7 @@ func _ligar_fluxo_dos_menus() -> void:
 	acoes_menu.ao_tentar_de_novo = continuar_do_checkpoint
 	acoes_menu.ao_proxima_fase = go_to_next_level
 	acoes_menu.ao_ver_final = play_ending
-	acoes_menu.ao_sair = func() -> void: get_tree().quit()
+	acoes_menu.ao_sair = _saida.sair
 
 
 ## Nada da sala anterior continua na seguinte: camera presa, falas, faixa da pena e dedos na tela.

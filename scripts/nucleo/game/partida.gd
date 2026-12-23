@@ -104,9 +104,13 @@ func voltar_a_jogar() -> void:
 
 
 ## Fase concluida: o resultado (Pontuacao.resultado_fase) entra no historico e no total.
-func guardar_resultado(resultado: Dictionary) -> void:
+func concluir_fase(fase_id: String) -> Dictionary:
+	var resultado := Pontuacao.resultado_fase(fase_id, level_elapsed_seconds, current_collectibles,
+		total_collectibles)
+	resultado["ileso"] = not machucou_na_fase
 	level_history.append(resultado)
 	total_score = Pontuacao.total(level_history)
+	return resultado
 
 
 ## Recomecar a fase: um resultado ja registrado dela (o ultimo) e descartado.

@@ -10,7 +10,7 @@ os PNGs e o MP3 sozinho.
 
 ## Controles
 
-Teclas padrão (`TECLAS_PADRAO` em `scripts/game.gd`). Cada ação tem 2 teclas, que podem ser
+Teclas padrão (`TECLAS_PADRAO` em `scripts/nucleo/game/mapa_teclas.gd`). Cada ação tem 2 teclas, que podem ser
 trocadas em **OPÇÕES → CONTROLES** (PADRÃO volta às de fábrica). ESC (pausa/voltar) e ENTER
 (confirmar) são fixos e não aparecem na troca.
 

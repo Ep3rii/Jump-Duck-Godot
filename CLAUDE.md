@@ -1,6 +1,6 @@
 # Jump Duck — regras do projeto
 
-Jogo de plataforma 2D em pixel art, Godot 4.7.2 (GDScript). Responda sempre em português do Brasil.
+Jogo de plataforma 2D em pixel art, Godot 4.8 (GDScript). Responda sempre em português do Brasil.
 
 ## Regras fixas do dono
 
@@ -14,7 +14,8 @@ Jogo de plataforma 2D em pixel art, Godot 4.7.2 (GDScript). Responda sempre em p
 ```bash
 G="/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe"
 "$G" --headless --path . --import                                   # importar
-"$G" --headless --path . res://tests/test_runner.tscn               # testes (~10 min)
+bash tests/roda_em_partes.sh                                       # bateria inteira, em partes (1 a 2 min)
+"$G" --headless --path . res://tests/test_runner.tscn               # bateria inteira num processo só (~10 min)
 "$G" --headless --path . res://tests/test_runner.tscn -- --so=fase3 # só um trecho
 "$G" --path . res://tests/screenshots.tscn                          # capturas
 ```
