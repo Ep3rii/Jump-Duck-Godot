@@ -6,7 +6,7 @@ Conversão do projeto GameMaker `Jump Duck` para **Godot 4.8** (renderer Compati
 [releases](https://github.com/Ep3rii/Jump-Duck-Godot/releases).
 
 Abra a pasta no Godot (`project.godot`) e rode com F5. Na primeira abertura o editor importa
-os PNGs e o MP3 sozinho.
+as imagens e os sons sozinho.
 
 ## Controles
 

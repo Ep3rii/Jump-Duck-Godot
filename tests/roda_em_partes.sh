@@ -37,8 +37,9 @@ abre_direto() {
     --path . "res://scenes/$cena.tscn" > "$PASTA/direto_$cena.txt" 2>&1
 }
 
-# Script que nao compila faria todas as partes esperarem ate o limite de tempo: para aqui.
-quebrados="$("$GODOT" --headless --path . --import 2>&1 | grep -aE 'Parse Error|Compile Error')"
+# Script que nao compila faria todas as partes esperarem ate o limite de tempo: para aqui. O editor
+# tambem roda os scripts @tool das cenas ao importar: erro neles para aqui do mesmo jeito.
+quebrados="$("$GODOT" --headless --path . --import 2>&1 | grep -aE -A1 'Parse Error|Compile Error|SCRIPT ERROR')"
 if [ -n "$quebrados" ]; then
   echo "$quebrados"
   echo "== scripts com erro: bateria nao comecou"

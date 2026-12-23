@@ -81,6 +81,9 @@ func _aplica_altura() -> void:
 
 ## Cheio, o poco tem milhares de blocos de agua: so desenha as linhas que a tela mostra.
 func _draw_fundo() -> void:
+	if Engine.is_editor_hint():  # sem jogo rodando nao ha camera: mostra a agua inteira
+		super()
+		return
 	var topo := surface_y()
 	var primeira := floori((Game.sala.cam_pos.y - topo) / BLOCO) - LINHAS_DE_FOLGA
 	var ultima := ceili((Game.sala.cam_pos.y + Game.sala.view_size.y - topo) / BLOCO) + LINHAS_DE_FOLGA

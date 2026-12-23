@@ -171,7 +171,7 @@ Roteiro completo em [ROTEIRO_FASES.md](ROTEIRO_FASES.md): Tutorial (fazenda/moin
 - **Música:** ✅ 13/12/2026 — nove trilhas chiptune originais (`tools/audio/musica.py` →
   `assets/audio/musica/`): menu, fazenda, caminho, brejo, torre, poço, chefe, cutscene inicial e
   final/créditos, trocadas com fade (`Game.audio.tocar_musica`). A antiga
-  `MP3_SND_Grasslands.mp3` não toca mais.
+  `MP3_SND_Grasslands.mp3` foi apagada em 22/12/2026.
 - **Efeitos sonoros e som ambiente:** ✅ 13/12/2026 — efeitos em camadas (`tools/audio/efeitos.py`)
   e ambiente por lugar (`tools/audio/ambiente.py`). Podem ser trocados por sons gravados com os
   mesmos nomes.
