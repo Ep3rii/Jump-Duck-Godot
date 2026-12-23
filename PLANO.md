@@ -176,6 +176,6 @@ Roteiro completo em [ROTEIRO_FASES.md](ROTEIRO_FASES.md): Tutorial (fazenda/moin
   e ambiente por lugar (`tools/audio/ambiente.py`). Podem ser trocados por sons gravados com os
   mesmos nomes.
 - **Cuidados de manutenção:** os `tools/arte/revisao_*.py` gravam sem a proteção do
-  `gerados.json` (fazer commit antes de rodá-los); subir `version/code` em `export_presets.cfg`
-  a cada build publicada; nunca fazer commit do `project.godot` só por fim de linha (ver o
+  `gerados.json` (fazer commit antes de rodá-los); publicar pela tag da versão (ver "Publicando uma
+  release" no README); nunca fazer commit do `project.godot` só por fim de linha (ver o
   [README.md](README.md)).

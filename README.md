@@ -1,6 +1,10 @@
 # Jump Duck — versão Godot 4
 
-Conversão do projeto GameMaker `Jump Duck` para **Godot 4.7** (renderer Compatibility).
+Conversão do projeto GameMaker `Jump Duck` para **Godot 4.8** (renderer Compatibility).
+
+**Jogar:** baixe a versão para Windows ou Android na página de
+[releases](https://github.com/Ep3rii/Jump-Duck-Godot/releases).
+
 Abra a pasta no Godot (`project.godot`) e rode com F5. Na primeira abertura o editor importa
 os PNGs e o MP3 sozinho.
 
@@ -357,12 +361,34 @@ godot --path . res://tests/screenshots.tscn
    (como no original; `camera_offset_y` no nó raiz da fase muda isso, as fases de lago usam 0):
    perigos muito abaixo de uma plataforma ficam fora da tela.
 
-## Publicando uma build
+## Publicando uma release
 
-- Em `export_presets.cfg`, **suba `version/code`** (Android) a cada build publicada (e ajuste
-  `version/name`); a loja recusa um código repetido.
-- `project.godot` aparece sempre como modificado só por fim de linha (CRLF/LF): **não faça
-  commit dele** por causa disso.
+As releases saem pelo GitHub Actions (`.github/workflows/release.yml`), para Windows (zip) e Android (apk).
+
+1. **Só na primeira vez:** `bash tools/release/cria_chave_android.sh` cria a chave que assina o jogo no Android
+   e guarda os segredos no GitHub. Faça uma cópia da pasta que ele cria (`~/jump-duck-chave-android`) fora do
+   computador: sem essa chave o celular recusa as atualizações.
+2. **Ensaio, sem publicar:** no GitHub, em *Actions → Release → Run workflow*. Os arquivos ficam no fim da
+   página da execução.
+3. **Publicar:** crie e envie a tag da versão, sempre maior que a anterior:
+
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+
+   O GitHub roda a bateria de testes, exporta os dois jogos e cria a release com as instruções de instalação
+   (`tools/release/notas.md`). Se um teste falhar, nada é publicado.
+
+- O `version/code` do Android sai da tag (1.2.3 vira 10203); não há número para subir à mão.
+- As predefinições das releases ficam em `tools/release/export_presets.modelo.cfg`. O `export_presets.cfg` da
+  raiz é o do editor, só local.
+- Para montar os mesmos arquivos neste computador, use `bash tools/release/exporta.sh 1.0.0` (sai em
+  `build/release/`; o cabeçalho do script diz o que ele precisa).
+- Ao trocar a versão do Godot, mude `GODOT_VERSAO` e `GODOT` no `release.yml` e confira as ferramentas do
+  Android em `tools/release/instala_godot.sh`.
+- `project.godot` aparece sempre como modificado só por configurações locais do editor: **não faça commit
+  dele** por causa disso.
 
 ## Mapa GameMaker → Godot
 

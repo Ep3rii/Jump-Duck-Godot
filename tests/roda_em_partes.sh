@@ -10,11 +10,22 @@ PASTA="$(mktemp -d)"
 PARTES=("--so=base" "--so=tutorial --ate=fase1" "--so=fase2 --ate=fase3" "--so=fase4 --ate=fase5"
   "--so=fase6 --ate=fase7" "--so=fase8" "--so=cutscene_sempre" "--so=fim" "--so=migracao" "--so=premios" "--so=som" "--so=hud" "--so=softlocks" "--so=pato_preso" "--so=transicao" "--so=fundo")
 
+# Roda um comando com a propria pasta de dados do Godot: APPDATA no Windows, XDG_DATA_HOME no Linux.
+com_dados_em() {
+  local pasta="$1"
+  shift
+  mkdir -p "$pasta"
+  if command -v cygpath > /dev/null; then
+    APPDATA="$(cygpath -w "$pasta")" "$@"
+  else
+    XDG_DATA_HOME="$pasta" "$@"
+  fi
+}
+
 roda_parte() {
   local i="$1" args="$2"
-  mkdir -p "$PASTA/dados$i"
   # shellcheck disable=SC2086
-  APPDATA="$(cygpath -w "$PASTA/dados$i")" timeout 900 "$GODOT" --headless --fixed-fps 60 --path . \
+  com_dados_em "$PASTA/dados$i" timeout 900 "$GODOT" --headless --fixed-fps 60 --path . \
     res://tests/test_runner.tscn -- $args > "$PASTA/saida$i.txt" 2>&1
 }
 
@@ -22,8 +33,7 @@ roda_parte() {
 CENAS_DIRETAS=(tutorial fase1 fase2 fase3 fase4 fase5 fase6 fase7 fase8 fase_final)
 abre_direto() {
   local cena="$1"
-  mkdir -p "$PASTA/direto_$cena"
-  APPDATA="$(cygpath -w "$PASTA/direto_$cena")" timeout 120 "$GODOT" --headless --fixed-fps 60 --quit-after 300 \
+  com_dados_em "$PASTA/direto_$cena" timeout 120 "$GODOT" --headless --fixed-fps 60 --quit-after 300 \
     --path . "res://scenes/$cena.tscn" > "$PASTA/direto_$cena.txt" 2>&1
 }
 
