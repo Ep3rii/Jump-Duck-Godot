@@ -24,6 +24,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	await _foco_perdido_no_fade()
+	await _foco_perdido_na_cutscene()
 	await _cortina_trocada()
 	_chave_dourada_da_tentativa()
 	await _derrotado_nao_pega_item()
@@ -56,6 +57,20 @@ func _foco_perdido_no_fade() -> void:
 	await mundo.wait_level()
 	await comandos.frames(3)
 	verifica.check(Game.estado.game_state == "playing", "se o foco voltou antes, a fase abre jogando")
+
+
+## A cena anda pelo relogio e abre a fase sozinha, com o jogador fora.
+func _foco_perdido_na_cutscene() -> void:
+	Game.start_new_game()
+	await mundo.wait_room("cutscene_inicial")
+	await comandos.frames(20)
+	Game.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	verifica.check(Game.estado.game_state == "cutscene", "sem o foco, a cutscene continua")
+	arvore.current_scene.relogio.t = 37.5
+	await mundo.wait_level()
+	await comandos.frames(2)
+	verifica.check(Game.estado.game_state == "pause", "e a fase depois dela abre pausada (%s)" % Game.estado.game_state)
+	Game.estado.game_state = "playing"
 
 
 func _cortina_trocada() -> void:

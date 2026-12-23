@@ -1,8 +1,8 @@
 class_name PausaPorFoco
 extends RefCounted
 ## O jogo perdeu o foco (alt-tab) ou o celular foi para segundo plano: pausa a fase. Com a tela
-## escurecendo ou o pato andando sozinho para a saida nao da para pausar: o pedido espera o primeiro
-## quadro jogavel, e o foco que volta antes disso o cancela.
+## escurecendo, numa cutscene ou com o pato andando sozinho para a saida nao da para pausar: o pedido
+## espera o primeiro quadro jogavel, e o foco que volta antes disso o cancela.
 
 const PERDEU: Array[int] = [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_PAUSED]
 const VOLTOU: Array[int] = [Node.NOTIFICATION_APPLICATION_FOCUS_IN, Node.NOTIFICATION_APPLICATION_RESUMED]
@@ -24,7 +24,7 @@ func notificar(what: int) -> void:
 		_esperando = false
 	if not what in PERDEU:
 		return
-	_esperando = _estado.transitioning or _partida.saindo
+	_esperando = _estado.transitioning or _partida.saindo or _estado.game_state == "cutscene"
 	_pausar_se_der()
 
 
