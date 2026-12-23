@@ -1084,6 +1084,7 @@ trilho = Vector2(2272, 2928)
 [node name="EstantePassagem" type="Node2D" parent="Mecanicas" instance=ExtResource("13_estante_deslizante")]
 position = Vector2(2400, 416)
 trilho = Vector2(1712, 2400)
+direita_ate = 2320.0
 
 [node name="EstantePonte" type="Node2D" parent="Mecanicas" instance=ExtResource("13_estante_deslizante")]
 position = Vector2(1936, 288)

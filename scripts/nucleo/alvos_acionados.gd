@@ -1,7 +1,7 @@
 extends RefCounted
 ## Alvos que algo aciona: a placa de pressao liga e desliga os dela; inimigos e o chefe jacare,
 ## derrotados, ligam os deles (abrem o caminho). Contrato (sem classe base comum): o alvo
-## implementa set_active(on: bool) -- porta.gd, plataforma.gd, arena_chefe.gd e tronco_boiando.gd.
+## implementa set_active(on: bool) -- porta.gd, plataforma.gd, arena_chefe.gd, checkpoint.gd e tronco_boiando.gd.
 ## Uso: const AlvosAcionados := preload("res://scripts/nucleo/alvos_acionados.gd")
 
 

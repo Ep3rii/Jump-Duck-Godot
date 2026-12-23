@@ -45,7 +45,7 @@ func rodar() -> void:
 func _trechos() -> void:
 	print("-- fase 6: o caminho longo ate o trono")
 	verifica.check(Game.sala.room_width == 6400, "fase longa (%d px)" % Game.sala.room_width)
-	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 8, "oito checkpoints")
+	verifica.check(arvore.get_nodes_in_group("checkpoint").size() == 9, "nove checkpoints")
 	var vidas := arvore.current_scene.find_children("Vida*", "", true, false)
 	verifica.check(vidas.size() == 3, "tres vidas (%d)" % vidas.size())
 	var gavioes := arvore.get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e.scene_file_path.ends_with("gaviaozinho.tscn"))

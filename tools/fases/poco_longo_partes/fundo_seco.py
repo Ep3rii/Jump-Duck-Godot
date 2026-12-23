@@ -53,8 +53,9 @@ def _casa_do_registro(f):
     # teto na altura da porta: quando a agua sobe, o pato sai boiando encostado nele, sem ter de achar a saida
     cava(f, 42, BASE, 57, 3)
     f.add("porta", px(43), px(BASE), nome="Porta1", trancada=True)
-    f.add("checkpoint", meio(47), px(BASE))
-    f.add("acionador_toque", meio(54), px(BASE), nome="Registro1", so_liga=True, alvos=NPA([AGUA]))
+    # o registro pega o checkpoint por quem pulou por cima dele: a agua so leva junto um ponto de volta pego
+    volta = f.add("checkpoint", meio(47), px(BASE))
+    f.add("acionador_toque", meio(54), px(BASE), nome="Registro1", so_liga=True, alvos=NPA(["../../" + volta, AGUA]))
     reserva(f, 52, BASE - 3, 56, BASE)
 
 

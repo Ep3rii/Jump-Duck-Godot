@@ -1217,7 +1217,7 @@ alvos = Array[NodePath]([NodePath("../../Agua/TanqueFonte"), NodePath("../../Mec
 
 [node name="RegistroSaida" type="Node2D" parent="Mecanicas" instance=ExtResource("6_acionador_toque")]
 position = Vector2(4504, 400)
-alvos = Array[NodePath]([NodePath("../../Agua/TanqueSaida"), NodePath("../../Mecanicas/ComportaSaida")])
+alvos = Array[NodePath]([NodePath("../../Itens/CheckpointTanque"), NodePath("../../Agua/TanqueSaida"), NodePath("../../Mecanicas/ComportaSaida")])
 
 [node name="PortaAntessala" type="Node2D" parent="Mecanicas" instance=ExtResource("22_porta")]
 position = Vector2(5632, 256)
@@ -1303,6 +1303,9 @@ position = Vector2(2408, 640)
 
 [node name="Checkpoint4" type="Node2D" parent="Itens" instance=ExtResource("10_checkpoint")]
 position = Vector2(3160, 256)
+
+[node name="CheckpointTanque" type="Node2D" parent="Itens" instance=ExtResource("10_checkpoint")]
+position = Vector2(4472, 400)
 
 [node name="Checkpoint5" type="Node2D" parent="Itens" instance=ExtResource("10_checkpoint")]
 position = Vector2(3672, 256)

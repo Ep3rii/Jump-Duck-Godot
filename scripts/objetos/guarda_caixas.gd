@@ -21,6 +21,11 @@ const ESPERA := 60  # quadros parada fora do alcance antes de voltar (~1 s)
 	set(v):
 		alcance = v
 		queue_redraw()
+## Pedaco do alcance em que ela NAO serve (o comodo atras da porta que so ela abre); vazio = nenhum.
+@export var fora_do_alcance := Rect2():
+	set(v):
+		fora_do_alcance = v
+		queue_redraw()
 ## Onde o pato precisa da caixa.
 @export var lado := Rect2():
 	set(v):
@@ -57,7 +62,8 @@ func _physics_process(_delta: float) -> void:
 
 ## Parada fora do alcance (carregada ou voando nao conta).
 func caixa_perdida(box: Caixa) -> bool:
-	return box.corpo.state == "idle" and not alcance.has_point(box.position)
+	var serve := alcance.has_point(box.position) and not fora_do_alcance.has_point(box.position)
+	return box.corpo.state == "idle" and not serve
 
 
 ## So volta se o lugar de partida esta livre (sem solido, outra caixa ou o pato em cima).
@@ -72,7 +78,9 @@ func _pode_voltar(box: Caixa, p: Node2D) -> bool:
 func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return
-	# no editor: o alcance da caixa em verde e o lado do pato em amarelo (posicoes do mundo)
+	# no editor: o alcance da caixa em verde (o que nao serve dele em vermelho) e o lado do
+	# pato em amarelo (posicoes do mundo)
 	draw_set_transform(-global_position)
 	draw_rect(alcance, Color(0.2, 1, 0.3, 0.9), false, 1.0)
+	draw_rect(fora_do_alcance, Color(1, 0.3, 0.3, 0.9), false, 1.0)
 	draw_rect(lado, Color(1, 0.85, 0.2, 0.9), false, 1.0)

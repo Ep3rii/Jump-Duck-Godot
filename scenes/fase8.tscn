@@ -572,7 +572,7 @@ trancada = true
 [node name="Registro1" type="Node2D" parent="Mecanicas" instance=ExtResource("5_acionador_toque")]
 position = Vector2(872, 2848)
 so_liga = true
-alvos = Array[NodePath]([NodePath("../../Agua/AguaDoPoco")])
+alvos = Array[NodePath]([NodePath("../../Itens/Checkpoint2"), NodePath("../../Agua/AguaDoPoco")])
 
 [node name="Bolsao1" type="Node2D" parent="Mecanicas" instance=ExtResource("9_bolsao_de_ar")]
 position = Vector2(688, 2480)

@@ -753,6 +753,7 @@ alvos = Array[NodePath]([NodePath("../../Mecanicas/Trancas")])
 caixas = Array[NodePath]([NodePath("../../Itens/CaixaDoViveiro")])
 alcance = Rect2(4064, 64, 1072, 448)
 lado = Rect2(4064, 64, 1072, 448)
+fora_do_alcance = Rect2(4672, 448, 128, 64)
 
 [node name="PortaDoPorao" type="Node2D" parent="Mecanicas" instance=ExtResource("24_porta")]
 position = Vector2(4800, 496)
@@ -767,6 +768,7 @@ position = Vector2(4696, 496)
 aparencia = "alavanca"
 so_liga = true
 alvos = Array[NodePath]([NodePath("../../Mecanicas/Trancas")])
+abre_de_vez = Array[NodePath]([NodePath("../../Mecanicas/PortaDoPorao")])
 
 [node name="ArenaChefe" type="Node2D" parent="Mecanicas" instance=ExtResource("6_arena_chefe")]
 retangulo = Rect2(8048, 130, 576, 270)

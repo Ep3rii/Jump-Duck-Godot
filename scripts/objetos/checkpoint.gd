@@ -8,6 +8,8 @@ extends Node2D
 ## ULTIMO checkpoint pego. Tudo zera ao recomecar a fase (a cena e recarregada e
 ## Game.begin_level limpa has_checkpoint).
 ## A origem e o ponto do chao onde o pato reaparece (o pe dele fica exatamente aqui).
+## Tambem pode ser alvo de um registro (set_active): quando ele fecha o caminho de volta, o ponto de volta
+## muda junto, mesmo que o pato tenha pulado por cima dos checkpoints dali.
 ## A arte antiga da bandeira (checkpoint.png) continua no projeto, mas nao e mais usada.
 
 ## Pego nesta tentativa da fase (nunca volta a false: a cena recarrega ao recomecar).
@@ -30,6 +32,11 @@ func activate() -> bool:
 	pego = true
 	Game.partida.set_checkpoint(position)
 	return true
+
+
+func set_active(on: bool) -> void:
+	if on:
+		activate()
 
 
 ## So no editor: um marcador para quem monta as fases ver onde esta o checkpoint.

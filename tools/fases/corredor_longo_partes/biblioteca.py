@@ -8,6 +8,9 @@ TERREO, PRIMEIRO, SEGUNDO, SOTAO = F, F - ANDAR, F - 2 * ANDAR, F - 3 * ANDAR
 # nome: (piso, coluna do comeco, primeira e ultima colunas da borda esquerda no trilho)
 ESTANTES = {"EstanteDegrau": (TERREO, 150, 142, 183), "EstantePassagem": (PRIMEIRO, 150, 107, 150),
             "EstantePonte": (SEGUNDO, 121, 118, 128)}
+# A da passagem comeca tapando um vao de 3 blocos sob a parede: quem ja passou por ela so a empurra de
+# volta ate sobrar o lugar de pular por cima (senao ela taparia o vao com o pato do outro lado)
+VOLTA_DA_PASSAGEM = ESTANTES["EstantePassagem"][1] - 5
 FOSSO = (128, 137)  # 160 px: com a estante de ponte sobram 112 (longe do sotao, que cortaria o pulo)
 PAREDE_DO_POCO = (190, 191)
 SOTAO_COLUNAS = (146, 177)
@@ -47,7 +50,8 @@ def _sotao(f, m):
 
 def objetos_da_biblioteca(f):
     for nome, (piso, coluna, primeira, ultima) in ESTANTES.items():
-        f.add("estante_deslizante", px(coluna), px(piso), nome=nome, trilho=V2((px(primeira), px(ultima))))
+        limite = {"direita_ate": float(px(VOLTA_DA_PASSAGEM))} if nome == "EstantePassagem" else {}
+        f.add("estante_deslizante", px(coluna), px(piso), nome=nome, trilho=V2((px(primeira), px(ultima))), **limite)
         # nada de enfeite no trecho do trilho: as estantes do fundo se confundiriam com a que desliza
         f.sem_enfeite.append((px(primeira), px(piso - 3), px(ultima + 3), px(piso)))
     caixas = [f.add("caixa", meio(coluna), px(SEGUNDO), nome="CaixaEstante%d" % n) for n, coluna in ((1, 171), (2, 176))]

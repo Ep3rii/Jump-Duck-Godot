@@ -5,6 +5,7 @@ extends Node2D
 ## (fica aberta e o sinal fecha). So fecha quando nada esta no caminho.
 ## Com "trancada" ela ignora sinais: abre (para sempre) quando o pato encosta tendo uma chave
 ## (chave.gd), gastando a chave: o cadeado gira, estala (a porta destranca) e cai.
+## abrir_de_vez() abre e passa a ignorar os sinais (a alavanca que fica atras da porta da placa).
 ## Origem no canto INFERIOR esquerdo (como o Block), tamanho em tiles de 16 px.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
@@ -68,6 +69,7 @@ var _want_open := false
 var _touching := false  # pato encostado sem chave (para o "negado" tocar uma vez so)
 var _cerca_q := 0.0  # quadro atual da porta/porteira (0 fechada .. 15 aberta), todos os estilos
 var _tranca_q := -1.0  # quadro do cadeado abrindo (-1 = parado)
+var _aberta_de_vez := false
 var _fechando := 0  # quadros que faltam para fechar depois que o sinal soltou (fecha_depois)
 
 
@@ -84,7 +86,7 @@ func get_rect() -> Rect2:
 
 
 func set_active(on: bool) -> void:
-	if trancada:
+	if trancada or _aberta_de_vez:
 		return
 	var quer_aberta := on if abre_com_sinal else not on
 	if not quer_aberta and fecha_depois > 0 and _want_open:
@@ -93,6 +95,12 @@ func set_active(on: bool) -> void:
 		return
 	_fechando = 0
 	_want_open = quer_aberta
+
+
+func abrir_de_vez() -> void:
+	_aberta_de_vez = true
+	_fechando = 0
+	_want_open = true
 
 
 ## Trancada: o pato encostado de lado (1 px) com uma chave abre a porta.

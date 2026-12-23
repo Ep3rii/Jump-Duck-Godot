@@ -25,6 +25,9 @@ const QUADRO_PASSO := 0.5
 @export var so_liga := false
 ## Nos que recebem set_active(girado).
 @export var alvos: Array[NodePath] = []
+## Portas (porta.gd) que ele abre para sempre, mesmo que uma placa ainda mande nelas: sem isso, o peso
+## saindo da placa trancaria o pato do lado de ca da porta.
+@export var abre_de_vez: Array[NodePath] = []
 
 var girado := false
 var _armado := true
@@ -64,6 +67,17 @@ func _girar() -> void:
 	Game.audio.play_sfx("unlock")
 	for caminho in AlvosAcionados.acionar(self, alvos, girado):
 		push_warning("acionador %s: alvo '%s' nao existe (esperado um tanque ou uma comporta)" % [name, caminho])
+	if girado:
+		_abre_de_vez()
+
+
+func _abre_de_vez() -> void:
+	for caminho in abre_de_vez:
+		var porta := get_node_or_null(caminho)
+		if porta == null or not porta.has_method("abrir_de_vez"):
+			push_warning("acionador %s: '%s' nao e uma porta (esperado um no com porta.gd)" % [name, caminho])
+			continue
+		porta.abrir_de_vez()
 
 
 func _draw() -> void:

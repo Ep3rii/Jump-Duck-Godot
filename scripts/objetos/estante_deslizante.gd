@@ -3,8 +3,9 @@ class_name EstanteDeslizante
 extends Node2D
 ## Estante sobre trilho da biblioteca (Corredor do Rei, fase 5): o pato empurra andando contra ela, dos
 ## dois lados. Vira degrau, abre a passagem que tapava ou fica de ponte sobre um fosso (o trilho
-## atravessa o vao). Decisao do dono (2026-12-21): ela FICA onde foi deixada. Nunca prende o pato: tem 3
-## blocos de altura, o que o pulo duplo sobe, entao sempre da para passar por cima e empurrar de volta.
+## atravessa o vao). Decisao do dono (2026-12-21): ela FICA onde foi deixada. Tem 3 blocos de altura, o
+## que o pulo duplo sobe: da para passar por cima e empurrar de volta. So embaixo de uma parede isso nao
+## vale, e ai 'direita_ate' impede que ela tape a passagem com o pato do outro lado.
 ## Origem = canto INFERIOR esquerdo. Arte: tools/arte/revisao_53_corredor.py.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
@@ -21,6 +22,9 @@ const SOM_A_CADA := 24.0  # px
 	set(v):
 		trilho = v
 		queue_redraw()
+## Ate onde o pato a empurra para a DIREITA (borda esquerda, x do mundo; 0 = ate o fim do trilho). Para a
+## estante que comeca tapando um vao: quem ja passou por ela nao a consegue por de volta la dentro.
+@export var direita_ate := 0.0
 
 var _desde_o_som := SOM_A_CADA
 
@@ -46,6 +50,8 @@ func _physics_process(_delta: float) -> void:
 	var pato := get_tree().get_first_node_in_group("player") as Player
 	var sentido := _empurrada_por(pato)
 	if sentido == 0:
+		return
+	if sentido > 0 and direita_ate > 0.0 and position.x >= direita_ate:
 		return
 	var destino := clampf(position.x + VELOCIDADE * sentido, trilho.x, trilho.y)
 	if destino == position.x or not _livre_em(destino, pato):

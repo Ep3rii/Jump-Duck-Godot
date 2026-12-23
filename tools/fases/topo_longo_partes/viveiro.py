@@ -7,6 +7,7 @@ DENTRO = (VIVEIRO[0] + 2, VIVEIRO[1] - 2)
 TETO = 4
 VARANDA, ALTO = F - 8, F - 17
 PORAO = F + 5
+PORTA_DO_PORAO = 300
 BURACO = (312, 317)
 GRADE = VIVEIRO[1] - 1
 # (coluna do meio, linha do topo, ponto do balanco)
@@ -23,9 +24,9 @@ def _casa(f):
     f.add("checkpoint", meio(277), px(F))
 
 
-def _alavanca(f, nome, coluna, linha):
+def _alavanca(f, nome, coluna, linha, **props):
     f.add("acionador_toque", meio(coluna), px(linha), nome=nome, aparencia="alavanca", so_liga=True,
-          alvos=alvo("Mecanicas/Trancas"))
+          alvos=alvo("Mecanicas/Trancas"), **props)
 
 
 def _varandas(f):
@@ -52,18 +53,21 @@ def _gaiolas_que_balancam(f):
 
 
 def _porao(f):
-    """A caixa do terreo cai no buraco e segura a placa da porta."""
-    comodo(f, 292, F + 2, BURACO[1], PORAO - 1)
+    """A caixa do terreo cai no buraco e segura a placa da porta. Trancada la dentro ela volta ao terreo; e
+    a alavanca abre a porta de vez, para o pato que entrou com a caixa poder sair."""
+    fundo_do_comodo = 292
+    comodo(f, fundo_do_comodo, F + 2, BURACO[1], PORAO - 1)
     f.mapa.vazio(BURACO[0], F, BURACO[1], F + 1)
     f.fundo.lance(BURACO[0] + 1, PORAO, PORAO - F, 1)
     f.add("gaviaozinho", meio(292), px(F) - 40, alcance=64.0)
     caixa = f.add("caixa", meio(306), px(F), nome="CaixaDoViveiro")
-    guarda(f, "GuardaViveiro", caixa, (DENTRO[0], TETO, DENTRO[1], PORAO))
-    porta = f.add("porta", px(300), px(PORAO), nome="PortaDoPorao")
+    guarda(f, "GuardaViveiro", caixa, (DENTRO[0], TETO, DENTRO[1], PORAO),
+           menos=(fundo_do_comodo, F + 2, PORTA_DO_PORAO - 1, PORAO))
+    porta = f.add("porta", px(PORTA_DO_PORAO), px(PORAO), nome="PortaDoPorao")
     f.add("placa", px(306), px(PORAO), nome="PlacaDoPorao", tiles_w=2, alvos=alvo(porta))
     f.add("flor", meio(297), px(PORAO))
     f.add("vida", meio(295), px(PORAO))
-    _alavanca(f, "AlavancaC", 293, PORAO)
+    _alavanca(f, "AlavancaC", 293, PORAO, abre_de_vez=alvo(porta))
     f.tocha(px(303), px(PORAO) - 28)
 
 

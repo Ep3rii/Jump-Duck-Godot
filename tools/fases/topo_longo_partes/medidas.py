@@ -34,8 +34,13 @@ def cacada(f, nome, col0, col1, linha0, linha1, **props):
     f.add("rei_cacador", 0, 0, nome=nome, area=R2((px(col0), px(linha0), px(col1 - col0 + 1), px(linha1 - linha0) + 8)), **props)
 
 
-def guarda(f, nome, caixa, area):
-    """Devolve ao inicio a caixa que para fora de onde o pato precisa dela (celulas, pontas inclusas)."""
-    x0, y0, x1, y1 = area
-    retangulo = R2((px(x0), px(y0), px(x1 - x0 + 1), px(y1 - y0 + 1)))
-    f.add("guarda_caixas", 0, 0, nome=nome, caixas=alvo(caixa), alcance=retangulo, lado=retangulo)
+def retangulo_de_celulas(x0, y0, x1, y1):
+    """Rect2 do Godot em px a partir das celulas (pontas inclusas)."""
+    return R2((px(x0), px(y0), px(x1 - x0 + 1), px(y1 - y0 + 1)))
+
+
+def guarda(f, nome, caixa, area, menos=None):
+    """Devolve ao inicio a caixa que para fora de 'area', ou dentro de 'menos' (celulas, pontas inclusas)."""
+    retangulo = retangulo_de_celulas(*area)
+    excecao = {"fora_do_alcance": retangulo_de_celulas(*menos)} if menos else {}
+    f.add("guarda_caixas", 0, 0, nome=nome, caixas=alvo(caixa), alcance=retangulo, lado=retangulo, **excecao)
