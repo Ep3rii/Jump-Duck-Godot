@@ -55,6 +55,9 @@ func _chapeus_por_conquista() -> void:
 	com_falhas.registrar_resultado(_resultado("fase1", 999.0, 0, false))
 	var reg: Dictionary = com_falhas.best["fase1"]
 	verifica.check(reg["ileso"] and reg["medalha"] and reg["flores"] == 4, "conquista de uma fase nao se perde jogando pior depois")
+	verifica.check(reg["time"] == 10.0, "e o tempo guardado e o melhor, nao o do recorde de pontos (%.0f s)" % reg["time"])
+	com_falhas.registrar_resultado(_resultado("fase1", 8.0, 4, false))
+	verifica.check(com_falhas.best["fase1"]["time"] == 8.0, "mais rapido com os mesmos pontos: o tempo melhora")
 	var sem_arte := Chapeus.LISTA.filter(func(c: Dictionary) -> bool:
 		return not ResourceLoader.exists("res://assets/sprites/arte/%s.png" % c["arte"]))
 	verifica.check(sem_arte.is_empty(), "todo chapeu tem arte (sem: %s)" % [sem_arte])

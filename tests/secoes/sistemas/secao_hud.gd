@@ -153,7 +153,12 @@ func _faixa_da_pena() -> void:
 	faixa.mostrar(1, 1)
 	_passa(1000, func() -> void: faixa.atualiza(_agora, true))
 	verifica.check(faixa.titulo() == "PENAS DA FASE: 1 DE 1", "uma pena na fase: 1 de 1 (%s)" % faixa.titulo())
+	for topo: float in [FaixaPenaUi.TOPO_Y, FaixaPenaUi.TOPO_Y_COM_TOQUE]:
+		faixa.topo = topo
+		verifica.check(LegendaUi.topo_da_caixa(faixa.base()) - 10.0 > topo + FaixaPenaUi.ALTURA, "a legenda (e a aba do nome) fica abaixo da faixa (y=%.0f)" % LegendaUi.topo_da_caixa(faixa.base()))
+	verifica.check(FaixaPenaUi.TOPO_Y_COM_TOQUE > LayoutToque.PAUSA.end.y, "com toque, a faixa fica abaixo do botao de pausa")
 	faixa.cancelar()
+	verifica.check(LegendaUi.topo_da_caixa(faixa.base()) == LegendaUi.LEGENDA_Y, "sem a faixa, a legenda volta ao lugar dela")
 	verifica.check(not faixa.na_tela(), "trocar de fase tira a faixa")
 
 
@@ -172,6 +177,7 @@ func _pena_na_fase() -> void:
 	pena.collect(mundo.player())
 	verifica.check(Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1") and Game.partida.penas_pegas() == 1
 		and Game.partida.total_penas == 1, "pegar a pena mostra a faixa: 1 de 1 na fase")
+	verifica.check(Game.legendas.atual().get("nome", "?") == "", "o aviso do chapeu nao vira fala de personagem")
 	verifica.check(mundo.player().arte.sprite.has_node("Chapeu"), "a ultima pena veste o chapeu na hora, sem esperar a proxima fase")
 	verifica.check(not Game.progresso.registrar_pena("fase1") and Game.progresso.penas.size() == 10, "registrar a mesma pena de novo nao conta")
 	Game.restart_level()

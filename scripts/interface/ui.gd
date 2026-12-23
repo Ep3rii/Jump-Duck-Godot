@@ -88,7 +88,8 @@ func _draw() -> void:
 	if _mostra_hud(state):
 		hud.desenha(int(tela.x), int(tela.y), now)
 	if Game.estado.in_level and state == "playing":
-		legenda.desenha(tela, now)
+		faixa_pena.topo = FaixaPenaUi.TOPO_Y_COM_TOQUE if Game.toque.ativo() else FaixaPenaUi.TOPO_Y
+		legenda.desenha(tela, now, faixa_pena.base())
 		faixa_pena.desenha(int(tela.x))
 	_ajusta_escuro(state)
 	if state == "playing" or state == "cutscene":

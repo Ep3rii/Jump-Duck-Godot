@@ -22,6 +22,7 @@ func rodar() -> void:
 	await _direcional()
 	_toque_no_meio()
 	await _pausa_e_teclado()
+	await _cutscene_fala_a_fala()
 	_gamepad()
 
 
@@ -95,6 +96,24 @@ func _pausa_e_teclado() -> void:
 	_toca(0, Vector2(10, 10), false)
 	await comandos.frames(2)
 	verifica.check(_controles.visible, "novo toque mostra os controles de novo")
+
+
+## Tocar na tela faz o que ESPACO faz (regra do dono): cada toque passa uma fala, sem pular a cena.
+func _cutscene_fala_a_fala() -> void:
+	Game.start_new_game()
+	await mundo.wait_room("cutscene_inicial")
+	await comandos.frames(10)
+	var relogio: RelogioCutscene = arvore.current_scene.relogio
+	relogio.t = 1.0
+	for vez in 2:
+		var antes := relogio.t
+		_toca(0, Vector2(192, 108), true)
+		await comandos.frames(4)
+		_toca(0, Vector2(192, 108), false)
+		await comandos.frames(4)
+		verifica.check(relogio.t > antes + 1.0 and Game.sala.room == "cutscene_inicial",
+			"toque %d na cutscene passa uma fala (%.2f -> %.2f s)" % [vez + 1, antes, relogio.t])
+	verifica.check(not Input.is_action_pressed("jump"), "e o pulo nao fica apertado")
 
 
 func _gamepad() -> void:

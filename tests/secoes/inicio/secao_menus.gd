@@ -20,6 +20,8 @@ func rodar() -> void:
 	await _menu_com_progresso()
 	await _novo_jogo_pede_confirmacao()
 	_fases_depois_de_zerar()
+	_mapa_abre_na_fase_atual()
+	_final_pelo_mapa()
 	_opcoes_e_controles()
 	_vao_entre_botoes()
 	await _continuar_abre_a_cutscene()
@@ -109,6 +111,47 @@ func _fases_depois_de_zerar() -> void:
 		"FASES no mapa da aventura: cada fase e um marco no mapa (%d pontos)" % pontos.size())
 	Game.acoes_menu.voltar()
 	verifica.check(Game.estado.game_state == "main", "ESC na selecao volta ao menu")
+
+
+func _mapa_abre_na_fase_atual() -> void:
+	var lista_antes: Array = Game.fases.lista
+	var liberadas_antes := Game.progresso.unlocked_count
+	Game.fases.lista = ListaFases.new().lista
+	for caso: Array in [[1, 0], [7, 6], [10, 9]]:
+		Game.progresso.unlocked_count = caso[0]
+		Game.acoes_menu.executar("JOGAR")
+		verifica.check(Game.estado.ui_selection == caso[1], "%d fases liberadas: o mapa abre na fase %d (%d)" % [caso[0], caso[1] + 1, Game.estado.ui_selection + 1])
+		Game.acoes_menu.voltar()
+	Game.progresso.unlocked_count = liberadas_antes
+	Game.fases.lista = lista_antes
+
+
+## Quem saiu da vitoria do topo sem ver a cutscene final a encontra no mapa.
+func _final_pelo_mapa() -> void:
+	var antes := Game.progresso.final_concluido
+	Game.acoes_menu.executar("JOGAR")
+	Game.progresso.final_concluido = false
+	verifica.check(_botao_do_mapa("VER O FINAL").is_empty(), "sem vencer o topo, o mapa nao fala do final")
+	Game.progresso.final_concluido = true
+	var final := _botao_do_mapa("VER O FINAL")
+	verifica.check(not final.is_empty(), "depois de vencer o topo, VER O FINAL fica no mapa")
+	var cruzados := Game.layout_menus.atual().filter(func(b: Dictionary) -> bool:
+		return not final.is_empty() and b["label"] != final["label"] and _area(b).intersects(_area(final)))
+	verifica.check(not final.is_empty() and cruzados.is_empty() and not _area(final).intersects(TelaFasesUi.LEGENDA),
+		"sem cobrir outro botao nem a legenda (%s)" % [cruzados])
+	Game.progresso.final_concluido = antes
+	Game.acoes_menu.voltar()
+
+
+func _botao_do_mapa(texto: String) -> Dictionary:
+	for botao: Dictionary in Game.layout_menus.atual():
+		if botao["label"] == texto:
+			return botao
+	return {}
+
+
+func _area(botao: Dictionary) -> Rect2:
+	return Rect2(botao["x1"], botao["y1"], botao["x2"] - botao["x1"], botao["y2"] - botao["y1"])
 
 
 func _opcoes_e_controles() -> void:

@@ -45,11 +45,6 @@ func desenha_marcos(selecionada: int) -> void:
 			_marco(pontos[i], Q_ANEL)
 
 
-## A fase em que o pato esta no mapa: a mais adiante ja liberada.
-func fase_atual() -> int:
-	return clampi(_progresso.unlocked_count - 1, 0, _lista_fases.lista.size() - 1)
-
-
 ## Liberada, trancada ou concluida (tem recorde).
 func quadro_do_marco(i: int) -> int:
 	if not _progresso.fase_liberada(i):

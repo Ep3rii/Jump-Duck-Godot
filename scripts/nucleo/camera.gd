@@ -22,7 +22,7 @@ extends Camera2D
 ## A tela do jogo tem 384x216 pixels (TelaJanela.TELA), ampliada por fatores inteiros. Pedido
 ## 2026-12-13: nas fases a camera fica 0,25 mais longe (ZOOM 0,8: mostra 480x270 do mundo). O modo
 ## de escala e "canvas_items" (desenha na resolucao da janela), entao em 1080p cada pixel do jogo
-## continua um quadrado inteiro (5 x 0,8 = 4x). Menus e cutscenes nao usam esta camera. A posicao
+## continua um quadrado inteiro (5 x 0,8 = 4x); fora de 1080p e 4K, nao (ver TelaJanela.TELA). Menus e cutscenes nao usam esta camera. A posicao
 ## fica em pixels inteiros para a arte nao tremer.
 
 const ZOOM := 0.8

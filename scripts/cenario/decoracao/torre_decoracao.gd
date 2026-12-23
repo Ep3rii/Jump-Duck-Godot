@@ -19,7 +19,8 @@ extends RefCounted
 ## - Estandarte do rei: pende da parede; a origem e o ponto de cima (onde ele fica preso).
 ## - Quadros (24x24, 3 pinturas) e Janela quebrada (24x32, cortina ao vento): PAREDE. Vaso
 ##   (16x20, 2) e Mesa com mapa (40x24): CHAO. Gaiola (20x32): TETO, balanca. (revisao_44)
-## - Ameia (16x24, 2 desenhos; revisao_39_ameia.py): CHAO, parada; o parapeito do terraco.
+## - Ameia (16x24, 2 desenhos; revisao_62_leitura.py): CHAO, parada; o parapeito do terraco. Mais escura que a de
+##   ameia_abrigo.gd: essa e de enfeite, o pato passa na frente dela.
 ## - Cadeira (16x32, 2 desenhos: virada para cada lado) e Fonte (48x48, o jato animado): CHAO, sala
 ##   do trono (revisao_50_trono.py).
 
@@ -34,7 +35,7 @@ const TORRE_CHAO := {
 	TipoDecoracao.CAIXOTES: ["cenario/caixotes", 2],
 	TipoDecoracao.VELAS: ["cenario/velas", 16],
 	TipoDecoracao.CANDELABRO: ["cenario/candelabro", 16],
-	TipoDecoracao.AMEIA: ["cenario/ameia", 2],
+	TipoDecoracao.AMEIA: ["cenario/ameia_fundo", 2],
 	TipoDecoracao.VASO: ["cenario/vaso", 2],
 	TipoDecoracao.MESA_MAPA: ["cenario/mesa_mapa", 1],
 	TipoDecoracao.CADEIRA: ["cenario/cadeira", 2],

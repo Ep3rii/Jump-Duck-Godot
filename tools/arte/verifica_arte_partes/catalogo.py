@@ -124,6 +124,7 @@ CATALOGO.update({
     "ui/album_bichos": (16, 16, None, "estatico"),
     # revisao_39_ameia.py: ameia do terraco (2 desenhos parados), contorno 262b44
     "cenario/ameia": (16, 24, None, "estatico"),
+    "cenario/ameia_fundo": (16, 24, None, "estatico"),  # revisao_62_leitura.py: a de enfeite
 })
 # tamanho exato da imagem inteira (largura, altura): o jogo recorta estas pecas por posicao fixa
 TAMANHO_EXATO = {

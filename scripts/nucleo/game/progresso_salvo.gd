@@ -60,7 +60,7 @@ var penas: Dictionary = {}
 var bichos: Dictionary = {}
 ## Chapeu escolhido no album ("" = nenhum); ver chapeu_vestido().
 var chapeu: String = ""
-## Concluiu a ultima fase mas ainda nao viu a cutscene final: CONTINUAR leva a ela.
+## Ja venceu a ultima fase: o mapa oferece VER O FINAL.
 var final_concluido: bool = false
 
 var _fases: ListaFases
@@ -129,6 +129,11 @@ func tem_progresso() -> bool:
 
 func fase_liberada(indice: int) -> bool:
 	return indice < unlocked_count
+
+
+## Indice da fase mais adiante ja liberada: onde o mapa abre.
+func fase_atual() -> int:
+	return clampi(unlocked_count - 1, 0, maxi(0, _fases.lista.size() - 1))
 
 
 ## Flores colhidas (melhor de cada fase) e o total delas no jogo (buque da cutscene final).
@@ -216,8 +221,7 @@ func registrar_resultado(resultado: Dictionary) -> bool:
 	var prev: Dictionary = best.get(id, {})
 	var recorde := prev.is_empty() or score > int(prev.get("score", 0))
 	if recorde:
-		best[id] = {"score": score, "stars": Pontuacao.stars_for(score),
-			"time": resultado["time_seconds"]}
+		best[id] = {"score": score, "stars": Pontuacao.stars_for(score)}
 	# flores: o melhor de cada fase fica guardado a parte (vale para o buque da cutscene final)
 	var reg: Dictionary = best.get(id, {})
 	var flores_total: int = resultado["collectible_total"]
@@ -225,6 +229,9 @@ func registrar_resultado(resultado: Dictionary) -> bool:
 	reg["flores"] = mini(maxi(int(prev.get("flores", 0)), int(resultado["collectibles"])),
 		flores_total)
 	reg["flores_total"] = flores_total
+	# o melhor tempo tambem nao depende do recorde: ate o tempo-alvo os pontos sao iguais
+	var tempo: float = resultado["time_seconds"]
+	reg["time"] = minf(float(prev.get("time", tempo)), tempo)
 	# medalha de tempo: uma vez ganha, fica (como as flores, a parte do recorde de pontos)
 	reg["medalha"] = bool(prev.get("medalha", false)) or bool(resultado.get("medalha", false))
 	reg["ileso"] = bool(prev.get("ileso", false)) or bool(resultado.get("ileso", false))

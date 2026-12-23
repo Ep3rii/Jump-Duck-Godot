@@ -52,7 +52,7 @@ func collect(pato: Player) -> void:
 	Game.partida.pena_encontrada.emit(Game.partida.penas_pegas(), Game.partida.total_penas)
 	if nova and Game.progresso.tem_chapeu(Chapeus.EXPLORADOR):
 		pato.arte.vestir_chapeu(Chapeus.dados(Game.progresso.chapeu_vestido()))
-		Game.legendas.legendar(["TODAS AS PENAS: O PATO GANHOU UM CHAPÉU!"], 2.6, false)
+		Game.legendas.legendar(["TODAS AS PENAS! O PATO GANHOU UM CHAPÉU!"], 2.6, false)
 
 
 func _process(delta: float) -> void:

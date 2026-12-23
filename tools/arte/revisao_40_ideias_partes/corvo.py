@@ -42,9 +42,9 @@ def _tinge(cv):
     return cv
 
 
-def corvo_tira():
+def corvo_tira(especie=ESP_CORVO):
     """(48 quadros recortados, (largura, altura), pivo do corpo no quadro final)."""
-    e = esp_grande(ESP_CORVO)
+    e = esp_grande(especie)
     qs = ([gav_voo(i, e) for i in range(16)] + [ave_mergulho(i, e) for i in range(16)]
           + [ave_derrota(i, e) for i in range(16)])
     qs = [_tinge(q) for q in qs]

@@ -7,7 +7,7 @@ extends RefCounted
 ## Modulo do autoload Game (Game.layout_menus): atual() monta o menu da tela de agora com o
 ## estado, as fases e o progresso injetados; montar() e a regra pura, por estado e contexto:
 ## {"levels": Array, "liberadas": int, "tem_progresso": bool,
-## "zerado": bool, "proxima_fase": String, "na_fase_final": bool, "laboratorio": String,
+## "final_concluido": bool, "proxima_fase": String, "na_fase_final": bool, "laboratorio": String,
 ## "debug": bool, "aba": int (aba aberta em OPCOES)}. OPCOES fica em LayoutOpcoes e o album em
 ## LayoutAlbum.
 
@@ -31,7 +31,7 @@ func atual() -> Array:
 	var nome_da_fase := _estado.current_level_name
 	return montar(_estado.game_state, {"levels": _lista_fases.lista,
 		"liberadas": _progresso.unlocked_count, "tem_progresso": _progresso.tem_progresso(),
-		"zerado": _progresso.zerado, "proxima_fase": _lista_fases.proxima(nome_da_fase),
+		"final_concluido": _progresso.final_concluido, "proxima_fase": _lista_fases.proxima(nome_da_fase),
 		"na_fase_final": nome_da_fase == ListaFases.FASE_FINAL,
 		"laboratorio": ListaFases.LABORATORIO, "debug": OS.is_debug_build(),
 		"aba": _estado.aba_opcoes})
@@ -97,8 +97,8 @@ static func _principal(_contexto: Dictionary) -> Array:
 		ui_rect(140, 104, 18, "SAIR")]
 
 
-## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug), o
-## ALBUM e o VOLTAR ficam na faixa de baixo, a direita da legenda da fase.
+## As fases sao os marcos do mapa da aventura (PontosMapa); o laboratorio (so em debug), VER O
+## FINAL (depois de vencer a ultima fase), o ALBUM e o VOLTAR ficam na faixa de baixo, a direita da legenda da fase.
 static func _fases(contexto: Dictionary) -> Array:
 	var levels: Array = contexto["levels"]
 	var liberadas: int = contexto["liberadas"]
@@ -110,7 +110,9 @@ static func _fases(contexto: Dictionary) -> Array:
 		var p: Vector2 = pontos[i] if i < pontos.size() else Vector2(20 + i * 30, 100)
 		out.append(ui_caixa(int(p.x), int(p.y), lado, lado, label, {"level": i}))
 	if contexto["debug"]:
-		out.append(ui_caixa(268, 155, 88, 12, "LABORATÓRIO", {"room": contexto["laboratorio"]}))
+		out.append(ui_caixa(286, 154, 60, 12, "LABORATÓRIO", {"room": contexto["laboratorio"]}))
+	if contexto["final_concluido"]:
+		out.append(ui_caixa(225, 154, 58, 12, "VER O FINAL"))
 	out.append(ui_caixa(228, 170, 56, 12, "ÁLBUM"))
 	out.append(ui_caixa(290, 170, 52, 12, "VOLTAR"))
 	return out

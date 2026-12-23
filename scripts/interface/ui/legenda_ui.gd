@@ -9,6 +9,7 @@ const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 ## Canto de cima da caixa das legendas (abaixo do HUD; a aba do nome sobe 10 px) e largura minima
 ## da caixa das falas de personagem (as falas curtas nao ficam numa caixinha apertada).
 const LEGENDA_Y := 28.0
+const VAO_DA_FAIXA := 12.0  # a aba do nome (10 px) e uma folga
 const LEGENDA_LARG_MIN := 160.0
 ## px a mais embaixo da caixa da fala que espera a tecla (lugar da setinha de avancar).
 const SETA_FAIXA := 4.0
@@ -24,8 +25,13 @@ func _init(ci: CanvasItem, legendas: FilaLegendas, tema_atual: Callable) -> void
 	_tema_atual = tema_atual
 
 
-## Caixa centrada na largura da tela 'tela'.
-func desenha(tela: Vector2, now: int) -> void:
+## Onde a caixa comeca: no lugar dela, ou logo abaixo do que ocupa o alto da tela ate 'ocupado_ate'.
+static func topo_da_caixa(ocupado_ate: float) -> float:
+	return maxf(LEGENDA_Y, ocupado_ate + VAO_DA_FAIXA)
+
+
+## Caixa centrada na largura da tela 'tela', abaixo de 'ocupado_ate' (a faixa da pena).
+func desenha(tela: Vector2, now: int, ocupado_ate := 0.0) -> void:
 	var l: Dictionary = _legendas.atual()
 	if l.is_empty():
 		return
@@ -37,7 +43,7 @@ func desenha(tela: Vector2, now: int) -> void:
 	var espera: bool = l.get("espera", false)
 	var tam := _tamanho(linhas, fala, nome, espera)
 	var x0 := floorf(tela.x * 0.5 - tam.x * 0.5)
-	var y0 := LEGENDA_Y
+	var y0 := topo_da_caixa(ocupado_ate)
 	MolduraCaixa.desenha_caixa(_ci, Rect2(x0, y0, tam.x, tam.y), tema)
 	if not nome.is_empty():
 		MolduraCaixa.desenha_aba(_ci, x0 + 6.0, y0 - 10.0, nome, tema)

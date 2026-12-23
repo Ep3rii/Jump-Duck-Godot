@@ -14,6 +14,7 @@ const ACENDE_MS := 400  # a pena nova espera a faixa assentar
 const MARGEM := 10.0
 const ALTURA := 38.0
 const TOPO_Y := 4.0
+const TOPO_Y_COM_TOQUE := 20.0  # embaixo do botao de pausa dos controles de toque
 const PASSO_DAS_PENAS := 12.0
 const PENA_GRANDE := "pena_dourada"  # 16 quadros girando
 const PENA_GRANDE_FPS := 12.0
@@ -25,6 +26,8 @@ var _pincel: PincelUi
 var _icones: IconesUi
 var _pegas := 0  # a ultima delas e a que acende
 var _total := 0
+## Lugar final dela (px do alto da tela).
+var topo := TOPO_Y
 var _ms := DURACAO_MS  # tempo da faixa: so anda jogando (a pausa segura)
 var _agora := 0
 
@@ -73,7 +76,12 @@ func atualiza(now: int, jogando: bool) -> void:
 ## Distancia (px) do lugar final: negativa enquanto entra ou sai por cima.
 func deslocamento() -> float:
 	var falta := maxi(DESLIZA_MS - _ms, _ms - (DURACAO_MS - DESLIZA_MS))
-	return -roundf(maxi(0, falta) / float(DESLIZA_MS) * (ALTURA + TOPO_Y))
+	return -roundf(maxi(0, falta) / float(DESLIZA_MS) * (ALTURA + topo))
+
+
+## Ate onde (y) ela ocupa a tela agora; 0 = fora dela. A legenda se desenha abaixo disto.
+func base() -> float:
+	return maxf(0.0, topo + deslocamento() + ALTURA) if na_tela() else 0.0
 
 
 func desenha(w: int) -> void:
@@ -83,7 +91,7 @@ func desenha(w: int) -> void:
 	var largura_das_penas := acesas.size() * PASSO_DAS_PENAS - (PASSO_DAS_PENAS - IconesUi.LADO)
 	var largura := maxf(largura_das_penas, PixelFont.width(titulo()) + 20.0) + MARGEM * 2.0
 	var x := floorf((w - largura) * 0.5)
-	var y := TOPO_Y + deslocamento()
+	var y := topo + deslocamento()
 	_desenha_fundo(x, y, largura)
 	_desenha_titulo(floorf(w * 0.5), y)
 	var x_da_pena := floorf((w - largura_das_penas) * 0.5)

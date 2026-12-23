@@ -41,7 +41,7 @@ func _init(estado: EstadoJogo, audio: AudioJogo, progresso: ProgressoSalvo,
 	_acoes = {
 		# menu do mapa (pedido 2026-12-13): JOGAR abre o mapa de fases; apagar o progresso fica
 		# em OPCOES (com confirmacao)
-		"CONTINUAR": _continuar, "JOGAR": _abrir.bind("levels"), "APAGAR PROGRESSO": _pedir_novo_jogo,
+		"CONTINUAR": _continuar, "JOGAR": _abrir_mapa, "APAGAR PROGRESSO": _pedir_novo_jogo,
 		"SIM": _confirmar_novo_jogo, "NÃO": voltar,
 		"CRÉDITOS": _abrir.bind("credits"), "OPÇÕES": _abrir_opcoes,
 		"CONTROLES": abrir_aba.bind(LayoutOpcoes.ABA_CONTROLES), "ÁLBUM": _abrir.bind("album"),
@@ -172,6 +172,12 @@ func _sair() -> void:
 
 func _abrir(estado: String) -> void:
 	_estado.abrir(estado)
+
+
+## O mapa abre na fase em que o jogador parou.
+func _abrir_mapa() -> void:
+	_abrir("levels")
+	_estado.ui_selection = _progresso.fase_atual()
 
 
 ## Lembra de onde OPCOES foi aberta (pausa ou menu principal) para o VOLTAR.

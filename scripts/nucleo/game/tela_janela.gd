@@ -6,9 +6,10 @@ extends RefCounted
 
 ## Tela do jogo: 384x216 pixels do jogo (o mundo visivel), ampliada por um fator INTEIRO
 ## (Window.CONTENT_SCALE_STRETCH_INTEGER): 3x com faixas pretas em 1280x720, 5x em 1920x1080,
-## 6x com faixas em 2560x1440, 10x em 4K. Assim cada pixel da arte tem sempre o mesmo numero
-## de pixels da tela (nada de contorno de 3 e 4 px, nem a arte tremendo com a camera), e o HUD
-## tem o mesmo pixel do mundo.
+## 6x com faixas em 2560x1440, 10x em 4K. No HUD, nos menus e nas cutscenes cada pixel da arte tem
+## sempre o mesmo numero de pixels da tela. Nas fases a camera ainda multiplica por 0,8 (camera.gd,
+## pedido do dono): la o pixel so sai inteiro com fator multiplo de 5 (1080p e 4K); nos outros, uns
+## saem 1 px maiores que os outros.
 const TELA := Vector2i(384, 216)
 ## Os menus foram desenhados numa grade de 320x180: ficam centrados na tela de 384x216.
 const UI_DESIGN := Vector2(320, 180)

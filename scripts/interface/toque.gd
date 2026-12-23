@@ -9,7 +9,7 @@ extends Node2D
 ## do teclado, do controle ou do toque. Os menus ja funcionam tocando: o toque vira clique do
 ## mouse (emulate_mouse_from_touch, padrao do Godot) e game.gd trata o clique.
 ## Aparecem so jogando (game_state "playing"); somem quando chega tecla ou controle e voltam no
-## proximo toque. Na cutscene, tocar em qualquer lugar pula (acao confirm).
+## proximo toque. Na cutscene, tocar em qualquer lugar passa a fala (acao jump, a mesma do ESPACO).
 ## Transparencia em pixel: modulate.a com o material de dither (pixel cheio ou vazio).
 ##
 ## Este no e a borda com o autoload Game e com a entrada; as partes ficam em
@@ -26,7 +26,7 @@ var apertadas := AcoesApertadasToque.new()
 
 var _desenho_arte: DesenhoToqueArte
 var _desenho_reserva: DesenhoToqueReserva
-var _soltar_pausa := 0
+var _quadros_ate_soltar := 0  # o voltar do Android e o toque da cutscene
 var _visivel_antes := false
 
 
@@ -60,7 +60,7 @@ func soltar_tudo() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		apertadas.apertar("pause")
-		_soltar_pausa = 2
+		_quadros_ate_soltar = 2
 
 
 func _input(event: InputEvent) -> void:
@@ -76,7 +76,7 @@ func _input(event: InputEvent) -> void:
 	usando_toque = true
 	var ev := make_input_local(event)
 	if Game.estado.game_state == "cutscene":
-		_pular_cutscene(ev)
+		_passar_fala(ev)
 		return
 	if not ativo():
 		return
@@ -91,11 +91,11 @@ func _tecla_debug(ev: InputEventKey) -> bool:
 	return ev.physical_keycode >= KEY_F1 and ev.physical_keycode <= KEY_F12
 
 
-## Na cutscene, tocar em qualquer lugar pula.
-func _pular_cutscene(ev: InputEvent) -> void:
+## Na cutscene, tocar em qualquer lugar passa a fala da vez.
+func _passar_fala(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed:
-		apertadas.apertar("confirm")
-		_soltar_pausa = 2
+		apertadas.apertar("jump")
+		_quadros_ate_soltar = 2
 
 
 ## Registra o dedo do evento; false = dedo novo fora dos controles (nada muda).
@@ -111,7 +111,7 @@ func _ler_dedo(ev: InputEvent) -> bool:
 
 
 func _physics_process(_delta: float) -> void:
-	_contar_soltura_pausa()
+	_contar_soltura()
 	var vis := ativo()
 	if vis != _visivel_antes:
 		_visivel_antes = vis
@@ -122,14 +122,14 @@ func _physics_process(_delta: float) -> void:
 	visible = vis
 
 
-## O voltar do Android e o toque da cutscene apertam pause/confirm por 2 quadros de fisica.
-func _contar_soltura_pausa() -> void:
-	if _soltar_pausa <= 0:
+## O voltar do Android e o toque da cutscene apertam pause/jump por 2 quadros de fisica.
+func _contar_soltura() -> void:
+	if _quadros_ate_soltar <= 0:
 		return
-	_soltar_pausa -= 1
-	if _soltar_pausa != 0:
+	_quadros_ate_soltar -= 1
+	if _quadros_ate_soltar != 0:
 		return
-	for acao: String in ["pause", "confirm"]:
+	for acao: String in ["pause", "jump"]:
 		if apertadas.esta_apertada(acao) and not dedos.acoes_desejadas().has(acao):
 			apertadas.soltar(acao)
 

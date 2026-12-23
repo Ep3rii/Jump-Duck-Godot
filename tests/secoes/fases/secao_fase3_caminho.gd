@@ -217,7 +217,21 @@ func _jacare_dormindo_acorda() -> void:
 	verifica.check(jacare.estado == "aviso" and Game.partida.player_lives == Game.partida.max_lives, "acorda abrindo a boca")
 	await comandos.frames(JacareDormindo.AVISO + 4)
 	verifica.check(Game.partida.player_lives == Game.partida.max_lives - 1, "e morde quem ficou")
+	await _morde_so_para_a_frente(jacare)
 	Game.partida.player_lives = Game.partida.max_lives
+
+
+## Ele acorda virado para quem pisou; quem salta por cima e cai atras da cauda escapa.
+func _morde_so_para_a_frente(jacare: JacareDormindo) -> void:
+	for caso: Array in [[30.0, 1, "de frente, ao alcance do focinho"], [-30.0, 0, "atras da cauda"]]:
+		await comandos.frames(JacareDormindo.MORDE + 10)
+		Game.partida.player_lives = Game.partida.max_lives
+		mundo.reset_player(jacare.position + Vector2(30.0, 0.0))
+		await comandos.frames(4)
+		mundo.reset_player(jacare.position + Vector2(caso[0], 0.0))
+		await comandos.frames(JacareDormindo.AVISO + 2)
+		var perdidas := Game.partida.max_lives - Game.partida.player_lives
+		verifica.check(perdidas == caso[1], "pato %s: %d coracao(oes) a menos (%d)" % [caso[2], caso[1], perdidas])
 
 
 func _covil_sem_chuva() -> void:
