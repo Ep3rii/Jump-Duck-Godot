@@ -56,8 +56,7 @@ func abrir() -> void:
 	Game.audio.play_sfx("unlock")
 	Game.audio.play_sfx("barril_quebra")
 	Particulas.emit(get_tree(), "pena", get_rect().get_center(), 8)
-	for caminho in AlvosAcionados.acionar(self, alvos, true):
-		push_warning("gaiola %s: alvo '%s' nao existe (esperado um Bando)" % [name, caminho])
+	AlvosAcionados.avisar_ausentes(self, AlvosAcionados.acionar(self, alvos, true), "um Bando")
 
 
 func _draw() -> void:

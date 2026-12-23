@@ -17,16 +17,18 @@ var _moldura: MolduraMenuUi
 var _abas: AbasUi
 var _espera_tecla: EsperaTecla
 var _mapa_teclas: MapaTeclas
+var _toque_em_uso: Callable  # () -> bool
 
 
 func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, abas: AbasUi,
-		espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas) -> void:
+		espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas, toque_em_uso: Callable) -> void:
 	_pincel = pincel
 	_botao = botao
 	_moldura = moldura
 	_abas = abas
 	_espera_tecla = espera_tecla
 	_mapa_teclas = mapa_teclas
+	_toque_em_uso = toque_em_uso
 
 
 ## Desenha a tela; devolve a partir de qual botao o laco generico segue.
@@ -36,11 +38,15 @@ func desenha(layout: Array, sel: int, now: int) -> int:
 	while layout[i].has("tecla"):
 		_desenha_linha(layout[i], sel == i, now)
 		i += 1
-	var dica := "ENTER TROCA   < > COLUNA   ESC VOLTA"
-	if not _espera_tecla.tecla_esperando.is_empty():
-		dica = "APERTE A NOVA TECLA   ESC CANCELA"
-	_pincel.texto_liso(CENTRO_X, 170, dica, CoresUi.COL_HINT, PixelFont.CENTER)
+	_pincel.texto_liso(CENTRO_X, 170, dica(), CoresUi.COL_HINT, PixelFont.CENTER)
 	return i
+
+
+## Com o dedo na tela nao ha tecla para sugerir, so a que o botao tocado espera.
+func dica() -> String:
+	if not _espera_tecla.tecla_esperando.is_empty():
+		return "APERTE A NOVA TECLA" if _toque_em_uso.call() else "APERTE A NOVA TECLA   ESC CANCELA"
+	return "" if _toque_em_uso.call() else "ENTER TROCA   < > COLUNA   ESC VOLTA"
 
 
 func _desenha_linha(r: Dictionary, on: bool, now: int) -> void:

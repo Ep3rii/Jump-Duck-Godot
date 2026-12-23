@@ -8,6 +8,7 @@ extends Node2D
 ## Origem = meio da base. Arte: tools/arte/revisao_57_vento.py.
 
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
+const AlvosAcionados := preload("res://scripts/nucleo/alvos_acionados.gd")
 
 const QUADROS := 16
 const QUADRO_PASSO := 0.5
@@ -50,7 +51,7 @@ func _liga_ventos() -> void:
 	for caminho in ventos:
 		var vento := get_node_or_null(caminho) as AreaVento
 		if vento == null:
-			push_warning("veneziana %s: '%s' nao e uma area de vento (vento.gd)" % [name, caminho])
+			AlvosAcionados.avisar_ausentes(self, [caminho], "uma area de vento (vento.gd)")
 			continue
 		vento.ligado = aberta
 

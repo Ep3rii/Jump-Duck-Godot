@@ -21,6 +21,7 @@ const Particulas := preload("res://scripts/cenario/particulas.gd")
 
 const THROW_SPEED := Vector2(3.5, -2.5)
 const CARRY_OFFSET := Vector2(0, -15)  # acima da cabeca do pato
+const LARGURA := 16.0
 const Z_NO_COLO := -450  # na frente do jogador
 ## Abaixo do fundo da sala (px) a caixa conta como perdida e volta ao inicio.
 const SOBRA_ABAIXO_DA_SALA := 64
@@ -138,10 +139,10 @@ func release(dir: int, gentle: bool) -> bool:
 	return true
 
 
-## Pato machucou/reapareceu: a caixa cai de onde esta (ou volta ao inicio se presa).
+## Pato machucou/reapareceu: a caixa cai de onde esta, do lado dele se ali em cima nao cabe, ou volta
+## ao inicio se presa.
 func drop() -> void:
-	if not is_free_at(position):
-		position = corpo.inicio
+	position = _lugar_para_largar()
 	corpo.vel = Vector2.ZERO
 	_pousar()
 
@@ -161,13 +162,25 @@ func _draw() -> void:
 
 # ---------------------------------------------------------------- interno
 func _pousar_na_frente(dir: int) -> bool:
-	var spot := corpo.carrier.position + Vector2(dir * 16.0, 0)
+	var spot := corpo.carrier.position + Vector2(dir * LARGURA, 0)
 	if not is_free_at(spot):
 		return false
 	position = spot
 	corpo.vel = Vector2.ZERO
 	_pousar()
 	return true
+
+
+func _lugar_para_largar() -> Vector2:
+	if is_free_at(position):
+		return position
+	if not is_instance_valid(corpo.carrier):
+		return corpo.inicio
+	for lado: float in [-LARGURA, LARGURA]:
+		var ao_lado := corpo.carrier.position + Vector2(lado, 0.0)
+		if is_free_at(ao_lado):
+			return ao_lado
+	return corpo.inicio
 
 
 func _seguir_quem_carrega() -> void:

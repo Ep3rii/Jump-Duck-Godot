@@ -36,19 +36,19 @@ var show_air: bool = false
 
 # --- chaves no bolso do pato (chave.gd soma; porta trancada gasta; HudUi desenha) ---
 var keys: int = 0
+## A chave dourada do Rei foi pega nesta tentativa (chave_rei.gd); a do save fica em ProgressoSalvo.
+var chave_do_rei: bool = false
 
 # --- vida do chefe da fase (o chefe chama set_boss / clear_boss) ------------
 # Nao ha mais barra no HUD (HudUi): boss_visible e boss_hp ficam para os chefes e os testes;
-# boss_label e boss_max so sao gravados por set_boss (ninguem le hoje).
+# boss_max da o nivel da musica da luta (arena_chefe.gd).
 var boss_visible: bool = false
-var boss_label: String = ""
 var boss_hp: int = 0
 var boss_max: int = 0
 
 
-func set_boss(label: String, hp: int, hp_max: int) -> void:
+func set_boss(hp: int, hp_max: int) -> void:
 	boss_visible = true
-	boss_label = label
 	boss_hp = hp
 	boss_max = hp_max
 
@@ -90,6 +90,7 @@ func zerar_fase() -> void:
 	show_air = false
 	boss_visible = false
 	keys = 0
+	chave_do_rei = false
 	current_collectibles = 0
 	has_checkpoint = false
 	machucou_na_fase = false

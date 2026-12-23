@@ -29,7 +29,10 @@ func ligar(estado: EstadoJogo, listar_grupo: Callable, coletar: Callable,
 	_concluir_fase = concluir_fase
 
 
+## Derrotado, o pato cai atravessando tudo sem pegar nem acionar nada.
 func verificar() -> void:
+	if _corpo.player_state == "dead":
+		return
 	var m := _colisao.mascara_atual()
 	if not _itens(m):
 		return

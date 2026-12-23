@@ -40,7 +40,7 @@ func pouso(chao: String) -> void:
 
 func _tocar(chao: String, volume: float, tom: float) -> void:
 	if not chao in CHAOS:
-		push_warning("passo num chao sem som: '%s' (esperado um de %s)" % [chao, CHAOS])
+		Registro.aviso("passo_sem_som", {"chao": chao, "esperado": CHAOS})
 		return
 	ultimo = nome_do_som(chao, tocados % VARIACOES)
 	tocados += 1

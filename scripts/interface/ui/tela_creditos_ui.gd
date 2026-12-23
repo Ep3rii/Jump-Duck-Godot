@@ -31,7 +31,7 @@ func desenha(now: int) -> void:
 	_pincel.texto(cx, 66, "UM PATO EM BUSCA DO SEU AMOR", Color.WHITE, PixelFont.CENTER)
 	_pincel.texto(cx, 86, "FEITO POR", CoresUi.COL_YELLOW, PixelFont.CENTER)
 	_pincel.texto(cx, 98, "EUZÉBIO P. DA SILVA FILHO", Color.WHITE, PixelFont.CENTER)
-	_pincel.texto(cx, 116, "MÚSICA: GRASSLANDS", Color.WHITE, PixelFont.CENTER)
+	_pincel.texto(cx, 116, "MÚSICA: TRILHA ORIGINAL", Color.WHITE, PixelFont.CENTER)
 	_pincel.texto(cx, 128, "MOTOR: GODOT", Color.WHITE, PixelFont.CENTER)
 	if _estado.credits_after_ending:
 		_pincel.texto(cx, 143, "FIM! OBRIGADO POR JOGAR!", CoresUi.COL_HI, PixelFont.CENTER)

@@ -53,12 +53,23 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+## x de cada junco: de PASSO em PASSO e mais um colado na borda direita, para a moita cobrir toda a
+## largura em que o pato se esconde.
+func lugares_dos_juncos() -> Array[float]:
+	var ultimo := BLOCO * tiles_w - BLOCO
+	var lugares: Array[float] = []
 	var x := 0.0
+	while x < ultimo:
+		lugares.append(x)
+		x += PASSO
+	lugares.append(ultimo)
+	return lugares
+
+
+func _draw() -> void:
 	var i := 0
-	while x <= BLOCO * tiles_w - BLOCO:
+	for x in lugares_dos_juncos():
 		var quadro := posmod(int(_tempo) + i * 5, QUADROS)
 		var fundo := 2.0 * (i % 3)
 		Sprites.draw_art(self, "junco", x, PE_NA_AGUA + fundo - ALTURA_DO_JUNCO, quadro, QUADROS)
-		x += PASSO
 		i += 1

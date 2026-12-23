@@ -39,6 +39,8 @@ const COL_LIGHT := Color("#ead4aa")  # poeira (Endesga 32)
 const PEDRA_QUADROS := 16
 ## As duas tiras tem o mesmo arranjo (madeira: tools/arte/revisao_47_palafitas.py).
 const ARTE_DO_MATERIAL := {"pedra": "pedra_cai", "madeira": "tabua_podre"}
+## Grossura solida (px), a do desenho: por baixo da tabua o pato passa onde nao ha madeira.
+const ALTURA_DO_MATERIAL: Dictionary[String, float] = {"pedra": 16.0, "madeira": 8.0}
 
 var state := "parada"  # parada | tremendo | caindo | voltando
 var _timer := 0
@@ -66,7 +68,8 @@ func _arte() -> String:
 
 
 func get_rect() -> Rect2:
-	return Rect2(global_position.x, global_position.y - 16.0, 16.0 * tiles_w, 16.0)
+	return Rect2(global_position.x, global_position.y - 16.0, 16.0 * tiles_w,
+		ALTURA_DO_MATERIAL[material_da_peca])
 
 
 ## Parada, ela tampa a parede (LugaresTorre).

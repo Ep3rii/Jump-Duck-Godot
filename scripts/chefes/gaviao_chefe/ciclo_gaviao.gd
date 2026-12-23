@@ -14,7 +14,6 @@ extends RefCounted
 ## 4. atordoado: fica no chao com estrelinhas, sem machucar: a hora facil (aguenta 2 pisoes).
 ##    Depois de 2 pisoes, ou quando o tempo acaba, levanta voo (VidaGaviao).
 
-const DISPLAY_NAME := "GAVIÃO"
 
 var _corpo: CorpoGaviao
 var _ritmo: RitmoGaviao
@@ -74,7 +73,7 @@ func comecar_ataques() -> void:
 	_corpo.comecar_ataque()
 	_corpo.timer = _ritmo.hover_time()
 	_corpo.dives_left = _ritmo.dives()
-	_partida.set_boss(DISPLAY_NAME, _corpo.hp, _corpo.max_hp)  # so os valores: o HUD nao desenha barra de chefe
+	_partida.set_boss(_corpo.hp, _corpo.max_hp)  # so os valores: o HUD nao desenha barra de chefe
 	_tocar_som.call("rei_grito")
 
 

@@ -31,7 +31,8 @@ static func estado_da_aba(aba: int) -> String:
 	return "controls" if aba == ABA_CONTROLES else "settings"
 
 
-static func botoes(aba: int) -> Array:
+## No celular nao ha janela para mudar (MODO e TAMANHO): a aba TELA fica com o TREMOR.
+static func botoes(aba: int, celular := false) -> Array:
 	var out := _fileira_de_abas()
 	match aba:
 		ABA_SOM:
@@ -41,14 +42,20 @@ static func botoes(aba: int) -> Array:
 			out.append_array(_teclas())
 			return out
 		ABA_JOGO:
-			out.append(_ajuste(0, "TREMOR", Configuracoes.LINHA_TREMOR))
+			if not celular:
+				out.append(_ajuste(0, "TREMOR", Configuracoes.LINHA_TREMOR))
 			out.append(LayoutMenus.ui_rect(LINHA_Y + 28, 150, 14, "CRÉDITOS"))
 			out.append(LayoutMenus.ui_rect(LINHA_Y + 28 + LINHA_PASSO, 150, 14, "APAGAR PROGRESSO"))
 		_:
-			out.append_array([_ajuste(0, "MODO", Configuracoes.LINHA_TELA),
-				_ajuste(1, "TAMANHO", Configuracoes.LINHA_TAMANHO)])
+			out.append_array(_linhas_da_tela(celular))
 	out.append(LayoutMenus.ui_rect(VOLTAR_Y, 150, 14, "VOLTAR"))
 	return out
+
+
+static func _linhas_da_tela(celular: bool) -> Array:
+	if celular:
+		return [_ajuste(0, "TREMOR", Configuracoes.LINHA_TREMOR)]
+	return [_ajuste(0, "MODO", Configuracoes.LINHA_TELA), _ajuste(1, "TAMANHO", Configuracoes.LINHA_TAMANHO)]
 
 
 static func _fileira_de_abas() -> Array:

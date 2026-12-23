@@ -16,7 +16,6 @@ func rodar() -> void:
 	_chapeus_por_conquista()
 	_escolha_fica_no_save()
 	_bichos_do_album()
-	_chave_dourada_na_fase_da_saida()
 	_tremor_da_camera()
 	ArquivosTeste.apagar(SAVE_PREMIOS)
 
@@ -110,24 +109,6 @@ func _bicho_que_saiu_do_jogo() -> void:
 	var lido := _progresso_novo()
 	lido.carregar()
 	verifica.check(lido.bichos.keys() == ["sapo"], "o album so conta bicho que existe no jogo (%s)" % [lido.bichos.keys()])
-
-
-func _chave_dourada_na_fase_da_saida() -> void:
-	print("-- chave dourada no HUD: na fase cuja saida ela libera")
-	var fase_antes := Game.estado.current_level_name
-	var chave_antes := Game.progresso.chave_rei
-	var onde: Array[String] = []
-	Game.progresso.chave_rei = true
-	for f: Dictionary in ListaFases.new().lista:
-		Game.estado.current_level_name = f["id"]
-		if Game.ui.hud.chaves.mostra_chave_do_rei():
-			onde.append(f["id"])
-	verifica.check(onde == ["fase5"], "a chave dourada aparece na Sala do Trono, a da saida que ela libera (%s)" % [onde])
-	Game.progresso.chave_rei = false
-	Game.estado.current_level_name = "fase8"
-	verifica.check(not Game.ui.hud.chaves.mostra_chave_do_rei(), "sem ter pego a chave, nada no HUD")
-	Game.estado.current_level_name = fase_antes
-	Game.progresso.chave_rei = chave_antes
 
 
 func _tremor_da_camera() -> void:

@@ -17,15 +17,11 @@ const VISIVEIS := 4
 
 var _ci: CanvasItem
 var _partida: Partida
-var _progresso: ProgressoSalvo
-var _estado: EstadoJogo
 
 
-func _init(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, estado: EstadoJogo) -> void:
+func _init(ci: CanvasItem, partida: Partida) -> void:
 	_ci = ci
 	_partida = partida
-	_progresso = progresso
-	_estado = estado
 
 
 ## Devolve a proxima linha livre.
@@ -41,9 +37,10 @@ func desenha(row_y: float) -> float:
 	return livre + PASSO_Y
 
 
-## A chave dourada do Rei aparece so na Sala do Trono, a fase cuja saida ela libera (saida.gd).
+## So depois de pega nesta tentativa: rejogando a Sala do Trono, a do save ja abriu a saida (saida.gd) e
+## o HUD mostraria uma chave que o pato ainda nao pegou.
 func mostra_chave_do_rei() -> bool:
-	return _progresso.chave_rei and _estado.current_level_name == ListaFases.FASE_DA_CHAVE_DOURADA
+	return _partida.chave_do_rei
 
 
 func _icone(quadro: int, canto: Vector2) -> void:

@@ -91,11 +91,6 @@ func soltar_mostrar(quadros := 40) -> void:
 	_mostra_ini = _mostra_w
 
 
-## Esta mostrando um ponto (indo, parada ou voltando).
-func mostrando() -> bool:
-	return _mostra_fase != ""
-
-
 ## Avanca o mostrar um quadro e devolve o peso (0..1) do ponto mostrado.
 func _passo_mostrar() -> float:
 	match _mostra_fase:

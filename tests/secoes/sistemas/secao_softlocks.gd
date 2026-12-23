@@ -137,7 +137,7 @@ func _chave_do_rei_no_chao() -> void:
 	await _esperar(func() -> bool: return arena.ciclo.estado == "luta", 300)
 	mundo.reset_player(chave.position)
 	await _esperar(func() -> bool: return arena.ciclo.estado == "liberada", 300)
-	verifica.check(Game.progresso.chave_rei and arena.ciclo.estado == "liberada",
+	verifica.check(Game.progresso.chave_rei and Game.partida.chave_do_rei and arena.ciclo.estado == "liberada",
 		"voltando, o pato pega a chave e a saida abre (%s)" % arena.ciclo.estado)
 	Game.progresso.chave_rei = chave_antes
 	Game.partida.debug_invincible = false

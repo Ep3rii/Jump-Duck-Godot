@@ -17,16 +17,18 @@ var _moldura: MolduraMenuUi
 var _abas: AbasUi
 var _config: Configuracoes
 var _estado: EstadoJogo
+var _toque_em_uso: Callable  # () -> bool
 
 
 func _init(pincel: PincelUi, botao: BotaoUi, moldura: MolduraMenuUi, abas: AbasUi,
-		config: Configuracoes, estado: EstadoJogo) -> void:
+		config: Configuracoes, estado: EstadoJogo, toque_em_uso: Callable) -> void:
 	_pincel = pincel
 	_botao = botao
 	_moldura = moldura
 	_abas = abas
 	_config = config
 	_estado = estado
+	_toque_em_uso = toque_em_uso
 
 
 ## Desenha a aba aberta; devolve a partir de qual botao o laco generico segue.
@@ -36,22 +38,24 @@ func desenha(layout: Array, sel: int, now: int) -> int:
 	while layout[i].has("ajuste"):
 		_desenha_ajuste(layout[i], sel == i, now)
 		i += 1
-	_pincel.texto_liso(CENTRO_X, 170, _dica(layout[clampi(sel, 0, layout.size() - 1)]),
+	_pincel.texto_liso(CENTRO_X, 170, dica(layout[clampi(sel, 0, layout.size() - 1)]),
 		CoresUi.COL_HINT, PixelFont.CENTER)
 	return i
 
 
-## Dica da base, conforme o que esta selecionado.
-func _dica(selecionado: Dictionary) -> String:
+## Dica da base, conforme o que esta selecionado; as de teclas somem com o dedo na tela.
+func dica(selecionado: Dictionary) -> String:
+	if selecionado.get("ajuste", -1) == Configuracoes.LINHA_TREMOR:
+		return "A CÂMERA TREME NAS PANCADAS DOS CHEFES"
+	if selecionado.get("ajuste", -1) == Configuracoes.LINHA_TAMANHO and _config.screen_mode == "fullscreen":
+		return "O TAMANHO SÓ MUDA NO MODO JANELA"
+	if _toque_em_uso.call():
+		return ""
 	if selecionado.has("aba"):
 		return "ESQUERDA E DIREITA MUDAM A ABA   ESC VOLTA"
-	if not selecionado.has("ajuste"):
-		return "ENTER ESCOLHE   ESC VOLTA"
-	if selecionado["ajuste"] == Configuracoes.LINHA_TREMOR:
-		return "A CÂMERA TREME NAS PANCADAS DOS CHEFES"
-	if selecionado["ajuste"] == Configuracoes.LINHA_TAMANHO and _config.screen_mode == "fullscreen":
-		return "O TAMANHO SÓ MUDA NO MODO JANELA"
-	return "ESQUERDA E DIREITA MUDAM   ESC VOLTA"
+	if selecionado.has("ajuste"):
+		return "ESQUERDA E DIREITA MUDAM   ESC VOLTA"
+	return "ENTER ESCOLHE   ESC VOLTA"
 
 
 ## Linha com o nome e, no meio das setinhas, o valor escrito ou a barra de volume.

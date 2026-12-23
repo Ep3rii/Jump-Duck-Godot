@@ -65,8 +65,7 @@ func _girar() -> void:
 	_armado = false
 	girado = not girado
 	Game.audio.play_sfx("unlock")
-	for caminho in AlvosAcionados.acionar(self, alvos, girado):
-		push_warning("acionador %s: alvo '%s' nao existe (esperado um tanque ou uma comporta)" % [name, caminho])
+	AlvosAcionados.avisar_ausentes(self, AlvosAcionados.acionar(self, alvos, girado), "um tanque ou uma comporta")
 	if girado:
 		_abre_de_vez()
 
@@ -75,7 +74,7 @@ func _abre_de_vez() -> void:
 	for caminho in abre_de_vez:
 		var porta := get_node_or_null(caminho)
 		if porta == null or not porta.has_method("abrir_de_vez"):
-			push_warning("acionador %s: '%s' nao e uma porta (esperado um no com porta.gd)" % [name, caminho])
+			AlvosAcionados.avisar_ausentes(self, [caminho], "uma porta (porta.gd)")
 			continue
 		porta.abrir_de_vez()
 

@@ -14,7 +14,6 @@ extends RefCounted
 ## A luta comeca pela arena (arena_chefe.gd, Mecanicas/ArenaChefe da fase 3): quando os portoes
 ## fecham ela chama comecar_luta(); se o pato reaparece fora, reiniciar_luta().
 
-const DISPLAY_NAME := "JACARÉ GIGANTE"
 
 var _corpo: CorpoJacare
 var _nado: NadoJacare
@@ -64,7 +63,7 @@ func comecar_luta() -> void:
 	_corpo.state = "nadando"
 	_corpo.leaps_left = 2
 	_nado.escolher_alvo_salto(_achar_pato.call())
-	_partida.set_boss(DISPLAY_NAME, _corpo.hp, _corpo.max_hp)  # so os valores: o HUD nao desenha mais barra
+	_partida.set_boss(_corpo.hp, _corpo.max_hp)  # so os valores: o HUD nao desenha mais barra
 	_fase_do_rugido = _corpo.fase_de_vida()
 	_tocar_som.call("jacare_rugido")
 

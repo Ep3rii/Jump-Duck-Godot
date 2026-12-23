@@ -52,7 +52,6 @@ def bloco_fonte(larguras):
     linhas = [INICIO_BLOCO + " (gerado por tools/arte/revisao_17_caixa.py --salvar; nao editar)",
               "const PEQ_CELL := Vector2i(%d, %d)" % F_CEL,
               "const PEQ_TOP := %d  # linha da celula onde comeca a letra (5 px de altura)" % F_TOP,
-              "const PEQ_ALT := 5",
               "const PEQ_SPACING := 1.0",
               "## letra: [indice no atlas ui/fonte_pequena.png, largura em px]",
               "const PEQ_GLYPHS := {"]

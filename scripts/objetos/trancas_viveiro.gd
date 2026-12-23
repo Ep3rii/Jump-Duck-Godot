@@ -36,8 +36,7 @@ func set_active(on: bool) -> void:
 	if abertas < quantas:
 		return
 	Game.audio.play_sfx("complete")
-	for caminho in AlvosAcionados.acionar(self, alvos, true):
-		push_warning("trancas %s: alvo '%s' nao existe (esperado grade, viveiro ou bando)" % [name, caminho])
+	AlvosAcionados.avisar_ausentes(self, AlvosAcionados.acionar(self, alvos, true), "grade, viveiro ou bando")
 
 
 func _physics_process(_delta: float) -> void:

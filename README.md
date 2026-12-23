@@ -43,25 +43,26 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
 - A fase termina ao passar pela **saída**: a placa de madeira com seta. O pato para de
   obedecer e anda sozinho para a frente até sair da tela (a câmera para no limite da sala, o
   relógio para; ~2-3 s). A fase seguinte começa com ele entrando andando pela borda da tela até
-  o ponto inicial. Perto do fim de cada fase a paisagem do fundo vai virando a da próxima e o
-  chão das últimas colunas se mistura com o dela. As flores valem pontos (até 50); o tempo vale
-  o resto (até 50): cheio até o tempo-alvo da fase (`Pontuacao.TEMPOS_ALVO`, de 100 s no Caminho a
-  200 s na Fazenda) e zero em 3× o alvo. 90+ = 3 estrelas, 60+ = 2.
+  o ponto inicial. Perto do fim das fases ao ar livre o chão das últimas
+  colunas se mistura com o da próxima. As flores valem pontos (até 50); o tempo vale
+  o resto (até 50): cheio até o tempo-alvo da fase (`Pontuacao.TEMPOS_ALVO`, de 130 s na Fazenda a
+  390 s no Topo da Torre) e zero em 3× o alvo. 90+ = 3 estrelas, 60+ = 2.
 - **Escadas** (blocos diagonais, linha 9 dos tilesets) sobem e descem andando, sem pular.
 - **Degraus finos** (torre, linha 10 do tileset de pedra) são de mão única: só seguram pisando
   por cima; por baixo e pelos lados o pato atravessa, e BAIXO + PULO em cima deles desce
   através. Os lances podem se cruzar (camadas `EscadasFrente` / `EscadasFundo`).
-- **Pulo** (`spd_pulo` -3,75 em `player.gd`): o simples sobe 30 px (não vence 2 blocos sozinho),
+- **Pulo** (`SPD_PULO` -3,75 em `scripts/jogador/player/corpo_pato.gd`): o simples sobe 30 px (não vence 2 blocos sozinho),
   o duplo ~60 px (sobe 3 blocos, 4 não). `python tools/fases/alcance_pulo.py` mostra a tabela
   de alturas e vãos (com `--compara` lado a lado com o pulo antigo de 34/68 px).
 - Encostar num inimigo tira 1 coração; pular em cima derrota (inimigos com `stompable`).
 - Perigos (`perigo.tscn`) e cair para fora do mapa tiram 1 coração e levam ao último
   **checkpoint** ou ao início da fase. Os checkpoints são **invisíveis** (sem bandeira, som ou
   aviso; no editor aparece um retângulo verde) e cada um só é pego **uma vez**: voltar até um
-  checkpoint anterior não o reativa, vale sempre o último pego. Recomeçar a fase zera tudo.
+  checkpoint anterior não o reativa, vale sempre o último pego. Recomeçar a fase os zera.
 - Sem corações: FIM DE JOGO, e TENTAR DE NOVO devolve as vidas cheias e o pato reaparece no **último
   checkpoint** (ou no começo, sem checkpoint), sem recarregar a fase: o relógio e as flores pegas
-  continuam. RECOMEÇAR (na pausa) volta a fase do zero.
+  continuam. RECOMEÇAR (na pausa) volta a fase do
+  começo, com flores, chaves, checkpoint e relógio zerados, mas mantém os corações que restam.
 - Recorde e estrelas de cada fase, as fases liberadas, se o jogo já foi zerado e a chave
   dourada do Rei ficam em `user://jump_duck_save.cfg`. Menu principal: JOGAR
   (abre o mapa da aventura, com as flores, a pena, o tempo e as estrelas de cada fase), OPÇÕES e
@@ -215,7 +216,7 @@ A música de cada fase está em `ListaFases.MUSICAS`; a troca (com fade) é
 `python tools/audio/musica.py [nome ...] --salvar` regrava. Para usar uma música composta à mão,
 grave um WAV com o mesmo nome por cima.
 
-**Efeitos** (`tools/audio/efeitos.py` → `assets/audio/efeitos/<nome>.wav`): os 48 sons do jogo
+**Efeitos** (`tools/audio/efeitos.py` → `assets/audio/efeitos/<nome>.wav`): os 51 sons do jogo
 em camadas (tom com curva, ruído filtrado, corpo grave nos impactos, brilho nos itens), com os
 mesmos nomes de `scripts/nucleo/sfx.gd`; sem o WAV, o jogo volta à síntese simples de lá (menos os de `SO_GRAVADOS`, que só existem gravados):
 
@@ -265,8 +266,7 @@ baixinho no barramento SFX): `fazenda` (brisa e passarinhos), `brejo` (sapos, gr
 
 `scenes/laboratorio.tscn` tem uma de cada mecânica (caixa, placa e porta, raposa,
 plataforma móvel, água, checkpoint, vida extra, saída). Abra a cena e rode com **F6**, ou entre
-por FASES → LABORATÓRIO (só em build de debug, e o botão FASES só aparece no menu depois de
-zerar o jogo). Ele não grava recorde nem progresso.
+por JOGAR → LABORATÓRIO, no mapa da aventura (só em build de debug). Ele não grava recorde nem progresso.
 
 ## Testes automáticos
 
@@ -318,7 +318,7 @@ godot --path . res://tests/screenshots.tscn
    para grama úmida e lama do brejo; as cenas das fases 2 a 4 são montadas por
    `tools/fases/caminho_longo.py`, `brejo_longo.py` e `jacare_longo.py` (que chamam o `mescla_fim.py` no fim).
 3. Acrescente a fase em `Game.fases.lista` (`scripts/nucleo/game/lista_fases.gd`), na ordem em que deve ser jogada,
-   com o nome que aparece nas telas. A seleção de fases, o CONTINUAR e o botão PRÓXIMA FASE
+   com o nome que aparece nas telas. O mapa da aventura e o botão PRÓXIMA FASE
    saem dessa lista.
 4. Chão: nós `Block` **ou** um `TileMapLayer` no grupo `solid_tiles` cujo TileSet tenha a
    camada de *custom data* `solid` (bool) marcada nos tiles que são chão/parede. **Escadas:**

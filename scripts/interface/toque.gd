@@ -17,6 +17,10 @@ extends Node2D
 
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 
+## Quadros em que os dedos que chegam depois do primeiro contam como o mesmo toque (0,15 s): dois dedos
+## quase juntos passavam duas falas.
+const MESMO_TOQUE := 9
+
 ## Liga os controles mesmo sem tela de toque (testes, ou rodar com --toque no PC).
 var forcar := false
 ## O jogador esta usando toque agora (some quando aperta tecla ou controle).
@@ -27,6 +31,7 @@ var apertadas := AcoesApertadasToque.new()
 var _desenho_arte: DesenhoToqueArte
 var _desenho_reserva: DesenhoToqueReserva
 var _quadros_ate_soltar := 0  # o voltar do Android e o toque da cutscene
+var _quadros_do_mesmo_toque := 0
 var _visivel_antes := false
 
 
@@ -93,9 +98,11 @@ func _tecla_debug(ev: InputEventKey) -> bool:
 
 ## Na cutscene, tocar em qualquer lugar passa a fala da vez.
 func _passar_fala(ev: InputEvent) -> void:
-	if ev is InputEventScreenTouch and ev.pressed:
-		apertadas.apertar("jump")
-		_quadros_ate_soltar = 2
+	if not ev is InputEventScreenTouch or not ev.pressed or _quadros_do_mesmo_toque > 0:
+		return
+	apertadas.apertar("jump")
+	_quadros_ate_soltar = 2
+	_quadros_do_mesmo_toque = MESMO_TOQUE
 
 
 ## Registra o dedo do evento; false = dedo novo fora dos controles (nada muda).
@@ -111,6 +118,7 @@ func _ler_dedo(ev: InputEvent) -> bool:
 
 
 func _physics_process(_delta: float) -> void:
+	_quadros_do_mesmo_toque = maxi(0, _quadros_do_mesmo_toque - 1)
 	_contar_soltura()
 	var vis := ativo()
 	if vis != _visivel_antes:

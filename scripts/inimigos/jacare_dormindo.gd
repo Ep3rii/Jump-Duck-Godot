@@ -8,7 +8,7 @@ extends Node2D
 const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
 const PERTO := 36.0  # px: o passo do pato ali o acorda
-const ALCANCE := 34.0  # px do meio dele ate onde o focinho chega
+const ALCANCE := 34.0  # px do meio dele ate onde a mordida pega: o focinho parado fica a 16, o resto e o bote
 const MEIO_CORPO := 16.0
 const ALTURA := 20.0
 const AVISO := 34  # quadros abrindo a boca: da para sair correndo

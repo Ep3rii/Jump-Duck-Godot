@@ -14,7 +14,6 @@ const PAD_BAIXO := 9.0  # inclui a sombra de 1 px
 ## Cores do texto (Endesga 32).
 const COR_TEXTO := Color("#ffffff")
 const COR_NOME := Color("#fee761")
-const COR_AVISO := Color("#c0cbdc")
 
 
 static func largura(s: String) -> float:

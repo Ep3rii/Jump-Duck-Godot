@@ -8,7 +8,7 @@ extends RefCounted
 ## estado, as fases e o progresso injetados; montar() e a regra pura, por estado e contexto:
 ## {"levels": Array, "liberadas": int, "tem_progresso": bool,
 ## "final_concluido": bool, "proxima_fase": String, "na_fase_final": bool, "laboratorio": String,
-## "debug": bool, "aba": int (aba aberta em OPCOES)}. OPCOES fica em LayoutOpcoes e o album em
+## "debug": bool, "aba": int (aba aberta em OPCOES), "celular": bool}. OPCOES fica em LayoutOpcoes e o album em
 ## LayoutAlbum.
 
 const CENTRO_X := 160
@@ -18,12 +18,14 @@ const RESULTADO_VAO := 8
 var _estado: EstadoJogo
 var _lista_fases: ListaFases
 var _progresso: ProgressoSalvo
+var _celular: bool
 
 
-func _init(estado: EstadoJogo, fases: ListaFases, progresso: ProgressoSalvo) -> void:
+func _init(estado: EstadoJogo, fases: ListaFases, progresso: ProgressoSalvo, celular: bool) -> void:
 	_estado = estado
 	_lista_fases = fases
 	_progresso = progresso
+	_celular = celular
 
 
 ## Layout unico usado pela navegacao (mouse/teclado) e pelo desenho (ui.gd).
@@ -34,7 +36,7 @@ func atual() -> Array:
 		"final_concluido": _progresso.final_concluido, "proxima_fase": _lista_fases.proxima(nome_da_fase),
 		"na_fase_final": nome_da_fase == ListaFases.FASE_FINAL,
 		"laboratorio": ListaFases.LABORATORIO, "debug": OS.is_debug_build(),
-		"aba": _estado.aba_opcoes})
+		"aba": _estado.aba_opcoes, "celular": _celular})
 
 
 ## Botao centrado em (cx, cy).
@@ -71,7 +73,8 @@ static func montar(estado: String, contexto: Dictionary) -> Array:
 		"credits":
 			return [ui_rect(158, 120, 16, "VOLTAR")]
 		"controls", "settings":
-			return LayoutOpcoes.botoes(LayoutOpcoes.aba_ativa(estado, contexto.get("aba", 0)))
+			return LayoutOpcoes.botoes(LayoutOpcoes.aba_ativa(estado, contexto.get("aba", 0)),
+				contexto.get("celular", false))
 		"album":
 			return LayoutAlbum.botoes()
 		"pause":

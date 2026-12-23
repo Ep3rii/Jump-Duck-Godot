@@ -7,7 +7,6 @@ extends RefCounted
 # BEGIN FONTE PEQUENA (gerado por tools/arte/revisao_17_caixa.py --salvar; nao editar)
 const PEQ_CELL := Vector2i(6, 10)
 const PEQ_TOP := 3  # linha da celula onde comeca a letra (5 px de altura)
-const PEQ_ALT := 5
 const PEQ_SPACING := 1.0
 ## letra: [indice no atlas ui/fonte_pequena.png, largura em px]
 const PEQ_GLYPHS := {

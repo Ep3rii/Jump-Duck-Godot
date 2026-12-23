@@ -112,7 +112,7 @@ func defeat() -> void:
 	if _pisca != null and _pisca.is_valid():
 		_pisca.kill()
 	modulate.a = 1.0
-	AlvosAcionados.acionar(self, alvos_ao_derrotar, true)
+	AlvosAcionados.avisar_ausentes(self, AlvosAcionados.acionar(self, alvos_ao_derrotar, true), "um no com set_active")
 	Particulas.emit(get_tree(), particula_derrota, position + effect_offset, 12)
 	defeated.emit()
 

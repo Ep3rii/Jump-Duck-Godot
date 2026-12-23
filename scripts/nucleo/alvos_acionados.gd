@@ -16,3 +16,14 @@ static func acionar(dono: Node, caminhos: Array[NodePath], ligado: bool) -> Arra
 		if alvo != null and alvo.has_method("set_active"):
 			alvo.set_active(ligado)
 	return ausentes
+
+
+## Um aviso por alvo que nao existe, com a fase e o no de quem o procurou.
+static func avisar_ausentes(dono: Node, ausentes: Array[NodePath], esperado: String) -> void:
+	for caminho in ausentes:
+		Registro.aviso("alvo_ausente", campos_do_ausente(dono, caminho, esperado))
+
+
+static func campos_do_ausente(dono: Node, caminho: NodePath, esperado: String) -> Dictionary:
+	var fase := dono.owner.scene_file_path.get_file().get_basename() if dono.owner != null else "?"
+	return {"fase": fase, "no": String(dono.name), "alvo": String(caminho), "esperado": esperado}

@@ -48,12 +48,14 @@ func _init(ci: CanvasItem, pincel: PincelUi, estado: EstadoJogo, layout_menus: L
 
 ## Liga as telas que leem outros modulos do Game (cada uma recebe so o que usa).
 func ligar_telas(ci: CanvasItem, partida: Partida, progresso: ProgressoSalvo, lista_fases: ListaFases,
-		config: Configuracoes, espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas) -> void:
+		config: Configuracoes, espera_tecla: EsperaTecla, mapa_teclas: MapaTeclas,
+		toque_em_uso: Callable) -> void:
 	mapa = MapaAventuraUi.new(ci, progresso, lista_fases)
 	fases = TelaFasesUi.new(ci, _pincel, icones, progresso, lista_fases, mapa)
 	var abas := AbasUi.new(_pincel, botao)
-	controles = TelaControlesUi.new(_pincel, botao, moldura, abas, espera_tecla, mapa_teclas)
-	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, abas, config, _estado)
+	controles = TelaControlesUi.new(_pincel, botao, moldura, abas, espera_tecla, mapa_teclas,
+		toque_em_uso)
+	opcoes = TelaOpcoesUi.new(_pincel, botao, moldura, abas, config, _estado, toque_em_uso)
 	resultado = TelaResultadoUi.new(ci, _pincel, moldura, icones, partida)
 	pausa = TelaPausaUi.new(_pincel, moldura, icones)
 	pausa.ligar(_estado, partida, lista_fases)

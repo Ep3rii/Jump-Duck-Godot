@@ -21,15 +21,15 @@ var _estado: EstadoJogo
 
 
 ## pato_parado e tremor_permitido: () -> bool.
-func _init(ci: CanvasItem, pincel: PincelUi, partida: Partida, progresso: ProgressoSalvo,
-		estado: EstadoJogo, pato_parado: Callable, tremor_permitido: Callable) -> void:
+func _init(ci: CanvasItem, pincel: PincelUi, partida: Partida, estado: EstadoJogo,
+		pato_parado: Callable, tremor_permitido: Callable) -> void:
 	_ci = ci
 	_pincel = pincel
 	_partida = partida
 	_estado = estado
 	coracoes = HudCoracoesUi.new(ci, partida, tremor_permitido)
 	flores = HudFloresUi.new(ci, pincel, partida, pato_parado)
-	chaves = HudChavesUi.new(ci, partida, progresso, estado)
+	chaves = HudChavesUi.new(ci, partida)
 	folego = HudFolegoUi.new(ci, pincel, partida)
 
 

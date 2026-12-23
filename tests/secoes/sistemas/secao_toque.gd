@@ -110,10 +110,25 @@ func _cutscene_fala_a_fala() -> void:
 		_toca(0, Vector2(192, 108), true)
 		await comandos.frames(4)
 		_toca(0, Vector2(192, 108), false)
-		await comandos.frames(4)
+		await comandos.frames(ControlesToque.MESMO_TOQUE)
 		verifica.check(relogio.t > antes + 1.0 and Game.sala.room == "cutscene_inicial",
 			"toque %d na cutscene passa uma fala (%.2f -> %.2f s)" % [vez + 1, antes, relogio.t])
 	verifica.check(not Input.is_action_pressed("jump"), "e o pulo nao fica apertado")
+	await _dois_dedos_uma_fala(relogio)
+
+
+func _dois_dedos_uma_fala(relogio: RelogioCutscene) -> void:
+	relogio.t = 1.0
+	_toca(0, Vector2(100, 108), true)
+	await comandos.frames(3)
+	var depois_do_primeiro := relogio.t
+	_toca(1, Vector2(280, 108), true)
+	await comandos.frames(4)
+	verifica.check(depois_do_primeiro > 2.0 and relogio.t < depois_do_primeiro + 0.2,
+		"dois dedos quase juntos passam uma fala so (%.2f -> %.2f s)" % [depois_do_primeiro, relogio.t])
+	_toca(0, Vector2(100, 108), false)
+	_toca(1, Vector2(280, 108), false)
+	await comandos.frames(ControlesToque.MESMO_TOQUE)
 
 
 func _gamepad() -> void:

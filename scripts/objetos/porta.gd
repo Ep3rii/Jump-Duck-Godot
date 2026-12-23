@@ -26,8 +26,6 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 	set(v):
 		trancada = v
 		queue_redraw()
-## Trancada: legenda quando o pato encosta sem chave (vazio = so o som de negado).
-@export var aviso_trancada := ""
 
 ## Porteira de fazenda em vez da porta de madeira: a cerca afunda no chao ao abrir (16 quadros,
 ## tools/arte/fazenda.py: cerca_portao_alta de 16x96 para portas de 6 blocos, senao cerca_portao
@@ -37,6 +35,7 @@ const Solids := preload("res://scripts/nucleo/solids.gd")
 		estilo_cerca = v
 		queue_redraw()
 const CERCA_QUADROS := 16
+const QUASE_FECHADA := 6.0  # com fecha_depois: enquanto da para passar, o desenho mostra um vao
 const CERCA_PASSO := 0.75  # quadros da animacao por quadro de fisica (~0,35 s para abrir)
 
 ## Grade levadica de ferro (Corredor do Rei) em vez da porta de madeira: sobe para abrir
@@ -119,8 +118,6 @@ func _try_unlock() -> void:
 			_destranca()
 	elif touching and not _touching:
 		Game.audio.play_sfx("denied")
-		if aviso_trancada != "":
-			Game.legendas.legendar([aviso_trancada], 3.0, false)
 	_touching = touching
 
 
@@ -164,7 +161,7 @@ func _physics_process(_delta: float) -> void:
 	# continua instantanea
 	var alvo := CERCA_QUADROS - 1.0 if is_open else 0.0
 	if is_open and _fechando > 0:
-		alvo = (CERCA_QUADROS - 1.0) * float(_fechando) / fecha_depois
+		alvo = lerpf(QUASE_FECHADA, CERCA_QUADROS - 1.0, float(_fechando) / fecha_depois)
 	if _cerca_q != alvo:
 		_cerca_q = move_toward(_cerca_q, alvo, CERCA_PASSO)
 		queue_redraw()

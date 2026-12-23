@@ -139,7 +139,7 @@ func derrota_inicio() -> int:
 func defeat() -> void:
 	hp = 0
 	Game.audio.play_sfx("stomp")
-	AlvosAcionados.acionar(self, alvos_ao_derrotar, true)
+	AlvosAcionados.avisar_ausentes(self, AlvosAcionados.acionar(self, alvos_ao_derrotar, true), "um no com set_active")
 	var fx := EfeitoScene.instantiate()
 	fx.position = position + effect_offset
 	get_parent().add_child(fx)

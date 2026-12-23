@@ -36,14 +36,14 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_criar_escurecer()
 	pincel = PincelUi.new(self)
-	hud = HudUi.new(self, pincel, Game.partida, Game.progresso, Game.estado, _pato_parado,
+	hud = HudUi.new(self, pincel, Game.partida, Game.estado, _pato_parado,
 		func() -> bool: return Game.config.tremor_camera)
 	faixa_pena = FaixaPenaUi.new(self, pincel)
 	Game.partida.pena_encontrada.connect(faixa_pena.mostrar)
 	legenda = LegendaUi.new(self, Game.legendas, _tema_da_caixa)
 	menus = MenusUi.new(self, pincel, Game.estado, Game.layout_menus)
 	menus.ligar_telas(self, Game.partida, Game.progresso, Game.fases, Game.config,
-		Game.espera_tecla, Game.mapa_teclas)
+		Game.espera_tecla, Game.mapa_teclas, func() -> bool: return Game.toque.usando_toque)
 
 
 func _process(_delta: float) -> void:

@@ -4,6 +4,9 @@ extends ColorRect
 ## dither (PixelFx), na cor mais escura da paleta, para o fade continuar pixelado. Com a tela
 ## fechada mostra o titulo da fase que vai comecar.
 
+## O fade em andamento terminou, ou outro tomou o lugar dele: quem esperava segue.
+signal fade_encerrado
+
 const PixelFx := preload("res://scripts/nucleo/pixelfx.gd")
 const PixelFont := preload("res://scripts/interface/pixel_font.gd")
 
@@ -42,11 +45,13 @@ func titulo_na_tela() -> String:
 
 ## Um fade novo assume de onde o anterior parou; o anterior nao termina por cima dele.
 func _animar(alfa: float, segundos: float) -> void:
-	if _tween != null:
+	if _tween != null and _tween.is_valid():
 		_tween.kill()
+		fade_encerrado.emit()  # o Tween morto nunca emite finished
 	_tween = create_tween()
 	_tween.tween_property(self, "color:a", alfa, segundos)
-	await _tween.finished
+	_tween.finished.connect(fade_encerrado.emit)
+	await fade_encerrado
 
 
 func _mostrar(titulo: String) -> void:

@@ -31,11 +31,6 @@ func solidos_fixos() -> Array:
 	return _solidos
 
 
-## true quando os tiles da fase ja existem (antes disso nada do que se mede aqui vale).
-func tem_tiles() -> bool:
-	return not solidos_fixos().is_empty() and not _solidos[1].is_empty()
-
-
 static func _ler_solidos(arvore: SceneTree) -> Array:
 	var parados := []
 	for n in arvore.get_nodes_in_group("solid"):

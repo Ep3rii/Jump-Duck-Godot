@@ -42,6 +42,7 @@ var _navegacao: NavegacaoMenu
 var _fade := CortinaFade.new()
 var _depuracao: TeclasDepuracao
 var _saida: SaidaJogo
+var _foco: PausaPorFoco
 
 
 func _init() -> void:
@@ -51,9 +52,10 @@ func _init() -> void:
 	sala.tremor.permitido = func() -> bool: return config.tremor_camera
 	espera_tecla = EsperaTecla.new(config.definir_tecla, audio.tocar_menu)
 	legendas = FilaLegendas.new(audio.tocar_blip, audio.play_sfx, estado)
-	layout_menus = LayoutMenus.new(estado, fases, progresso)
+	layout_menus = LayoutMenus.new(estado, fases, progresso, OS.has_feature("mobile"))
 	acoes_menu = AcoesMenu.new(estado, audio, progresso, config, espera_tecla, layout_menus)
 	_saida = SaidaJogo.new(get_tree, audio.silenciar, func() -> void: get_tree().quit())
+	_foco = PausaPorFoco.new(estado, partida, _pausar_sem_foco)
 	_ligar_fluxo_dos_menus()
 	_navegacao = NavegacaoMenu.new(estado, acoes_menu, layout_menus, config, espera_tecla, audio)
 	transicao = TransicaoSalas.new(get_tree, _fade, estado)
@@ -83,18 +85,10 @@ func _ready() -> void:
 	Sfx.aquecer()
 
 
-## O jogo perdeu o foco (alt-tab) ou o celular foi para segundo plano: pausa a fase.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_saida.sair()
-	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_APPLICATION_PAUSED:
-		return
-	if not estado.in_level or estado.game_state != "playing" or estado.transitioning \
-			or partida.saindo:
-		return
-	_abrir_pausa()
-	if toque != null:
-		toque.soltar_tudo()
+	_foco.notificar(what)
 
 
 func _input(event: InputEvent) -> void:
@@ -117,6 +111,7 @@ func _physics_process(delta: float) -> void:
 		and (Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("jump")))
 	if estado.transitioning:
 		return
+	_foco.passo()
 	# CONTROLES esperando a tecla nova (ou ela acabou de chegar): o menu nao reage a ela
 	if espera_tecla.prende_o_menu(Engine.get_physics_frames(), esc):
 		_navegacao.lembrar_mouse(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
@@ -291,6 +286,12 @@ func _pausar_arvore(pausada: bool) -> void:
 func _abrir_pausa() -> void:
 	estado.pause_origin = "playing"
 	estado.abrir("pause")
+
+
+func _pausar_sem_foco() -> void:
+	_abrir_pausa()
+	if toque != null:
+		toque.soltar_tudo()
 
 
 func _ir_para_fase(id: String, titulo := "") -> void:

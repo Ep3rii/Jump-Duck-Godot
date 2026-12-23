@@ -39,6 +39,7 @@ func collect(_player: Node) -> void:
 	if not no_chao():
 		return
 	Particulas.emit(get_tree(), "brilho", position + Vector2(0, -8), 16)
+	Game.partida.chave_do_rei = true
 	Game.progresso.chave_rei = true
 	Game.progresso.salvar()
 	Game.audio.play_sfx("key")

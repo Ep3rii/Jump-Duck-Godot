@@ -11,6 +11,7 @@ extends Node2D
 ## Retangulos em px do mundo; 'alcance' testa a origem da caixa (centro da base) e 'lado' a
 ## origem do pato (centro dos pes).
 
+const AlvosAcionados := preload("res://scripts/nucleo/alvos_acionados.gd")
 const Particulas := preload("res://scripts/cenario/particulas.gd")
 
 const ESPERA := 60  # quadros parada fora do alcance antes de voltar (~1 s)
@@ -37,6 +38,10 @@ var _parada: Dictionary = {}  # caixa (Caixa) -> quadros parada fora do alcance
 
 func _ready() -> void:
 	add_to_group("guarda_caixas")
+	if Engine.is_editor_hint():
+		return
+	var ausentes: Array[NodePath] = caixas.filter(func(caminho: NodePath) -> bool: return not get_node_or_null(caminho) is Caixa)
+	AlvosAcionados.avisar_ausentes(self, ausentes, "uma Caixa")
 
 
 func _physics_process(_delta: float) -> void:

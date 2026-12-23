@@ -176,12 +176,7 @@ func carregar() -> void:
 	var penas_salvas: Variant = cfg.get_value(SECAO, "penas", {})
 	if penas_salvas is Dictionary:
 		penas = penas_salvas
-	var bichos_salvos: Variant = cfg.get_value(SECAO, "bichos", {})
-	if bichos_salvos is Dictionary:
-		# so os que ainda existem: a aguia saiu do jogo e deixaria o album com "14 DE 13"
-		for id: String in BichosAlbum.IDS:
-			if bichos_salvos.has(id):
-				bichos[id] = true
+	_ler_bichos(cfg.get_value(SECAO, "bichos", {}))
 	var saved: Variant = cfg.get_value(SECAO, "best", {})
 	if saved is Dictionary:
 		best = saved
@@ -191,6 +186,15 @@ func carregar() -> void:
 	var versao := int(cfg.get_value(SECAO, "versao", 1))
 	if versao < SAVE_VERSAO:
 		_migrar(versao)
+
+
+## So os que ainda existem: a aguia saiu do jogo e deixaria o album com "14 DE 13".
+func _ler_bichos(salvos: Variant) -> void:
+	if not salvos is Dictionary:
+		return
+	for id: String in BichosAlbum.IDS:
+		if salvos.has(id):
+			bichos[id] = true
 
 
 func salvar() -> void:

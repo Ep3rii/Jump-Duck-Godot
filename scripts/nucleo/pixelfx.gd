@@ -111,11 +111,6 @@ static func bayer4(x: int, y: int) -> float:
 	return fposmod(hx * 0.5 + hy * 0.75, 1.0) * 0.25 + fposmod(lx * 0.5 + ly * 0.75, 1.0)
 
 
-## Pixel (x, y) aceso para uma cobertura de 0..1 (dither ordenado)?
-static func aceso(x: int, y: int, cobertura: float) -> bool:
-	return cobertura > bayer4(x, y)
-
-
 ## Cor da paleta pelo indice.
 static func cor(i: int) -> Color:
 	return Color("#" + PALETA[i])
