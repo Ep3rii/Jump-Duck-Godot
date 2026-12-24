@@ -93,6 +93,19 @@ func _physics_process(_delta: float) -> void:
 	_atualizar_desenho()
 
 
+## Depois de todos os passos de fisica do quadro: em cima de uma plataforma, o pato e desenhado com a
+## mesma fracao de pixel que ela.
+func _process(_delta: float) -> void:
+	arte.sprite.position = desvio_do_desenho()
+
+
+## Contrato de PassageirosPlataforma.
+func desvio_do_desenho() -> Vector2:
+	if corpo.player_state == "dead" or corpo.swim != "none":
+		return Vector2.ZERO
+	return PassageirosPlataforma.desvio_do_apoio(get_tree(), get_mask())
+
+
 ## Sombra no chao (some quando o pato esta dentro d'agua).
 func sombra_largura() -> float:
 	return 0.0 if corpo.swim != "none" else 13.0

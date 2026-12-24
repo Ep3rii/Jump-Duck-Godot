@@ -160,6 +160,10 @@ func _emboscada_erra_quem_sai() -> void:
 	var tronco: TroncoBoiando = mundo.node("Mecanicas/Travessia2c")
 	var vizinho: TroncoBoiando = mundo.node("Mecanicas/Travessia2d")
 	Game.partida.player_lives = Game.partida.max_lives
+	# o pato vem da agua: seco antes, senao no primeiro quadro ele ainda conta como nadando e o jacare
+	# marca a agua em vez do tronco (dependia do instante do balanco)
+	mundo.reset_player((mundo.node("Itens/Checkpoint5") as Node2D).position)
+	await comandos.frames(5)
 	mundo.reset_player(Vector2(tronco.get_rect().get_center().x, NO_TRONCO_Y))
 	await _espera_estado(emboscada, "aviso")
 	mundo.reset_player(Vector2(vizinho.get_rect().get_center().x, NO_TRONCO_Y))

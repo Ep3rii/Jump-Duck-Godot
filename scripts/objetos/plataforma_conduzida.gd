@@ -11,6 +11,7 @@ var _largura := 48.0
 var _arte := ""
 var _quadros := 1
 var _quadro := 0
+var _desvio := Vector2.ZERO  # do pixel inteiro ao lugar exato
 
 
 func _init(largura: float, arte: String, meio_do_topo: Vector2, quadros := 1) -> void:
@@ -18,6 +19,7 @@ func _init(largura: float, arte: String, meio_do_topo: Vector2, quadros := 1) ->
 	_arte = arte
 	_quadros = quadros
 	position = meio_do_topo.round()
+	_desvio = meio_do_topo - position
 
 
 func _ready() -> void:
@@ -49,8 +51,15 @@ func mover_para(destino: Vector2) -> void:
 	var levados := passageiros()
 	var deslocamento := destino.round() - position
 	position += deslocamento
+	_desvio = destino - position
+	queue_redraw()
 	for passageiro in levados:
 		passageiro.carry_by(deslocamento, self)
+
+
+## Contrato de PassageirosPlataforma: a fracao que a colisao em pixel inteiro nao mostra.
+func desvio_do_desenho() -> Vector2:
+	return _desvio
 
 
 ## Desligada, a tabua passa por quem esta no caminho em vez de prender o corpo dentro dela.
@@ -77,4 +86,4 @@ func _rect_em(meio_do_topo: Vector2) -> Rect2:
 
 
 func _draw() -> void:
-	Sprites.draw_art(self, _arte, -_largura * 0.5, 0.0, _quadro, _quadros)
+	Sprites.draw_art(self, _arte, _desvio.x - _largura * 0.5, _desvio.y, _quadro, _quadros)

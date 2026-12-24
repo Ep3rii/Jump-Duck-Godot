@@ -42,6 +42,10 @@ const PASSO_AFUNDA := 5
 ## Mordido: quadros de fisica por pixel (afunda depressa) e periodo do tremor (quadros).
 const PASSO_MORDIDO := 2
 const TREMOR_QUADROS := 5
+## Fracao por quadro com que o desenho alcanca a colisao, que anda de 1 em 1 px. Mordido, quase de uma vez:
+## o tranco do jacare e de proposito.
+const ALCANCE_DO_DESENHO := 0.12
+const ALCANCE_MORDIDO := 0.6
 ## O tronco fica na frente da agua (o no Agua das fases usa z_index -480) e atras do pato.
 const Z := -475
 
@@ -64,6 +68,7 @@ const Z := -475
 		queue_redraw()
 
 var last_delta := Vector2.ZERO
+var _y_desenhado := 0.0
 ## Px afundados agora (0..afunda_px) pelo peso de quem esta em cima (so leitura).
 var afundado_px: int:
 	get:
@@ -86,6 +91,7 @@ func _ready() -> void:
 	z_index = Z
 	texture_filter = Sprites.ART_FILTER
 	_origin = position
+	_y_desenhado = position.y
 
 
 ## Som do passo do pato em cima (contrato de PassosPato).
@@ -192,6 +198,7 @@ func _physics_process(_delta: float) -> void:
 	elif riders.is_empty():
 		mexe = _balanco()
 	var y := _origin.y + _afundado + mexe
+	_alcancar_no_desenho(y)
 	if y == position.y:
 		return
 	var old := position
@@ -201,7 +208,23 @@ func _physics_process(_delta: float) -> void:
 		rider.carry_by(last_delta, self)
 
 
+func _alcancar_no_desenho(y: float) -> void:
+	if _y_desenhado == y:
+		return
+	_y_desenhado = lerpf(_y_desenhado, y, ALCANCE_MORDIDO if _mordido else ALCANCE_DO_DESENHO)
+	if absf(_y_desenhado - y) < 0.05:
+		_y_desenhado = y
+	queue_redraw()
+
+
+## Contrato de PassageirosPlataforma: a fracao que a colisao em pixel inteiro nao mostra.
+func desvio_do_desenho() -> Vector2:
+	return Vector2(0.0, _y_desenhado - position.y)
+
+
 func _draw() -> void:
+	if not Engine.is_editor_hint():
+		draw_set_transform(desvio_do_desenho())
 	if esta_partido():
 		_desenhar_partido()
 		return

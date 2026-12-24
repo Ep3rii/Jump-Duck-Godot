@@ -14,6 +14,7 @@ const LARGURA := 48.0
 const PESO_PATO := 1
 const PESO_CAIXA := 2
 const VELOCIDADE := 0.75  # px por quadro
+const QUADROS_DE_RAMPA := 12  # acelera e freia
 const ELO_PASSO := 3
 const QUADROS_ROLDANA := 16
 const PX_POR_QUADRO_DA_ROLDANA := 2.0
@@ -28,12 +29,14 @@ const PX_POR_QUADRO_DA_ROLDANA := 2.0
 @export var altura_roldanas := 96.0
 
 var _descido := 0.0  # quanto o primeiro prato desceu, de 0 a curso
+var _marcha: MarchaSuave
 var _pratos: Array[PlataformaConduzida] = []
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	_marcha = MarchaSuave.new(QUADROS_DE_RAMPA, 0.0, curso)
 	for i in 2:
 		var prato := PlataformaConduzida.new(_largura(), _arte_do_prato(), _lugar_do_prato(i, 0.0), _quadros_do_prato())
 		_pratos.append(prato)
@@ -69,11 +72,12 @@ func _lugar_do_prato(qual: int, descido: float) -> Vector2:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
-	var novo := move_toward(_descido, _alvo(), VELOCIDADE)
+	var novo := _marcha.passo(_descido, _alvo(), VELOCIDADE)
 	if novo == _descido:
 		return
 	for i in 2:
 		if not _pratos[i].livre_em(_lugar_do_prato(i, novo)):
+			_marcha.travar()
 			return
 	_descido = novo
 	for i in 2:
@@ -105,7 +109,8 @@ func _draw() -> void:
 	var quadro := posmod(int(_descido / PX_POR_QUADRO_DA_ROLDANA), QUADROS_ROLDANA)
 	for i in 2:
 		var lugar := _lugar_do_prato(i, _descido).round()
-		for y in range(int(-altura_roldanas), int(lugar.y), ELO_PASSO):
+		# um elo a mais, escondido atras do prato: ele e desenhado com a fracao de pixel e a corrente nao
+		for y in range(int(-altura_roldanas), int(lugar.y) + 2, ELO_PASSO):
 			_desenha_elo(Vector2(lugar.x, y))
 		if Engine.is_editor_hint():
 			Sprites.draw_art(self, _arte_do_prato(), lugar.x - _largura() * 0.5, lugar.y, 0, _quadros_do_prato())

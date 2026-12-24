@@ -39,7 +39,11 @@ const TILE_MEIO := 9
 const TILE_DIR := 10
 const TILE_SOZINHO := 7
 
+## De parada ate a velocidade cheia, e dela ate parar na ponta.
+const QUADROS_DE_RAMPA := 25
+
 var last_delta := Vector2.ZERO
+var _marcha: MarchaSuave
 var _origin := Vector2.ZERO
 var _t := 0.0  # 0 = inicio, 1 = fim
 var _dir := 1.0
@@ -50,6 +54,7 @@ func _ready() -> void:
 	add_to_group("solid")
 	add_to_group("plataforma")
 	_origin = position
+	_marcha = MarchaSuave.new(QUADROS_DE_RAMPA, 0.0, deslocamento.length())
 
 
 func get_rect() -> Rect2:
@@ -68,7 +73,9 @@ func _riders() -> Array:
 
 func _physics_process(_delta: float) -> void:
 	last_delta = Vector2.ZERO
-	if Engine.is_editor_hint() or Game.estado.game_state != "playing" or not ativa:
+	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
+		return
+	if not ativa and _marcha.parada():
 		return
 	if _wait > 0:
 		_wait -= 1
@@ -78,7 +85,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	var riders := _riders()
 	var old := position
-	_t = clampf(_t + _dir * velocidade / length, 0.0, 1.0)
+	var andado := _t * length
+	var alvo := andado  # desligada no meio do caminho: freia
+	if ativa:
+		alvo = length if _dir > 0.0 else 0.0
+	_t = _marcha.passo(andado, alvo, velocidade) / length
 	if _t == 0.0 or _t == 1.0:
 		_dir = -_dir
 		_wait = espera
@@ -87,8 +98,14 @@ func _physics_process(_delta: float) -> void:
 	# contar como quem esta em cima e caia atraves dela
 	position.y = roundf(position.y)
 	last_delta = position - old
+	queue_redraw()
 	for rider in riders:
 		rider.carry_by(last_delta, self)
+
+
+## Contrato de PassageirosPlataforma: a fracao que a colisao em pixel inteiro nao mostra.
+func desvio_do_desenho() -> Vector2:
+	return Vector2(0.0, _origin.y + deslocamento.y * _t - position.y)
 
 
 ## Som do passo do pato em cima (contrato de PassosPato).
@@ -124,6 +141,9 @@ func _fundo_da_fase() -> FundoFase:
 ## o bloquinho sozinho quando tem 1 tile).
 func _draw() -> void:
 	var tiles := Sprites.art(_tileset())
+	var canto := Vector2(0.0, -16.0)
+	if not Engine.is_editor_hint():
+		canto += desvio_do_desenho()
 	for i in tiles_w:
 		var idx := TILE_MEIO
 		if tiles_w == 1:
@@ -132,7 +152,7 @@ func _draw() -> void:
 			idx = TILE_ESQ
 		elif i == tiles_w - 1:
 			idx = TILE_DIR
-		draw_texture_rect_region(tiles, Rect2(i * 16.0, -16.0, 16.0, 16.0),
+		draw_texture_rect_region(tiles, Rect2(canto.x + i * 16.0, canto.y, 16.0, 16.0),
 			Rect2((idx % 4) * 16.0, (idx / 4) * 16.0, 16.0, 16.0))
 	if Engine.is_editor_hint():
 		# caminho e posicao final

@@ -38,6 +38,7 @@ var _colisao: ColisaoCaixa
 var _boia: BoiaCaixa
 var _queda: QuedaCaixa
 var _voo: VooCaixa
+var _desvio := Vector2.ZERO  # do desenho, em cima do que se move
 
 
 func _ready() -> void:
@@ -60,6 +61,25 @@ func _physics_process(_delta: float) -> void:
 			_queda.passo()
 	if position.y > Game.sala.room_height + SOBRA_ABAIXO_DA_SALA:
 		reset_to_start()
+
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	var novo := desvio_do_desenho()
+	if novo != _desvio:
+		_desvio = novo
+		queue_redraw()
+
+
+## Contrato de PassageirosPlataforma: no colo, a do pato; parada, a de quem a segura.
+func desvio_do_desenho() -> Vector2:
+	match corpo.state:
+		"carried":
+			return (corpo.carrier as Player).desvio_do_desenho() if is_instance_valid(corpo.carrier) else Vector2.ZERO
+		"idle":
+			return PassageirosPlataforma.desvio_do_apoio(get_tree(), get_mask())
+	return Vector2.ZERO
 
 
 ## Som do passo do pato em cima (contrato de PassosPato).
@@ -157,7 +177,7 @@ func reset_to_start() -> void:
 # ---------------------------------------------------------------- desenho
 func _draw() -> void:
 	var bob := _boia.deslocamento_desenho() if _boia != null else 0.0
-	Sprites.draw_frame(self, "feno" if aparencia == 1 else "caixa", Rect2(-8, -16 + bob, 16, 16))
+	Sprites.draw_frame(self, "feno" if aparencia == 1 else "caixa", Rect2(_desvio.x - 8.0, _desvio.y - 16.0 + bob, 16, 16))
 
 
 # ---------------------------------------------------------------- interno

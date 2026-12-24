@@ -196,7 +196,7 @@ func _pousar_e_teto_baixo() -> void:
 func _plataforma_movel() -> void:
 	print("-- plataforma movel")
 	var plat: Node2D = mundo.node("Mecanicas/PlataformaMovel")
-	for i in 600:  # espera a plataforma parar no inicio (esperando para ir)
+	for i in 900:  # espera a plataforma parar no inicio (esperando para ir)
 		await comandos.frames(1)
 		if plat._t == 0.0 and plat._wait > 0:
 			break

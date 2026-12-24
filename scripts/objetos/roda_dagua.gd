@@ -8,10 +8,12 @@ extends RodaRelogio
 const JORRO_FPS := 16.0
 const JORRO_LARGURA := 8.0
 const JORRO_ALTURA := 16.0
+const EMBALO := 0.03  # a agua leva meio segundo para embalar a roda, e ela para do mesmo jeito
 const BICA_ACIMA := 24.0  # px entre o topo da roda e a bica
 
 var bica_aberta := false
 var superficie := INF  # da agua do poco: o jorro acaba nela (AlcanceDaAgua)
+var _giro := 0.0  # 0 = parada, 1 = na velocidade cheia
 var _tempo := 0.0
 
 
@@ -31,8 +33,9 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _passo_do_giro() -> int:
-	return 1 if bica_aberta else 0
+func _passo_do_giro() -> float:
+	_giro = move_toward(_giro, 1.0 if bica_aberta else 0.0, EMBALO)
+	return _giro
 
 
 func _arte_da_roda() -> String:

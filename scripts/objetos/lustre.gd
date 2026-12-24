@@ -46,6 +46,7 @@ const PECAS := {"lustre": ["lustre", "lustre_elo", "pedra"], "ponte": ["balanco_
 var last_delta := Vector2.ZERO
 var _quadros := 0  # quadros de fisica desde o comeco da fase
 var _aro := Vector2.ZERO  # meio do topo do aro, relativo a origem
+var _desvio := Vector2.ZERO  # do pixel inteiro ao lugar exato
 var _quadro_arte := 0.0
 
 
@@ -58,14 +59,23 @@ func _ready() -> void:
 ## Meio do topo do aro, relativo a origem, depois de 'quadros' quadros de fisica (pixel inteiro,
 ## como a plataforma movel: com meio pixel o pe do pato entrava no aro e ele caia atraves).
 func deslocamento_do_aro(quadros: int) -> Vector2:
+	return _lugar_exato(quadros).round()
+
+
+func _lugar_exato(quadros: int) -> Vector2:
 	var angulo_max := asin(clampf(amplitude / maxf(comprimento, 1.0), -1.0, 1.0))
 	var angulo := angulo_max * sin(TAU * (float(quadros) / maxf(periodo, 1) + fase_inicial))
-	return Vector2(roundf(comprimento * sin(angulo)), roundf(comprimento * cos(angulo)))
+	return Vector2(sin(angulo), cos(angulo)) * comprimento
 
 
 func get_rect() -> Rect2:
 	var topo := global_position + _aro
 	return Rect2(topo.x - LARGURA * 0.5, topo.y, LARGURA, ALTURA_ARO)
+
+
+## Contrato de PassageirosPlataforma: a fracao que a colisao em pixel inteiro nao mostra.
+func desvio_do_desenho() -> Vector2:
+	return _desvio
 
 
 ## Som do passo do pato em cima (contrato de PassosPato).
@@ -82,6 +92,7 @@ func _physics_process(_delta: float) -> void:
 	var novo := deslocamento_do_aro(_quadros)
 	last_delta = novo - _aro
 	_aro = novo
+	_desvio = _lugar_exato(_quadros) - _aro
 	_quadro_arte = fmod(_quadro_arte + QUADRO_PASSO, QUADROS)
 	for passageiro in passageiros:
 		passageiro.carry_by(last_delta, self)
@@ -91,16 +102,17 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	if Engine.is_editor_hint():
 		_aro = deslocamento_do_aro(0)
+	var aro := _aro + _desvio
 	for lado in [-1.0, 1.0]:
-		_desenha_corrente(_aro + Vector2(lado * PONTA_DA_CORRENTE, 0.0))
+		_desenha_corrente(aro + Vector2(lado * PONTA_DA_CORRENTE, 0.0))
 	var arte: String = PECAS[aparencia][0]
 	if Sprites.has_art(arte):
-		Sprites.draw_art(self, arte, _aro.x - LARGURA * 0.5, _aro.y - TOPO_ARO, int(_quadro_arte), QUADROS)
+		Sprites.draw_art(self, arte, aro.x - LARGURA * 0.5, aro.y - TOPO_ARO, int(_quadro_arte), QUADROS)
 	else:
-		draw_rect(Rect2(_aro.x - LARGURA * 0.5, _aro.y, LARGURA, ALTURA_ARO), Color(0.35, 0.41, 0.53))
+		draw_rect(Rect2(aro.x - LARGURA * 0.5, aro.y, LARGURA, ALTURA_ARO), Color(0.35, 0.41, 0.53))
 
 
-## Elos de 4x4 da origem ate 'ponta', em pixel inteiro (sem girar a arte), alternando de frente e
+## Elos de 4x4 da origem ate 'ponta' (sem girar a arte; sem arredondar, para balancarem junto com o aro), alternando de frente e
 ## de lado como uma corrente.
 func _desenha_corrente(ponta: Vector2) -> void:
 	var arte: String = PECAS[aparencia][1]
@@ -109,5 +121,5 @@ func _desenha_corrente(ponta: Vector2) -> void:
 		return
 	var elos := int(ponta.length() / ELO_PASSO)
 	for i in elos:
-		var centro := (ponta * (float(i) / maxf(elos, 1))).round()
+		var centro := ponta * (float(i) / maxf(elos, 1))
 		Sprites.draw_art(self, arte, centro.x - ELO * 0.5, centro.y - ELO * 0.5, i % 2, 2)

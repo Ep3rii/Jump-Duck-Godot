@@ -19,6 +19,7 @@ const QUADRO_PASSO := 0.4
 const VELOCIDADE_DO_VOO := 3.0
 const VELOCIDADE_LEVANDO := 1.0
 const VELOCIDADE_DA_VOLTA := 1.5
+const QUADROS_DE_RAMPA := 12  # acelera e freia ao levar o pato
 const ESPERA_PARA_VOLTAR := 100  # quadros sem o pato: da tempo de trocar de bando no ar
 const QUADROS_ESPANTADO := 110
 const ABERTURA_DO_SUSTO := 46.0  # px que cada ave se afasta
@@ -38,6 +39,8 @@ var estado := "preso"  # preso | voando | pousado | espantado
 var _proximo_ponto := 0
 var _origem := Vector2.ZERO
 var _pouso := Vector2.ZERO
+var _marcha: MarchaSuave
+var _desvio := Vector2.ZERO  # do pixel inteiro ao lugar exato, na rota
 var _andado := 0.0  # px ao longo da rota
 var _sem_pato := 0
 var _susto := 0
@@ -50,6 +53,7 @@ func _ready() -> void:
 	add_to_group("bando")
 	_origem = position
 	_pouso = _origem if voo.is_empty() else _origem + voo[voo.size() - 1]
+	_marcha = MarchaSuave.new(QUADROS_DE_RAMPA, 0.0, rota.length())
 	visible = false
 
 
@@ -132,11 +136,20 @@ func _seguir_a_rota() -> void:
 	_sem_pato = 0 if com_pato else _sem_pato + 1
 	var antes := _andado
 	if com_pato:
-		_andado = minf(_andado + VELOCIDADE_LEVANDO, rota.length())
+		_andado = _marcha.passo(_andado, rota.length(), VELOCIDADE_LEVANDO)
 	elif _sem_pato > ESPERA_PARA_VOLTAR:
-		_andado = maxf(_andado - VELOCIDADE_DA_VOLTA, 0.0)
+		_andado = _marcha.passo(_andado, 0.0, VELOCIDADE_DA_VOLTA)
+	else:  # esperando o pato: freia onde esta
+		_andado = _marcha.passo(_andado, _andado, VELOCIDADE_LEVANDO)
 	if _andado != antes:
-		_deslocar((_pouso + rota.normalized() * _andado).round() - position)
+		var lugar := _pouso + rota.normalized() * _andado
+		_deslocar(lugar.round() - position)
+		_desvio = lugar - position
+
+
+## Contrato de PassageirosPlataforma: a fracao que a colisao em pixel inteiro nao mostra.
+func desvio_do_desenho() -> Vector2:
+	return _desvio
 
 
 func _deslocar(passo: Vector2) -> void:
@@ -152,6 +165,7 @@ func _abertura() -> float:
 
 
 func _draw() -> void:
+	draw_set_transform(_desvio)
 	var abertura := _abertura() * ABERTURA_DO_SUSTO
 	for i in quantas:
 		var do_meio := i - (quantas - 1) * 0.5

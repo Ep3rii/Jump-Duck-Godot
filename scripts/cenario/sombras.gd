@@ -75,19 +75,22 @@ func _draw() -> void:
 		if gy < 0.0:
 			continue
 		var alt := maxf(0.0, gy - p.y)
+		# a mascara e de pixel inteiro; o corpo e o chao que se move sao desenhados com a fracao
+		var fracao := PassageirosPlataforma.desvio_do_apoio(get_tree(), Rect2(p.x - 1.0, gy - 1.0, 2.0, 1.0))
+		fracao.x += n2.global_position.x - roundf(n2.global_position.x)
 		w = floorf(w * (1.0 - 0.5 * alt / ALCANCE))
-		_draw_blob(floorf(p.x + alt * DESVIO), gy, w)
+		_draw_blob(Vector2(floorf(p.x + alt * DESVIO), gy) + fracao, w)
 
 
 ## Sombra de quem esta em cima (ou acima) do chao: uma elipse achatada em degraus de 1 px na
 ## superficie (as pontas da linha de cima recuam 1 px nas sombras largas).
-func _draw_blob(cx: float, gy: float, w: float) -> void:
+func _draw_blob(meio: Vector2, w: float) -> void:
 	if w < 3.0:
 		return
-	var x := cx - floorf(w * 0.5)
+	var x := meio.x - floorf(w * 0.5)
 	var ponta := 1.0 if w >= 8.0 else 0.0
-	draw_rect(Rect2(x + ponta, gy + 1.0, w - 2.0 * ponta, 1.0), COR)
-	draw_rect(Rect2(x + 1.0 + ponta, gy + 2.0, w - 2.0 - 2.0 * ponta, 1.0), COR)
+	draw_rect(Rect2(x + ponta, meio.y + 1.0, w - 2.0 * ponta, 1.0), COR)
+	draw_rect(Rect2(x + 1.0 + ponta, meio.y + 2.0, w - 2.0 - 2.0 * ponta, 1.0), COR)
 
 
 ## Faixa de sombra do cenario deitada no chao (so onde ha chao embaixo), afinando na ponta.

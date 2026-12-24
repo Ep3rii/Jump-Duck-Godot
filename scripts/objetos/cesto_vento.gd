@@ -11,6 +11,7 @@ const Sprites := preload("res://scripts/nucleo/sprites.gd")
 
 const LARGURA := 40.0
 const ALTURA := 6.0  # espessura solida: o pato pisa na borda trancada
+const QUADROS_DE_RAMPA := 10  # curta: ele tem de chegar a ponta dentro de uma rajada
 const ELO := 4.0
 const FOLGA_DE_PE := 2.0  # px entre o pe do pato e o topo para ele contar como dentro do cesto
 
@@ -23,6 +24,7 @@ const FOLGA_DE_PE := 2.0  # px entre o pe do pato e o topo para ele contar como 
 @export var vento_direita: NodePath
 @export var vento_esquerda: NodePath
 
+var _marcha: MarchaSuave
 var _descanso := Vector2.ZERO
 var _andado := 0.0  # px desde o descanso, com sinal
 var _quadro := 0.0
@@ -30,6 +32,7 @@ var _quadro := 0.0
 
 func _ready() -> void:
 	_descanso = position
+	_marcha = MarchaSuave.new(QUADROS_DE_RAMPA, 0.0, curso)
 	if Engine.is_editor_hint():
 		return
 	add_to_group("solid")
@@ -65,14 +68,26 @@ func _sopra(caminho: NodePath) -> bool:
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or Game.estado.game_state != "playing":
 		return
-	var passo := velocidade * sopro() * (-1.0 if cabo_de_volta else 1.0)
 	var antes := _andado
-	_andado = clampf(_andado + passo, minf(curso, 0.0), maxf(curso, 0.0))
+	_andado = _marcha.passo(_andado, _alvo(), velocidade)
 	if _andado == antes:
 		return
 	_quadro = fposmod(_andado * 0.25, 16.0)
 	_desliza(roundf(_descanso.x + _andado) - position.x)
 	queue_redraw()
+
+
+## A ponta para onde a rajada leva; na calmaria, freia onde esta.
+func _alvo() -> float:
+	var lado := sopro() * (-1 if cabo_de_volta else 1)
+	if lado == 0:
+		return _andado
+	return maxf(curso, 0.0) if lado > 0 else minf(curso, 0.0)
+
+
+## Contrato de PassageirosPlataforma: a fracao que a colisao em pixel inteiro nao mostra.
+func desvio_do_desenho() -> Vector2:
+	return Vector2(_descanso.x + _andado - position.x, 0.0)
 
 
 func _desliza(dx: float) -> void:
@@ -83,12 +98,13 @@ func _desliza(dx: float) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2.ZERO if Engine.is_editor_hint() else desvio_do_desenho())
 	for lado in [-1.0, 1.0]:
 		_desenha_corda(Vector2(lado * (LARGURA * 0.5 - 3.0), 0.0))
 	Sprites.draw_art(self, "cesto_vento", -LARGURA * 0.5, -2.0, int(_quadro), 16)
 
 
-## Corda do canto do cesto ate o gancho no cabo, em pixel inteiro.
+## Corda do canto do cesto ate o gancho no cabo. Os elos sao arredondados em relacao ao cesto: a corda anda junto com ele.
 func _desenha_corda(canto: Vector2) -> void:
 	var gancho := Vector2(0.0, -altura_do_cabo)
 	var elos := int(canto.distance_to(gancho) / ELO)

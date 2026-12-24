@@ -22,7 +22,7 @@ const RAIO_GRANDE := 60.0  # daqui para cima usa a roda grande
 ## 1 = sentido do relogio (sobe pela esquerda); -1 = ao contrario.
 @export_enum("horario:1", "anti-horario:-1") var sentido := 1
 
-var _quadros := 0
+var _quadros := 0.0
 var _tabuas: Array[PlataformaConduzida] = []
 
 
@@ -41,11 +41,15 @@ func estrado(qual: int) -> PlataformaConduzida:
 
 ## Lugar do estrado, relativo ao centro, daqui a 'adiante' quadros.
 func lugar_do_estrado(qual: int, adiante: int) -> Vector2:
-	return (Vector2.from_angle(_angulo(adiante) + TAU * qual / estrados) * raio).round()
+	return _lugar_exato(qual, adiante).round()
+
+
+func _lugar_exato(qual: int, adiante: int) -> Vector2:
+	return Vector2.from_angle(_angulo(adiante) + TAU * qual / estrados) * raio
 
 
 func _angulo(adiante: int) -> float:
-	return TAU * sentido * float(_quadros + adiante) / maxi(periodo, 1)
+	return TAU * sentido * (_quadros + adiante) / maxi(periodo, 1)
 
 
 func _physics_process(_delta: float) -> void:
@@ -54,15 +58,15 @@ func _physics_process(_delta: float) -> void:
 	_quadros += _passo_do_giro()
 	var pato := get_tree().get_first_node_in_group("player") as Player
 	for i in _tabuas.size():
-		var destino := lugar_do_estrado(i, 0)
+		var destino := _lugar_exato(i, 0)
 		_tabuas[i].deixar_solida(_por_cima(pato, _tabuas[i]) and _tabuas[i].livre_em(destino))
 		_tabuas[i].mover_para(destino)
 	queue_redraw()
 
 
 ## Quanto a roda anda neste quadro (a roda d'agua para sem a bica).
-func _passo_do_giro() -> int:
-	return 1
+func _passo_do_giro() -> float:
+	return 1.0
 
 
 func _arte_da_roda() -> String:
