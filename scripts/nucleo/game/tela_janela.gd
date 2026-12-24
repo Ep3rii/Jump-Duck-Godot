@@ -8,8 +8,8 @@ extends RefCounted
 ## (Window.CONTENT_SCALE_STRETCH_INTEGER): 3x com faixas pretas em 1280x720, 5x em 1920x1080,
 ## 6x com faixas em 2560x1440, 10x em 4K. No HUD, nos menus e nas cutscenes cada pixel da arte tem
 ## sempre o mesmo numero de pixels da tela. Nas fases a camera ainda multiplica por 0,8 (camera.gd,
-## pedido do dono): la o pixel so sai inteiro com fator multiplo de 5 (1080p e 4K); nos outros, uns
-## saem 1 px maiores que os outros.
+## pedido do dono): la o pixel so sai inteiro com fator multiplo de 5 (1080p e 4K); nos outros a fase e
+## desenhada maior e reduzida com media (MundoNitido).
 const TELA := Vector2i(384, 216)
 ## Os menus foram desenhados numa grade de 320x180: ficam centrados na tela de 384x216.
 const UI_DESIGN := Vector2(320, 180)

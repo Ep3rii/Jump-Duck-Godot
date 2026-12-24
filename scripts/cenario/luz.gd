@@ -65,6 +65,7 @@ var _ativas: Array = []
 
 func _ready() -> void:
 	add_to_group("pelicula_luz")
+	add_to_group(MundoNitido.GRUPO_CAMADA_DO_MUNDO)
 	layer = 5  # acima do mundo (0), abaixo do HUD (10)
 	_rect = ColorRect.new()
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)

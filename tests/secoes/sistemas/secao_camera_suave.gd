@@ -25,6 +25,7 @@ func _init(contexto: ContextoTeste) -> void:
 
 func rodar() -> void:
 	_pixel_inteiro_da_tela()
+	_mundo_nitido()
 	_acelera_e_freia()
 	_faixa_de_transicao()
 	Game.play_level(FASE)
@@ -33,6 +34,7 @@ func rodar() -> void:
 	Game.partida.debug_invincible = true
 	await _andar_virar_pular_e_olhar()
 	await _corta_quando_reaparece_longe()
+	await _liga_e_desliga_com_a_janela()
 	Game.partida.debug_invincible = false
 	Game.go_to_menu()
 	await mundo.wait_room("menu")
@@ -51,6 +53,24 @@ func _pixel_inteiro_da_tela() -> void:
 	verifica.check(certos, "em qualquer janela ela para num pixel inteiro da tela")
 	verifica.check(GradeDaTela.encaixar(Vector2(101.0, 50.0), 2.4, Vector2(101.0, 50.0)) == Vector2(101.0, 50.0),
 		"e nao passa da borda da arena nem da sala")
+
+
+func _mundo_nitido() -> void:
+	print("-- camera: a fase nao flica em janela de tamanho quebrado")
+	verifica.check(MundoNitido.px_do_desenho(4.0) == 4.0 and MundoNitido.px_do_desenho(8.0) == 8.0,
+		"em 1080p e 4K a fase e desenhada direto na janela")
+	var inteiros := true
+	for fator in range(1, 11):  # a tela do jogo cresce por fatores inteiros, e a camera multiplica por 0,8
+		var na_janela := fator * 0.8
+		var desenho := MundoNitido.px_do_desenho(na_janela)
+		inteiros = inteiros and desenho == roundf(desenho) and desenho >= na_janela and desenho < na_janela + 2.0
+	verifica.check(inteiros, "nas outras cada pixel do mundo ocupa um numero inteiro de pixels do desenho")
+	var maior_erro := 0.0
+	for i in 200:
+		var exato := Vector2(100.0 + i * 0.037, 50.0 + i * 0.011)
+		var canto := GradeDaTela.encaixar(exato, 4.0, Vector2.ZERO)
+		maior_erro = maxf(maior_erro, (canto + MundoNitido.sobra_do_encaixe(canto, exato, 4.0) - exato).length())
+	verifica.check(maior_erro < 0.002, "e a camera anda sem degraus: a sobra do encaixe volta (%s px)" % maior_erro)
 
 
 func _acelera_e_freia() -> void:
@@ -141,3 +161,24 @@ func _corta_quando_reaparece_longe() -> void:
 	var parada := Game.sala.cam_pos
 	await comandos.frames(20)
 	verifica.check(parada.distance_to(Game.sala.cam_pos) < 3.0, "e nao varre a fase ate la")
+
+
+func _liga_e_desliga_com_a_janela() -> void:
+	print("-- camera: a imagem a parte acompanha a janela")
+	var nitido: MundoNitido = arvore.root.get_camera_2d()._nitido
+	var pelicula: PeliculaLuz = arvore.get_first_node_in_group("pelicula_luz")
+	var tamanho := arvore.root.size
+	arvore.root.size = Vector2i(1280, 720)
+	await comandos.frames(2)
+	verifica.check(nitido.ligado() and nitido.px_por_mundo() == 4.0 and pelicula.custom_viewport != arvore.root and pelicula.custom_viewport != null,
+		"em 1280x720 liga, e a pelicula de luz vai junto")
+	var seguem_a_camera := arvore.root.find_children("*", "CanvasLayer", true, false).filter(
+		func(camada: CanvasLayer) -> bool: return camada.follow_viewport_enabled)
+	verifica.check(not seguem_a_camera.is_empty() and seguem_a_camera.all(
+		func(camada: CanvasLayer) -> bool: return camada.custom_viewport == pelicula.custom_viewport),
+		"e o balao das placas tambem: na janela ele sumiria com o mundo")
+	arvore.root.size = Vector2i(1920, 1080)
+	await comandos.frames(2)
+	verifica.check(not nitido.ligado() and pelicula.custom_viewport == arvore.root, "em 1920x1080 desliga")
+	arvore.root.size = tamanho
+	await comandos.frames(2)

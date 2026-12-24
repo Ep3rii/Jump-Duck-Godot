@@ -79,6 +79,7 @@ func _ready() -> void:
 		cl.name = "CamadaBalao"
 		cl.layer = CAMADA_BALAO
 		cl.follow_viewport_enabled = true
+		cl.add_to_group(MundoNitido.GRUPO_CAMADA_DO_MUNDO)
 		add_child(cl, false, Node.INTERNAL_MODE_FRONT)
 		_balao = Node2D.new()
 		_balao.name = "Balao"

@@ -22,7 +22,7 @@ extends Camera2D
 ## A tela do jogo tem 384x216 pixels (TelaJanela.TELA), ampliada por fatores inteiros. Pedido
 ## 2026-12-13: nas fases a camera fica 0,25 mais longe (ZOOM 0,8: mostra 480x270 do mundo). O modo
 ## de escala e "canvas_items" (desenha na resolucao da janela), entao em 1080p cada pixel do jogo
-## continua um quadrado inteiro (5 x 0,8 = 4x); fora de 1080p e 4K, nao (ver TelaJanela.TELA). Menus e cutscenes nao usam esta camera. A posicao
+## continua um quadrado inteiro (5 x 0,8 = 4x); fora de 1080p e 4K, MundoNitido cuida disso. Menus e cutscenes nao usam esta camera. A posicao
 ## fica em pixels inteiros da TELA (GradeDaTela), e o encaixe do Godot na grade de 384x216 fica desligado
 ## enquanto ela existe: com o zoom de 0,8 as duas grades nao batem e a rolagem saia aos trancos.
 
@@ -48,6 +48,7 @@ const CORTE := 64.0
 const PASSO_DO_OLHAR := 4.0
 
 var _snapped := false
+var _nitido := MundoNitido.new(Vector2i(BASE), ZOOM)
 var _seguidor := SeguidorSuave.new(RITMO_NO_CENTRO, RITMO_NA_BORDA, FAIXA, AMORTECE)
 var _cur := Vector2.ZERO
 var _pato_antes := Vector2.ZERO
@@ -79,6 +80,8 @@ func _ready() -> void:
 	process_physics_priority = 1  # depois do pato e do que o carrega: a posicao deste quadro
 	get_viewport().snap_2d_transforms_to_pixel = false
 	make_current()
+	add_child(_nitido)
+	_nitido.conferir()
 	_update_camera()
 
 
@@ -171,13 +174,15 @@ static func preso(pos: Vector2, lim: Rect2, view: Vector2) -> Vector2:
 func _alvo_livre(player: Player, view: Vector2) -> Vector2:
 	# entrada andando (CaminhadaPato, estado "chegando"): a camera ja fica no ponto inicial e o pato entra
 	# pela borda; no fim da fase ela so segue ate o limite da sala e o pato sai da tela
-	var px: float = player.position.x
+	# onde ele e desenhado: na plataforma, a posicao inteira (1, 0, 1, 0 px) faria a camera tremer
+	var pato := player.position + player.desvio_do_desenho()
+	var px: float = pato.x
 	var fixa := player.caminhada.camera_x_fixa
 	if not is_nan(fixa):
 		px = fixa
 	var t := Vector2(
 		(px + OFF_X) - view.x / 2.0,
-		(player.position.y + Game.sala.camera_offset_y + _olhar) - view.y / 2.0)
+		(pato.y + Game.sala.camera_offset_y + _olhar) - view.y / 2.0)
 	t.x = _fit(t.x, 0.0, Game.sala.room_width, view.x)
 	# sala mais baixa que a view: encosta embaixo (o que sobra aparece acima do teto)
 	t.y = _fit(t.y, 0.0, Game.sala.room_height, view.y, true)
@@ -203,13 +208,10 @@ func _update_camera() -> void:
 		mostra = mostra.lerp(_alvo_mostrado(view, lim, com_limite), w)
 	_ultimo_mostra = mostra
 	var minimo := lim.position if com_limite else Vector2.ZERO
-	position = _com_tremor(GradeDaTela.encaixar(mostra, _px_por_mundo(), minimo), view)
+	var encaixada := GradeDaTela.encaixar(mostra, _nitido.px_por_mundo(), minimo)
+	position = _com_tremor(encaixada, view)
 	Game.sala.cam_pos = position
-
-
-## Pixels da tela em cada pixel do mundo (4 em 1080p).
-func _px_por_mundo() -> float:
-	return get_viewport().get_final_transform().get_scale().x * ZOOM
+	_nitido.enquadrar(position, position + mostra - encaixada)
 
 
 ## Soma o tremor das pancadas, sem nunca mostrar o que ha fora da sala.
