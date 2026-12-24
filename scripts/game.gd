@@ -176,11 +176,13 @@ func continuar_do_checkpoint() -> void:
 
 
 ## Recomeca a fase atual (pausa, "jogar novamente", F3).
-## Vidas cheias se tinham acabado; um resultado ja registrado desta fase e descartado.
+## A fase volta inteira do comeco, com os coracoes cheios (decisao do dono de 2026-12-24: com 1 coracao
+## valia mais sair pelo mapa e entrar de novo); um resultado ja registrado dela e descartado.
 func restart_level() -> void:
 	if estado.current_level_name.is_empty() or not transicao.aceita(estado.current_level_name):
 		return
 	partida.descartar_resultado_de(estado.current_level_name)
+	partida.encher_vidas()
 	_ir_para_fase(estado.current_level_name)
 
 

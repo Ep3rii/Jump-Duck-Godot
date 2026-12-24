@@ -31,7 +31,7 @@ uniform float dither = 0.14;
 
 void fragment() {
 	// ponto do mundo, preso a grade da arte (1 pixel do jogo)
-	vec2 p = floor(cam + floor(UV * vista)) + 0.5;
+	vec2 p = floor(cam + UV * vista) + 0.5;
 	// deslocamento do quadriculado neste pixel do mundo (+-metade de 'dither')
 	float bz = (bayer4(p) - 0.47) * dither;
 	// cada luz devolve a clareira a cor da propria arte, com so um leve tom da luz (a pedra

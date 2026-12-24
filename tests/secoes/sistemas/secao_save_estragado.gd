@@ -20,6 +20,8 @@ func rodar() -> void:
 	_volta_do_bak("arquivo de 0 byte", PackedByteArray())
 	_volta_do_bak("arquivo so com zeros", zerado)
 	_volta_do_bak("arquivo com erro de sintaxe", "[progress]\nunlocked=[".to_utf8_buffer())
+	_cortado_em_qualquer_byte()
+	_save_antigo_sem_marca()
 	_provisorio_ruim_sem_o_final()
 	_sem_copia_nenhuma()
 	_save_apagado_nao_volta()
@@ -35,6 +37,33 @@ func _volta_do_bak(caso: String, conteudo: PackedByteArray) -> void:
 	progresso.salvar()
 	verifica.check(_fases_em(CAMINHO) == FASES_NO_BAK and _fases_em(CAMINHO + ".bak") == FASES_NO_BAK,
 		"%s: gravar de novo nao estraga a copia" % caso)
+
+
+## O fim que faltou pode sumir ou virar zeros; o arquivo so vale inteiro (o ultimo byte e a quebra de linha).
+func _cortado_em_qualquer_byte() -> void:
+	_limpa()
+	var completo := ProgressoSalvo.new(ListaFases.new())
+	completo.save_path = CAMINHO
+	completo.unlocked_count = FASES_NO_BAK - 1  # diferente do .bak: a leitura parcial nao se disfarca
+	completo.salvar()
+	var bytes := FileAccess.get_file_as_bytes(CAMINHO)
+	var perdidos: Array[int] = []
+	for corte in bytes.size() - 1:
+		var zerado := bytes.slice(0, corte)
+		zerado.resize(bytes.size())
+		for estragado: PackedByteArray in [bytes.slice(0, corte), zerado]:
+			_limpa()
+			_grava_bom(CAMINHO + ".bak")
+			_escreve(CAMINHO, estragado)
+			if _progresso_lido().unlocked_count != FASES_NO_BAK:
+				perdidos.append(corte)
+	verifica.check(perdidos.is_empty(), "cortado em qualquer dos %d bytes: volta o .bak (perdeu em %s)" % [bytes.size(), perdidos])
+
+
+func _save_antigo_sem_marca() -> void:
+	_limpa()
+	_grava_bom(CAMINHO)
+	verifica.check(_progresso_lido().unlocked_count == FASES_NO_BAK, "save de antes das marcas continua valendo")
 
 
 ## A troca parou no meio com o .tmp ilegivel: o final ja tinha saido do lugar, resta o .bak.

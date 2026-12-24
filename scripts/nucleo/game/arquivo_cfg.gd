@@ -2,14 +2,21 @@ class_name ArquivoCfg
 extends RefCounted
 ## Leitura e gravacao seguras de ConfigFile (save do progresso e configuracoes).
 ## Grava num .tmp e so depois troca pelo arquivo final, guardando o antigo em .bak: um jogo
-## fechado no meio da gravacao nunca deixa o jogador sem save.
+## fechado no meio da gravacao nunca deixa o jogador sem save. Cada arquivo comeca e
+## termina com uma marca: com a do comeco e sem a do fim, ele foi cortado no meio. Os de antes de
+## 2026-12-24 nao tem nenhuma das duas e continuam valendo.
+
+
+const SECAO_COMECO := "comeco_do_arquivo"
+const SECAO_FIM := "fim_do_arquivo"
+const CHAVE_DA_MARCA := "marca"
 
 
 ## Grava sem risco de perder o arquivo: primeiro em <caminho>.tmp e, se deu certo, troca pelo
 ## arquivo final (o antigo fica copiado em <caminho>.bak).
 static func gravar(cfg: ConfigFile, path: String) -> void:
 	var provisorio := path + ".tmp"
-	var err := cfg.save(provisorio)
+	var err := _com_marcas(cfg).save(provisorio)
 	if err != OK:
 		Registro.aviso("cfg_nao_gravado", {"arquivo": path, "erro": err, "esperado": OK})
 		return
@@ -46,7 +53,19 @@ static func _ler(cfg: ConfigFile, path: String) -> int:
 	var err := cfg.load(path)
 	if err != OK:
 		return err
-	return ERR_FILE_CORRUPT if cfg.get_sections().is_empty() else OK
+	var cortado := cfg.has_section_key(SECAO_COMECO, CHAVE_DA_MARCA) and not cfg.has_section_key(SECAO_FIM, CHAVE_DA_MARCA)
+	return ERR_FILE_CORRUPT if cortado or cfg.get_sections().is_empty() else OK
+
+
+## Copia com as marcas nas pontas: o ConfigFile grava as secoes na ordem em que foram criadas.
+static func _com_marcas(cfg: ConfigFile) -> ConfigFile:
+	var marcado := ConfigFile.new()
+	marcado.set_value(SECAO_COMECO, CHAVE_DA_MARCA, true)
+	for secao: String in cfg.get_sections():
+		for chave: String in cfg.get_section_keys(secao):
+			marcado.set_value(secao, chave, cfg.get_value(secao, chave))
+	marcado.set_value(SECAO_FIM, CHAVE_DA_MARCA, true)
+	return marcado
 
 
 ## No Windows o rename por cima de um arquivo existente pode falhar: guarda e remove antes

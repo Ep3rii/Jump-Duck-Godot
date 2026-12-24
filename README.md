@@ -62,7 +62,7 @@ No celular aparecem controles de toque (direcional, A = pular, B = pegar, pausa 
 - Sem corações: FIM DE JOGO, e TENTAR DE NOVO devolve as vidas cheias e o pato reaparece no **último
   checkpoint** (ou no começo, sem checkpoint), sem recarregar a fase: o relógio e as flores pegas
   continuam. RECOMEÇAR (na pausa) volta a fase do
-  começo, com flores, chaves, checkpoint e relógio zerados, mas mantém os corações que restam.
+  começo, com flores, chaves, checkpoint e relógio zerados e os corações cheios.
 - Recorde e estrelas de cada fase, as fases liberadas, se o jogo já foi zerado e a chave
   dourada do Rei ficam em `user://jump_duck_save.cfg`. Menu principal: JOGAR
   (abre o mapa da aventura, com as flores, a pena, o tempo e as estrelas de cada fase), OPÇÕES e

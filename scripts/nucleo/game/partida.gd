@@ -75,7 +75,7 @@ func penas_pegas() -> int:
 
 ## Partida nova: vidas cheias, sem pontos nem historico.
 func reiniciar() -> void:
-	player_lives = max_lives
+	encher_vidas()
 	invulnerability_remaining = 0
 	current_collectibles = 0
 	total_score = 0
@@ -97,10 +97,14 @@ func zerar_fase() -> void:
 	coletas.zerar()
 
 
+func encher_vidas() -> void:
+	player_lives = max_lives
+
+
 ## Recomecar ou seguir para a proxima fase: vidas cheias se tinham acabado.
 func voltar_a_jogar() -> void:
 	if player_lives <= 0:
-		player_lives = max_lives
+		encher_vidas()
 	invulnerability_remaining = 0
 
 

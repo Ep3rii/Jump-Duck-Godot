@@ -1,0 +1,112 @@
+class_name SecaoCameraSuave
+extends RefCounted
+## Rolagem suave (pedido do dono de 2026-12-24): a camera acelera e freia em vez de dar trancos, anda em
+## pixels inteiros da tela e corta quando o pato reaparece longe.
+
+const FASE := 1
+## Maior mudanca de velocidade da camera entre dois quadros (px do mundo). Antes: ate 1,6 em X.
+const TRANCO_MAX := 0.8
+
+var arvore: SceneTree
+var verifica: VerificacaoTeste
+var comandos: ComandosTeste
+var mundo: MundoTeste
+
+var _velocidade := Vector2.ZERO
+var _tranco := Vector2.ZERO
+
+
+func _init(contexto: ContextoTeste) -> void:
+	arvore = contexto.arvore
+	verifica = contexto.verifica
+	comandos = contexto.comandos
+	mundo = contexto.mundo
+
+
+func rodar() -> void:
+	_pixel_inteiro_da_tela()
+	_acelera_e_freia()
+	Game.play_level(FASE)
+	await mundo.wait_level()
+	mundo.parar_inimigos()
+	Game.partida.debug_invincible = true
+	await _andar_virar_pular_e_olhar()
+	await _corta_quando_reaparece_longe()
+	Game.partida.debug_invincible = false
+	Game.go_to_menu()
+	await mundo.wait_room("menu")
+	verifica.check(arvore.root.snap_2d_transforms_to_pixel, "fora das fases o encaixe do Godot volta")
+
+
+func _pixel_inteiro_da_tela() -> void:
+	print("-- camera: encaixe nos pixels da tela")
+	var certos := true
+	for escala: float in [2.4, 3.2, 4.0, 4.8]:  # 720p, 900p, 1080p e 1440p com o zoom de 0,8
+		for i in 200:
+			var pos := Vector2(1000.0 + i * 0.37, 300.0 + i * 0.11)
+			var preso := GradeDaTela.encaixar(pos, escala, Vector2.ZERO)
+			var na_tela := preso * escala
+			certos = certos and (na_tela - na_tela.round()).length() < 0.01 and pos.x - preso.x < 1.0 / escala + 0.01
+	verifica.check(certos, "em qualquer janela ela para num pixel inteiro da tela")
+	verifica.check(GradeDaTela.encaixar(Vector2(101.0, 50.0), 2.4, Vector2(101.0, 50.0)) == Vector2(101.0, 50.0),
+		"e nao passa da borda da arena nem da sala")
+
+
+func _acelera_e_freia() -> void:
+	print("-- camera: acelera e freia")
+	var seguidor := SeguidorSuave.new(Vector2(0.3, 0.2))
+	seguidor.pular_para(Vector2(100, 100))
+	var passos: Array[float] = []
+	for i in 60:
+		var antes := seguidor.posicao().x
+		seguidor.seguir(Vector2(140, 100))
+		passos.append(seguidor.posicao().x - antes)
+	verifica.check(passos[0] < passos[1] and passos[-1] < 0.01 and passos.min() >= 0.0 and absf(seguidor.posicao().x - 140.0) < 0.1,
+		"sai devagar, chega devagar e nao passa do alvo")
+
+
+func _andar_virar_pular_e_olhar() -> void:
+	print("-- camera: andando, virando, pulando e olhando")
+	mundo.reset_player((arvore.get_nodes_in_group("checkpoint")[1] as Node2D).position)
+	await comandos.frames(60)
+	_tranco = Vector2.ZERO
+	_velocidade = Vector2.ZERO
+	comandos.key_event(KEY_RIGHT, true)
+	await _medir(40)
+	comandos.key_event(KEY_SPACE, true)
+	await _medir(12)
+	comandos.key_event(KEY_SPACE, false)
+	await _medir(30)
+	comandos.key_event(KEY_RIGHT, false)
+	comandos.key_event(KEY_LEFT, true)
+	await _medir(30)
+	comandos.key_event(KEY_LEFT, false)
+	await _medir(40)
+	comandos.key_event(KEY_DOWN, true)
+	await _medir(60)
+	comandos.key_event(KEY_DOWN, false)
+	await _medir(40)
+	verifica.check(_tranco.x <= TRANCO_MAX and _tranco.y <= TRANCO_MAX, "nenhum tranco (maior mudanca de passo: %s px)" % _tranco)
+
+
+func _medir(quadros: int) -> void:
+	# antes do encaixe: sem janela a tela tem 1 px por pixel, e o arredondamento esconderia o movimento
+	var camera := arvore.root.get_camera_2d()
+	for i in quadros:
+		var antes: Vector2 = camera._ultimo_mostra
+		await comandos.frames(1)
+		var agora: Vector2 = camera._ultimo_mostra - antes
+		_tranco = _tranco.max((agora - _velocidade).abs())
+		_velocidade = agora
+
+
+func _corta_quando_reaparece_longe() -> void:
+	print("-- camera: corta quando o pato reaparece longe")
+	var longe: Node2D = arvore.get_nodes_in_group("checkpoint")[-1]
+	mundo.reset_player(longe.position)
+	await comandos.frames(2)
+	var meio := Game.sala.cam_pos + Game.sala.view_size * 0.5
+	verifica.check(absf(meio.x - mundo.player().position.x) < 12.0, "em 2 quadros ja mostra o pato (%.0f px)" % absf(meio.x - mundo.player().position.x))
+	var parada := Game.sala.cam_pos
+	await comandos.frames(20)
+	verifica.check(parada.distance_to(Game.sala.cam_pos) < 3.0, "e nao varre a fase ate la")

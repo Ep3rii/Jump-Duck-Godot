@@ -180,8 +180,10 @@ func _pena_na_fase() -> void:
 	verifica.check(Game.legendas.atual().get("nome", "?") == "", "o aviso do chapeu nao vira fala de personagem")
 	verifica.check(mundo.player().arte.sprite.has_node("Chapeu"), "a ultima pena veste o chapeu na hora, sem esperar a proxima fase")
 	verifica.check(not Game.progresso.registrar_pena("fase1") and Game.progresso.penas.size() == 10, "registrar a mesma pena de novo nao conta")
+	Game.partida.player_lives = 1
 	Game.restart_level()
 	await mundo.wait_level()
+	verifica.check(Game.partida.player_lives == Game.partida.max_lives, "RECOMEÇAR enche os coracoes")
 	verifica.check(not Game.ui.faixa_pena.na_tela() and Game.progresso.tem_pena("fase1") and Game.partida.penas_pegas() == 0,
 		"recomecar a fase tira a faixa, volta a conta da fase a 0 e guarda a pena no save")
 	await comandos.frames(3)

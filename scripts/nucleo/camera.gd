@@ -1,11 +1,11 @@
 extends Camera2D
-## obj_camera: segue o jogador com suavizacao (lerp 0.8 em X, 0.1 em Y), limitado a sala.
+## obj_camera: segue o jogador com suavizacao (SeguidorSuave), limitado a sala.
 ## A altura do enquadramento vem de Level.camera_offset_y (Game.sala.camera_offset_y).
 ## Limite temporario: Game.sala.camera_limit (Rect2 em pixels do mundo; a arena do chefe,
 ## arena_chefe.gd, poe ali o retangulo dela) prende a camera nesse retangulo, em X e em Y: a
 ## posicao seguida e presa todo quadro (nao so o alvo). Quando o limite liga, a camera nao pula:
 ## desliza ate o enquadramento preso em Game.sala.camera_fechar_quadros quadros (ou FECHAR_QUADROS),
-## em pixels inteiros, e a parte de fora do retangulo que aparece so diminui (nunca mostra mais
+## e a parte de fora do retangulo que aparece so diminui (nunca mostra mais
 ## do que ja mostrava); depois disso nada fora dele aparece. Se o retangulo for menor que a
 ## view, ela centraliza em X e encosta embaixo em Y (a arena cobre o que sobrar). Quando o
 ## limite volta a ficar vazio, a camera tambem nao pula:
@@ -23,7 +23,8 @@ extends Camera2D
 ## 2026-12-13: nas fases a camera fica 0,25 mais longe (ZOOM 0,8: mostra 480x270 do mundo). O modo
 ## de escala e "canvas_items" (desenha na resolucao da janela), entao em 1080p cada pixel do jogo
 ## continua um quadrado inteiro (5 x 0,8 = 4x); fora de 1080p e 4K, nao (ver TelaJanela.TELA). Menus e cutscenes nao usam esta camera. A posicao
-## fica em pixels inteiros para a arte nao tremer.
+## fica em pixels inteiros da TELA (GradeDaTela), e o encaixe do Godot na grade de 384x216 fica desligado
+## enquanto ela existe: com o zoom de 0,8 as duas grades nao batem e a rolagem saia aos trancos.
 
 const ZOOM := 0.8
 const BASE := Vector2(384, 216)
@@ -34,13 +35,22 @@ const SOLTAR_QUADROS := 45
 const FECHAR_QUADROS := 30
 ## Quadros que um "mostrar" fica parado no ponto, no maximo, se ninguem soltar.
 const MOSTRAR_MAX := 900
-
+## Fracao por quadro do SeguidorSuave: em X ela fica ~9 px atras do pato andando; em Y, mais solta, o
+## pulo nao balanca a tela.
+const SEGUIR := Vector2(0.3, 0.2)
+## O pato nunca anda tanto num quadro: ele reapareceu ou foi levado para longe, e a camera corta.
+const CORTE := 64.0
+## Px por quadro com que o pedido de olhar (tudo ou nada, OlharPato) entra no alvo.
+const PASSO_DO_OLHAR := 4.0
 
 var _snapped := false
+var _seguidor := SeguidorSuave.new(SEGUIR)
 var _cur := Vector2.ZERO
+var _pato_antes := Vector2.ZERO
+var _olhar := 0.0  # quanto do olhar para cima ou para baixo ja entrou no alvo
 var _tinha_limite := false
 var _soltar_de := Vector2.ZERO  # enquadramento no momento em que o limite foi solto
-var _ultimo_mostra := Vector2.ZERO  # enquadramento exibido no quadro anterior (antes do floor)
+var _ultimo_mostra := Vector2.ZERO  # enquadramento exibido no quadro anterior (antes do encaixe na tela)
 var _soltar_t := 0
 var _soltar_n := 0
 var _fechar_off := Vector2.ZERO  # quanto a view estava fora do limite quando ele ligou
@@ -62,8 +72,14 @@ func _ready() -> void:
 	anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	zoom = Vector2(ZOOM, ZOOM)
 	Game.sala.view_size = view_size()
+	process_physics_priority = 1  # depois do pato e do que o carrega: a posicao deste quadro
+	get_viewport().snap_2d_transforms_to_pixel = false
 	make_current()
 	_update_camera()
+
+
+func _exit_tree() -> void:
+	get_viewport().snap_2d_transforms_to_pixel = true
 
 
 func _physics_process(_delta: float) -> void:
@@ -157,7 +173,7 @@ func _alvo_livre(player: Player, view: Vector2) -> Vector2:
 		px = fixa
 	var t := Vector2(
 		(px + OFF_X) - view.x / 2.0,
-		(player.position.y + Game.sala.camera_offset_y + Game.sala.camera_olhar) - view.y / 2.0)
+		(player.position.y + Game.sala.camera_offset_y + _olhar) - view.y / 2.0)
 	t.x = _fit(t.x, 0.0, Game.sala.room_width, view.x)
 	# sala mais baixa que a view: encosta embaixo (o que sobra aparece acima do teto)
 	t.y = _fit(t.y, 0.0, Game.sala.room_height, view.y, true)
@@ -182,8 +198,14 @@ func _update_camera() -> void:
 	if w > 0.0:
 		mostra = mostra.lerp(_alvo_mostrado(view, lim, com_limite), w)
 	_ultimo_mostra = mostra
-	position = _com_tremor(Vector2(floorf(mostra.x), floorf(mostra.y)), view)
+	var minimo := lim.position if com_limite else Vector2.ZERO
+	position = _com_tremor(GradeDaTela.encaixar(mostra, _px_por_mundo(), minimo), view)
 	Game.sala.cam_pos = position
+
+
+## Pixels da tela em cada pixel do mundo (4 em 1080p).
+func _px_por_mundo() -> float:
+	return get_viewport().get_final_transform().get_scale().x * ZOOM
 
 
 ## Soma o tremor das pancadas, sem nunca mostrar o que ha fora da sala.
@@ -191,7 +213,7 @@ func _com_tremor(pos: Vector2, view: Vector2) -> Vector2:
 	if not Game.sala.tremor.tremendo():
 		return pos
 	var sala := Rect2(0.0, 0.0, Game.sala.room_width, Game.sala.room_height)
-	return preso(pos + Game.sala.tremor.passo(), sala, view).floor()
+	return preso(pos + Game.sala.tremor.passo(), sala, view)
 
 
 ## O limite acabou de ser solto: transicao suave a partir do que a tela mostrava (se o deslize
@@ -215,18 +237,21 @@ func _ao_ligar_limite(lim: Rect2, view: Vector2) -> void:
 		_fechar_n = 0
 
 
-## Seguir normal (_cur): lerp ate o alvo (preso no limite, se houver); no primeiro quadro, pula.
+## Seguir normal (_cur): suave ate o alvo (preso no limite, se houver); no primeiro quadro e quando o
+## pato muda de lugar de uma vez, corta.
 func _seguir(player: Player, view: Vector2, lim: Rect2, com_limite: bool) -> void:
+	_olhar = move_toward(_olhar, Game.sala.camera_olhar, PASSO_DO_OLHAR)
 	var target := _alvo_livre(player, view)
 	if com_limite:
 		target = preso(target, lim, view)
-	var new_pos := Vector2(lerpf(_cur.x, target.x, 0.8), lerpf(_cur.y, target.y, 0.1))
-	if not _snapped:
+	if not _snapped or player.position.distance_to(_pato_antes) > CORTE:
 		_snapped = true
-		new_pos = target
-	if com_limite:
-		new_pos = preso(new_pos, lim, view)  # nunca mostra nada fora do retangulo
-	_cur = new_pos
+		_seguidor.pular_para(target)
+	_pato_antes = player.position
+	_seguidor.seguir(target)
+	if com_limite:  # nunca mostra nada fora do retangulo
+		_seguidor.prender(func(pos: Vector2) -> Vector2: return preso(pos, lim, view))
+	_cur = _seguidor.posicao()
 
 
 ## Enquadramento exibido durante o deslize de fechar ou de soltar o limite (senao, _cur). O
@@ -239,7 +264,7 @@ func _passo_transicao_do_limite() -> Vector2:
 		var off := _fechar_off * (1.0 - kf * kf * (3.0 - 2.0 * kf))
 		if _fechar_t >= _fechar_n:
 			_fechar_n = 0
-		return _cur + off.round()
+		return _cur + off
 	if _soltar_n > 0:
 		# do enquadramento preso ate o normal, com aceleracao e freio (smoothstep)
 		_soltar_t += 1
