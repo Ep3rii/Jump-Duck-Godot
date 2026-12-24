@@ -142,9 +142,10 @@ func _chefe_derrotado() -> void:
 	var salto := 0.0
 	for i in range(1, xs.size()):
 		salto = maxf(salto, absf(xs[i] - xs[i - 1]))
+	await comandos.frames(60)  # perto do centro a camera se acomoda devagar (faixa de transicao)
 	# (no fim ela segue o pato em x=360 de novo: 122 com a tela de 480 px, menos o encaixe na tela)
-	verifica.check(xs.size() > 40 and salto <= 8.0 and absf(xs[-1] - 122.0) <= 1.25,
-		"transicao suave (maior passo %.0f px, fim x=%s)" % [salto, xs[-1] if xs.size() > 0 else -1])
+	verifica.check(xs.size() > 40 and salto <= 8.0 and absf(Game.sala.cam_pos.x - 122.0) <= 1.25,
+		"transicao suave (maior passo %.0f px, fim x=%s)" % [salto, Game.sala.cam_pos.x])
 
 
 func _reaparece_depois_da_vitoria() -> void:

@@ -35,16 +35,20 @@ const SOLTAR_QUADROS := 45
 const FECHAR_QUADROS := 30
 ## Quadros que um "mostrar" fica parado no ponto, no maximo, se ninguem soltar.
 const MOSTRAR_MAX := 900
-## Fracao por quadro do SeguidorSuave: em X ela fica ~9 px atras do pato andando; em Y, mais solta, o
-## pulo nao balanca a tela.
-const SEGUIR := Vector2(0.3, 0.2)
+## Faixa de transicao do SeguidorSuave (pedido do dono de 2026-12-24): px do centro ate a borda, e a
+## fracao do caminho por quadro no centro e na borda. Em Y a borda puxa mais: a queda e mais rapida
+## que o passo, e o pato nao pode sair da tela.
+const FAIXA := Vector2(32, 40)
+const RITMO_NO_CENTRO := Vector2(0.05, 0.05)
+const RITMO_NA_BORDA := Vector2(0.14, 0.2)
+const AMORTECE := Vector2(0.25, 0.25)
 ## O pato nunca anda tanto num quadro: ele reapareceu ou foi levado para longe, e a camera corta.
 const CORTE := 64.0
 ## Px por quadro com que o pedido de olhar (tudo ou nada, OlharPato) entra no alvo.
 const PASSO_DO_OLHAR := 4.0
 
 var _snapped := false
-var _seguidor := SeguidorSuave.new(SEGUIR)
+var _seguidor := SeguidorSuave.new(RITMO_NO_CENTRO, RITMO_NA_BORDA, FAIXA, AMORTECE)
 var _cur := Vector2.ZERO
 var _pato_antes := Vector2.ZERO
 var _olhar := 0.0  # quanto do olhar para cima ou para baixo ja entrou no alvo

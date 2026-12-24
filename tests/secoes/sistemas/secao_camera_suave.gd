@@ -5,7 +5,7 @@ extends RefCounted
 
 const FASE := 1
 ## Maior mudanca de velocidade da camera entre dois quadros (px do mundo). Antes: ate 1,6 em X.
-const TRANCO_MAX := 0.8
+const TRANCO_MAX := 0.5
 
 var arvore: SceneTree
 var verifica: VerificacaoTeste
@@ -26,6 +26,7 @@ func _init(contexto: ContextoTeste) -> void:
 func rodar() -> void:
 	_pixel_inteiro_da_tela()
 	_acelera_e_freia()
+	_faixa_de_transicao()
 	Game.play_level(FASE)
 	await mundo.wait_level()
 	mundo.parar_inimigos()
@@ -54,15 +55,45 @@ func _pixel_inteiro_da_tela() -> void:
 
 func _acelera_e_freia() -> void:
 	print("-- camera: acelera e freia")
-	var seguidor := SeguidorSuave.new(Vector2(0.3, 0.2))
+	var seguidor := _novo_seguidor()
 	seguidor.pular_para(Vector2(100, 100))
 	var passos: Array[float] = []
-	for i in 60:
+	for i in 240:
 		var antes := seguidor.posicao().x
 		seguidor.seguir(Vector2(140, 100))
 		passos.append(seguidor.posicao().x - antes)
 	verifica.check(passos[0] < passos[1] and passos[-1] < 0.01 and passos.min() >= 0.0 and absf(seguidor.posicao().x - 140.0) < 0.1,
 		"sai devagar, chega devagar e nao passa do alvo")
+
+
+func _novo_seguidor() -> SeguidorSuave:
+	var camera := preload("res://scripts/nucleo/camera.gd")
+	return SeguidorSuave.new(camera.RITMO_NO_CENTRO, camera.RITMO_NA_BORDA, camera.FAIXA, camera.AMORTECE)
+
+
+func _faixa_de_transicao() -> void:
+	print("-- camera: faixa de transicao")
+	var perto := _parte_andada(Vector2(6, 6))
+	var meio := _parte_andada(Vector2(20, 20))
+	var longe := _parte_andada(Vector2(60, 60))
+	verifica.check(perto.x < 0.35 and perto.y < 0.35, "um passinho quase nao puxa a tela (%s do caminho em 10 quadros)" % perto)
+	verifica.check(perto.x < meio.x and meio.x < longe.x and perto.y < meio.y and meio.y < longe.y,
+		"e a forca cresce aos poucos ate a borda da faixa")
+	var seguidor := _novo_seguidor()
+	var alvo := Vector2.ZERO
+	for i in 200:
+		alvo += Vector2(2.0, 6.0)  # andando e caindo
+		seguidor.seguir(alvo)
+	var atraso := alvo - seguidor.posicao()
+	verifica.check(atraso.x < 40.0 and atraso.y < 70.0, "e o pato nao foge do centro da tela (%s px)" % atraso)
+
+
+## Fracao da distancia que a camera anda em 10 quadros.
+func _parte_andada(distancia: Vector2) -> Vector2:
+	var seguidor := _novo_seguidor()
+	for i in 10:
+		seguidor.seguir(distancia)
+	return seguidor.posicao() / distancia
 
 
 func _andar_virar_pular_e_olhar() -> void:
